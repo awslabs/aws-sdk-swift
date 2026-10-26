@@ -2545,6 +2545,45 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Describes an entry in a transit gateway policy table.
+    public struct AnalysisTransitGatewayPolicyTableEntry: Swift.Sendable {
+        /// The destination CIDR block. If this value is not present, the entry matches any destination address.
+        public var destinationCidr: Swift.String?
+        /// The destination port range. If this value is not present, the entry matches any destination port.
+        public var destinationPortRange: EC2ClientTypes.PortRange?
+        /// The protocol number. A value of -1 means that the entry matches all protocols.
+        public var `protocol`: Swift.String?
+        /// The rule number for the policy table entry. Entries are evaluated in ascending order of rule number.
+        public var ruleNumber: Swift.Int?
+        /// The source CIDR block. If this value is not present, the entry matches any source address.
+        public var sourceCidr: Swift.String?
+        /// The source port range. If this value is not present, the entry matches any source port.
+        public var sourcePortRange: EC2ClientTypes.PortRange?
+        /// The ID of the transit gateway route table to which the entry routes matching traffic.
+        public var targetRouteTableId: Swift.String?
+
+        public init(
+            destinationCidr: Swift.String? = nil,
+            destinationPortRange: EC2ClientTypes.PortRange? = nil,
+            `protocol`: Swift.String? = nil,
+            ruleNumber: Swift.Int? = nil,
+            sourceCidr: Swift.String? = nil,
+            sourcePortRange: EC2ClientTypes.PortRange? = nil,
+            targetRouteTableId: Swift.String? = nil
+        ) {
+            self.destinationCidr = destinationCidr
+            self.destinationPortRange = destinationPortRange
+            self.`protocol` = `protocol`
+            self.ruleNumber = ruleNumber
+            self.sourceCidr = sourceCidr
+            self.sourcePortRange = sourcePortRange
+            self.targetRouteTableId = targetRouteTableId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a route in a transit gateway route table.
     public struct TransitGatewayRouteTableRoute: Swift.Sendable {
         /// The ID of the route attachment.
@@ -2688,6 +2727,10 @@ extension EC2ClientTypes {
         public var transitGateway: EC2ClientTypes.AnalysisComponent?
         /// The transit gateway attachment.
         public var transitGatewayAttachment: EC2ClientTypes.AnalysisComponent?
+        /// The transit gateway policy table.
+        public var transitGatewayPolicyTable: EC2ClientTypes.AnalysisComponent?
+        /// The transit gateway policy table entry.
+        public var transitGatewayPolicyTableEntry: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry?
         /// The transit gateway route table.
         public var transitGatewayRouteTable: EC2ClientTypes.AnalysisComponent?
         /// The transit gateway route table route.
@@ -2751,6 +2794,8 @@ extension EC2ClientTypes {
             subnetRouteTable: EC2ClientTypes.AnalysisComponent? = nil,
             transitGateway: EC2ClientTypes.AnalysisComponent? = nil,
             transitGatewayAttachment: EC2ClientTypes.AnalysisComponent? = nil,
+            transitGatewayPolicyTable: EC2ClientTypes.AnalysisComponent? = nil,
+            transitGatewayPolicyTableEntry: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry? = nil,
             transitGatewayRouteTable: EC2ClientTypes.AnalysisComponent? = nil,
             transitGatewayRouteTableRoute: EC2ClientTypes.TransitGatewayRouteTableRoute? = nil,
             vpc: EC2ClientTypes.AnalysisComponent? = nil,
@@ -2806,6 +2851,8 @@ extension EC2ClientTypes {
             self.subnetRouteTable = subnetRouteTable
             self.transitGateway = transitGateway
             self.transitGatewayAttachment = transitGatewayAttachment
+            self.transitGatewayPolicyTable = transitGatewayPolicyTable
+            self.transitGatewayPolicyTableEntry = transitGatewayPolicyTableEntry
             self.transitGatewayRouteTable = transitGatewayRouteTable
             self.transitGatewayRouteTableRoute = transitGatewayRouteTableRoute
             self.vpc = vpc
@@ -2888,6 +2935,8 @@ extension EC2ClientTypes {
         public var subnet: EC2ClientTypes.AnalysisComponent?
         /// The transit gateway.
         public var transitGateway: EC2ClientTypes.AnalysisComponent?
+        /// The entry in a transit gateway policy table.
+        public var transitGatewayPolicyTableEntry: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry?
         /// The route in a transit gateway route table.
         public var transitGatewayRouteTableRoute: EC2ClientTypes.TransitGatewayRouteTableRoute?
         /// The component VPC.
@@ -2912,6 +2961,7 @@ extension EC2ClientTypes {
             sourceVpc: EC2ClientTypes.AnalysisComponent? = nil,
             subnet: EC2ClientTypes.AnalysisComponent? = nil,
             transitGateway: EC2ClientTypes.AnalysisComponent? = nil,
+            transitGatewayPolicyTableEntry: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry? = nil,
             transitGatewayRouteTableRoute: EC2ClientTypes.TransitGatewayRouteTableRoute? = nil,
             vpc: EC2ClientTypes.AnalysisComponent? = nil
         ) {
@@ -2933,6 +2983,7 @@ extension EC2ClientTypes {
             self.sourceVpc = sourceVpc
             self.subnet = subnet
             self.transitGateway = transitGateway
+            self.transitGatewayPolicyTableEntry = transitGatewayPolicyTableEntry
             self.transitGatewayRouteTableRoute = transitGatewayRouteTableRoute
             self.vpc = vpc
         }
@@ -36102,12 +36153,14 @@ extension EC2ClientTypes {
     public enum TransitGatewayRouteType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case propagated
         case `static`
+        case system
         case sdkUnknown(Swift.String)
 
         public static var allCases: [TransitGatewayRouteType] {
             return [
                 .propagated,
-                .static
+                .static,
+                .system
             ]
         }
 
@@ -36120,6 +36173,7 @@ extension EC2ClientTypes {
             switch self {
             case .propagated: return "propagated"
             case .static: return "static"
+            case .system: return "system"
             case let .sdkUnknown(s): return s
             }
         }
@@ -55405,7 +55459,30 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
-    /// Describes the status of an instance, including system status, instance status, attached EBS status, and application status.
+    /// Provides a summary of the performance status check results for an instance.
+    public struct PerformanceStatusSummary: Swift.Sendable {
+        /// The date and time when the performance status became impaired.
+        public var impairedSince: Foundation.Date?
+        /// The recommended action to remediate the impaired instance, if one is available. This value is returned only when the instance is impaired.
+        public var remediation: Swift.String?
+        /// The current status.
+        public var status: EC2ClientTypes.SummaryStatus?
+
+        public init(
+            impairedSince: Foundation.Date? = nil,
+            remediation: Swift.String? = nil,
+            status: EC2ClientTypes.SummaryStatus? = nil
+        ) {
+            self.impairedSince = impairedSince
+            self.remediation = remediation
+            self.status = status
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes the status of an instance, including system status, instance status, attached EBS status, application status, and performance status.
     public struct InstanceStatus: Swift.Sendable {
         /// Reports the application-level health status for the instance.
         public var applicationStatus: EC2ClientTypes.ApplicationStatusSummary?
@@ -55427,6 +55504,8 @@ extension EC2ClientTypes {
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The Amazon Resource Name (ARN) of the Outpost.
         public var outpostArn: Swift.String?
+        /// Reports the performance-related health status for the instance. This information is returned only when performance status checks are enabled for the instance.
+        public var performanceStatus: EC2ClientTypes.PerformanceStatusSummary?
         /// Reports impaired functionality that stems from issues related to the systems that support an instance, such as hardware failures and network connectivity problems.
         public var systemStatus: EC2ClientTypes.InstanceStatusSummary?
 
@@ -55441,6 +55520,7 @@ extension EC2ClientTypes {
             instanceStatus: EC2ClientTypes.InstanceStatusSummary? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
+            performanceStatus: EC2ClientTypes.PerformanceStatusSummary? = nil,
             systemStatus: EC2ClientTypes.InstanceStatusSummary? = nil
         ) {
             self.applicationStatus = applicationStatus
@@ -55453,6 +55533,7 @@ extension EC2ClientTypes {
             self.instanceStatus = instanceStatus
             self.`operator` = `operator`
             self.outpostArn = outpostArn
+            self.performanceStatus = performanceStatus
             self.systemStatus = systemStatus
         }
     }
@@ -65052,12 +65133,49 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum TransitGatewayAttachmentNatGatewaySupportState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disabling
+        case enabled
+        case enabling
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayAttachmentNatGatewaySupportState] {
+            return [
+                .disabled,
+                .disabling,
+                .enabled,
+                .enabling
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .disabling: return "disabling"
+            case .enabled: return "enabled"
+            case .enabling: return "enabling"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes an attachment between a resource and a transit gateway.
     public struct TransitGatewayAttachment: Swift.Sendable {
         /// The association.
         public var association: EC2ClientTypes.TransitGatewayAttachmentAssociation?
         /// The creation time.
         public var creationTime: Foundation.Date?
+        /// The state of NAT gateway support for the attachment. Only the owner of the transit gateway receives this parameter.
+        public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState?
         /// The ID of the resource.
         public var resourceId: Swift.String?
         /// The ID of the Amazon Web Services account that owns the resource.
@@ -65078,6 +65196,7 @@ extension EC2ClientTypes {
         public init(
             association: EC2ClientTypes.TransitGatewayAttachmentAssociation? = nil,
             creationTime: Foundation.Date? = nil,
+            natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState? = nil,
             resourceId: Swift.String? = nil,
             resourceOwnerId: Swift.String? = nil,
             resourceType: EC2ClientTypes.TransitGatewayAttachmentResourceType? = nil,
@@ -65089,6 +65208,7 @@ extension EC2ClientTypes {
         ) {
             self.association = association
             self.creationTime = creationTime
+            self.natGatewaySupport = natGatewaySupport
             self.resourceId = resourceId
             self.resourceOwnerId = resourceOwnerId
             self.resourceType = resourceType
@@ -77608,6 +77728,142 @@ public struct GetSubnetCidrReservationsOutput: Swift.Sendable {
     }
 }
 
+public struct GetTransitGatewayAttachmentNatConfigurationInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the transit gateway attachment.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum TransitGatewayNatRuleState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activated
+        case deactivated
+        case deleting
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayNatRuleState] {
+            return [
+                .activated,
+                .deactivated,
+                .deleting,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activated: return "activated"
+            case .deactivated: return "deactivated"
+            case .deleting: return "deleting"
+            case .pending: return "pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Contains information about a NAT gateway rule for a transit gateway attachment, including the rule number, the source CIDR block, the translated CIDR block, and the state of the rule.
+    public struct TransitGatewayNatRule: Swift.Sendable {
+        /// The IPv4 CIDR block of the source addresses to translate.
+        public var matchSourceCidr: Swift.String?
+        /// The IPv4 CIDR block that the transit gateway translates the source addresses to.
+        public var natCidr: Swift.String?
+        /// The rule number.
+        public var ruleNumber: Swift.Int?
+        /// The state of the NAT gateway rule. The possible values are:
+        ///
+        /// * pending - The transit gateway is applying a change to the rule.
+        ///
+        /// * activated - The rule is in effect because NAT gateway support is enabled for the attachment.
+        ///
+        /// * deactivated - The rule isn't in effect because NAT gateway support is disabled for the attachment.
+        public var state: EC2ClientTypes.TransitGatewayNatRuleState?
+
+        public init(
+            matchSourceCidr: Swift.String? = nil,
+            natCidr: Swift.String? = nil,
+            ruleNumber: Swift.Int? = nil,
+            state: EC2ClientTypes.TransitGatewayNatRuleState? = nil
+        ) {
+            self.matchSourceCidr = matchSourceCidr
+            self.natCidr = natCidr
+            self.ruleNumber = ruleNumber
+            self.state = state
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum TransitGatewayAttachmentNatSystemRouteSupportValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disable
+        case enable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayAttachmentNatSystemRouteSupportValue] {
+            return [
+                .disable,
+                .enable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disable: return "disable"
+            case .enable: return "enable"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetTransitGatewayAttachmentNatConfigurationOutput: Swift.Sendable {
+    /// The NAT gateway rules for the attachment.
+    public var natGatewayRules: [EC2ClientTypes.TransitGatewayNatRule]?
+    /// The state of NAT gateway support for the attachment.
+    public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState?
+    /// Specifies whether the transit gateway installs routes for the NAT CIDRs in the route tables to which the attachment propagates.
+    public var natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue?
+    /// The ID of the transit gateway attachment.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        natGatewayRules: [EC2ClientTypes.TransitGatewayNatRule]? = nil,
+        natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState? = nil,
+        natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.natGatewayRules = natGatewayRules
+        self.natGatewaySupport = natGatewaySupport
+        self.natSystemRouteSupport = natSystemRouteSupport
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
 public struct GetTransitGatewayAttachmentPropagationsInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
@@ -79925,7 +80181,7 @@ public struct ModifyClientVpnEndpointInput: Swift.Sendable {
     public var connectionLogOptions: EC2ClientTypes.ConnectionLogOptions?
     /// A brief description of the Client VPN endpoint.
     public var description: Swift.String?
-    /// The device posture options for the Client VPN endpoint. Specifying this parameter replaces the entire device posture configuration for the endpoint. To remove all device trust providers, specify an empty list.
+    /// The device posture options for the Client VPN endpoint. Specifying this parameter replaces the entire device posture configuration for the endpoint. To disable device posture and remove all device trust providers, specify false for Enabled.
     public var devicePostureOptions: EC2ClientTypes.DevicePostureOptions?
     /// Indicates whether the client VPN session is disconnected after the maximum timeout specified in sessionTimeoutHours is reached. If true, users are prompted to reconnect client VPN. If false, client VPN attempts to reconnect automatically. The default value is true.
     public var disconnectOnSessionTimeout: Swift.Bool?
@@ -83068,6 +83324,113 @@ public struct ModifyTransitGatewayOutput: Swift.Sendable {
         transitGateway: EC2ClientTypes.TransitGateway? = nil
     ) {
         self.transitGateway = transitGateway
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a NAT gateway rule to apply to a transit gateway attachment. A NAT gateway rule translates source addresses in the MatchSourceCidr range to the corresponding addresses in the NatCidr range.
+    public struct TransitGatewayNatRuleRequest: Swift.Sendable {
+        /// The IPv4 CIDR block of the source addresses to translate. The CIDR block can't overlap the multicast range (224.0.0.0/4) or the link-local range (169.254.0.0/16).
+        public var matchSourceCidr: Swift.String?
+        /// The IPv4 CIDR block to translate the source addresses to. The CIDR block must be in a private (RFC 1918) or shared address space (RFC 6598) range, and must have the same prefix length as MatchSourceCidr. The CIDR blocks in the rules for an attachment can't overlap each other.
+        public var natCidr: Swift.String?
+        /// The rule number. Valid values are 1 to 32766. Each rule number must be unique within the request.
+        public var ruleNumber: Swift.Int?
+
+        public init(
+            matchSourceCidr: Swift.String? = nil,
+            natCidr: Swift.String? = nil,
+            ruleNumber: Swift.Int? = nil
+        ) {
+            self.matchSourceCidr = matchSourceCidr
+            self.natCidr = natCidr
+            self.ruleNumber = ruleNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum TransitGatewayAttachmentNatGatewaySupportValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disable
+        case enable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransitGatewayAttachmentNatGatewaySupportValue] {
+            return [
+                .disable,
+                .enable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disable: return "disable"
+            case .enable: return "enable"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ModifyTransitGatewayAttachmentNatConfigurationInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The NAT gateway rules for the attachment. The rules that you specify replace all existing NAT gateway rules for the attachment. You can specify up to 50 rules for an attachment. If you omit this parameter, the existing rules don't change. To remove all rules, use ResetNatGatewayRules.
+    public var natGatewayRules: [EC2ClientTypes.TransitGatewayNatRuleRequest]?
+    /// Specifies whether to enable or disable NAT gateway support for the attachment. To enable NAT gateway support, the attachment must have at least one NAT gateway rule. You can't modify the NAT configuration while NAT gateway support is enabling or disabling. If you omit this parameter, the current value doesn't change.
+    public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportValue?
+    /// Specifies whether the transit gateway installs routes for the NAT CIDRs in the route tables to which the attachment propagates. For VPC attachments, the transit gateway always installs these routes. You can enable or disable this option only for Amazon Web Services Direct Connect gateway attachments and Site-to-Site VPN attachments that use dynamic routing. For these attachments, the default is enable. If you omit this parameter, the current value doesn't change.
+    public var natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue?
+    /// Specifies whether to remove all NAT gateway rules from the attachment. If you omit this parameter, the transit gateway doesn't remove any rules. You can't specify this parameter together with NatGatewayRules. Because you can't enable NAT gateway support without rules, also set NatGatewaySupport to disable in the same request if NAT gateway support is currently enabled.
+    public var resetNatGatewayRules: Swift.Bool?
+    /// The ID of the transit gateway attachment.
+    /// This member is required.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        natGatewayRules: [EC2ClientTypes.TransitGatewayNatRuleRequest]? = nil,
+        natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportValue? = nil,
+        natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue? = nil,
+        resetNatGatewayRules: Swift.Bool? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.natGatewayRules = natGatewayRules
+        self.natGatewaySupport = natGatewaySupport
+        self.natSystemRouteSupport = natSystemRouteSupport
+        self.resetNatGatewayRules = resetNatGatewayRules
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
+    }
+}
+
+public struct ModifyTransitGatewayAttachmentNatConfigurationOutput: Swift.Sendable {
+    /// The NAT gateway rules for the attachment.
+    public var natGatewayRules: [EC2ClientTypes.TransitGatewayNatRule]?
+    /// The state of NAT gateway support for the attachment.
+    public var natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState?
+    /// Specifies whether the transit gateway installs routes for the NAT CIDRs in the route tables to which the attachment propagates.
+    public var natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue?
+    /// The ID of the transit gateway attachment.
+    public var transitGatewayAttachmentId: Swift.String?
+
+    public init(
+        natGatewayRules: [EC2ClientTypes.TransitGatewayNatRule]? = nil,
+        natGatewaySupport: EC2ClientTypes.TransitGatewayAttachmentNatGatewaySupportState? = nil,
+        natSystemRouteSupport: EC2ClientTypes.TransitGatewayAttachmentNatSystemRouteSupportValue? = nil,
+        transitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.natGatewayRules = natGatewayRules
+        self.natGatewaySupport = natGatewaySupport
+        self.natSystemRouteSupport = natSystemRouteSupport
+        self.transitGatewayAttachmentId = transitGatewayAttachmentId
     }
 }
 
@@ -93885,6 +94248,13 @@ extension GetSubnetCidrReservationsInput {
     }
 }
 
+extension GetTransitGatewayAttachmentNatConfigurationInput {
+
+    static func urlPathProvider(_ value: GetTransitGatewayAttachmentNatConfigurationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetTransitGatewayAttachmentPropagationsInput {
 
     static func urlPathProvider(_ value: GetTransitGatewayAttachmentPropagationsInput) -> Swift.String? {
@@ -94448,6 +94818,13 @@ extension ModifyTrafficMirrorSessionInput {
 extension ModifyTransitGatewayInput {
 
     static func urlPathProvider(_ value: ModifyTransitGatewayInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyTransitGatewayAttachmentNatConfigurationInput {
+
+    static func urlPathProvider(_ value: ModifyTransitGatewayAttachmentNatConfigurationInput) -> Swift.String? {
         return "/"
     }
 }
@@ -104659,6 +105036,17 @@ extension GetSubnetCidrReservationsInput {
     }
 }
 
+extension GetTransitGatewayAttachmentNatConfigurationInput {
+
+    static func write(value: GetTransitGatewayAttachmentNatConfigurationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("GetTransitGatewayAttachmentNatConfiguration")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension GetTransitGatewayAttachmentPropagationsInput {
 
     static func write(value: GetTransitGatewayAttachmentPropagationsInput?, to writer: SmithyFormURL.Writer) throws {
@@ -105985,6 +106373,23 @@ extension ModifyTransitGatewayInput {
         try writer["Options"].write(value.options, with: EC2ClientTypes.ModifyTransitGatewayOptions.write(value:to:))
         try writer["TransitGatewayId"].write(value.transitGatewayId)
         try writer["Action"].write("ModifyTransitGateway")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension ModifyTransitGatewayAttachmentNatConfigurationInput {
+
+    static func write(value: ModifyTransitGatewayAttachmentNatConfigurationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.natGatewayRules?.isEmpty ?? true) {
+            try writer["NatGatewayRule"].writeList(value.natGatewayRules, memberWritingClosure: EC2ClientTypes.TransitGatewayNatRuleRequest.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["NatGatewaySupport"].write(value.natGatewaySupport)
+        try writer["NatSystemRouteSupport"].write(value.natSystemRouteSupport)
+        try writer["ResetNatGatewayRules"].write(value.resetNatGatewayRules)
+        try writer["TransitGatewayAttachmentId"].write(value.transitGatewayAttachmentId)
+        try writer["Action"].write("ModifyTransitGatewayAttachmentNatConfiguration")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -115412,6 +115817,21 @@ extension GetSubnetCidrReservationsOutput {
     }
 }
 
+extension GetTransitGatewayAttachmentNatConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTransitGatewayAttachmentNatConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetTransitGatewayAttachmentNatConfigurationOutput()
+        value.natGatewayRules = try reader["natGatewayRuleSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.TransitGatewayNatRule.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.natGatewaySupport = try reader["natGatewaySupport"].readIfPresent()
+        value.natSystemRouteSupport = try reader["natSystemRouteSupport"].readIfPresent()
+        value.transitGatewayAttachmentId = try reader["transitGatewayAttachmentId"].readIfPresent()
+        return value
+    }
+}
+
 extension GetTransitGatewayAttachmentPropagationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTransitGatewayAttachmentPropagationsOutput {
@@ -116406,6 +116826,21 @@ extension ModifyTransitGatewayOutput {
         let reader = responseReader
         var value = ModifyTransitGatewayOutput()
         value.transitGateway = try reader["transitGateway"].readIfPresent(with: EC2ClientTypes.TransitGateway.read(from:))
+        return value
+    }
+}
+
+extension ModifyTransitGatewayAttachmentNatConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyTransitGatewayAttachmentNatConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ModifyTransitGatewayAttachmentNatConfigurationOutput()
+        value.natGatewayRules = try reader["natGatewayRuleSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.TransitGatewayNatRule.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.natGatewaySupport = try reader["natGatewaySupport"].readIfPresent()
+        value.natSystemRouteSupport = try reader["natSystemRouteSupport"].readIfPresent()
+        value.transitGatewayAttachmentId = try reader["transitGatewayAttachmentId"].readIfPresent()
         return value
     }
 }
@@ -125727,6 +126162,19 @@ enum GetSubnetCidrReservationsOutputError {
     }
 }
 
+enum GetTransitGatewayAttachmentNatConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetTransitGatewayAttachmentPropagationsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -126768,6 +127216,19 @@ enum ModifyTrafficMirrorSessionOutputError {
 }
 
 enum ModifyTransitGatewayOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyTransitGatewayAttachmentNatConfigurationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -128628,6 +129089,22 @@ extension EC2ClientTypes.AnalysisSecurityGroupRule {
         value.portRange = try reader["portRange"].readIfPresent(with: EC2ClientTypes.PortRange.read(from:))
         value.prefixListId = try reader["prefixListId"].readIfPresent()
         value.`protocol` = try reader["protocol"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry()
+        value.ruleNumber = try reader["ruleNumber"].readIfPresent()
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.sourceCidr = try reader["sourceCidr"].readIfPresent()
+        value.destinationCidr = try reader["destinationCidr"].readIfPresent()
+        value.sourcePortRange = try reader["sourcePortRange"].readIfPresent(with: EC2ClientTypes.PortRange.read(from:))
+        value.destinationPortRange = try reader["destinationPortRange"].readIfPresent(with: EC2ClientTypes.PortRange.read(from:))
+        value.targetRouteTableId = try reader["targetRouteTableId"].readIfPresent()
         return value
     }
 }
@@ -131518,6 +131995,8 @@ extension EC2ClientTypes.Explanation {
         value.transitGateway = try reader["transitGateway"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
         value.transitGatewayRouteTable = try reader["transitGatewayRouteTable"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
         value.transitGatewayRouteTableRoute = try reader["transitGatewayRouteTableRoute"].readIfPresent(with: EC2ClientTypes.TransitGatewayRouteTableRoute.read(from:))
+        value.transitGatewayPolicyTable = try reader["transitGatewayPolicyTable"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
+        value.transitGatewayPolicyTableEntry = try reader["transitGatewayPolicyTableEntry"].readIfPresent(with: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry.read(from:))
         value.transitGatewayAttachment = try reader["transitGatewayAttachment"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
         value.componentAccount = try reader["componentAccount"].readIfPresent()
         value.componentRegion = try reader["componentRegion"].readIfPresent()
@@ -133783,6 +134262,7 @@ extension EC2ClientTypes.InstanceStatus {
         value.systemStatus = try reader["systemStatus"].readIfPresent(with: EC2ClientTypes.InstanceStatusSummary.read(from:))
         value.attachedEbsStatus = try reader["attachedEbsStatus"].readIfPresent(with: EC2ClientTypes.EbsStatusSummary.read(from:))
         value.applicationStatus = try reader["applicationStatus"].readIfPresent(with: EC2ClientTypes.ApplicationStatusSummary.read(from:))
+        value.performanceStatus = try reader["performanceStatus"].readIfPresent(with: EC2ClientTypes.PerformanceStatusSummary.read(from:))
         return value
     }
 }
@@ -136994,6 +137474,7 @@ extension EC2ClientTypes.PathComponent {
         value.additionalDetails = try reader["additionalDetailSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.AdditionalDetail.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.transitGateway = try reader["transitGateway"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
         value.transitGatewayRouteTableRoute = try reader["transitGatewayRouteTableRoute"].readIfPresent(with: EC2ClientTypes.TransitGatewayRouteTableRoute.read(from:))
+        value.transitGatewayPolicyTableEntry = try reader["transitGatewayPolicyTableEntry"].readIfPresent(with: EC2ClientTypes.AnalysisTransitGatewayPolicyTableEntry.read(from:))
         value.explanations = try reader["explanationSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Explanation.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.elasticLoadBalancerListener = try reader["elasticLoadBalancerListener"].readIfPresent(with: EC2ClientTypes.AnalysisComponent.read(from:))
         value.firewallStatelessRule = try reader["firewallStatelessRule"].readIfPresent(with: EC2ClientTypes.FirewallStatelessRule.read(from:))
@@ -137137,6 +137618,18 @@ extension EC2ClientTypes.PerformanceFactorReferenceRequest {
     static func write(value: EC2ClientTypes.PerformanceFactorReferenceRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["InstanceFamily"].write(value.instanceFamily)
+    }
+}
+
+extension EC2ClientTypes.PerformanceStatusSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.PerformanceStatusSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.PerformanceStatusSummary()
+        value.status = try reader["status"].readIfPresent()
+        value.impairedSince = try reader["impairedSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.remediation = try reader["remediation"].readIfPresent()
+        return value
     }
 }
 
@@ -140236,6 +140729,7 @@ extension EC2ClientTypes.TransitGatewayAttachment {
         value.association = try reader["association"].readIfPresent(with: EC2ClientTypes.TransitGatewayAttachmentAssociation.read(from:))
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.natGatewaySupport = try reader["natGatewaySupport"].readIfPresent()
         return value
     }
 }
@@ -140553,6 +141047,29 @@ extension EC2ClientTypes.TransitGatewayMulticastRegisteredGroupSources {
         value.registeredNetworkInterfaceIds = try reader["registeredNetworkInterfaceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         value.groupIpAddress = try reader["groupIpAddress"].readIfPresent()
         return value
+    }
+}
+
+extension EC2ClientTypes.TransitGatewayNatRule {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.TransitGatewayNatRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.TransitGatewayNatRule()
+        value.ruleNumber = try reader["ruleNumber"].readIfPresent()
+        value.matchSourceCidr = try reader["matchSourceCidr"].readIfPresent()
+        value.natCidr = try reader["natCidr"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.TransitGatewayNatRuleRequest {
+
+    static func write(value: EC2ClientTypes.TransitGatewayNatRuleRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MatchSourceCidr"].write(value.matchSourceCidr)
+        try writer["NatCidr"].write(value.natCidr)
+        try writer["RuleNumber"].write(value.ruleNumber)
     }
 }
 
