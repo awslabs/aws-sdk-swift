@@ -139,6 +139,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSAppConfig](/sdk-for-swift/latest/api/awsappconfig/documentation/awsappconfig)
 
+[AWSAppConfigCloudExtension](/sdk-for-swift/latest/api/awsappconfigcloudextension/documentation/awsappconfigcloudextension)
+
 [AWSAppConfigData](/sdk-for-swift/latest/api/awsappconfigdata/documentation/awsappconfigdata)
 
 [AWSAppFabric](/sdk-for-swift/latest/api/awsappfabric/documentation/awsappfabric)
@@ -146,6 +148,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSAppIntegrations](/sdk-for-swift/latest/api/awsappintegrations/documentation/awsappintegrations)
 
 [AWSAppMesh](/sdk-for-swift/latest/api/awsappmesh/documentation/awsappmesh)
+
+[AWSAppMonetization](/sdk-for-swift/latest/api/awsappmonetization/documentation/awsappmonetization)
 
 [AWSAppRunner](/sdk-for-swift/latest/api/awsapprunner/documentation/awsapprunner)
 
@@ -186,6 +190,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSBCMRecommendedActions](/sdk-for-swift/latest/api/awsbcmrecommendedactions/documentation/awsbcmrecommendedactions)
 
 [AWSBackup](/sdk-for-swift/latest/api/awsbackup/documentation/awsbackup)
+
+[AWSBackupExternal](/sdk-for-swift/latest/api/awsbackupexternal/documentation/awsbackupexternal)
 
 [AWSBackupGateway](/sdk-for-swift/latest/api/awsbackupgateway/documentation/awsbackupgateway)
 
@@ -240,6 +246,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSCloudControl](/sdk-for-swift/latest/api/awscloudcontrol/documentation/awscloudcontrol)
 
 [AWSCloudDirectory](/sdk-for-swift/latest/api/awsclouddirectory/documentation/awsclouddirectory)
+
+[AWSCloudExtensions](/sdk-for-swift/latest/api/awscloudextensions/documentation/awscloudextensions)
 
 [AWSCloudFormation](/sdk-for-swift/latest/api/awscloudformation/documentation/awscloudformation)
 
@@ -334,6 +342,10 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSCostOptimizationHub](/sdk-for-swift/latest/api/awscostoptimizationhub/documentation/awscostoptimizationhub)
 
 [AWSCostandUsageReportService](/sdk-for-swift/latest/api/awscostandusagereportservice/documentation/awscostandusagereportservice)
+
+[AWSCredentialBroker](/sdk-for-swift/latest/api/awscredentialbroker/documentation/awscredentialbroker)
+
+[AWSCredentialBrokerControl](/sdk-for-swift/latest/api/awscredentialbrokercontrol/documentation/awscredentialbrokercontrol)
 
 [AWSCustomerProfiles](/sdk-for-swift/latest/api/awscustomerprofiles/documentation/awscustomerprofiles)
 

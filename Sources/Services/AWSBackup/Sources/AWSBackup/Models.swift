@@ -659,11 +659,13 @@ extension BackupClientTypes {
 
     public enum LifecycleDeleteAfterEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case deleteAfterCopy
+        case deleteAfterNextBackup
         case sdkUnknown(Swift.String)
 
         public static var allCases: [LifecycleDeleteAfterEvent] {
             return [
-                .deleteAfterCopy
+                .deleteAfterCopy,
+                .deleteAfterNextBackup
             ]
         }
 
@@ -675,6 +677,7 @@ extension BackupClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .deleteAfterCopy: return "DELETE_AFTER_COPY"
+            case .deleteAfterNextBackup: return "DELETE_AFTER_NEXT_BACKUP"
             case let .sdkUnknown(s): return s
             }
         }
@@ -687,7 +690,7 @@ extension BackupClientTypes {
     public struct Lifecycle: Swift.Sendable {
         /// The number of days after creation that a recovery point is deleted. This value must be at least 90 days after the number of days specified in MoveToColdStorageAfterDays.
         public var deleteAfterDays: Swift.Int?
-        /// The event after which a recovery point is deleted. A recovery point with both DeleteAfterDays and DeleteAfterEvent will delete after whichever condition is satisfied first. Not valid as an input.
+        /// The event after which a recovery point is deleted. A recovery point with both DeleteAfterDays and DeleteAfterEvent will delete after whichever condition is satisfied first. Not valid as an input. Valid values: DELETE_AFTER_COPY | DELETE_AFTER_NEXT_BACKUP.
         public var deleteAfterEvent: BackupClientTypes.LifecycleDeleteAfterEvent?
         /// The number of days after creation that a recovery point is moved to cold storage.
         public var moveToColdStorageAfterDays: Swift.Int?
@@ -836,7 +839,7 @@ extension BackupClientTypes {
         public var statusMessage: Swift.String?
         /// The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
         public var vaultLockState: Swift.String?
-        /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+        /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults, LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults, and LOCAL_BACKUP_VAULT for local backup vaults on a backup appliance.
         public var vaultType: Swift.String?
 
         public init(
@@ -1045,6 +1048,30 @@ extension BackupClientTypes {
 
 extension BackupClientTypes {
 
+    /// Specifies how Backup handles backups of resources that you register with a backup appliance. Backups of these resources are stored in the local backup vault of the appliance. By default, Backup then copies each backup to the target backup vault of the backup rule. Retention that you set here applies only to the backup in the local backup vault. It doesn't apply to copies in other vaults. Local backup vaults don't support cold storage.
+    public struct LocalBackupConfiguration: Swift.Sendable {
+        /// If the value is true, Backup stores backups only in the local backup vault of the appliance and doesn't copy them to the target backup vault of the backup rule. The default is false.
+        public var backupToLocalVaultOnly: Swift.Bool?
+        /// The number of days after creation that a backup in the local backup vault is deleted. This retention period applies only to the local backup, not to its copies in other backup vaults.
+        /// This member is required.
+        public var deleteAfterDays: Swift.Int?
+        /// If the value is true, Backup deletes a backup in the local backup vault only when both of the following are true: a newer backup of the same resource exists in the same local backup vault, and the scheduled copy of the backup to the target backup vault has completed successfully. If BackupToLocalVaultOnly is true, there is no copy, so only the first condition applies. The backup is also deleted when the DeleteAfterDays retention period ends, whichever happens first. This setting applies only to snapshot backups. Log backups follow the DeleteAfterDays retention period.
+        public var deleteAfterNextBackup: Swift.Bool?
+
+        public init(
+            backupToLocalVaultOnly: Swift.Bool? = nil,
+            deleteAfterDays: Swift.Int? = nil,
+            deleteAfterNextBackup: Swift.Bool? = nil
+        ) {
+            self.backupToLocalVaultOnly = backupToLocalVaultOnly
+            self.deleteAfterDays = deleteAfterDays
+            self.deleteAfterNextBackup = deleteAfterNextBackup
+        }
+    }
+}
+
+extension BackupClientTypes {
+
     public enum MalwareScanner: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case guardduty
         case sdkUnknown(Swift.String)
@@ -1131,6 +1158,8 @@ extension BackupClientTypes {
         public var indexActions: [BackupClientTypes.IndexAction]?
         /// The lifecycle defines when a protected resource is transitioned to cold storage and when it expires. Backup transitions and expires backups automatically according to the lifecycle that you define. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, the “retention” setting must be 90 days greater than the “transition to cold after days” setting. The “transition to cold after days” setting cannot be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types.
         public var lifecycle: BackupClientTypes.Lifecycle?
+        /// Contains the backup settings for resources that you register with a backup appliance. These settings apply only to registered resources, which always back up to the local backup vault of their appliance. For other resources, Backup ignores this setting.
+        public var localBackupConfiguration: BackupClientTypes.LocalBackupConfiguration?
         /// The tags that are assigned to resources that are associated with this rule when restored from backup.
         public var recoveryPointTags: [Swift.String: Swift.String]?
         /// Uniquely identifies a rule that is used to schedule the backup of a selection of resources.
@@ -1158,6 +1187,7 @@ extension BackupClientTypes {
             enableContinuousBackup: Swift.Bool? = nil,
             indexActions: [BackupClientTypes.IndexAction]? = nil,
             lifecycle: BackupClientTypes.Lifecycle? = nil,
+            localBackupConfiguration: BackupClientTypes.LocalBackupConfiguration? = nil,
             recoveryPointTags: [Swift.String: Swift.String]? = nil,
             ruleId: Swift.String? = nil,
             ruleName: Swift.String? = nil,
@@ -1173,6 +1203,7 @@ extension BackupClientTypes {
             self.enableContinuousBackup = enableContinuousBackup
             self.indexActions = indexActions
             self.lifecycle = lifecycle
+            self.localBackupConfiguration = localBackupConfiguration
             self.recoveryPointTags = recoveryPointTags
             self.ruleId = ruleId
             self.ruleName = ruleName
@@ -1188,7 +1219,7 @@ extension BackupClientTypes {
 
 extension BackupClientTypes.BackupRule: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BackupRule(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), ruleId: \(Swift.String(describing: ruleId)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+        "BackupRule(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), localBackupConfiguration: \(Swift.String(describing: localBackupConfiguration)), ruleId: \(Swift.String(describing: ruleId)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
 }
 
 extension BackupClientTypes {
@@ -1261,6 +1292,8 @@ extension BackupClientTypes {
         public var indexActions: [BackupClientTypes.IndexAction]?
         /// The lifecycle defines when a protected resource is transitioned to cold storage and when it expires. Backup will transition and expire backups automatically according to the lifecycle that you define. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, the “retention” setting must be 90 days greater than the “transition to cold after days” setting. The “transition to cold after days” setting cannot be changed after a backup has been transitioned to cold storage. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. This parameter has a maximum value of 100 years (36,500 days).
         public var lifecycle: BackupClientTypes.Lifecycle?
+        /// Contains the backup settings for resources that you register with a backup appliance. These settings apply only to registered resources, which always back up to the local backup vault of their appliance. For other resources, Backup ignores this setting. If you don't specify this setting, local backups are copied to the target backup vault of the rule and are retained in the local backup vault for the number of days in the rule's Lifecycle. For snapshot backups, Backup also deletes a local backup earlier if a newer backup of the same resource exists in the local backup vault and the copy to the target backup vault has completed successfully.
+        public var localBackupConfiguration: BackupClientTypes.LocalBackupConfiguration?
         /// The tags to assign to the resources.
         public var recoveryPointTags: [Swift.String: Swift.String]?
         /// A display name for a backup rule. Must contain 1 to 50 alphanumeric or '-_.' characters.
@@ -1286,6 +1319,7 @@ extension BackupClientTypes {
             enableContinuousBackup: Swift.Bool? = nil,
             indexActions: [BackupClientTypes.IndexAction]? = nil,
             lifecycle: BackupClientTypes.Lifecycle? = nil,
+            localBackupConfiguration: BackupClientTypes.LocalBackupConfiguration? = nil,
             recoveryPointTags: [Swift.String: Swift.String]? = nil,
             ruleName: Swift.String? = nil,
             scanActions: [BackupClientTypes.ScanAction]? = nil,
@@ -1300,6 +1334,7 @@ extension BackupClientTypes {
             self.enableContinuousBackup = enableContinuousBackup
             self.indexActions = indexActions
             self.lifecycle = lifecycle
+            self.localBackupConfiguration = localBackupConfiguration
             self.recoveryPointTags = recoveryPointTags
             self.ruleName = ruleName
             self.scanActions = scanActions
@@ -1314,7 +1349,7 @@ extension BackupClientTypes {
 
 extension BackupClientTypes.BackupRuleInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BackupRuleInput(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+        "BackupRuleInput(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), localBackupConfiguration: \(Swift.String(describing: localBackupConfiguration)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
 }
 
 extension BackupClientTypes {
@@ -1607,6 +1642,11 @@ extension BackupClientTypes {
         case eksRestoreModificationSuccess
         case eksRestoreObjectFailed
         case eksRestoreObjectSkipped
+        case logBackupCapturing
+        case logBackupNotCapturing
+        case logBackupPending
+        case logBackupRangeBreak
+        case logBackupUnknown
         case recoveryPointIndexingFailed
         case recoveryPointIndexCompleted
         case recoveryPointIndexDeleted
@@ -1643,6 +1683,11 @@ extension BackupClientTypes {
                 .eksRestoreModificationSuccess,
                 .eksRestoreObjectFailed,
                 .eksRestoreObjectSkipped,
+                .logBackupCapturing,
+                .logBackupNotCapturing,
+                .logBackupPending,
+                .logBackupRangeBreak,
+                .logBackupUnknown,
                 .recoveryPointIndexingFailed,
                 .recoveryPointIndexCompleted,
                 .recoveryPointIndexDeleted,
@@ -1685,6 +1730,11 @@ extension BackupClientTypes {
             case .eksRestoreModificationSuccess: return "EKS_RESTORE_MODIFICATION_SUCCESS"
             case .eksRestoreObjectFailed: return "EKS_RESTORE_OBJECT_FAILED"
             case .eksRestoreObjectSkipped: return "EKS_RESTORE_OBJECT_SKIPPED"
+            case .logBackupCapturing: return "LOG_BACKUP_CAPTURING"
+            case .logBackupNotCapturing: return "LOG_BACKUP_NOT_CAPTURING"
+            case .logBackupPending: return "LOG_BACKUP_PENDING"
+            case .logBackupRangeBreak: return "LOG_BACKUP_RANGE_BREAK"
+            case .logBackupUnknown: return "LOG_BACKUP_UNKNOWN"
             case .recoveryPointIndexingFailed: return "RECOVERY_POINT_INDEXING_FAILED"
             case .recoveryPointIndexCompleted: return "RECOVERY_POINT_INDEX_COMPLETED"
             case .recoveryPointIndexDeleted: return "RECOVERY_POINT_INDEX_DELETED"
@@ -1766,6 +1816,7 @@ extension BackupClientTypes {
 
     public enum VaultType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case backupVault
+        case localBackupVault
         case logicallyAirGappedBackupVault
         case restoreAccessBackupVault
         case sdkUnknown(Swift.String)
@@ -1773,6 +1824,7 @@ extension BackupClientTypes {
         public static var allCases: [VaultType] {
             return [
                 .backupVault,
+                .localBackupVault,
                 .logicallyAirGappedBackupVault,
                 .restoreAccessBackupVault
             ]
@@ -1786,6 +1838,7 @@ extension BackupClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .backupVault: return "BACKUP_VAULT"
+            case .localBackupVault: return "LOCAL_BACKUP_VAULT"
             case .logicallyAirGappedBackupVault: return "LOGICALLY_AIR_GAPPED_BACKUP_VAULT"
             case .restoreAccessBackupVault: return "RESTORE_ACCESS_BACKUP_VAULT"
             case let .sdkUnknown(s): return s
@@ -1798,6 +1851,8 @@ extension BackupClientTypes {
 
     /// Contains metadata about a backup vault.
     public struct BackupVaultListMember: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the backup appliance that the local backup vault is associated with. This value is returned only for local backup vaults.
+        public var applianceArn: Swift.String?
         /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
         public var backupVaultArn: Swift.String?
         /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
@@ -1826,6 +1881,7 @@ extension BackupClientTypes {
         public var vaultType: BackupClientTypes.VaultType?
 
         public init(
+            applianceArn: Swift.String? = nil,
             backupVaultArn: Swift.String? = nil,
             backupVaultName: Swift.String? = nil,
             creationDate: Foundation.Date? = nil,
@@ -1840,6 +1896,7 @@ extension BackupClientTypes {
             vaultState: BackupClientTypes.VaultState? = nil,
             vaultType: BackupClientTypes.VaultType? = nil
         ) {
+            self.applianceArn = applianceArn
             self.backupVaultArn = backupVaultArn
             self.backupVaultName = backupVaultName
             self.creationDate = creationDate
@@ -2706,6 +2763,60 @@ public struct CreateLegalHoldOutput: Swift.Sendable {
         self.recoveryPointSelection = recoveryPointSelection
         self.status = status
         self.title = title
+    }
+}
+
+public struct CreateLocalBackupVaultInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the backup appliance to associate with the local backup vault. The appliance must be activated and exist in the same account and Region. You cannot create a local backup vault for an appliance that is pending activation or being deleted.
+    /// This member is required.
+    public var applianceArn: Swift.String?
+    /// The name of the local backup vault. The local backup vault represents, in the Amazon Web Services Cloud, the backup storage on the backup appliance. Recovery points in a local backup vault are stored on the appliance, not in the Amazon Web Services Cloud. Backup vault names are unique to the account used to create them and the Amazon Web Services Region where they are created. They consist of letters, numbers, and hyphens.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The tags to assign to the local backup vault.
+    public var backupVaultTags: [Swift.String: Swift.String]?
+    /// A unique string that identifies the request and allows failed requests to be retried without the risk of running the operation twice. This parameter is optional. If used, this parameter must contain 1 to 50 alphanumeric or '-_.' characters.
+    public var creatorRequestId: Swift.String?
+    /// The ARN of the customer managed KMS key that is used to encrypt backups in the local backup vault; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab. A local backup vault can't use an Amazon Web Services owned key. You can't change the key after the vault is created.
+    /// This member is required.
+    public var encryptionKeyArn: Swift.String?
+
+    public init(
+        applianceArn: Swift.String? = nil,
+        backupVaultName: Swift.String? = nil,
+        backupVaultTags: [Swift.String: Swift.String]? = nil,
+        creatorRequestId: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil
+    ) {
+        self.applianceArn = applianceArn
+        self.backupVaultName = backupVaultName
+        self.backupVaultTags = backupVaultTags
+        self.creatorRequestId = creatorRequestId
+        self.encryptionKeyArn = encryptionKeyArn
+    }
+}
+
+extension CreateLocalBackupVaultInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateLocalBackupVaultInput(applianceArn: \(Swift.String(describing: applianceArn)), backupVaultName: \(Swift.String(describing: backupVaultName)), creatorRequestId: \(Swift.String(describing: creatorRequestId)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), backupVaultTags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateLocalBackupVaultOutput: Swift.Sendable {
+    /// An Amazon Resource Name (ARN) that uniquely identifies the local backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
+    public var backupVaultArn: Swift.String?
+    /// The name of the local backup vault. Backup vault names are unique to the account used to create them and the Region where they are created.
+    public var backupVaultName: Swift.String?
+    /// The date and time when the local backup vault was created. This value is in Unix format, Coordinated Universal Time (UTC), and accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    public var creationDate: Foundation.Date?
+
+    public init(
+        backupVaultArn: Swift.String? = nil,
+        backupVaultName: Swift.String? = nil,
+        creationDate: Foundation.Date? = nil
+    ) {
+        self.backupVaultArn = backupVaultArn
+        self.backupVaultName = backupVaultName
+        self.creationDate = creationDate
     }
 }
 
@@ -3749,6 +3860,8 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var isEncrypted: Swift.Bool
     /// This returns the boolean value that a backup job is a parent (composite) job.
     public var isParent: Swift.Bool
+    /// A code that gives more detail about the progress of a running backup job. For example, for log backups of resources that you register with a backup appliance, this code shows the log capture status of the job.
+    public var jobStatusCode: Swift.String?
     /// The job count for the specified message category. Example strings may include AccessDenied, SUCCESS, AGGREGATE_ALL, and INVALIDPARAMETERS. View [Monitoring](https://docs.aws.amazon.com/aws-backup/latest/devguide/monitoring.html) for a list of accepted MessageCategory strings.
     public var messageCategory: Swift.String?
     /// This returns the number of child (nested) backup jobs.
@@ -3775,7 +3888,7 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var statusMessage: Swift.String?
     /// The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
     public var vaultLockState: Swift.String?
-    /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+    /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults, LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults, and LOCAL_BACKUP_VAULT for local backup vaults on a backup appliance.
     public var vaultType: Swift.String?
 
     public init(
@@ -3797,6 +3910,7 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
         initiationDate: Foundation.Date? = nil,
         isEncrypted: Swift.Bool = false,
         isParent: Swift.Bool = false,
+        jobStatusCode: Swift.String? = nil,
         messageCategory: Swift.String? = nil,
         numberOfChildJobs: Swift.Int? = nil,
         parentJobId: Swift.String? = nil,
@@ -3830,6 +3944,7 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
         self.initiationDate = initiationDate
         self.isEncrypted = isEncrypted
         self.isParent = isParent
+        self.jobStatusCode = jobStatusCode
         self.messageCategory = messageCategory
         self.numberOfChildJobs = numberOfChildJobs
         self.parentJobId = parentJobId
@@ -3927,6 +4042,8 @@ extension BackupClientTypes {
 }
 
 public struct DescribeBackupVaultOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the backup appliance that the local backup vault is associated with. This value is returned only for local backup vaults.
+    public var applianceArn: Swift.String?
     /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
     public var backupVaultArn: Swift.String?
     /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Region where they are created.
@@ -3963,6 +4080,7 @@ public struct DescribeBackupVaultOutput: Swift.Sendable {
     public var vaultType: BackupClientTypes.VaultType?
 
     public init(
+        applianceArn: Swift.String? = nil,
         backupVaultArn: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
@@ -3981,6 +4099,7 @@ public struct DescribeBackupVaultOutput: Swift.Sendable {
         vaultState: BackupClientTypes.VaultState? = nil,
         vaultType: BackupClientTypes.VaultType? = nil
     ) {
+        self.applianceArn = applianceArn
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
         self.creationDate = creationDate
@@ -5508,6 +5627,36 @@ public struct GetBackupVaultNotificationsInput: Swift.Sendable {
     }
 }
 
+extension BackupClientTypes {
+
+    /// Contains information about where Backup delivers file-level error reports for jobs in a local backup vault, and which resource types the reports cover.
+    public struct ReportsInS3Configuration: Swift.Sendable {
+        /// The name of the Amazon S3 bucket that receives the reports. The name must be between 3 and 63 characters and can contain only lowercase letters, numbers, periods (.), and hyphens (-).
+        /// This member is required.
+        public var bucketName: Swift.String?
+        /// The 12-digit account ID of the owner of the Amazon S3 bucket. The account must be your own account or an account in the same organization in Amazon Web Services Organizations. If the bucket is owned by a different account, Backup doesn't deliver the report.
+        /// This member is required.
+        public var expectedBucketOwner: Swift.String?
+        /// The prefix that Backup adds to the object key of each report. If not specified, there is no prefix. The prefix can be up to 200 characters and can contain letters, numbers, and the characters ! - _ . * ' ( ) /.
+        public var keyPrefix: Swift.String?
+        /// The resource types to deliver file-level error reports for. Specify at least one resource type, and specify each resource type only once. Each resource type must support file-level error reports. To get the resource types available in your account, use the GetSupportedResourceTypes API.
+        /// This member is required.
+        public var resourceTypes: [Swift.String]?
+
+        public init(
+            bucketName: Swift.String? = nil,
+            expectedBucketOwner: Swift.String? = nil,
+            keyPrefix: Swift.String? = nil,
+            resourceTypes: [Swift.String]? = nil
+        ) {
+            self.bucketName = bucketName
+            self.expectedBucketOwner = expectedBucketOwner
+            self.keyPrefix = keyPrefix
+            self.resourceTypes = resourceTypes
+        }
+    }
+}
+
 public struct GetBackupVaultNotificationsOutput: Swift.Sendable {
     /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
     public var backupVaultArn: Swift.String?
@@ -5515,6 +5664,8 @@ public struct GetBackupVaultNotificationsOutput: Swift.Sendable {
     public var backupVaultEvents: [BackupClientTypes.BackupVaultEvent]?
     /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Region where they are created.
     public var backupVaultName: Swift.String?
+    /// The configuration that Backup uses to deliver file-level error reports for jobs in this local backup vault to an Amazon S3 bucket. This value is returned only for local backup vaults that have reports configured.
+    public var reportsInS3: BackupClientTypes.ReportsInS3Configuration?
     /// An ARN that uniquely identifies an Amazon Simple Notification Service (Amazon SNS) topic; for example, arn:aws:sns:us-west-2:111122223333:MyTopic.
     public var snsTopicArn: Swift.String?
 
@@ -5522,11 +5673,13 @@ public struct GetBackupVaultNotificationsOutput: Swift.Sendable {
         backupVaultArn: Swift.String? = nil,
         backupVaultEvents: [BackupClientTypes.BackupVaultEvent]? = nil,
         backupVaultName: Swift.String? = nil,
+        reportsInS3: BackupClientTypes.ReportsInS3Configuration? = nil,
         snsTopicArn: Swift.String? = nil
     ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultEvents = backupVaultEvents
         self.backupVaultName = backupVaultName
+        self.reportsInS3 = reportsInS3
         self.snsTopicArn = snsTopicArn
     }
 }
@@ -8728,6 +8881,8 @@ public struct PutBackupVaultNotificationsInput: Swift.Sendable {
     /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
     /// This member is required.
     public var backupVaultName: Swift.String?
+    /// The configuration for delivering file-level error reports to an Amazon S3 bucket. A file-level error report lists the individual files that Backup could not back up or restore during a job. This parameter is supported only for local backup vaults.
+    public var reportsInS3: BackupClientTypes.ReportsInS3Configuration?
     /// The Amazon Resource Name (ARN) that specifies the topic for a backup vault’s events; for example, arn:aws:sns:us-west-2:111122223333:MyVaultTopic.
     /// This member is required.
     public var snsTopicArn: Swift.String?
@@ -8735,10 +8890,12 @@ public struct PutBackupVaultNotificationsInput: Swift.Sendable {
     public init(
         backupVaultEvents: [BackupClientTypes.BackupVaultEvent]? = nil,
         backupVaultName: Swift.String? = nil,
+        reportsInS3: BackupClientTypes.ReportsInS3Configuration? = nil,
         snsTopicArn: Swift.String? = nil
     ) {
         self.backupVaultEvents = backupVaultEvents
         self.backupVaultName = backupVaultName
+        self.reportsInS3 = reportsInS3
         self.snsTopicArn = snsTopicArn
     }
 }
@@ -9794,6 +9951,16 @@ extension CreateLegalHoldInput {
 
     static func urlPathProvider(_ value: CreateLegalHoldInput) -> Swift.String? {
         return "/legal-holds"
+    }
+}
+
+extension CreateLocalBackupVaultInput {
+
+    static func urlPathProvider(_ value: CreateLocalBackupVaultInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        return "/local-backup-vaults/\(backupVaultName.urlPercentEncoding())"
     }
 }
 
@@ -11860,6 +12027,17 @@ extension CreateLegalHoldInput {
     }
 }
 
+extension CreateLocalBackupVaultInput {
+
+    static func write(value: CreateLocalBackupVaultInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplianceArn"].write(value.applianceArn)
+        try writer["BackupVaultTags"].writeMap(value.backupVaultTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["CreatorRequestId"].write(value.creatorRequestId)
+        try writer["EncryptionKeyArn"].write(value.encryptionKeyArn)
+    }
+}
+
 extension CreateLogicallyAirGappedBackupVaultInput {
 
     static func write(value: CreateLogicallyAirGappedBackupVaultInput?, to writer: SmithyJSON.Writer) throws {
@@ -11965,6 +12143,7 @@ extension PutBackupVaultNotificationsInput {
     static func write(value: PutBackupVaultNotificationsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["BackupVaultEvents"].writeList(value.backupVaultEvents, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BackupClientTypes.BackupVaultEvent>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ReportsInS3"].write(value.reportsInS3, with: BackupClientTypes.ReportsInS3Configuration.write(value:to:))
         try writer["SNSTopicArn"].write(value.snsTopicArn)
     }
 }
@@ -12252,6 +12431,20 @@ extension CreateLegalHoldOutput {
     }
 }
 
+extension CreateLocalBackupVaultOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateLocalBackupVaultOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateLocalBackupVaultOutput()
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension CreateLogicallyAirGappedBackupVaultOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateLogicallyAirGappedBackupVaultOutput {
@@ -12485,6 +12678,7 @@ extension DescribeBackupJobOutput {
         value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.isEncrypted = try reader["IsEncrypted"].readIfPresent() ?? false
         value.isParent = try reader["IsParent"].readIfPresent() ?? false
+        value.jobStatusCode = try reader["JobStatusCode"].readIfPresent()
         value.messageCategory = try reader["MessageCategory"].readIfPresent()
         value.numberOfChildJobs = try reader["NumberOfChildJobs"].readIfPresent()
         value.parentJobId = try reader["ParentJobId"].readIfPresent()
@@ -12510,6 +12704,7 @@ extension DescribeBackupVaultOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = DescribeBackupVaultOutput()
+        value.applianceArn = try reader["ApplianceArn"].readIfPresent()
         value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
         value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -12858,6 +13053,7 @@ extension GetBackupVaultNotificationsOutput {
         value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
         value.backupVaultEvents = try reader["BackupVaultEvents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BackupClientTypes.BackupVaultEvent>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        value.reportsInS3 = try reader["ReportsInS3"].readIfPresent(with: BackupClientTypes.ReportsInS3Configuration.read(from:))
         value.snsTopicArn = try reader["SNSTopicArn"].readIfPresent()
         return value
     }
@@ -13831,6 +14027,25 @@ enum CreateLegalHoldOutputError {
     }
 }
 
+enum CreateLocalBackupVaultOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateLogicallyAirGappedBackupVaultOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -14006,6 +14221,7 @@ enum DeleteBackupVaultOutputError {
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
@@ -15965,6 +16181,7 @@ extension BackupClientTypes.BackupRule {
         value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
         value.indexActions = try reader["IndexActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.IndexAction.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.scanActions = try reader["ScanActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.localBackupConfiguration = try reader["LocalBackupConfiguration"].readIfPresent(with: BackupClientTypes.LocalBackupConfiguration.read(from:))
         return value
     }
 }
@@ -15978,6 +16195,7 @@ extension BackupClientTypes.BackupRuleInput {
         try writer["EnableContinuousBackup"].write(value.enableContinuousBackup)
         try writer["IndexActions"].writeList(value.indexActions, memberWritingClosure: BackupClientTypes.IndexAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
+        try writer["LocalBackupConfiguration"].write(value.localBackupConfiguration, with: BackupClientTypes.LocalBackupConfiguration.write(value:to:))
         try writer["RecoveryPointTags"].writeMap(value.recoveryPointTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["RuleName"].write(value.ruleName)
         try writer["ScanActions"].writeList(value.scanActions, memberWritingClosure: BackupClientTypes.ScanAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -16047,6 +16265,7 @@ extension BackupClientTypes.BackupVaultListMember {
         value.maxRetentionDays = try reader["MaxRetentionDays"].readIfPresent()
         value.lockDate = try reader["LockDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
+        value.applianceArn = try reader["ApplianceArn"].readIfPresent()
         return value
     }
 }
@@ -16411,6 +16630,25 @@ extension BackupClientTypes.ListAccessPointsMember {
     }
 }
 
+extension BackupClientTypes.LocalBackupConfiguration {
+
+    static func write(value: BackupClientTypes.LocalBackupConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackupToLocalVaultOnly"].write(value.backupToLocalVaultOnly)
+        try writer["DeleteAfterDays"].write(value.deleteAfterDays)
+        try writer["DeleteAfterNextBackup"].write(value.deleteAfterNextBackup)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.LocalBackupConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.LocalBackupConfiguration()
+        value.backupToLocalVaultOnly = try reader["BackupToLocalVaultOnly"].readIfPresent()
+        value.deleteAfterDays = try reader["DeleteAfterDays"].readIfPresent() ?? 0
+        value.deleteAfterNextBackup = try reader["DeleteAfterNextBackup"].readIfPresent()
+        return value
+    }
+}
+
 extension BackupClientTypes.ProtectedResource {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ProtectedResource {
@@ -16639,6 +16877,27 @@ extension BackupClientTypes.ReportSetting {
         value.accounts = try reader["Accounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.organizationUnits = try reader["OrganizationUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportsInS3Configuration {
+
+    static func write(value: BackupClientTypes.ReportsInS3Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BucketName"].write(value.bucketName)
+        try writer["ExpectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["KeyPrefix"].write(value.keyPrefix)
+        try writer["ResourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportsInS3Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportsInS3Configuration()
+        value.bucketName = try reader["BucketName"].readIfPresent() ?? ""
+        value.keyPrefix = try reader["KeyPrefix"].readIfPresent()
+        value.expectedBucketOwner = try reader["ExpectedBucketOwner"].readIfPresent() ?? ""
+        value.resourceTypes = try reader["ResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }

@@ -992,6 +992,69 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `AcceptTransitGatewaySseConnectAttachment` operation on the `EC2` service.
+    ///
+    /// Accepts an SSE Connect attachment to a transit gateway. To use this operation, you must have ownership of the transit gateway and must have shared it with the SSE Connect owner using Amazon Web Services Resource Access Manager (Amazon Web Services RAM). The attachment must be in the pendingAcceptance state. To reject the attachment, use [RejectTransitGatewaySseConnectAttachment].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `AcceptTransitGatewaySseConnectAttachmentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `AcceptTransitGatewaySseConnectAttachmentOutput`)
+    public func acceptTransitGatewaySseConnectAttachment(input: AcceptTransitGatewaySseConnectAttachmentInput) async throws -> AcceptTransitGatewaySseConnectAttachmentOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "acceptTransitGatewaySseConnectAttachment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>(AcceptTransitGatewaySseConnectAttachmentInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<AcceptTransitGatewaySseConnectAttachmentOutput>(AcceptTransitGatewaySseConnectAttachmentOutput.httpOutput(from:), AcceptTransitGatewaySseConnectAttachmentOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<AcceptTransitGatewaySseConnectAttachmentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<AcceptTransitGatewaySseConnectAttachmentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: AcceptTransitGatewaySseConnectAttachmentInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptTransitGatewaySseConnectAttachmentInput, AcceptTransitGatewaySseConnectAttachmentOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "AcceptTransitGatewaySseConnectAttachment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `AcceptTransitGatewayVpcAttachment` operation on the `EC2` service.
     ///
     /// Accepts a request to attach a VPC to a transit gateway. The VPC attachment must be in the pendingAcceptance state. Use [DescribeTransitGatewayVpcAttachments] to view your pending VPC attachment requests. Use [RejectTransitGatewayVpcAttachment] to reject a VPC attachment request.
@@ -9383,7 +9446,7 @@ extension EC2Client {
 
     /// Performs the `CreateSecondaryNetwork` operation on the `EC2` service.
     ///
-    /// Creates a secondary network. The allowed size for a secondary network CIDR block is between /28 netmask (16 IP addresses) and /12 netmask (1,048,576 IP addresses).
+    /// Creates a secondary network.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateSecondaryNetworkInput`)
     ///
@@ -9445,9 +9508,200 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `CreateSecondaryNetworkAcl` operation on the `EC2` service.
+    ///
+    /// Creates a secondary network ACL in a secondary network. A secondary network ACL provides stateless filtering of inbound and outbound traffic for the secondary subnets that it is associated with. A secondary network ACL doesn't filter traffic between instances in the same secondary subnet. Traffic that matches no entry is denied. This operation is supported only for virtual-edge secondary networks.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateSecondaryNetworkAclInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateSecondaryNetworkAclOutput`)
+    public func createSecondaryNetworkAcl(input: CreateSecondaryNetworkAclInput) async throws -> CreateSecondaryNetworkAclOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createSecondaryNetworkAcl")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(CreateSecondaryNetworkAclInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSecondaryNetworkAclOutput>(CreateSecondaryNetworkAclOutput.httpOutput(from:), CreateSecondaryNetworkAclOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateSecondaryNetworkAclOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateSecondaryNetworkAclOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateSecondaryNetworkAclInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSecondaryNetworkAclOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSecondaryNetworkAclInput, CreateSecondaryNetworkAclOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateSecondaryNetworkAcl")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateSecondaryNetworkAclAssociation` operation on the `EC2` service.
+    ///
+    /// Associates a secondary network ACL with a secondary subnet. The secondary network ACL and the secondary subnet must belong to the same secondary network. The address family of the secondary network ACL must match the address family of the secondary subnet's CIDR block. This operation is supported only for secondary subnets in virtual-edge secondary networks.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateSecondaryNetworkAclAssociationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateSecondaryNetworkAclAssociationOutput`)
+    public func createSecondaryNetworkAclAssociation(input: CreateSecondaryNetworkAclAssociationInput) async throws -> CreateSecondaryNetworkAclAssociationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createSecondaryNetworkAclAssociation")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(CreateSecondaryNetworkAclAssociationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSecondaryNetworkAclAssociationOutput>(CreateSecondaryNetworkAclAssociationOutput.httpOutput(from:), CreateSecondaryNetworkAclAssociationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateSecondaryNetworkAclAssociationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateSecondaryNetworkAclAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateSecondaryNetworkAclAssociationInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSecondaryNetworkAclAssociationInput, CreateSecondaryNetworkAclAssociationOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateSecondaryNetworkAclAssociation")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateSecondaryNetworkAclEntries` operation on the `EC2` service.
+    ///
+    /// Creates one or more entries in a secondary network ACL. Each secondary network ACL has a set of numbered ingress entries and a separate set of numbered egress entries. When determining whether a packet is allowed in or out of a secondary subnet that is associated with the secondary network ACL, we process the entries in ascending order by rule number. Each entry must have a unique combination of direction and rule number in the secondary network ACL.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateSecondaryNetworkAclEntriesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateSecondaryNetworkAclEntriesOutput`)
+    public func createSecondaryNetworkAclEntries(input: CreateSecondaryNetworkAclEntriesInput) async throws -> CreateSecondaryNetworkAclEntriesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createSecondaryNetworkAclEntries")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>(CreateSecondaryNetworkAclEntriesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSecondaryNetworkAclEntriesOutput>(CreateSecondaryNetworkAclEntriesOutput.httpOutput(from:), CreateSecondaryNetworkAclEntriesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateSecondaryNetworkAclEntriesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateSecondaryNetworkAclEntriesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateSecondaryNetworkAclEntriesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSecondaryNetworkAclEntriesInput, CreateSecondaryNetworkAclEntriesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateSecondaryNetworkAclEntries")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `CreateSecondarySubnet` operation on the `EC2` service.
     ///
-    /// Creates a secondary subnet in a secondary network. A secondary subnet CIDR block must not overlap with the CIDR block of an existing secondary subnet in the secondary network. After you create a secondary subnet, you can't change its CIDR block. The allowed size for a secondary subnet CIDR block is between /28 netmask (16 IP addresses) and /12 netmask (1,048,576 IP addresses). Amazon reserves the first four IP addresses and the last IP address in each secondary subnet for internal use.
+    /// Creates a secondary subnet in a secondary network. A secondary subnet CIDR block must not overlap with the CIDR block of an existing secondary subnet in the secondary network. After you create a secondary subnet, you can't change its CIDR block. For an IPv4 CIDR block, the allowed size is between /28 netmask and /12 netmask. For an IPv6 CIDR block, the allowed size is between /44 netmask and /64 netmask. Amazon Web Services reserves IP addresses in each secondary subnet for internal use. In an rdma secondary subnet, Amazon Web Services reserves the first four IP addresses and the last IP address. In a virtual-edge secondary subnet, Amazon Web Services reserves the first five IP addresses and the last IP address.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateSecondarySubnetInput`)
     ///
@@ -11473,6 +11727,392 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVerifiedAccessTrustProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkGateway` operation on the `EC2` service.
+    ///
+    /// Creates a virtual edge network gateway in a secondary network. The secondary network must have the network type virtual-edge. The virtual edge network gateway is in the same Availability Zone as the secondary network.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayOutput`)
+    public func createVirtualEdgeNetworkGateway(input: CreateVirtualEdgeNetworkGatewayInput) async throws -> CreateVirtualEdgeNetworkGatewayOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkGateway")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(CreateVirtualEdgeNetworkGatewayInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkGatewayOutput>(CreateVirtualEdgeNetworkGatewayOutput.httpOutput(from:), CreateVirtualEdgeNetworkGatewayOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkGatewayOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkGatewayOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkGatewayInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkGatewayInput, CreateVirtualEdgeNetworkGatewayOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkGateway")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkGatewayAllowedAdvertisement` operation on the `EC2` service.
+    ///
+    /// Creates an allowed advertisement for a virtual edge network gateway. An allowed advertisement specifies a CIDR block that the virtual edge network gateway is allowed to advertise, and where the CIDR block can be advertised. Specify one of the following combinations:
+    ///
+    /// * IpamPoolId and exactly one of Ipv4CidrBlock or Ipv6CidrBlock, to allow a CIDR block from an IPAM pool.
+    ///
+    /// * Exactly one of Ipv4NetmaskLength or Ipv6NetmaskLength, without IpamPoolId or a CIDR block, to have Amazon allocate a CIDR block of that size for you.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput`)
+    public func createVirtualEdgeNetworkGatewayAllowedAdvertisement(input: CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput) async throws -> CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkGatewayAllowedAdvertisement")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput.httpOutput(from:), CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkGatewayAllowedAdvertisementInput, CreateVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkGatewayRouteTable` operation on the `EC2` service.
+    ///
+    /// Creates a route table for a virtual edge network gateway.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRouteTableInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRouteTableOutput`)
+    public func createVirtualEdgeNetworkGatewayRouteTable(input: CreateVirtualEdgeNetworkGatewayRouteTableInput) async throws -> CreateVirtualEdgeNetworkGatewayRouteTableOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkGatewayRouteTable")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(CreateVirtualEdgeNetworkGatewayRouteTableInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableOutput>(CreateVirtualEdgeNetworkGatewayRouteTableOutput.httpOutput(from:), CreateVirtualEdgeNetworkGatewayRouteTableOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkGatewayRouteTableInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableInput, CreateVirtualEdgeNetworkGatewayRouteTableOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkGatewayRouteTable")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkGatewayRouteTableAssociation` operation on the `EC2` service.
+    ///
+    /// Associates a virtual edge network gateway route table with a secondary subnet. The secondary subnet must be in the same secondary network as the route table. The address family of the route table must match the address family of the secondary subnet CIDR block.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput`)
+    public func createVirtualEdgeNetworkGatewayRouteTableAssociation(input: CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput) async throws -> CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkGatewayRouteTableAssociation")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput.httpOutput(from:), CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkGatewayRouteTableAssociationInput, CreateVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkGatewayRouteTableAssociation")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkGatewayRoutes` operation on the `EC2` service.
+    ///
+    /// Creates one or more static routes in a virtual edge network gateway route table. The request creates all of the specified routes or none of them. Each destination CIDR block must be unique in the request and must not already exist in the route table.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRoutesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkGatewayRoutesOutput`)
+    public func createVirtualEdgeNetworkGatewayRoutes(input: CreateVirtualEdgeNetworkGatewayRoutesInput) async throws -> CreateVirtualEdgeNetworkGatewayRoutesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkGatewayRoutes")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>(CreateVirtualEdgeNetworkGatewayRoutesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkGatewayRoutesOutput>(CreateVirtualEdgeNetworkGatewayRoutesOutput.httpOutput(from:), CreateVirtualEdgeNetworkGatewayRoutesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkGatewayRoutesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkGatewayRoutesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkGatewayRoutesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkGatewayRoutesInput, CreateVirtualEdgeNetworkGatewayRoutesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkGatewayRoutes")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateVirtualEdgeNetworkRouteServerPeer` operation on the `EC2` service.
+    ///
+    /// Creates a virtual edge network route server peer in a secondary subnet. A route server peer authorizes Border Gateway Protocol (BGP) sessions between a route server endpoint and your instances that run a BGP daemon in the secondary subnet. Each secondary subnet has two route server endpoints, endpoint-1 and endpoint-2. Each route server peer connects to one endpoint, so for redundancy, create a route server peer for each endpoint with the same settings.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateVirtualEdgeNetworkRouteServerPeerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateVirtualEdgeNetworkRouteServerPeerOutput`)
+    public func createVirtualEdgeNetworkRouteServerPeer(input: CreateVirtualEdgeNetworkRouteServerPeerInput) async throws -> CreateVirtualEdgeNetworkRouteServerPeerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createVirtualEdgeNetworkRouteServerPeer")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(CreateVirtualEdgeNetworkRouteServerPeerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateVirtualEdgeNetworkRouteServerPeerOutput>(CreateVirtualEdgeNetworkRouteServerPeerOutput.httpOutput(from:), CreateVirtualEdgeNetworkRouteServerPeerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateVirtualEdgeNetworkRouteServerPeerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateVirtualEdgeNetworkRouteServerPeerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateVirtualEdgeNetworkRouteServerPeerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateVirtualEdgeNetworkRouteServerPeerInput, CreateVirtualEdgeNetworkRouteServerPeerOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateVirtualEdgeNetworkRouteServerPeer")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -15874,7 +16514,7 @@ extension EC2Client {
 
     /// Performs the `DeleteSecondaryNetwork` operation on the `EC2` service.
     ///
-    /// Deletes a secondary network. You must delete all secondary subnets in the secondary network before you can delete the secondary network.
+    /// Deletes a secondary network. You must delete all secondary subnets, virtual edge network gateways, and secondary network ACLs in the secondary network before you can delete the secondary network.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteSecondaryNetworkInput`)
     ///
@@ -15936,9 +16576,200 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteSecondaryNetworkAcl` operation on the `EC2` service.
+    ///
+    /// Deletes a secondary network ACL. You must delete all associations for the secondary network ACL before you can delete it. You don't need to delete its entries first.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteSecondaryNetworkAclInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteSecondaryNetworkAclOutput`)
+    public func deleteSecondaryNetworkAcl(input: DeleteSecondaryNetworkAclInput) async throws -> DeleteSecondaryNetworkAclOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteSecondaryNetworkAcl")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(DeleteSecondaryNetworkAclInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSecondaryNetworkAclOutput>(DeleteSecondaryNetworkAclOutput.httpOutput(from:), DeleteSecondaryNetworkAclOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSecondaryNetworkAclOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteSecondaryNetworkAclOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteSecondaryNetworkAclInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSecondaryNetworkAclOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSecondaryNetworkAclInput, DeleteSecondaryNetworkAclOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteSecondaryNetworkAcl")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteSecondaryNetworkAclAssociation` operation on the `EC2` service.
+    ///
+    /// Deletes an association between a secondary network ACL and a secondary subnet. A secondary subnet that isn't associated with a secondary network ACL denies all inbound and outbound traffic.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteSecondaryNetworkAclAssociationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteSecondaryNetworkAclAssociationOutput`)
+    public func deleteSecondaryNetworkAclAssociation(input: DeleteSecondaryNetworkAclAssociationInput) async throws -> DeleteSecondaryNetworkAclAssociationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteSecondaryNetworkAclAssociation")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(DeleteSecondaryNetworkAclAssociationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSecondaryNetworkAclAssociationOutput>(DeleteSecondaryNetworkAclAssociationOutput.httpOutput(from:), DeleteSecondaryNetworkAclAssociationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSecondaryNetworkAclAssociationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteSecondaryNetworkAclAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteSecondaryNetworkAclAssociationInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSecondaryNetworkAclAssociationInput, DeleteSecondaryNetworkAclAssociationOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteSecondaryNetworkAclAssociation")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteSecondaryNetworkAclEntries` operation on the `EC2` service.
+    ///
+    /// Deletes one or more entries from a secondary network ACL. You identify each entry by its direction and rule number.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteSecondaryNetworkAclEntriesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteSecondaryNetworkAclEntriesOutput`)
+    public func deleteSecondaryNetworkAclEntries(input: DeleteSecondaryNetworkAclEntriesInput) async throws -> DeleteSecondaryNetworkAclEntriesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteSecondaryNetworkAclEntries")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>(DeleteSecondaryNetworkAclEntriesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSecondaryNetworkAclEntriesOutput>(DeleteSecondaryNetworkAclEntriesOutput.httpOutput(from:), DeleteSecondaryNetworkAclEntriesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSecondaryNetworkAclEntriesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteSecondaryNetworkAclEntriesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteSecondaryNetworkAclEntriesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSecondaryNetworkAclEntriesInput, DeleteSecondaryNetworkAclEntriesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteSecondaryNetworkAclEntries")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeleteSecondarySubnet` operation on the `EC2` service.
     ///
-    /// Deletes a secondary subnet. A secondary subnet must not contain any secondary interfaces prior to deletion.
+    /// Deletes a secondary subnet. A secondary subnet must not contain any secondary interfaces prior to deletion. A virtual-edge secondary subnet also must not have a route table association, route server peers, or a secondary network ACL association prior to deletion.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteSecondarySubnetInput`)
     ///
@@ -17882,6 +18713,388 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVerifiedAccessTrustProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkGateway` operation on the `EC2` service.
+    ///
+    /// Deletes a virtual edge network gateway. A virtual edge network gateway must not have any route tables or allowed advertisements prior to deletion.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayOutput`)
+    public func deleteVirtualEdgeNetworkGateway(input: DeleteVirtualEdgeNetworkGatewayInput) async throws -> DeleteVirtualEdgeNetworkGatewayOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkGateway")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(DeleteVirtualEdgeNetworkGatewayInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkGatewayOutput>(DeleteVirtualEdgeNetworkGatewayOutput.httpOutput(from:), DeleteVirtualEdgeNetworkGatewayOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkGatewayOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkGatewayOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkGatewayInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkGatewayInput, DeleteVirtualEdgeNetworkGatewayOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkGateway")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement` operation on the `EC2` service.
+    ///
+    /// Deletes an allowed advertisement from a virtual edge network gateway. An allowed advertisement is identified by the ID of the virtual edge network gateway and its CIDR block. An allowed advertisement must not be used by a secondary subnet, and must not cover an advertised route, prior to deletion.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput`)
+    public func deleteVirtualEdgeNetworkGatewayAllowedAdvertisement(input: DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput) async throws -> DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkGatewayAllowedAdvertisement")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput.httpOutput(from:), DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementInput, DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkGatewayRouteTable` operation on the `EC2` service.
+    ///
+    /// Deletes a virtual edge network gateway route table. A route table must not have any route table associations prior to deletion. You don't need to delete the routes in the route table first.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRouteTableInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRouteTableOutput`)
+    public func deleteVirtualEdgeNetworkGatewayRouteTable(input: DeleteVirtualEdgeNetworkGatewayRouteTableInput) async throws -> DeleteVirtualEdgeNetworkGatewayRouteTableOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkGatewayRouteTable")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(DeleteVirtualEdgeNetworkGatewayRouteTableInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(DeleteVirtualEdgeNetworkGatewayRouteTableOutput.httpOutput(from:), DeleteVirtualEdgeNetworkGatewayRouteTableOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkGatewayRouteTableInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableInput, DeleteVirtualEdgeNetworkGatewayRouteTableOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkGatewayRouteTable")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkGatewayRouteTableAssociation` operation on the `EC2` service.
+    ///
+    /// Deletes an association between a virtual edge network gateway route table and a secondary subnet.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput`)
+    public func deleteVirtualEdgeNetworkGatewayRouteTableAssociation(input: DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput) async throws -> DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkGatewayRouteTableAssociation")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput.httpOutput(from:), DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkGatewayRouteTableAssociationInput, DeleteVirtualEdgeNetworkGatewayRouteTableAssociationOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkGatewayRouteTableAssociation")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkGatewayRoutes` operation on the `EC2` service.
+    ///
+    /// Deletes one or more static routes from a virtual edge network gateway route table. You identify each route by its destination CIDR block. Route deletions are atomic: either all of the specified routes are deleted or none of them are.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRoutesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkGatewayRoutesOutput`)
+    public func deleteVirtualEdgeNetworkGatewayRoutes(input: DeleteVirtualEdgeNetworkGatewayRoutesInput) async throws -> DeleteVirtualEdgeNetworkGatewayRoutesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkGatewayRoutes")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>(DeleteVirtualEdgeNetworkGatewayRoutesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesOutput>(DeleteVirtualEdgeNetworkGatewayRoutesOutput.httpOutput(from:), DeleteVirtualEdgeNetworkGatewayRoutesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkGatewayRoutesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkGatewayRoutesInput, DeleteVirtualEdgeNetworkGatewayRoutesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkGatewayRoutes")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteVirtualEdgeNetworkRouteServerPeer` operation on the `EC2` service.
+    ///
+    /// Deletes a virtual edge network route server peer.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteVirtualEdgeNetworkRouteServerPeerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteVirtualEdgeNetworkRouteServerPeerOutput`)
+    public func deleteVirtualEdgeNetworkRouteServerPeer(input: DeleteVirtualEdgeNetworkRouteServerPeerInput) async throws -> DeleteVirtualEdgeNetworkRouteServerPeerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteVirtualEdgeNetworkRouteServerPeer")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(DeleteVirtualEdgeNetworkRouteServerPeerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerOutput>(DeleteVirtualEdgeNetworkRouteServerPeerOutput.httpOutput(from:), DeleteVirtualEdgeNetworkRouteServerPeerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteVirtualEdgeNetworkRouteServerPeerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteVirtualEdgeNetworkRouteServerPeerInput, DeleteVirtualEdgeNetworkRouteServerPeerOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteVirtualEdgeNetworkRouteServerPeer")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -27596,6 +28809,195 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DescribeSecondaryNetworkAclAssociations` operation on the `EC2` service.
+    ///
+    /// Describes one or more secondary network ACL associations.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeSecondaryNetworkAclAssociationsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeSecondaryNetworkAclAssociationsOutput`)
+    public func describeSecondaryNetworkAclAssociations(input: DescribeSecondaryNetworkAclAssociationsInput) async throws -> DescribeSecondaryNetworkAclAssociationsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeSecondaryNetworkAclAssociations")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(DescribeSecondaryNetworkAclAssociationsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeSecondaryNetworkAclAssociationsOutput>(DescribeSecondaryNetworkAclAssociationsOutput.httpOutput(from:), DescribeSecondaryNetworkAclAssociationsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeSecondaryNetworkAclAssociationsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeSecondaryNetworkAclAssociationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeSecondaryNetworkAclAssociationsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSecondaryNetworkAclAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeSecondaryNetworkAclAssociations")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeSecondaryNetworkAclEntries` operation on the `EC2` service.
+    ///
+    /// Describes the entries in your secondary network ACLs.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeSecondaryNetworkAclEntriesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeSecondaryNetworkAclEntriesOutput`)
+    public func describeSecondaryNetworkAclEntries(input: DescribeSecondaryNetworkAclEntriesInput) async throws -> DescribeSecondaryNetworkAclEntriesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeSecondaryNetworkAclEntries")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(DescribeSecondaryNetworkAclEntriesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeSecondaryNetworkAclEntriesOutput>(DescribeSecondaryNetworkAclEntriesOutput.httpOutput(from:), DescribeSecondaryNetworkAclEntriesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeSecondaryNetworkAclEntriesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeSecondaryNetworkAclEntriesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeSecondaryNetworkAclEntriesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeSecondaryNetworkAclEntries")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeSecondaryNetworkAcls` operation on the `EC2` service.
+    ///
+    /// Describes one or more secondary network ACLs.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeSecondaryNetworkAclsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeSecondaryNetworkAclsOutput`)
+    public func describeSecondaryNetworkAcls(input: DescribeSecondaryNetworkAclsInput) async throws -> DescribeSecondaryNetworkAclsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeSecondaryNetworkAcls")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(DescribeSecondaryNetworkAclsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeSecondaryNetworkAclsOutput>(DescribeSecondaryNetworkAclsOutput.httpOutput(from:), DescribeSecondaryNetworkAclsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeSecondaryNetworkAclsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeSecondaryNetworkAclsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeSecondaryNetworkAclsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeSecondaryNetworkAclsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeSecondaryNetworkAcls")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DescribeSecondaryNetworks` operation on the `EC2` service.
     ///
     /// Describes one or more secondary networks.
@@ -30239,6 +31641,510 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVerifiedAccessTrustProviders")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements` operation on the `EC2` service.
+    ///
+    /// Describes the allowed advertisements for your virtual edge network gateways.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput`)
+    public func describeVirtualEdgeNetworkGatewayAllowedAdvertisements(input: DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput) async throws -> DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayAllowedAdvertisements")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayRouteTableAssociations` operation on the `EC2` service.
+    ///
+    /// Describes one or more virtual edge network gateway route table associations.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput`)
+    public func describeVirtualEdgeNetworkGatewayRouteTableAssociations(input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayRouteTableAssociations")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayRouteTableAssociations")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayRouteTableFib` operation on the `EC2` service.
+    ///
+    /// Describes the forwarding information base (FIB) of a virtual edge network gateway route table. The FIB contains the routes that are applied to traffic. For more information about viewing all candidate routes, including routes that are filtered out of the FIB, see [DescribeVirtualEdgeNetworkGatewayRouteTableRib].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableFibInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput`)
+    public func describeVirtualEdgeNetworkGatewayRouteTableFib(input: DescribeVirtualEdgeNetworkGatewayRouteTableFibInput) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayRouteTableFib")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableFibInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayRouteTableFibOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayRouteTableFibInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayRouteTableFib")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayRouteTableRib` operation on the `EC2` service.
+    ///
+    /// Describes the routing information base (RIB) of a virtual edge network gateway route table. The RIB contains all candidate routes for the route table, including static routes and routes learned from route server peers. For each route, filtered indicates whether the route is filtered out of the forwarding information base (FIB), and filteredReason indicates why. To view only the routes that are applied to traffic, use [DescribeVirtualEdgeNetworkGatewayRouteTableFib].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableRibInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput`)
+    public func describeVirtualEdgeNetworkGatewayRouteTableRib(input: DescribeVirtualEdgeNetworkGatewayRouteTableRibInput) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayRouteTableRib")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableRibInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayRouteTableRibOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayRouteTableRibInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayRouteTableRib")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayRouteTables` operation on the `EC2` service.
+    ///
+    /// Describes one or more virtual edge network gateway route tables. To view the routes in a route table, use [DescribeVirtualEdgeNetworkGatewayRoutes], [DescribeVirtualEdgeNetworkGatewayRouteTableRib], or [DescribeVirtualEdgeNetworkGatewayRouteTableFib].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTablesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRouteTablesOutput`)
+    public func describeVirtualEdgeNetworkGatewayRouteTables(input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput) async throws -> DescribeVirtualEdgeNetworkGatewayRouteTablesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayRouteTables")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(DescribeVirtualEdgeNetworkGatewayRouteTablesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(DescribeVirtualEdgeNetworkGatewayRouteTablesOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayRouteTablesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayRouteTablesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayRouteTables")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGatewayRoutes` operation on the `EC2` service.
+    ///
+    /// Describes the static routes in your virtual edge network gateway route tables. This operation returns only static routes. For more information about viewing all routes in a route table, including routes learned from route server peers, see [DescribeVirtualEdgeNetworkGatewayRouteTableRib].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRoutesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewayRoutesOutput`)
+    public func describeVirtualEdgeNetworkGatewayRoutes(input: DescribeVirtualEdgeNetworkGatewayRoutesInput) async throws -> DescribeVirtualEdgeNetworkGatewayRoutesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGatewayRoutes")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(DescribeVirtualEdgeNetworkGatewayRoutesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesOutput>(DescribeVirtualEdgeNetworkGatewayRoutesOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewayRoutesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewayRoutesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGatewayRoutes")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkGateways` operation on the `EC2` service.
+    ///
+    /// Describes one or more virtual edge network gateways.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewaysInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkGatewaysOutput`)
+    public func describeVirtualEdgeNetworkGateways(input: DescribeVirtualEdgeNetworkGatewaysInput) async throws -> DescribeVirtualEdgeNetworkGatewaysOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkGateways")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(DescribeVirtualEdgeNetworkGatewaysInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkGatewaysOutput>(DescribeVirtualEdgeNetworkGatewaysOutput.httpOutput(from:), DescribeVirtualEdgeNetworkGatewaysOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkGatewaysOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkGatewaysOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkGatewaysInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkGatewaysOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkGateways")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DescribeVirtualEdgeNetworkRouteServerPeers` operation on the `EC2` service.
+    ///
+    /// Describes one or more virtual edge network route server peers.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DescribeVirtualEdgeNetworkRouteServerPeersInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DescribeVirtualEdgeNetworkRouteServerPeersOutput`)
+    public func describeVirtualEdgeNetworkRouteServerPeers(input: DescribeVirtualEdgeNetworkRouteServerPeersInput) async throws -> DescribeVirtualEdgeNetworkRouteServerPeersOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "describeVirtualEdgeNetworkRouteServerPeers")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(DescribeVirtualEdgeNetworkRouteServerPeersInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersOutput>(DescribeVirtualEdgeNetworkRouteServerPeersOutput.httpOutput(from:), DescribeVirtualEdgeNetworkRouteServerPeersOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeVirtualEdgeNetworkRouteServerPeersInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DescribeVirtualEdgeNetworkRouteServerPeers")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -49711,6 +51617,69 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "RejectTransitGatewayPeeringAttachment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `RejectTransitGatewaySseConnectAttachment` operation on the `EC2` service.
+    ///
+    /// Rejects an SSE Connect attachment to a transit gateway. To use this operation, you must have ownership of the transit gateway and must have shared it with the SSE Connect owner using Amazon Web Services Resource Access Manager (Amazon Web Services RAM). The attachment must be in the pendingAcceptance state. To accept the attachment, use [AcceptTransitGatewaySseConnectAttachment].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `RejectTransitGatewaySseConnectAttachmentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `RejectTransitGatewaySseConnectAttachmentOutput`)
+    public func rejectTransitGatewaySseConnectAttachment(input: RejectTransitGatewaySseConnectAttachmentInput) async throws -> RejectTransitGatewaySseConnectAttachmentOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "rejectTransitGatewaySseConnectAttachment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>(RejectTransitGatewaySseConnectAttachmentInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<RejectTransitGatewaySseConnectAttachmentOutput>(RejectTransitGatewaySseConnectAttachmentOutput.httpOutput(from:), RejectTransitGatewaySseConnectAttachmentOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<RejectTransitGatewaySseConnectAttachmentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<RejectTransitGatewaySseConnectAttachmentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: RejectTransitGatewaySseConnectAttachmentInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectTransitGatewaySseConnectAttachmentInput, RejectTransitGatewaySseConnectAttachmentOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "RejectTransitGatewaySseConnectAttachment")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

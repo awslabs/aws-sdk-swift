@@ -71,7 +71,7 @@ extension RedshiftServerlessClientTypes {
 
     /// An array of key-value pairs to set for advanced control over Amazon Redshift Serverless.
     public struct ConfigParameter: Swift.Sendable {
-        /// The key of the parameter. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
+        /// The key of the parameter. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
         public var parameterKey: Swift.String?
         /// The value of the parameter to set.
         public var parameterValue: Swift.String?
@@ -672,6 +672,108 @@ public struct CreateEndpointAccessOutput: Swift.Sendable {
 
 extension RedshiftServerlessClientTypes {
 
+    /// The identity federation mode, which determines how a TIP for IAM federated user's login is handled. Valid values are:
+    ///
+    /// * DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in [STL_CONNECTION_LOG](https://docs.aws.amazon.com/redshift/latest/dg/r_STL_CONNECTION_LOG.html). If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+    ///
+    /// * FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+    ///
+    /// * FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+    public enum IdentityFederationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case federated
+        case federatedWithGroups
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IdentityFederationMode] {
+            return [
+                .default,
+                .federated,
+                .federatedWithGroups
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case .federated: return "FEDERATED"
+            case .federatedWithGroups: return "FEDERATED_WITH_GROUPS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RedshiftServerlessClientTypes {
+
+    /// The identity federation setting for a namespace, which controls how a TIP for IAM federated user's login is handled, and whether it is inherited from the account.
+    public struct IdentityFederationSetting: Swift.Sendable {
+        /// Whether the identity federation mode is inherited from the account. If false, the account-level mode is overridden for this namespace.
+        public var inherited: Swift.Bool?
+        /// The identity federation mode for the namespace, which determines how a TIP for IAM federated user's login is handled. Valid values are:
+        ///
+        /// * DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in [STL_CONNECTION_LOG](https://docs.aws.amazon.com/redshift/latest/dg/r_STL_CONNECTION_LOG.html). If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        public var mode: RedshiftServerlessClientTypes.IdentityFederationMode?
+
+        public init(
+            inherited: Swift.Bool? = nil,
+            mode: RedshiftServerlessClientTypes.IdentityFederationMode? = nil
+        ) {
+            self.inherited = inherited
+            self.mode = mode
+        }
+    }
+}
+
+extension RedshiftServerlessClientTypes {
+
+    /// The system roles federation setting for a namespace, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups, and whether it is inherited from the account.
+    public struct SystemRolesFederationSetting: Swift.Sendable {
+        /// Whether the system roles federation setting is inherited from the account. If false, the account-level setting is overridden for this namespace.
+        public var inherited: Swift.Bool?
+        /// The Amazon Redshift system-defined roles that an IdP group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see [System-defined roles](https://docs.aws.amazon.com/redshift/latest/dg/r_roles-default.html) in the Amazon Redshift Database Developer Guide.
+        public var roles: [Swift.String]?
+
+        public init(
+            inherited: Swift.Bool? = nil,
+            roles: [Swift.String]? = nil
+        ) {
+            self.inherited = inherited
+            self.roles = roles
+        }
+    }
+}
+
+extension RedshiftServerlessClientTypes {
+
+    /// The identity configuration of a namespace.
+    public struct IdentityConfiguration: Swift.Sendable {
+        /// The identity federation setting for the namespace, which controls how a TIP for IAM federated user's login is handled.
+        public var identityFederation: RedshiftServerlessClientTypes.IdentityFederationSetting?
+        /// The system roles federation setting for the namespace, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        public var systemRolesFederation: RedshiftServerlessClientTypes.SystemRolesFederationSetting?
+
+        public init(
+            identityFederation: RedshiftServerlessClientTypes.IdentityFederationSetting? = nil,
+            systemRolesFederation: RedshiftServerlessClientTypes.SystemRolesFederationSetting? = nil
+        ) {
+            self.identityFederation = identityFederation
+            self.systemRolesFederation = systemRolesFederation
+        }
+    }
+}
+
+extension RedshiftServerlessClientTypes {
+
     public enum LogExport: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case connectionLog
         case userActivityLog
@@ -715,6 +817,8 @@ public struct CreateNamespaceInput: Swift.Sendable {
     public var defaultIamRoleArn: Swift.String?
     /// A list of IAM roles to associate with the namespace.
     public var iamRoles: [Swift.String]?
+    /// The identity configuration for the namespace.
+    public var identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration?
     /// The ID of the Amazon Web Services Key Management Service key used to encrypt your data.
     public var kmsKeyId: Swift.String?
     /// The types of logs the namespace can export. Available export types are userlog, connectionlog, and useractivitylog.
@@ -736,6 +840,7 @@ public struct CreateNamespaceInput: Swift.Sendable {
         dbName: Swift.String? = nil,
         defaultIamRoleArn: Swift.String? = nil,
         iamRoles: [Swift.String]? = nil,
+        identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration? = nil,
         kmsKeyId: Swift.String? = nil,
         logExports: [RedshiftServerlessClientTypes.LogExport]? = nil,
         manageAdminPassword: Swift.Bool? = nil,
@@ -749,6 +854,7 @@ public struct CreateNamespaceInput: Swift.Sendable {
         self.dbName = dbName
         self.defaultIamRoleArn = defaultIamRoleArn
         self.iamRoles = iamRoles
+        self.identityConfiguration = identityConfiguration
         self.kmsKeyId = kmsKeyId
         self.logExports = logExports
         self.manageAdminPassword = manageAdminPassword
@@ -871,6 +977,8 @@ extension RedshiftServerlessClientTypes {
         public var defaultIamRoleArn: Swift.String?
         /// A list of IAM roles to associate with the namespace.
         public var iamRoles: [Swift.String]?
+        /// The identity configuration of the namespace.
+        public var identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration?
         /// The ID of the Amazon Web Services Key Management Service key used to encrypt your data.
         public var kmsKeyId: Swift.String?
         /// The status of the lakehouse registration for the namespace. Indicates whether the namespace is successfully registered with Amazon Redshift federated permissions.
@@ -897,6 +1005,7 @@ extension RedshiftServerlessClientTypes {
             dbName: Swift.String? = nil,
             defaultIamRoleArn: Swift.String? = nil,
             iamRoles: [Swift.String]? = nil,
+            identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration? = nil,
             kmsKeyId: Swift.String? = nil,
             lakehouseRegistrationStatus: Swift.String? = nil,
             logExports: [RedshiftServerlessClientTypes.LogExport]? = nil,
@@ -914,6 +1023,7 @@ extension RedshiftServerlessClientTypes {
             self.dbName = dbName
             self.defaultIamRoleArn = defaultIamRoleArn
             self.iamRoles = iamRoles
+            self.identityConfiguration = identityConfiguration
             self.kmsKeyId = kmsKeyId
             self.lakehouseRegistrationStatus = lakehouseRegistrationStatus
             self.logExports = logExports
@@ -1662,7 +1772,7 @@ extension RedshiftServerlessClientTypes {
 public struct CreateWorkgroupInput: Swift.Sendable {
     /// The base data warehouse capacity of the workgroup in Redshift Processing Units (RPUs).
     public var baseCapacity: Swift.Int?
-    /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
+    /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
     public var configParameters: [RedshiftServerlessClientTypes.ConfigParameter]?
     /// The value that specifies whether to turn on enhanced virtual private cloud (VPC) routing, which forces Amazon Redshift Serverless to route traffic through your VPC instead of over the internet.
     public var enhancedVpcRouting: Swift.Bool?
@@ -1792,7 +1902,7 @@ extension RedshiftServerlessClientTypes {
     public struct Workgroup: Swift.Sendable {
         /// The base data warehouse capacity of the workgroup in Redshift Processing Units (RPUs).
         public var baseCapacity: Swift.Int?
-        /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
+        /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
         public var configParameters: [RedshiftServerlessClientTypes.ConfigParameter]?
         /// The creation date of the workgroup.
         public var creationDate: Foundation.Date?
@@ -3594,6 +3704,8 @@ public struct UpdateNamespaceInput: Swift.Sendable {
     public var defaultIamRoleArn: Swift.String?
     /// A list of IAM roles to associate with the namespace. This parameter must be updated together with defaultIamRoleArn.
     public var iamRoles: [Swift.String]?
+    /// The identity configuration for the namespace.
+    public var identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration?
     /// The ID of the Amazon Web Services Key Management Service key used to encrypt your data.
     public var kmsKeyId: Swift.String?
     /// The destination for the log data. Valid values are s3table and cloudwatch. Set this to s3table to manage Amazon S3 Tables system-table publishing for the namespace.
@@ -3620,6 +3732,7 @@ public struct UpdateNamespaceInput: Swift.Sendable {
         adminUsername: Swift.String? = nil,
         defaultIamRoleArn: Swift.String? = nil,
         iamRoles: [Swift.String]? = nil,
+        identityConfiguration: RedshiftServerlessClientTypes.IdentityConfiguration? = nil,
         kmsKeyId: Swift.String? = nil,
         logDestinationType: RedshiftServerlessClientTypes.LogDestinationType? = nil,
         logExports: [RedshiftServerlessClientTypes.LogExport]? = nil,
@@ -3635,6 +3748,7 @@ public struct UpdateNamespaceInput: Swift.Sendable {
         self.adminUsername = adminUsername
         self.defaultIamRoleArn = defaultIamRoleArn
         self.iamRoles = iamRoles
+        self.identityConfiguration = identityConfiguration
         self.kmsKeyId = kmsKeyId
         self.logDestinationType = logDestinationType
         self.logExports = logExports
@@ -4149,7 +4263,7 @@ public struct UpdateUsageLimitOutput: Swift.Sendable {
 public struct UpdateWorkgroupInput: Swift.Sendable {
     /// The new base data warehouse capacity in Redshift Processing Units (RPUs).
     public var baseCapacity: Swift.Int?
-    /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
+    /// An array of parameters to set for advanced control over a database. The options are auto_mv, datestyle, enable_case_sensitive_identifier, enable_large_strings_opt_in, enable_user_activity_logging, query_group, search_path, require_ssl, use_fips_ssl, and either wlm_json_configuration or query monitoring metrics that let you define performance boundaries. You can either specify individual query monitoring metrics (such as max_scan_row_count, max_query_execution_time) or use wlm_json_configuration to define query queues with rules, but not both. If you're using wlm_json_configuration, the maximum size of parameterValue is 8000 characters. For more information about query monitoring rules and available metrics, see [ Query monitoring metrics for Amazon Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/dg/cm-c-wlm-query-monitoring-rules.html#cm-c-wlm-query-monitoring-metrics-serverless).
     public var configParameters: [RedshiftServerlessClientTypes.ConfigParameter]?
     /// The value that specifies whether to turn on enhanced virtual private cloud (VPC) routing, which forces Amazon Redshift Serverless to route traffic through your VPC.
     public var enhancedVpcRouting: Swift.Bool?
