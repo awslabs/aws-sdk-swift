@@ -60,6 +60,7 @@ final actor S3ExpressIdentityCachedElement {
     private let identityProperties: Attributes
     private let clientConfig: PinnedClientConfig
     private let cacheKey: CacheKey
+    private let baseCredentialsExpiration: Date?
     private var retrieveTask: Task<S3ExpressIdentity, Error>
     private var refreshTask: Task<Void, Error>?
     private var status: Status
@@ -68,12 +69,14 @@ final actor S3ExpressIdentityCachedElement {
         resolver: DefaultS3ExpressIdentityResolver,
         identityProperties: Attributes,
         cacheKey: CacheKey,
-        clientConfig: PinnedClientConfig
+        clientConfig: PinnedClientConfig,
+        baseCredentialsExpiration: Date?
     ) {
         self.resolver = resolver
         self.identityProperties = identityProperties
         self.clientConfig = clientConfig
         self.cacheKey = cacheKey
+        self.baseCredentialsExpiration = baseCredentialsExpiration
         self.status = .initial
         self.retrieveTask = Self.newRetrieveTask(identityProperties: identityProperties, clientConfig: clientConfig)
         Task {
@@ -171,6 +174,13 @@ final actor S3ExpressIdentityCachedElement {
             // Purge this cached element from the cache.
             await removeSelfFromCache()
         case .accessed:
+            // The pinned base credentials have expired, so a refresh could only be rejected.
+            // Purge this cached element, and the next request will resolve new base credentials.
+            if let baseCredentialsExpiration, baseCredentialsExpiration <= Date() {
+                await removeSelfFromCache()
+                return
+            }
+
             // Credential has been accessed since last refresh
             // Refresh again.
             self.status = .unaccessed

@@ -8,6 +8,7 @@
 import protocol ClientRuntime.DefaultClientConfiguration
 import protocol ClientRuntime.DefaultHttpClientConfiguration
 @_spi(ClientConfigWrapper) import enum ClientRuntime.IdentityPropertyKeys
+import struct Foundation.Date
 import struct Smithy.Attributes
 import struct SmithyIdentity.StaticAWSCredentialIdentityResolver
 
@@ -22,6 +23,7 @@ public actor DefaultS3ExpressIdentityResolver: S3ExpressIdentityResolver {
     public func getIdentity(identityProperties: Attributes?) async throws -> S3ExpressIdentity {
         guard let identityProperties else { throw S3ExpressClientError.missingIdentityProperties }
         guard let wrapper = identityProperties.get(key: IdentityPropertyKeys.clientConfigWrapper),
+              !(type(of: wrapper.clientConfig) is AnyClass),
               var httpConfig = wrapper.clientConfig as? any DefaultHttpClientConfiguration else {
             throw S3ExpressClientError.clientConfigNotProvided
         }
@@ -34,6 +36,7 @@ public actor DefaultS3ExpressIdentityResolver: S3ExpressIdentityResolver {
 
         // Pin a copy of the config to those credentials, so CreateSession and every refresh
         // of the cached session are signed with exactly the credentials in the cache key.
+        // Reference-type configs are rejected above, since this assignment would mutate the caller's config.
         httpConfig.awsCredentialIdentityResolver = StaticAWSCredentialIdentityResolver(baseCredentials)
         guard let pinnedConfig = httpConfig as? any DefaultClientConfiguration else {
             throw S3ExpressClientError.clientConfigNotProvided
@@ -46,7 +49,8 @@ public actor DefaultS3ExpressIdentityResolver: S3ExpressIdentityResolver {
         let identityCachedElement = getCachedIdentity(
             cacheKey: cacheKey,
             identityProperties: identityProperties,
-            clientConfig: PinnedClientConfig(pinnedConfig)
+            clientConfig: PinnedClientConfig(pinnedConfig),
+            baseCredentialsExpiration: baseCredentials.expiration
         )
         return try await identityCachedElement.accessIdentity()
     }
@@ -56,7 +60,8 @@ public actor DefaultS3ExpressIdentityResolver: S3ExpressIdentityResolver {
     private func getCachedIdentity(
         cacheKey: S3ExpressIdentityCachedElement.CacheKey,
         identityProperties: Attributes,
-        clientConfig: PinnedClientConfig
+        clientConfig: PinnedClientConfig,
+        baseCredentialsExpiration: Date?
     ) -> S3ExpressIdentityCachedElement {
         if let identityCachedElement = cache[cacheKey] {
             return identityCachedElement
@@ -65,7 +70,8 @@ public actor DefaultS3ExpressIdentityResolver: S3ExpressIdentityResolver {
                 resolver: self,
                 identityProperties: identityProperties,
                 cacheKey: cacheKey,
-                clientConfig: clientConfig
+                clientConfig: clientConfig,
+                baseCredentialsExpiration: baseCredentialsExpiration
             )
             cache[cacheKey] = newIdentityCachedElement
             return newIdentityCachedElement

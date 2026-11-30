@@ -273,8 +273,13 @@ private var runtimeTestTargets: [Target] {
             name: "AWSSDKIdentityTests",
             dependencies: [
                 .AWSSDKIdentity,
+                .ClientRuntime,
                 .Smithy,
+                .SmithyHTTPAPI,
+                .SmithyHTTPAuthAPI,
                 .SmithyIdentity,
+                .SmithyRetries,
+                .SmithyRetriesAPI,
             ],
             path: "Sources/Core/AWSSDKIdentity/Tests/AWSSDKIdentityTests",
             resources: [.process("Resources")]
