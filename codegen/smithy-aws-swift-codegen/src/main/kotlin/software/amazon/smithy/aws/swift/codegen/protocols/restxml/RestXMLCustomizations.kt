@@ -25,8 +25,7 @@ class RestXMLCustomizations : AWSHTTPProtocolCustomizations() {
     override val plugins: List<Plugin> = listOf(UnknownAWSHTTPServiceErrorPlugin())
 
     // S3's response customizations are applied by a plugin when serde is schema-based.
-    override fun plugins(ctx: ProtocolGenerator.GenerationContext): List<Plugin> =
-        if (serviceIsS3(ctx)) plugins + S3Plugin() else plugins
+    override fun plugins(ctx: ProtocolGenerator.GenerationContext): List<Plugin> = if (serviceIsS3(ctx)) plugins + S3Plugin() else plugins
 
     // Error responses are unwrapped when the service's restXml trait sets noErrorWrapping.
     override fun renderClientProtocol(
