@@ -23,9 +23,7 @@ import software.amazon.smithy.swift.codegen.core.SwiftCodegenContext
 import software.amazon.smithy.swift.codegen.core.toProtocolGenerationContext
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
-import software.amazon.smithy.swift.codegen.integration.middlewares.OperationInputQueryItemMiddleware
 import software.amazon.smithy.swift.codegen.integration.middlewares.handlers.MiddlewareShapeUtils
-import software.amazon.smithy.swift.codegen.integration.serde.SerdeUtils
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator.Companion.ContextAttributeCodegenFlowType.PRESIGN_URL
 import software.amazon.smithy.swift.codegen.middleware.OperationMiddleware
@@ -239,8 +237,6 @@ class PresignableUrlIntegration(
         val operationMiddlewareCopy = protocolGenerator.operationMiddleware.clone()
         operationMiddlewareCopy.removeMiddleware(op, "UserAgentMiddleware")
         operationMiddlewareCopy.removeMiddleware(op, "ContentTypeMiddleware")
-        operationMiddlewareCopy.removeMiddleware(op, "OperationInputQueryItemMiddleware")
-        operationMiddlewareCopy.removeMiddleware(op, "OperationInputHeadersMiddleware")
         operationMiddlewareCopy.removeMiddleware(op, "ContentLengthMiddleware")
         operationMiddlewareCopy.removeMiddleware(op, AmzSdkRequestMiddleware.NAME)
         operationMiddlewareCopy.removeMiddleware(op, AmzSdkInvocationIdMiddleware.NAME)
@@ -250,31 +246,19 @@ class PresignableUrlIntegration(
         operationMiddlewareCopy.removeMiddleware(op, "RetryMiddleware")
 
         // Schema-based serde writes every HTTP binding in one serialize step, so the parts that a
-        // presigned URL leaves out are removed after it instead of never being added.
-        val schemaBased = SerdeUtils.useSchemaBased(context)
+        // presigned URL leaves out are removed after it.
         when (op.id.toString()) {
             "com.amazonaws.s3#GetObject", "com.amazonaws.polly#SynthesizeSpeech" -> {
-                operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
-                if (schemaBased) {
-                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
-                }
+                operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
                 operationMiddlewareCopy.appendMiddleware(op, InputTypeGETQueryItemMiddlewareRenderable(inputSymbol))
             }
             "com.amazonaws.s3#PutObject" -> {
-                operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
-                if (schemaBased) {
-                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
-                }
+                operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
                 operationMiddlewareCopy.appendMiddleware(op, PutObjectPresignedURLMiddlewareRenderable())
             }
             "com.amazonaws.s3#UploadPart", "com.amazonaws.s3#GetPart" -> {
-                operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
-                if (schemaBased) {
-                    // The client protocol already wrote the query items, so keep them.
-                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, true))
-                } else {
-                    operationMiddlewareCopy.appendMiddleware(op, OperationInputQueryItemMiddleware(context.model, context.symbolProvider))
-                }
+                // The client protocol already wrote the query items, so keep them.
+                operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, true))
             }
         }
 

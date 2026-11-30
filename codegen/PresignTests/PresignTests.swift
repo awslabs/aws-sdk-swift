@@ -13,18 +13,15 @@ import XCTest
 import Smithy
 import SmithyIdentity
 import PresignS3
-import PresignS3SchemaBased
 import PresignPolly
-import PresignPollySchemaBased
 import PresignSTS
-import PresignSTSSchemaBased
 
-/// Generates presigned URLs and requests with legacy and schema-based serde from the same inputs, and checks
-/// both against the results legacy serde produced, once the time-dependent parts are masked.
+/// Generates presigned URLs and requests, and checks them against expected results, once the time-dependent
+/// parts are masked.
 ///
-/// The expected results record legacy serde's behavior as-is, so that schema-based serde keeps it; for instance,
-/// a presigned `GetObject` URL carries every input member, header & label members included, as a query item
-/// named for the member.
+/// The expected results were captured from the SDK before it moved to schema-based serde, so that presigning
+/// keeps its behavior; for instance, a presigned `GetObject` URL carries every input member, header & label
+/// members included, as a query item named for the member.
 final class PresignTests: XCTestCase {
     private let region = "us-east-1"
     private let expiration: TimeInterval = 900
@@ -37,189 +34,89 @@ final class PresignTests: XCTestCase {
 
     // MARK: - S3
 
-    private func s3Legacy() async throws -> PresignS3.S3Client {
-        PresignS3.S3Client(config: try await PresignS3.S3Client.S3ClientConfig(
-            awsCredentialIdentityResolver: resolver, region: region
-        ))
-    }
-
-    private func s3Schema() async throws -> PresignS3SchemaBased.S3Client {
-        PresignS3SchemaBased.S3Client(config: try await PresignS3SchemaBased.S3Client.S3ClientConfig(
-            awsCredentialIdentityResolver: resolver, region: region
-        ))
+    private func s3() async throws -> S3Client {
+        S3Client(config: try await S3Client.S3ClientConfig(awsCredentialIdentityResolver: resolver, region: region))
     }
 
     func test_s3_getObject() async throws {
-        let legacyInput = PresignS3.GetObjectInput(
+        let input = GetObjectInput(
             bucket: "amzn-s3-demo-bucket", checksumMode: .enabled, expectedBucketOwner: "111122223333",
             ifMatch: "\"etag\"", key: "folder/my file+name.txt", partNumber: 2, range: "bytes=0-9",
             responseContentType: "text/plain", versionId: "v1"
         )
-        let schemaInput = PresignS3SchemaBased.GetObjectInput(
-            bucket: "amzn-s3-demo-bucket", checksumMode: .enabled, expectedBucketOwner: "111122223333",
-            ifMatch: "\"etag\"", key: "folder/my file+name.txt", partNumber: 2, range: "bytes=0-9",
-            responseContentType: "text/plain", versionId: "v1"
-        )
-        let legacy = try await s3Legacy()
-        let schema = try await s3Schema()
-        try await compareURL(
-            "S3 GetObject",
-            try await legacy.presignedURLForGetObject(input: legacyInput, expiration: expiration),
-            try await schema.presignedURLForGetObject(input: schemaInput, expiration: expiration),
-            expectedS3GetObjectURL
-        )
-        try await compareRequest(
-            "S3 GetObject",
-            try await legacy.presignedRequestForGetObject(input: legacyInput, expiration: expiration),
-            try await schema.presignedRequestForGetObject(input: schemaInput, expiration: expiration),
-            expectedS3GetObjectRequest
-        )
+        let client = try await s3()
+        let url = try await client.presignedURLForGetObject(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(url: url), expectedS3GetObjectURL)
+        let request = try await client.presignedRequestForGetObject(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(request: request), expectedS3GetObjectRequest)
     }
 
     func test_s3_putObject() async throws {
-        let body = Data("hello, world".utf8)
-        let legacyInput = PresignS3.PutObjectInput(
-            acl: .bucketOwnerFullControl, body: .data(body), bucket: "amzn-s3-demo-bucket",
+        let input = PutObjectInput(
+            acl: .bucketOwnerFullControl, body: .data(Data("hello, world".utf8)), bucket: "amzn-s3-demo-bucket",
             contentType: "text/plain", key: "folder/my file.txt",
             metadata: ["color": "blue", "size": "large"], tagging: "a=b&c=d"
         )
-        let schemaInput = PresignS3SchemaBased.PutObjectInput(
-            acl: .bucketOwnerFullControl, body: .data(body), bucket: "amzn-s3-demo-bucket",
-            contentType: "text/plain", key: "folder/my file.txt",
-            metadata: ["color": "blue", "size": "large"], tagging: "a=b&c=d"
-        )
-        let legacy = try await s3Legacy()
-        let schema = try await s3Schema()
-        try await compareURL(
-            "S3 PutObject",
-            try await legacy.presignedURLForPutObject(input: legacyInput, expiration: expiration),
-            try await schema.presignedURLForPutObject(input: schemaInput, expiration: expiration),
-            expectedS3PutObjectURL
-        )
-        try await compareRequest(
-            "S3 PutObject",
-            try await legacy.presignedRequestForPutObject(input: legacyInput, expiration: expiration),
-            try await schema.presignedRequestForPutObject(input: schemaInput, expiration: expiration),
-            expectedS3PutObjectRequest
-        )
+        let client = try await s3()
+        let url = try await client.presignedURLForPutObject(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(url: url), expectedS3PutObjectURL)
+        let request = try await client.presignedRequestForPutObject(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(request: request), expectedS3PutObjectRequest)
     }
 
     func test_s3_uploadPart() async throws {
-        let body = Data("part data".utf8)
-        let legacyInput = PresignS3.UploadPartInput(
-            body: .data(body), bucket: "amzn-s3-demo-bucket", key: "big.bin", partNumber: 3, uploadId: "upload/id=1"
+        let input = UploadPartInput(
+            body: .data(Data("part data".utf8)), bucket: "amzn-s3-demo-bucket", key: "big.bin", partNumber: 3,
+            uploadId: "upload/id=1"
         )
-        let schemaInput = PresignS3SchemaBased.UploadPartInput(
-            body: .data(body), bucket: "amzn-s3-demo-bucket", key: "big.bin", partNumber: 3, uploadId: "upload/id=1"
-        )
-        let legacy = try await s3Legacy()
-        let schema = try await s3Schema()
-        try await compareURL(
-            "S3 UploadPart",
-            try await legacy.presignedURLForUploadPart(input: legacyInput, expiration: expiration),
-            try await schema.presignedURLForUploadPart(input: schemaInput, expiration: expiration),
-            expectedS3UploadPartURL
-        )
-        try await compareRequest(
-            "S3 UploadPart",
-            try await legacy.presignedRequestForUploadPart(input: legacyInput, expiration: expiration),
-            try await schema.presignedRequestForUploadPart(input: schemaInput, expiration: expiration),
-            expectedS3UploadPartRequest
-        )
+        let client = try await s3()
+        let url = try await client.presignedURLForUploadPart(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(url: url), expectedS3UploadPartURL)
+        let request = try await client.presignedRequestForUploadPart(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(request: request), expectedS3UploadPartRequest)
     }
 
     func test_s3_getPart() async throws {
-        let legacyInput = PresignS3.GetPartInput(
+        let input = GetPartInput(
             bucket: "amzn-s3-demo-bucket", checksumMode: .enabled, expectedBucketOwner: "111122223333",
             key: "big.bin", partNumber: 2, range: "bytes=0-9", uploadId: "upload/id=1"
         )
-        let schemaInput = PresignS3SchemaBased.GetPartInput(
-            bucket: "amzn-s3-demo-bucket", checksumMode: .enabled, expectedBucketOwner: "111122223333",
-            key: "big.bin", partNumber: 2, range: "bytes=0-9", uploadId: "upload/id=1"
-        )
-        let legacy = try await s3Legacy()
-        let schema = try await s3Schema()
-        try await compareURL(
-            "S3 GetPart",
-            try await legacy.presignedURLForGetPart(input: legacyInput, expiration: expiration),
-            try await schema.presignedURLForGetPart(input: schemaInput, expiration: expiration),
-            expectedS3GetPartURL
-        )
-        try await compareRequest(
-            "S3 GetPart",
-            try await legacy.presignedRequestForGetPart(input: legacyInput, expiration: expiration),
-            try await schema.presignedRequestForGetPart(input: schemaInput, expiration: expiration),
-            expectedS3GetPartRequest
-        )
+        let client = try await s3()
+        let url = try await client.presignedURLForGetPart(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(url: url), expectedS3GetPartURL)
+        let request = try await client.presignedRequestForGetPart(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(request: request), expectedS3GetPartRequest)
     }
 
     // MARK: - Polly
 
     func test_polly_synthesizeSpeech() async throws {
-        let legacyInput = PresignPolly.SynthesizeSpeechInput(
+        let input = SynthesizeSpeechInput(
             engine: .neural, lexiconNames: ["lexA", "lexB"], outputFormat: .json,
             speechMarkTypes: [.sentence, .word], text: "Hello & goodbye, world!", voiceId: .joanna
         )
-        let schemaInput = PresignPollySchemaBased.SynthesizeSpeechInput(
-            engine: .neural, lexiconNames: ["lexA", "lexB"], outputFormat: .json,
-            speechMarkTypes: [.sentence, .word], text: "Hello & goodbye, world!", voiceId: .joanna
+        let client = PollyClient(
+            config: try await PollyClient.PollyClientConfig(awsCredentialIdentityResolver: resolver, region: region)
         )
-        let legacy = PresignPolly.PollyClient(config: try await PresignPolly.PollyClient.PollyClientConfig(
-            awsCredentialIdentityResolver: resolver, region: region
-        ))
-        let schema = PresignPollySchemaBased.PollyClient(
-            config: try await PresignPollySchemaBased.PollyClient.PollyClientConfig(
-                awsCredentialIdentityResolver: resolver, region: region
-            )
-        )
-        try await compareURL(
-            "Polly SynthesizeSpeech",
-            try await legacy.presignedURLForSynthesizeSpeech(input: legacyInput, expiration: expiration),
-            try await schema.presignedURLForSynthesizeSpeech(input: schemaInput, expiration: expiration),
-            expectedPollySynthesizeSpeechURL
-        )
-        try await compareRequest(
-            "Polly SynthesizeSpeech",
-            try await legacy.presignedRequestForSynthesizeSpeech(input: legacyInput, expiration: expiration),
-            try await schema.presignedRequestForSynthesizeSpeech(input: schemaInput, expiration: expiration),
-            expectedPollySynthesizeSpeechRequest
-        )
+        let url = try await client.presignedURLForSynthesizeSpeech(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(url: url), expectedPollySynthesizeSpeechURL)
+        let request = try await client.presignedRequestForSynthesizeSpeech(input: input, expiration: expiration)
+        XCTAssertEqual(normalize(request: request), expectedPollySynthesizeSpeechRequest)
     }
 
     // MARK: - STS
 
     func test_sts_getCallerIdentity() async throws {
-        let legacy = PresignSTS.STSClient(config: try await PresignSTS.STSClient.STSClientConfig(
-            awsCredentialIdentityResolver: resolver, region: region
-        ))
-        let schema = PresignSTSSchemaBased.STSClient(
-            config: try await PresignSTSSchemaBased.STSClient.STSClientConfig(
-                awsCredentialIdentityResolver: resolver, region: region
-            )
+        let client = STSClient(
+            config: try await STSClient.STSClientConfig(awsCredentialIdentityResolver: resolver, region: region)
         )
-        try await compareRequest(
-            "STS GetCallerIdentity",
-            try await legacy.presignedRequestForGetCallerIdentity(
-                input: PresignSTS.GetCallerIdentityInput(), expiration: expiration
-            ),
-            try await schema.presignedRequestForGetCallerIdentity(
-                input: PresignSTSSchemaBased.GetCallerIdentityInput(), expiration: expiration
-            ),
-            expectedSTSGetCallerIdentityRequest
+        let request = try await client.presignedRequestForGetCallerIdentity(
+            input: GetCallerIdentityInput(), expiration: expiration
         )
+        XCTAssertEqual(normalize(request: request), expectedSTSGetCallerIdentityRequest)
     }
 
-    // MARK: - Comparison
-
-    private func compareURL(_ name: String, _ legacy: URL, _ schema: URL, _ expected: String) async throws {
-        XCTAssertEqual(normalize(url: legacy), expected, "\(name) legacy presigned URL")
-        XCTAssertEqual(normalize(url: schema), expected, "\(name) schema-based presigned URL")
-    }
-
-    private func compareRequest(_ name: String, _ legacy: URLRequest, _ schema: URLRequest, _ expected: String) async throws {
-        XCTAssertEqual(normalize(request: legacy), expected, "\(name) legacy presigned request")
-        XCTAssertEqual(normalize(request: schema), expected, "\(name) schema-based presigned request")
-    }
+    // MARK: - Normalization
 
     private func normalize(request: URLRequest) -> String {
         let ignoredHeaders: Set<String> = ["x-amz-date", "amz-sdk-invocation-id", "user-agent", "x-amz-user-agent"]

@@ -16,7 +16,6 @@ import software.amazon.smithy.swift.codegen.SwiftWriter
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
 import software.amazon.smithy.swift.codegen.integration.middlewares.handlers.MiddlewareShapeUtils
-import software.amazon.smithy.swift.codegen.integration.serde.SerdeUtils
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareRenderable
 import software.amazon.smithy.swift.codegen.middleware.OperationMiddleware
 import software.amazon.smithy.swift.codegen.model.expectShape
@@ -24,7 +23,7 @@ import software.amazon.smithy.swift.codegen.model.getTrait
 import software.amazon.smithy.swift.codegen.model.hasTrait
 
 /**
- * With schema-based serde, removes the bucket from the start of S3 request paths.
+ * Removes the bucket from the start of S3 request paths.
  *
  * `AWSHttpTraitTransformer` removes `/{Bucket}` from S3 URI patterns, since the S3 endpoint rules put the bucket
  * in the endpoint.  Schema-based serde serializes the URI pattern from the untransformed model, so for each
@@ -42,7 +41,6 @@ class S3RemoveBucketFromPathIntegration : SwiftIntegration {
         operationShape: OperationShape,
         operationMiddleware: OperationMiddleware,
     ) {
-        if (!SerdeUtils.useSchemaBased(ctx)) return
         if (hasBucketRemovedFromURI(ctx.model, operationShape)) {
             operationMiddleware.appendMiddleware(operationShape, S3RemoveBucketFromPathMiddlewareRenderable)
         }
