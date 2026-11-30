@@ -26900,6 +26900,7 @@ extension QuickSightClientTypes {
     public enum ServiceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case athena
         case glueDataCatalog
+        case kiro
         case qbusiness
         case redshift
         case sdkUnknown(Swift.String)
@@ -26908,6 +26909,7 @@ extension QuickSightClientTypes {
             return [
                 .athena,
                 .glueDataCatalog,
+                .kiro,
                 .qbusiness,
                 .redshift
             ]
@@ -26922,6 +26924,7 @@ extension QuickSightClientTypes {
             switch self {
             case .athena: return "ATHENA"
             case .glueDataCatalog: return "GLUE_DATA_CATALOG"
+            case .kiro: return "KIRO"
             case .qbusiness: return "QBUSINESS"
             case .redshift: return "REDSHIFT"
             case let .sdkUnknown(s): return s

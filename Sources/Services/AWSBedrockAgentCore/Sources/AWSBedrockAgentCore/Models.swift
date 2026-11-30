@@ -8267,6 +8267,15 @@ extension BedrockAgentCoreClientTypes {
 
 extension BedrockAgentCoreClientTypes {
 
+    /// PayPal token request. Takes no parameters. The service mints a short-lived OAuth2 bearer from the credential provider's PayPal client ID and client secret.
+    public struct PayPalTokenRequestInput: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
     /// Stripe Privy token request parameters.
     public struct StripePrivyTokenRequestInput: Swift.Sendable {
         /// Set to true to generate privy-authorization-signature.
@@ -8301,12 +8310,25 @@ extension BedrockAgentCoreClientTypes.StripePrivyTokenRequestInput: Swift.Custom
 
 extension BedrockAgentCoreClientTypes {
 
+    /// Stripe token request. Intentionally empty: the vend takes no parameters. The member exists because paymentTokenRequest is @required and a union needs exactly one member set, so a Stripe caller has to select this one. Nothing about the request varies the result. No requestPath: unlike Coinbase and Privy, Stripe is a bearer partner, so the declared path cannot constrain anything. A signature is valid only over the call it was computed for; a restricted key is not, and the caller can send it to any path Stripe accepts. What limits a restricted key is the scope the merchant set on it in the Stripe Dashboard. No requestHost: there is a single Stripe host, api.stripe.com, in live and test mode alike, and the mode comes from the key rather than from the caller.
+    public struct StripeTokenRequestInput: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
     /// Vendor-specific token request configuration.
     public enum PaymentTokenRequestInput: Swift.Sendable {
         /// The Coinbase CDP token request.
         case coinbasecdptokenrequest(BedrockAgentCoreClientTypes.CoinbaseCdpTokenRequestInput)
         /// The Stripe Privy token request.
         case stripeprivytokenrequest(BedrockAgentCoreClientTypes.StripePrivyTokenRequestInput)
+        /// Request for the Stripe restricted key that the credential provider stores.
+        case stripetokenrequest(BedrockAgentCoreClientTypes.StripeTokenRequestInput)
+        /// Request for a short-lived PayPal OAuth2 access token.
+        case paypaltokenrequest(BedrockAgentCoreClientTypes.PayPalTokenRequestInput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -8365,6 +8387,69 @@ extension BedrockAgentCoreClientTypes.CoinbaseCdpTokenResponseOutput: Swift.Cust
 
 extension BedrockAgentCoreClientTypes {
 
+    /// PayPal API environment. LIVE for production (api-m.paypal.com), SANDBOX for test (api-m.sandbox.paypal.com).
+    public enum PayPalEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case live
+        case sandbox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PayPalEnvironmentType] {
+            return [
+                .live,
+                .sandbox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .sandbox: return "SANDBOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// PayPal token response carrying the short-lived OAuth2 bearer and the environment it is valid in.
+    public struct PayPalTokenResponseOutput: Swift.Sendable {
+        /// Bearer credential for the Authorization header. A short-lived OAuth2 access token minted from the merchant's clientId/clientSecret. The caller applies it as Authorization: Bearer <bearerToken>.
+        /// This member is required.
+        public var bearerToken: Swift.String?
+        /// The provider's PayPal environment. The bearer is valid only against this environment's API: https://api-m.paypal.com for LIVE, https://api-m.sandbox.paypal.com for SANDBOX.
+        public var environment: BedrockAgentCoreClientTypes.PayPalEnvironmentType?
+        /// Space-delimited OAuth2 scopes granted to the token, when PayPal returns them.
+        public var scope: Swift.String?
+        /// Unix timestamp (seconds) when the bearer token expires.
+        public var tokenExpiry: Swift.Int?
+
+        public init(
+            bearerToken: Swift.String? = nil,
+            environment: BedrockAgentCoreClientTypes.PayPalEnvironmentType? = nil,
+            scope: Swift.String? = nil,
+            tokenExpiry: Swift.Int? = nil
+        ) {
+            self.bearerToken = bearerToken
+            self.environment = environment
+            self.scope = scope
+            self.tokenExpiry = tokenExpiry
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PayPalTokenResponseOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PayPalTokenResponseOutput(environment: \(Swift.String(describing: environment)), scope: \(Swift.String(describing: scope)), tokenExpiry: \(Swift.String(describing: tokenExpiry)), bearerToken: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreClientTypes {
+
     /// Stripe Privy token response containing appId, basicAuthToken, and optionally authorizationSignature.
     public struct StripePrivyTokenResponseOutput: Swift.Sendable {
         /// The Privy app ID for the privy-app-id header.
@@ -8399,12 +8484,41 @@ extension BedrockAgentCoreClientTypes.StripePrivyTokenResponseOutput: Swift.Cust
 
 extension BedrockAgentCoreClientTypes {
 
+    /// Stripe token response carrying the bearer credential for the Authorization header. One member, because that is all a bearer partner needs. A MANUAL restricted key does not expire and only the merchant can revoke it, so there is no expiry to report. Task 06's QUICK_CREATE tokens do expire; adding an optional expiry member then is additive and breaks no client.
+    public struct StripeTokenResponseOutput: Swift.Sendable {
+        /// Bearer credential for the Authorization header. A merchant-created restricted key (rk_live_* or rk_test_*) for a MANUAL connector. The caller applies it as Authorization: Bearer <bearerToken>.
+        /// This member is required.
+        public var bearerToken: Swift.String?
+        /// Stripe publishable key (pk_live_* or pk_test_*). Present only when one is stored on the provider. Public by design, so the caller returns it to the browser for the Payment Element.
+        public var publishableKey: Swift.String?
+
+        public init(
+            bearerToken: Swift.String? = nil,
+            publishableKey: Swift.String? = nil
+        ) {
+            self.bearerToken = bearerToken
+            self.publishableKey = publishableKey
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes.StripeTokenResponseOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StripeTokenResponseOutput(publishableKey: \(Swift.String(describing: publishableKey)), bearerToken: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreClientTypes {
+
     /// Vendor-specific token response configuration.
     public enum PaymentTokenResponseOutput: Swift.Sendable {
         /// The Coinbase CDP token response.
         case coinbasecdptokenresponse(BedrockAgentCoreClientTypes.CoinbaseCdpTokenResponseOutput)
         /// The Stripe Privy token response.
         case stripeprivytokenresponse(BedrockAgentCoreClientTypes.StripePrivyTokenResponseOutput)
+        /// The Stripe restricted key that the credential provider stores.
+        case stripetokenresponse(BedrockAgentCoreClientTypes.StripeTokenResponseOutput)
+        /// The short-lived PayPal OAuth2 access token and the environment it is valid in.
+        case paypaltokenresponse(BedrockAgentCoreClientTypes.PayPalTokenResponseOutput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -10655,7 +10769,7 @@ extension BedrockAgentCoreClientTypes {
     public struct PublishedDateFilter: Swift.Sendable {
         /// The earliest publication time of the results, inclusive.
         public var publishedAfter: Foundation.Date?
-        /// The latest publication time of the results, inclusive. A date without a time, such as one passed to the AWS CLI, means midnight UTC. To include a whole day, use the last second of that day, for example 2026-01-31T23:59:59Z.
+        /// The latest publication time of the results, inclusive. A date without a time, such as one passed to the Amazon Web Services CLI, means midnight UTC. To include a whole day, use the last second of that day, for example 2026-01-31T23:59:59Z.
         public var publishedBefore: Foundation.Date?
 
         public init(
@@ -13415,6 +13529,876 @@ public struct ListPaymentInstrumentsOutput: Swift.Sendable {
     }
 }
 
+/// Request structure for authorizing a payment intent
+public struct AuthorizePaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// Idempotency token to ensure request uniqueness.
+    public var clientToken: Swift.String?
+    /// Optional callback result returned by the payment partner after browser interaction. Stripe and PayPal do not require it in the current flow; Amazon Pay uses it.
+    public var partnerCallbackResult: Swift.String?
+    /// The ID of the payment intent to authorize (must be in INITIATED status).
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        partnerCallbackResult: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.clientToken = clientToken
+        self.partnerCallbackResult = partnerCallbackResult
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+extension AuthorizePaymentIntentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AuthorizePaymentIntentInput(agentName: \(Swift.String(describing: agentName)), clientToken: \(Swift.String(describing: clientToken)), paymentIntentId: \(Swift.String(describing: paymentIntentId)), paymentManagerArn: \(Swift.String(describing: paymentManagerArn)), userId: \(Swift.String(describing: userId)), partnerCallbackResult: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Currency codes supported for payment intents. The charge currency must be one the merchant's payment partner account accepts.
+    public enum PaymentIntentCurrency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eur
+        case usd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PaymentIntentCurrency] {
+            return [
+                .eur,
+                .usd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eur: return "EUR"
+            case .usd: return "USD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Money amount with currency for payment intents, captures, and the mandates and buyer approvals that bind to them. Separate from Amount, which payment sessions use, so the currencies supported for traditional commerce can grow without widening session budgets.
+    public struct PaymentIntentAmount: Swift.Sendable {
+        /// The currency code for this amount.
+        /// This member is required.
+        public var currency: BedrockAgentCoreClientTypes.PaymentIntentCurrency?
+        /// The numeric value of the amount.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            currency: BedrockAgentCoreClientTypes.PaymentIntentCurrency? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.currency = currency
+            self.value = value
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// The status of a capture.
+    public enum CaptureStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Funds captured.
+        case captured
+        /// Capture acknowledged by the provider but not yet confirmed (PayPal "PENDING", Amazon Pay "Pending"). Not counted in the intent's capturedAmount until it settles.
+        case capturePending
+        /// Capture failed.
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CaptureStatus] {
+            return [
+                .captured,
+                .capturePending,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .captured: return "CAPTURED"
+            case .capturePending: return "CAPTURE_PENDING"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// A capture of previously-authorized funds against a payment intent. Created by CapturePaymentIntent (FUTURE) or at Authorize (INSTANT).
+    public struct Capture: Swift.Sendable {
+        /// The amount captured.
+        /// This member is required.
+        public var captureAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// The AgentCore identifier for this capture.
+        /// This member is required.
+        public var captureId: Swift.String?
+        /// The timestamp when this capture was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The provider capture reference (Stripe the pi/charge, PayPal/Amazon Pay capture id).
+        public var partnerCaptureReference: Swift.String?
+        /// The status of this capture.
+        /// This member is required.
+        public var status: BedrockAgentCoreClientTypes.CaptureStatus?
+        /// The timestamp when this capture was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            captureAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            captureId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            partnerCaptureReference: Swift.String? = nil,
+            status: BedrockAgentCoreClientTypes.CaptureStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.captureAmount = captureAmount
+            self.captureId = captureId
+            self.createdAt = createdAt
+            self.partnerCaptureReference = partnerCaptureReference
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Buyer Approval state for the current PaymentIntent version.
+    public enum BuyerApprovalStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case buyerApprovalConfirmed
+        case buyerApprovalExpired
+        case buyerApprovalInProgress
+        case buyerApprovalRejected
+        case buyerApprovalRequired
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BuyerApprovalStatus] {
+            return [
+                .buyerApprovalConfirmed,
+                .buyerApprovalExpired,
+                .buyerApprovalInProgress,
+                .buyerApprovalRejected,
+                .buyerApprovalRequired
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .buyerApprovalConfirmed: return "BUYER_APPROVAL_CONFIRMED"
+            case .buyerApprovalExpired: return "BUYER_APPROVAL_EXPIRED"
+            case .buyerApprovalInProgress: return "BUYER_APPROVAL_IN_PROGRESS"
+            case .buyerApprovalRejected: return "BUYER_APPROVAL_REJECTED"
+            case .buyerApprovalRequired: return "BUYER_APPROVAL_REQUIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Capture timing strategy for a payment intent. INSTANT captures funds at authorization FUTURE holds funds for a later CapturePaymentIntent. SETUP saves a payment method with no charge (save-and-reuse). The service starts a Stripe-hosted Checkout Session in setup mode; later CapturePaymentIntent calls charge the saved method off-session, one or more times, until the charges total the UPTO ceiling. SETUP is supported for Stripe connectors only.
+    public enum CaptureStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case future
+        case instant
+        case setup
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CaptureStrategy] {
+            return [
+                .future,
+                .instant,
+                .setup
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .future: return "FUTURE"
+            case .instant: return "INSTANT"
+            case .setup: return "SETUP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// The non-item parts of a payment intent's total. Each amount is optional, must be zero or more, and must be in the same currency as totalAmount.
+    public struct PaymentIntentAmountBreakdown: Swift.Sendable {
+        /// The discount applied to the order, as a positive amount that is subtracted from the total.
+        public var discount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// The shipping charge for the order.
+        public var shipping: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// The tax charged on the order.
+        public var tax: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+
+        public init(
+            discount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            shipping: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            tax: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil
+        ) {
+            self.discount = discount
+            self.shipping = shipping
+            self.tax = tax
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// How to interpret the checkout amount for a payment intent. EXACT charges the exact totalAmount (default, immediate buyer-present purchase). UPTO treats totalAmount as a ceiling: off-session charges accumulate up to it, and the service rejects any charge that would take the total above it. Used by the save-and-reuse standing-instruction flow.
+    public enum AmountMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exact
+        case upto
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AmountMode] {
+            return [
+                .exact,
+                .upto
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exact: return "EXACT"
+            case .upto: return "UPTO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// A line item in a payment intent
+    public struct PaymentLineItem: Swift.Sendable {
+        /// The unit price of one item. The line total is amount × quantity.
+        /// This member is required.
+        public var amount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// The quantity of this line item. Defaults to 1 if not specified.
+        /// This member is required.
+        public var quantity: Swift.Int?
+        /// The SKU identifier for this line item.
+        /// This member is required.
+        public var sku: Swift.String?
+
+        public init(
+            amount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            quantity: Swift.Int? = nil,
+            sku: Swift.String? = nil
+        ) {
+            self.amount = amount
+            self.quantity = quantity
+            self.sku = sku
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// A merchant (payee) that receives the payment. Copied into the Payment Mandate payee from trusted server state when the buyer confirms; the agent does not supply it at authorization.
+    public struct Merchant: Swift.Sendable {
+        /// The merchant name. The widget shows it to the buyer on the Trusted Surface.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The optional website URL. The widget shows it so the buyer can confirm the payee.
+        public var website: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            website: Swift.String? = nil
+        ) {
+            self.name = name
+            self.website = website
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Checkout details for a payment intent
+    public struct PaymentIntentCheckoutDetails: Swift.Sendable {
+        /// The shipping, tax and discount that make up totalAmount alongside the line items. Optional; absent means none of them apply.
+        public var amountBreakdown: BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown?
+        /// How to interpret totalAmount. EXACT (default) charges totalAmount exactly. UPTO treats totalAmount as a ceiling for the save-and-reuse flow: off-session charges accumulate up to it, and the service rejects any charge that would take the total above it. Optional; absent means EXACT, so existing callers are unaffected.
+        public var amountMode: BedrockAgentCoreClientTypes.AmountMode?
+        /// The line items included in this payment intent. When present, the service requires the sum of amount × quantity across them, plus amountBreakdown.shipping and amountBreakdown.tax, minus amountBreakdown.discount, to equal totalAmount, or, for a SETUP intent whose totalAmount is an UPTO ceiling, not to exceed it.
+        public var lineItems: [BedrockAgentCoreClientTypes.PaymentLineItem]?
+        /// The merchant (payee) that receives this payment. The service copies it into the Payment Mandate payee when the buyer confirms, so the payee is trusted server state — the agent does not supply it at authorization.
+        /// This member is required.
+        public var merchant: BedrockAgentCoreClientTypes.Merchant?
+        /// The merchant's reference identifier. The service sends it to the payment provider. Optional.
+        public var referenceId: Swift.String?
+        /// The URL to redirect to after payment selection.
+        public var returnUrl: Swift.String?
+        /// The total amount for this payment intent.
+        /// This member is required.
+        public var totalAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+
+        public init(
+            amountBreakdown: BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown? = nil,
+            amountMode: BedrockAgentCoreClientTypes.AmountMode? = nil,
+            lineItems: [BedrockAgentCoreClientTypes.PaymentLineItem]? = nil,
+            merchant: BedrockAgentCoreClientTypes.Merchant? = nil,
+            referenceId: Swift.String? = nil,
+            returnUrl: Swift.String? = nil,
+            totalAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil
+        ) {
+            self.amountBreakdown = amountBreakdown
+            self.amountMode = amountMode
+            self.lineItems = lineItems
+            self.merchant = merchant
+            self.referenceId = referenceId
+            self.returnUrl = returnUrl
+            self.totalAmount = totalAmount
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// The status of a payment intent
+    public enum PaymentIntentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Funds have been authorized (held) but not yet captured (FUTURE capture strategy).
+        case authorized
+        /// Payment intent has been cancelled (abandoned before authorization, or authorization voided).
+        case cancelled
+        /// Funds have been captured.
+        case captured
+        /// Payment intent has been created.
+        case created
+        /// The payment failed (decline, authorization expiry, or terminal error).
+        case failed
+        /// Payment intent has been initiated with a partner.
+        case initiated
+        /// Part of the authorized funds has been captured; further captures may follow. For SETUP (save-and-reuse), part of the UPTO ceiling has been charged off-session; further charges may follow until the ceiling is reached.
+        case partiallyCaptured
+        /// SETUP (save-and-reuse): the first off-session charge against the saved method was declined. Terminal. A later declined charge fails without changing a PARTIALLY_CAPTURED intent.
+        case paymentDeclined
+        /// SETUP (save-and-reuse): the first off-session charge needs the buyer to authenticate again. Terminal. A later charge that needs authentication fails without changing a PARTIALLY_CAPTURED intent.
+        case reauthRequired
+        /// SETUP (save-and-reuse): a payment method was saved and can be charged off-session later.
+        case saved
+        /// SETUP (save-and-reuse): the buyer abandoned or failed the hosted save. Terminal.
+        case saveFailed
+        /// SETUP (save-and-reuse): the Stripe-hosted setup Checkout Session was created at InitiatePaymentIntent and is waiting for the buyer to save a payment method.
+        case savePending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PaymentIntentStatus] {
+            return [
+                .authorized,
+                .cancelled,
+                .captured,
+                .created,
+                .failed,
+                .initiated,
+                .partiallyCaptured,
+                .paymentDeclined,
+                .reauthRequired,
+                .saved,
+                .saveFailed,
+                .savePending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .authorized: return "AUTHORIZED"
+            case .cancelled: return "CANCELLED"
+            case .captured: return "CAPTURED"
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .initiated: return "INITIATED"
+            case .partiallyCaptured: return "PARTIALLY_CAPTURED"
+            case .paymentDeclined: return "PAYMENT_DECLINED"
+            case .reauthRequired: return "REAUTH_REQUIRED"
+            case .saved: return "SAVED"
+            case .saveFailed: return "SAVE_FAILED"
+            case .savePending: return "SAVE_PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreClientTypes {
+
+    /// Represents a payment intent
+    public struct PaymentIntent: Swift.Sendable {
+        /// The amount held at Authorize (for FUTURE); normally equal to checkoutDetails.totalAmount.
+        public var authorizedAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// Buyer Approval state for the current PaymentIntent version.
+        /// This member is required.
+        public var buyerApprovalStatus: BedrockAgentCoreClientTypes.BuyerApprovalStatus?
+        /// The capture timing strategy for this intent (INSTANT | FUTURE). Set at CreatePaymentIntent.
+        public var captureStrategy: BedrockAgentCoreClientTypes.CaptureStrategy?
+        /// The cumulative amount captured across all captures (aggregate roll-up).
+        public var capturedAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+        /// The captures created against this intent (populated on Get). Empty until first capture.
+        public var captures: [BedrockAgentCoreClientTypes.Capture]?
+        /// The checkout details for this payment intent.
+        /// This member is required.
+        public var checkoutDetails: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails?
+        /// The timestamp when this payment intent was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The provider authorization reference produced at Authorize (Stripe pi_, PayPal authorization_id, Amazon Pay chargeId). Consumed by CapturePaymentIntent and CancelPaymentIntent.
+        public var partnerAuthorizationReference: Swift.String?
+        /// The PSP session reference created by InitiatePaymentIntent.
+        public var partnerIntentReference: Swift.String?
+        /// The single connector selected when this payment intent was created.
+        /// This member is required.
+        public var paymentConnectorId: Swift.String?
+        /// The unique identifier for this payment intent.
+        /// This member is required.
+        public var paymentIntentId: Swift.String?
+        /// The ARN of the payment manager that owns this payment intent.
+        /// This member is required.
+        public var paymentManagerArn: Swift.String?
+        /// The current status of this payment intent.
+        /// This member is required.
+        public var status: BedrockAgentCoreClientTypes.PaymentIntentStatus?
+        /// The timestamp when this payment intent was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+        /// The immutable version represented by this response.
+        /// This member is required.
+        public var version: Swift.Int?
+
+        public init(
+            authorizedAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            buyerApprovalStatus: BedrockAgentCoreClientTypes.BuyerApprovalStatus? = nil,
+            captureStrategy: BedrockAgentCoreClientTypes.CaptureStrategy? = nil,
+            capturedAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+            captures: [BedrockAgentCoreClientTypes.Capture]? = nil,
+            checkoutDetails: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails? = nil,
+            createdAt: Foundation.Date? = nil,
+            partnerAuthorizationReference: Swift.String? = nil,
+            partnerIntentReference: Swift.String? = nil,
+            paymentConnectorId: Swift.String? = nil,
+            paymentIntentId: Swift.String? = nil,
+            paymentManagerArn: Swift.String? = nil,
+            status: BedrockAgentCoreClientTypes.PaymentIntentStatus? = nil,
+            updatedAt: Foundation.Date? = nil,
+            version: Swift.Int? = nil
+        ) {
+            self.authorizedAmount = authorizedAmount
+            self.buyerApprovalStatus = buyerApprovalStatus
+            self.captureStrategy = captureStrategy
+            self.capturedAmount = capturedAmount
+            self.captures = captures
+            self.checkoutDetails = checkoutDetails
+            self.createdAt = createdAt
+            self.partnerAuthorizationReference = partnerAuthorizationReference
+            self.partnerIntentReference = partnerIntentReference
+            self.paymentConnectorId = paymentConnectorId
+            self.paymentIntentId = paymentIntentId
+            self.paymentManagerArn = paymentManagerArn
+            self.status = status
+            self.updatedAt = updatedAt
+            self.version = version
+        }
+    }
+}
+
+/// Response structure for authorizing a payment intent
+public struct AuthorizePaymentIntentOutput: Swift.Sendable {
+    /// The capture created when captureStrategy=INSTANT (funds captured at authorization).
+    public var capture: BedrockAgentCoreClientTypes.Capture?
+    /// The updated payment intent (status AUTHORIZED for FUTURE, CAPTURED for INSTANT). For INSTANT, if the provider accepted the capture but has not settled it (capture status CAPTURE_PENDING), the intent stays INITIATED; call AuthorizePaymentIntent again to refresh it. Its partnerAuthorizationReference carries the provider authorization reference.
+    /// This member is required.
+    public var paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent?
+
+    public init(
+        capture: BedrockAgentCoreClientTypes.Capture? = nil,
+        paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent? = nil
+    ) {
+        self.capture = capture
+        self.paymentIntent = paymentIntent
+    }
+}
+
+/// Request structure for cancelling a payment intent
+public struct CancelPaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// Idempotency token to ensure request uniqueness.
+    public var clientToken: Swift.String?
+    /// The ID of the payment intent to cancel.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.clientToken = clientToken
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure for cancelling a payment intent
+public struct CancelPaymentIntentOutput: Swift.Sendable {
+    /// The updated payment intent (status CANCELLED).
+    /// This member is required.
+    public var paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent?
+
+    public init(
+        paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent? = nil
+    ) {
+        self.paymentIntent = paymentIntent
+    }
+}
+
+/// Request structure for capturing a payment intent
+public struct CapturePaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// The amount to capture. Omit to capture the remaining authorized amount.
+    public var captureAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount?
+    /// Idempotency token identifying this capture. AWS SDKs and the CLI generate one automatically. An intent can be captured more than once (partial captures), so the service cannot tell a retry from a new capture on its own: the token is what makes them distinguishable. Reuse the same clientToken when retrying the same capture (the original result is returned and the provider is not charged again); a new clientToken always requests a new capture.
+    public var clientToken: Swift.String?
+    /// The ID of the payment intent to capture (must be in AUTHORIZED or PARTIALLY_CAPTURED status).
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        captureAmount: BedrockAgentCoreClientTypes.PaymentIntentAmount? = nil,
+        clientToken: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.captureAmount = captureAmount
+        self.clientToken = clientToken
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure for capturing a payment intent
+public struct CapturePaymentIntentOutput: Swift.Sendable {
+    /// The capture that was created.
+    /// This member is required.
+    public var capture: BedrockAgentCoreClientTypes.Capture?
+    /// The updated payment intent (status CAPTURED or PARTIALLY_CAPTURED; capturedAmount rolled up).
+    /// This member is required.
+    public var paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent?
+
+    public init(
+        capture: BedrockAgentCoreClientTypes.Capture? = nil,
+        paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent? = nil
+    ) {
+        self.capture = capture
+        self.paymentIntent = paymentIntent
+    }
+}
+
+/// Request structure for creating a Buyer Approval URL.
+public struct CreateBuyerApprovalUrlInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// Idempotency token used to replay the original created URL response.
+    public var clientToken: Swift.String?
+    /// The exact origin that is permitted to embed the Buyer Approval widget.
+    /// This member is required.
+    public var parentOrigin: Swift.String?
+    /// The ID of the payment intent whose current version requires approval.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        parentOrigin: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.clientToken = clientToken
+        self.parentOrigin = parentOrigin
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure containing the opaque Buyer Approval URL.
+public struct CreateBuyerApprovalUrlOutput: Swift.Sendable {
+    /// The URL that opens buyer approval for the payment intent.
+    /// This member is required.
+    public var buyerApprovalUrl: Swift.String?
+    /// Deadline for the first redemption of this URL.
+    /// This member is required.
+    public var expiresAt: Foundation.Date?
+    /// The ID of the payment intent the buyer approval URL is for.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The version of the payment intent that the buyer approves through this URL.
+    /// This member is required.
+    public var paymentIntentVersion: Swift.Int?
+
+    public init(
+        buyerApprovalUrl: Swift.String? = nil,
+        expiresAt: Foundation.Date? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentIntentVersion: Swift.Int? = nil
+    ) {
+        self.buyerApprovalUrl = buyerApprovalUrl
+        self.expiresAt = expiresAt
+        self.paymentIntentId = paymentIntentId
+        self.paymentIntentVersion = paymentIntentVersion
+    }
+}
+
+extension CreateBuyerApprovalUrlOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateBuyerApprovalUrlOutput(expiresAt: \(Swift.String(describing: expiresAt)), paymentIntentId: \(Swift.String(describing: paymentIntentId)), paymentIntentVersion: \(Swift.String(describing: paymentIntentVersion)), buyerApprovalUrl: \"CONTENT_REDACTED\")"}
+}
+
+/// Request structure for creating a payment intent
+public struct CreatePaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// The capture timing strategy (INSTANT | FUTURE).
+    /// This member is required.
+    public var captureStrategy: BedrockAgentCoreClientTypes.CaptureStrategy?
+    /// The checkout details for this payment intent including line items and total amount.
+    /// This member is required.
+    public var checkoutDetails: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails?
+    /// Idempotency token to ensure request uniqueness.
+    public var clientToken: Swift.String?
+    /// The connector used for this payment intent.
+    /// This member is required.
+    public var paymentConnectorId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        captureStrategy: BedrockAgentCoreClientTypes.CaptureStrategy? = nil,
+        checkoutDetails: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails? = nil,
+        clientToken: Swift.String? = nil,
+        paymentConnectorId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.captureStrategy = captureStrategy
+        self.checkoutDetails = checkoutDetails
+        self.clientToken = clientToken
+        self.paymentConnectorId = paymentConnectorId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure for creating a payment intent
+public struct CreatePaymentIntentOutput: Swift.Sendable {
+    /// The payment intent that you created.
+    /// This member is required.
+    public var paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent?
+
+    public init(
+        paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent? = nil
+    ) {
+        self.paymentIntent = paymentIntent
+    }
+}
+
+/// Request structure for getting a payment intent
+public struct GetPaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// The ID of the payment intent to retrieve.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure for getting a payment intent
+public struct GetPaymentIntentOutput: Swift.Sendable {
+    /// The requested payment intent.
+    /// This member is required.
+    public var paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent?
+
+    public init(
+        paymentIntent: BedrockAgentCoreClientTypes.PaymentIntent? = nil
+    ) {
+        self.paymentIntent = paymentIntent
+    }
+}
+
+/// Request structure for initiating a payment intent with a connector
+public struct InitiatePaymentIntentInput: Swift.Sendable {
+    /// The agent name associated with this request, used for observability.
+    public var agentName: Swift.String?
+    /// Idempotency token to ensure request uniqueness.
+    public var clientToken: Swift.String?
+    /// The ID of the payment intent to initiate.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager that owns this payment intent.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+    /// The user ID associated with this payment intent.
+    public var userId: Swift.String?
+
+    public init(
+        agentName: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.agentName = agentName
+        self.clientToken = clientToken
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+        self.userId = userId
+    }
+}
+
+/// Response structure for initiating a payment intent
+public struct InitiatePaymentIntentOutput: Swift.Sendable {
+    /// Partner intent data needed for frontend rendering (stringified JSON or encrypted string). For the SETUP capture strategy (save-and-reuse), this carries the Stripe-hosted Checkout Session URL the buyer opens to save a payment method with no charge — the setup Checkout Session is created here, during InitiatePaymentIntent, not at CreatePaymentIntent.
+    /// This member is required.
+    public var partnerIntentData: Smithy.Document?
+    /// The partner reference identifier needed for frontend rendering.
+    /// This member is required.
+    public var partnerIntentReference: Swift.String?
+    /// The ID of the payment connector that was initiated.
+    /// This member is required.
+    public var paymentConnectorId: Swift.String?
+    /// The ID of the payment intent that was initiated.
+    /// This member is required.
+    public var paymentIntentId: Swift.String?
+    /// The ARN of the payment manager.
+    /// This member is required.
+    public var paymentManagerArn: Swift.String?
+
+    public init(
+        partnerIntentData: Smithy.Document? = nil,
+        partnerIntentReference: Swift.String? = nil,
+        paymentConnectorId: Swift.String? = nil,
+        paymentIntentId: Swift.String? = nil,
+        paymentManagerArn: Swift.String? = nil
+    ) {
+        self.partnerIntentData = partnerIntentData
+        self.partnerIntentReference = partnerIntentReference
+        self.paymentConnectorId = paymentConnectorId
+        self.paymentIntentId = paymentIntentId
+        self.paymentManagerArn = paymentManagerArn
+    }
+}
+
+extension InitiatePaymentIntentOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InitiatePaymentIntentOutput(partnerIntentReference: \(Swift.String(describing: partnerIntentReference)), paymentConnectorId: \(Swift.String(describing: paymentConnectorId)), paymentIntentId: \(Swift.String(describing: paymentIntentId)), paymentManagerArn: \(Swift.String(describing: paymentManagerArn)), partnerIntentData: \"CONTENT_REDACTED\")"}
+}
+
 extension BedrockAgentCoreClientTypes {
 
     /// Supported currency codes.
@@ -13881,7 +14865,7 @@ extension BedrockAgentCoreClientTypes {
 
 extension BedrockAgentCoreClientTypes {
 
-    /// Optional settings for an AWS Billing payment.
+    /// Optional settings for an Amazon Web Services Billing payment.
     public struct AwsBillingPaymentOptions: Swift.Sendable {
         /// The agent's public key for Demonstrating Proof of Possession (DPoP), as described in RFC 9449. If you specify a key, the payment token is bound to it, and the seller can verify that the token is presented by the holder of the matching private key. If you don't specify a key, the payment token isn't bound to a key.
         public var dpopJwk: BedrockAgentCoreClientTypes.DpopJwk?
@@ -13896,11 +14880,11 @@ extension BedrockAgentCoreClientTypes {
 
 extension BedrockAgentCoreClientTypes {
 
-    /// The input for an AWS Billing x402 payment. The payment pays an AWS Marketplace seller's x402 (HTTP 402) payment requirement and is billed to the AWS account that owns the payment manager, through the payment manager's AWS Billing payment connector.
+    /// The input for an Amazon Web Services Billing x402 payment. The payment pays an Amazon Web Services Marketplace seller's x402 (HTTP 402) payment requirement and is billed to the Amazon Web Services account that owns the payment manager, through the payment manager's Amazon Web Services Billing payment connector.
     public struct AwsBillingX402PaymentInput: Swift.Sendable {
-        /// Optional settings for the AWS Billing payment.
+        /// Optional settings for the Amazon Web Services Billing payment.
         public var options: BedrockAgentCoreClientTypes.AwsBillingPaymentOptions?
-        /// The seller's x402 payment requirement for AWS Billing, passed unchanged as a JSON object. The service reads the seller-signed quote token from extra.quoteToken and returns a ValidationException if it is missing or invalid. Any change to the quote token invalidates its signature.
+        /// The seller's x402 payment requirement for Amazon Web Services Billing, passed unchanged as a JSON object. The service reads the seller-signed quote token from extra.quoteToken and returns a ValidationException if it is missing or invalid. Any change to the quote token invalidates its signature.
         /// This member is required.
         public var payload: Smithy.Document?
         /// The x402 protocol version of the seller's HTTP 402 response, from its x402Version field. For example, 2.
@@ -13987,7 +14971,7 @@ extension BedrockAgentCoreClientTypes {
         case cryptox402(BedrockAgentCoreClientTypes.CryptoX402PaymentInput)
         /// Contains the payment challenge from a 402 Payment Required response. Forward the raw WWW-Authenticate: Payment header value verbatim. In response, you receive a payment credential that satisfies the challenge. Provide exactly one challenge per request.
         case mpp(BedrockAgentCoreClientTypes.MppPaymentInput)
-        /// Input for an AWS Billing x402 payment, which pays an AWS Marketplace seller's quote and charges it to the AWS account that owns the payment manager.
+        /// Input for an Amazon Web Services Billing x402 payment, which pays an Amazon Web Services Marketplace seller's quote and charges it to the Amazon Web Services account that owns the payment manager.
         case awsbillingx402(BedrockAgentCoreClientTypes.AwsBillingX402PaymentInput)
         case sdkUnknown(Swift.String)
     }
@@ -14035,7 +15019,7 @@ public struct ProcessPaymentInput: Swift.Sendable {
     /// The payment input details specific to the payment type.
     /// This member is required.
     public var paymentInput: BedrockAgentCoreClientTypes.PaymentInput?
-    /// The ID of the payment instrument to use. For the CRYPTO_X402 and MPP payment types, specify the ID of a payment instrument that you created. For the AWS_BILLING_X402 payment type, specify the service-managed instrument ID aws.agentcorepayments.awsbilling.v1. You don't create this instrument; it's available for any payment manager that has an AWS Billing payment connector.
+    /// The ID of the payment instrument to use. For the CRYPTO_X402 and MPP payment types, specify the ID of a payment instrument that you created. For the AWS_BILLING_X402 payment type, specify the service-managed instrument ID aws.agentcorepayments.awsbilling.v1. You don't create this instrument; it's available for any payment manager that has an Amazon Web Services Billing payment connector.
     /// This member is required.
     public var paymentInstrumentId: Swift.String?
     /// The ARN of the payment manager.
@@ -14073,7 +15057,7 @@ public struct ProcessPaymentInput: Swift.Sendable {
 
 extension BedrockAgentCoreClientTypes {
 
-    /// The output of an AWS Billing x402 payment.
+    /// The output of an Amazon Web Services Billing x402 payment.
     public struct AwsBillingX402PaymentOutput: Swift.Sendable {
         /// The payment token, a signed JSON Web Token (JWT). Include it when you retry your request to the seller. Treat the payment token as a credential: don't log or share it.
         /// This member is required.
@@ -14162,7 +15146,7 @@ extension BedrockAgentCoreClientTypes {
         case cryptox402(BedrockAgentCoreClientTypes.CryptoX402PaymentOutput)
         /// Contains the payment credential, ready to retry the request.
         case mpp(BedrockAgentCoreClientTypes.MppPaymentOutput)
-        /// Output from an AWS Billing x402 payment.
+        /// Output from an Amazon Web Services Billing x402 payment.
         case awsbillingx402(BedrockAgentCoreClientTypes.AwsBillingX402PaymentOutput)
         case sdkUnknown(Swift.String)
     }
@@ -14531,6 +15515,27 @@ public struct SearchRegistryRecordsOutput: Swift.Sendable {
     }
 }
 
+extension AuthorizePaymentIntentInput {
+
+    static func urlPathProvider(_ value: AuthorizePaymentIntentInput) -> Swift.String? {
+        return "/payments/authorizePaymentIntent"
+    }
+}
+
+extension AuthorizePaymentIntentInput {
+
+    static func headerProvider(_ value: AuthorizePaymentIntentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
+    }
+}
+
 extension BatchCreateMemoryRecordsInput {
 
     static func urlPathProvider(_ value: BatchCreateMemoryRecordsInput) -> Swift.String? {
@@ -14561,6 +15566,48 @@ extension BatchUpdateMemoryRecordsInput {
     }
 }
 
+extension CancelPaymentIntentInput {
+
+    static func urlPathProvider(_ value: CancelPaymentIntentInput) -> Swift.String? {
+        return "/payments/cancelPaymentIntent"
+    }
+}
+
+extension CancelPaymentIntentInput {
+
+    static func headerProvider(_ value: CancelPaymentIntentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
+    }
+}
+
+extension CapturePaymentIntentInput {
+
+    static func urlPathProvider(_ value: CapturePaymentIntentInput) -> Swift.String? {
+        return "/payments/capturePaymentIntent"
+    }
+}
+
+extension CapturePaymentIntentInput {
+
+    static func headerProvider(_ value: CapturePaymentIntentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
+    }
+}
+
 extension CompleteResourceTokenAuthInput {
 
     static func urlPathProvider(_ value: CompleteResourceTokenAuthInput) -> Swift.String? {
@@ -14572,6 +15619,27 @@ extension CreateABTestInput {
 
     static func urlPathProvider(_ value: CreateABTestInput) -> Swift.String? {
         return "/ab-tests"
+    }
+}
+
+extension CreateBuyerApprovalUrlInput {
+
+    static func urlPathProvider(_ value: CreateBuyerApprovalUrlInput) -> Swift.String? {
+        return "/payments/createBuyerApprovalUrl"
+    }
+}
+
+extension CreateBuyerApprovalUrlInput {
+
+    static func headerProvider(_ value: CreateBuyerApprovalUrlInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
     }
 }
 
@@ -14595,6 +15663,27 @@ extension CreatePaymentInstrumentInput {
 extension CreatePaymentInstrumentInput {
 
     static func headerProvider(_ value: CreatePaymentInstrumentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
+    }
+}
+
+extension CreatePaymentIntentInput {
+
+    static func urlPathProvider(_ value: CreatePaymentIntentInput) -> Swift.String? {
+        return "/payments/createPaymentIntent"
+    }
+}
+
+extension CreatePaymentIntentInput {
+
+    static func headerProvider(_ value: CreatePaymentIntentInput) -> SmithyHTTPAPI.Headers {
         var items = SmithyHTTPAPI.Headers()
         if let agentName = value.agentName {
             items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
@@ -14997,6 +16086,27 @@ extension GetPaymentInstrumentBalanceInput {
     }
 }
 
+extension GetPaymentIntentInput {
+
+    static func urlPathProvider(_ value: GetPaymentIntentInput) -> Swift.String? {
+        return "/payments/getPaymentIntent"
+    }
+}
+
+extension GetPaymentIntentInput {
+
+    static func headerProvider(_ value: GetPaymentIntentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
+    }
+}
+
 extension GetPaymentSessionInput {
 
     static func urlPathProvider(_ value: GetPaymentSessionInput) -> Swift.String? {
@@ -15077,6 +16187,27 @@ extension IngestDataInput {
             return nil
         }
         return "/memories/\(memoryId.urlPercentEncoding())/ingest"
+    }
+}
+
+extension InitiatePaymentIntentInput {
+
+    static func urlPathProvider(_ value: InitiatePaymentIntentInput) -> Swift.String? {
+        return "/payments/initiatePaymentIntent"
+    }
+}
+
+extension InitiatePaymentIntentInput {
+
+    static func headerProvider(_ value: InitiatePaymentIntentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let agentName = value.agentName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-Agent-Name", value: Swift.String(agentName)))
+        }
+        if let userId = value.userId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-AgentCore-Payments-User-Id", value: Swift.String(userId)))
+        }
+        return items
     }
 }
 
@@ -15890,6 +17021,17 @@ extension UpdateBrowserStreamInput {
     }
 }
 
+extension AuthorizePaymentIntentInput {
+
+    static func write(value: AuthorizePaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["partnerCallbackResult"].write(value.partnerCallbackResult)
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
+    }
+}
+
 extension BatchCreateMemoryRecordsInput {
 
     static func write(value: BatchCreateMemoryRecordsInput?, to writer: SmithyJSON.Writer) throws {
@@ -15914,6 +17056,27 @@ extension BatchUpdateMemoryRecordsInput {
         guard let value else { return }
         try writer["recordExpirySpecification"].write(value.recordExpirySpecification, with: BedrockAgentCoreClientTypes.RecordExpirySpecification.write(value:to:))
         try writer["records"].writeList(value.records, memberWritingClosure: BedrockAgentCoreClientTypes.MemoryRecordUpdateInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CancelPaymentIntentInput {
+
+    static func write(value: CancelPaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
+    }
+}
+
+extension CapturePaymentIntentInput {
+
+    static func write(value: CapturePaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["captureAmount"].write(value.captureAmount, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+        try writer["clientToken"].write(value.clientToken)
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
     }
 }
 
@@ -15943,6 +17106,17 @@ extension CreateABTestInput {
     }
 }
 
+extension CreateBuyerApprovalUrlInput {
+
+    static func write(value: CreateBuyerApprovalUrlInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["parentOrigin"].write(value.parentOrigin)
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
+    }
+}
+
 extension CreateEventInput {
 
     static func write(value: CreateEventInput?, to writer: SmithyJSON.Writer) throws {
@@ -15967,6 +17141,18 @@ extension CreatePaymentInstrumentInput {
         try writer["paymentConnectorId"].write(value.paymentConnectorId)
         try writer["paymentInstrumentDetails"].write(value.paymentInstrumentDetails, with: BedrockAgentCoreClientTypes.PaymentInstrumentDetails.write(value:to:))
         try writer["paymentInstrumentType"].write(value.paymentInstrumentType)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
+    }
+}
+
+extension CreatePaymentIntentInput {
+
+    static func write(value: CreatePaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["captureStrategy"].write(value.captureStrategy)
+        try writer["checkoutDetails"].write(value.checkoutDetails, with: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails.write(value:to:))
+        try writer["clientToken"].write(value.clientToken)
+        try writer["paymentConnectorId"].write(value.paymentConnectorId)
         try writer["paymentManagerArn"].write(value.paymentManagerArn)
     }
 }
@@ -16030,6 +17216,15 @@ extension GetPaymentInstrumentBalanceInput {
         try writer["paymentInstrumentId"].write(value.paymentInstrumentId)
         try writer["paymentManagerArn"].write(value.paymentManagerArn)
         try writer["token"].write(value.token)
+    }
+}
+
+extension GetPaymentIntentInput {
+
+    static func write(value: GetPaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
     }
 }
 
@@ -16116,6 +17311,16 @@ extension IngestDataInput {
         try writer["metadata"].writeMap(value.metadata, valueWritingClosure: BedrockAgentCoreClientTypes.MetadataValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["sessionId"].write(value.sessionId)
         try writer["source"].write(value.source, with: BedrockAgentCoreClientTypes.ContentSource.write(value:to:))
+    }
+}
+
+extension InitiatePaymentIntentInput {
+
+    static func write(value: InitiatePaymentIntentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["paymentIntentId"].write(value.paymentIntentId)
+        try writer["paymentManagerArn"].write(value.paymentManagerArn)
     }
 }
 
@@ -16458,6 +17663,19 @@ extension UpdateBrowserStreamInput {
     }
 }
 
+extension AuthorizePaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AuthorizePaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AuthorizePaymentIntentOutput()
+        value.capture = try reader["capture"].readIfPresent(with: BedrockAgentCoreClientTypes.Capture.read(from:))
+        value.paymentIntent = try reader["paymentIntent"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntent.read(from:))
+        return value
+    }
+}
+
 extension BatchCreateMemoryRecordsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchCreateMemoryRecordsOutput {
@@ -16497,6 +17715,31 @@ extension BatchUpdateMemoryRecordsOutput {
     }
 }
 
+extension CancelPaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelPaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelPaymentIntentOutput()
+        value.paymentIntent = try reader["paymentIntent"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntent.read(from:))
+        return value
+    }
+}
+
+extension CapturePaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CapturePaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CapturePaymentIntentOutput()
+        value.capture = try reader["capture"].readIfPresent(with: BedrockAgentCoreClientTypes.Capture.read(from:))
+        value.paymentIntent = try reader["paymentIntent"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntent.read(from:))
+        return value
+    }
+}
+
 extension CompleteResourceTokenAuthOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CompleteResourceTokenAuthOutput {
@@ -16521,6 +17764,21 @@ extension CreateABTestOutput {
     }
 }
 
+extension CreateBuyerApprovalUrlOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateBuyerApprovalUrlOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateBuyerApprovalUrlOutput()
+        value.buyerApprovalUrl = try reader["buyerApprovalUrl"].readIfPresent() ?? ""
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.paymentIntentId = try reader["paymentIntentId"].readIfPresent() ?? ""
+        value.paymentIntentVersion = try reader["paymentIntentVersion"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension CreateEventOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateEventOutput {
@@ -16541,6 +17799,18 @@ extension CreatePaymentInstrumentOutput {
         let reader = responseReader
         var value = CreatePaymentInstrumentOutput()
         value.paymentInstrument = try reader["paymentInstrument"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentInstrument.read(from:))
+        return value
+    }
+}
+
+extension CreatePaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreatePaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreatePaymentIntentOutput()
+        value.paymentIntent = try reader["paymentIntent"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntent.read(from:))
         return value
     }
 }
@@ -16905,6 +18175,18 @@ extension GetPaymentInstrumentBalanceOutput {
     }
 }
 
+extension GetPaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPaymentIntentOutput()
+        value.paymentIntent = try reader["paymentIntent"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntent.read(from:))
+        return value
+    }
+}
+
 extension GetPaymentSessionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPaymentSessionOutput {
@@ -17022,6 +18304,22 @@ extension IngestDataOutput {
         let reader = responseReader
         var value = IngestDataOutput()
         value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension InitiatePaymentIntentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InitiatePaymentIntentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = InitiatePaymentIntentOutput()
+        value.partnerIntentData = try reader["partnerIntentData"].readIfPresent() ?? [:]
+        value.partnerIntentReference = try reader["partnerIntentReference"].readIfPresent() ?? ""
+        value.paymentConnectorId = try reader["paymentConnectorId"].readIfPresent() ?? ""
+        value.paymentIntentId = try reader["paymentIntentId"].readIfPresent() ?? ""
+        value.paymentManagerArn = try reader["paymentManagerArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -17599,6 +18897,25 @@ extension UpdateBrowserStreamOutput {
     }
 }
 
+enum AuthorizePaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum BatchCreateMemoryRecordsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17656,6 +18973,44 @@ enum BatchUpdateMemoryRecordsOutputError {
     }
 }
 
+enum CancelPaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CapturePaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CompleteResourceTokenAuthOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17689,6 +19044,25 @@ enum CreateABTestOutputError {
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateBuyerApprovalUrlOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -17730,6 +19104,26 @@ enum CreatePaymentInstrumentOutputError {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "SubscriptionRequiredException": return try SubscriptionRequiredException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreatePaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -18160,6 +19554,24 @@ enum GetPaymentInstrumentBalanceOutputError {
     }
 }
 
+enum GetPaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetPaymentSessionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -18323,6 +19735,25 @@ enum IngestDataOutputError {
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum InitiatePaymentIntentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -19061,12 +20492,66 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: BedrockAgentCoreClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -19113,65 +20598,11 @@ extension ThrottledException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: BedrockAgentCoreClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension UnauthorizedException {
 
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -19946,6 +21377,21 @@ extension BedrockAgentCoreClientTypes.BrowserSessionSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.Capture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.Capture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.Capture()
+        value.captureId = try reader["captureId"].readIfPresent() ?? ""
+        value.captureAmount = try reader["captureAmount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.partnerCaptureReference = try reader["partnerCaptureReference"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -22348,6 +23794,23 @@ extension BedrockAgentCoreClientTypes.MemoryRecordUpdateInput {
     }
 }
 
+extension BedrockAgentCoreClientTypes.Merchant {
+
+    static func write(value: BedrockAgentCoreClientTypes.Merchant?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["website"].write(value.website)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.Merchant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.Merchant()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.website = try reader["website"].readIfPresent()
+        return value
+    }
+}
+
 extension BedrockAgentCoreClientTypes.MessageMetadata {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.MessageMetadata {
@@ -22712,6 +24175,112 @@ extension BedrockAgentCoreClientTypes.PaymentInstrumentSummary {
     }
 }
 
+extension BedrockAgentCoreClientTypes.PaymentIntent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentIntent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PaymentIntent()
+        value.paymentIntentId = try reader["paymentIntentId"].readIfPresent() ?? ""
+        value.paymentManagerArn = try reader["paymentManagerArn"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent() ?? 0
+        value.buyerApprovalStatus = try reader["buyerApprovalStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.paymentConnectorId = try reader["paymentConnectorId"].readIfPresent() ?? ""
+        value.checkoutDetails = try reader["checkoutDetails"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails.read(from:))
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.captureStrategy = try reader["captureStrategy"].readIfPresent()
+        value.authorizedAmount = try reader["authorizedAmount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.capturedAmount = try reader["capturedAmount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.partnerIntentReference = try reader["partnerIntentReference"].readIfPresent()
+        value.partnerAuthorizationReference = try reader["partnerAuthorizationReference"].readIfPresent()
+        value.captures = try reader["captures"].readListIfPresent(memberReadingClosure: BedrockAgentCoreClientTypes.Capture.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PaymentIntentAmount {
+
+    static func write(value: BedrockAgentCoreClientTypes.PaymentIntentAmount?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["currency"].write(value.currency)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentIntentAmount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PaymentIntentAmount()
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.currency = try reader["currency"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown {
+
+    static func write(value: BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["discount"].write(value.discount, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+        try writer["shipping"].write(value.shipping, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+        try writer["tax"].write(value.tax, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown()
+        value.shipping = try reader["shipping"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.tax = try reader["tax"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.discount = try reader["discount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails {
+
+    static func write(value: BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amountBreakdown"].write(value.amountBreakdown, with: BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown.write(value:to:))
+        try writer["amountMode"].write(value.amountMode)
+        try writer["lineItems"].writeList(value.lineItems, memberWritingClosure: BedrockAgentCoreClientTypes.PaymentLineItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["merchant"].write(value.merchant, with: BedrockAgentCoreClientTypes.Merchant.write(value:to:))
+        try writer["referenceId"].write(value.referenceId)
+        try writer["returnUrl"].write(value.returnUrl)
+        try writer["totalAmount"].write(value.totalAmount, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PaymentIntentCheckoutDetails()
+        value.lineItems = try reader["lineItems"].readListIfPresent(memberReadingClosure: BedrockAgentCoreClientTypes.PaymentLineItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalAmount = try reader["totalAmount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        value.amountBreakdown = try reader["amountBreakdown"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmountBreakdown.read(from:))
+        value.amountMode = try reader["amountMode"].readIfPresent()
+        value.returnUrl = try reader["returnUrl"].readIfPresent()
+        value.referenceId = try reader["referenceId"].readIfPresent()
+        value.merchant = try reader["merchant"].readIfPresent(with: BedrockAgentCoreClientTypes.Merchant.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PaymentLineItem {
+
+    static func write(value: BedrockAgentCoreClientTypes.PaymentLineItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amount"].write(value.amount, with: BedrockAgentCoreClientTypes.PaymentIntentAmount.write(value:to:))
+        try writer["quantity"].write(value.quantity)
+        try writer["sku"].write(value.sku)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentLineItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PaymentLineItem()
+        value.sku = try reader["sku"].readIfPresent() ?? ""
+        value.quantity = try reader["quantity"].readIfPresent() ?? 0
+        value.amount = try reader["amount"].readIfPresent(with: BedrockAgentCoreClientTypes.PaymentIntentAmount.read(from:))
+        return value
+    }
+}
+
 extension BedrockAgentCoreClientTypes.PaymentOutput {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PaymentOutput {
@@ -22769,8 +24338,12 @@ extension BedrockAgentCoreClientTypes.PaymentTokenRequestInput {
         switch value {
             case let .coinbasecdptokenrequest(coinbasecdptokenrequest):
                 try writer["coinbaseCdpTokenRequest"].write(coinbasecdptokenrequest, with: BedrockAgentCoreClientTypes.CoinbaseCdpTokenRequestInput.write(value:to:))
+            case let .paypaltokenrequest(paypaltokenrequest):
+                try writer["payPalTokenRequest"].write(paypaltokenrequest, with: BedrockAgentCoreClientTypes.PayPalTokenRequestInput.write(value:to:))
             case let .stripeprivytokenrequest(stripeprivytokenrequest):
                 try writer["stripePrivyTokenRequest"].write(stripeprivytokenrequest, with: BedrockAgentCoreClientTypes.StripePrivyTokenRequestInput.write(value:to:))
+            case let .stripetokenrequest(stripetokenrequest):
+                try writer["stripeTokenRequest"].write(stripetokenrequest, with: BedrockAgentCoreClientTypes.StripeTokenRequestInput.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -22787,9 +24360,34 @@ extension BedrockAgentCoreClientTypes.PaymentTokenResponseOutput {
                 return .coinbasecdptokenresponse(try reader["coinbaseCdpTokenResponse"].read(with: BedrockAgentCoreClientTypes.CoinbaseCdpTokenResponseOutput.read(from:)))
             case "stripePrivyTokenResponse":
                 return .stripeprivytokenresponse(try reader["stripePrivyTokenResponse"].read(with: BedrockAgentCoreClientTypes.StripePrivyTokenResponseOutput.read(from:)))
+            case "stripeTokenResponse":
+                return .stripetokenresponse(try reader["stripeTokenResponse"].read(with: BedrockAgentCoreClientTypes.StripeTokenResponseOutput.read(from:)))
+            case "payPalTokenResponse":
+                return .paypaltokenresponse(try reader["payPalTokenResponse"].read(with: BedrockAgentCoreClientTypes.PayPalTokenResponseOutput.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PayPalTokenRequestInput {
+
+    static func write(value: BedrockAgentCoreClientTypes.PayPalTokenRequestInput?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension BedrockAgentCoreClientTypes.PayPalTokenResponseOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.PayPalTokenResponseOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.PayPalTokenResponseOutput()
+        value.bearerToken = try reader["bearerToken"].readIfPresent() ?? ""
+        value.tokenExpiry = try reader["tokenExpiry"].readIfPresent()
+        value.scope = try reader["scope"].readIfPresent()
+        value.environment = try reader["environment"].readIfPresent()
+        return value
     }
 }
 
@@ -23446,6 +25044,25 @@ extension BedrockAgentCoreClientTypes.StripePrivyTokenResponseOutput {
         value.requestExpiry = try reader["requestExpiry"].readIfPresent()
         value.appId = try reader["appId"].readIfPresent() ?? ""
         value.basicAuthToken = try reader["basicAuthToken"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentCoreClientTypes.StripeTokenRequestInput {
+
+    static func write(value: BedrockAgentCoreClientTypes.StripeTokenRequestInput?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension BedrockAgentCoreClientTypes.StripeTokenResponseOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreClientTypes.StripeTokenResponseOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreClientTypes.StripeTokenResponseOutput()
+        value.bearerToken = try reader["bearerToken"].readIfPresent() ?? ""
+        value.publishableKey = try reader["publishableKey"].readIfPresent()
         return value
     }
 }

@@ -1357,7 +1357,7 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
-    /// Specifies the encryption mode used to protect new Agent Insights. Valid values: AWS_OWNED_KMS_KEY Uses an AWS owned key. CUSTOMER_MANAGED_KMS Uses a customer managed AWS Key Management Service (AWS KMS) key.
+    /// Specifies the encryption mode used to protect new Agent Insights. Valid values: AWS_OWNED_KMS_KEY Uses an Amazon Web Services owned key. CUSTOMER_MANAGED_KMS Uses a customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key.
     public enum AgentInsightStoreEncryptionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case awsOwnedKmsKey
         case customerManagedKms
@@ -1389,7 +1389,7 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Contains the encryption mode and key configuration used to encrypt new Agent Insights in an Agent Insight Store.
     public struct AgentInsightStoreEncryptionConfiguration: Swift.Sendable {
-        /// Specifies the Amazon Resource Name (ARN) of the customer managed AWS KMS key that you use to encrypt new Agent Insights. This field is required when mode is CUSTOMER_MANAGED_KMS and cannot be specified when mode is AWS_OWNED_KMS_KEY.
+        /// Specifies the Amazon Resource Name (ARN) of the customer managed Amazon Web Services KMS key that you use to encrypt new Agent Insights. This field is required when mode is CUSTOMER_MANAGED_KMS and cannot be specified when mode is AWS_OWNED_KMS_KEY.
         public var kmsKeyArn: Swift.String?
         /// Specifies the encryption mode used to protect new Agent Insights.
         /// This member is required.
@@ -2267,6 +2267,52 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// The CPU architecture the AgentCore Runtime runs on. Immutable after creation. The X86_64 architecture is supported only with Runtime platform version V2.
+    public enum AgentRuntimeArchitecture: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arm64
+        case x8664
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentRuntimeArchitecture] {
+            return [
+                .arm64,
+                .x8664
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arm64: return "ARM64"
+            case .x8664: return "X86_64"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The CPU configuration for an AgentCore Runtime.
+    public struct CpuConfiguration: Swift.Sendable {
+        /// The CPU architecture for the AgentCore Runtime.
+        /// This member is required.
+        public var architecture: BedrockAgentCoreControlClientTypes.AgentRuntimeArchitecture?
+
+        public init(
+            architecture: BedrockAgentCoreControlClientTypes.AgentRuntimeArchitecture? = nil
+        ) {
+            self.architecture = architecture
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// Configuration for a capacity provider volume mounted into the AgentCore Runtime. This references a persistent volume by its logical name, as defined in the capacity provider's list of volumes.
     public struct CapacityProviderVolumeConfiguration: Swift.Sendable {
         /// The mount path for the capacity provider volume inside the AgentCore Runtime. The path must be under /mnt with exactly one subdirectory level (for example, /mnt/data).
@@ -2319,9 +2365,9 @@ extension BedrockAgentCoreControlClientTypes {
         public var mountPath: Swift.String?
         /// The key prefix to mount. Only objects under this prefix are visible at the mount path. To give each session its own prefix, include {runtimeSessionId} (for example, data/{runtimeSessionId}/). If you omit the prefix, the whole bucket is mounted.
         public var `prefix`: Swift.String?
-        /// The AWS account ID that must own the bucket. If you omit it, the bucket must be owned by the account that owns the AgentCore Runtime.
+        /// The Amazon Web Services account ID that must own the bucket. If you omit it, the bucket must be owned by the account that owns the AgentCore Runtime.
         public var s3BucketOwner: Swift.String?
-        /// The AWS Region of the S3 bucket. If you omit it, the bucket must be in the same Region as the AgentCore Runtime.
+        /// The Amazon Web Services Region of the S3 bucket. If you omit it, the bucket must be in the same Region as the AgentCore Runtime.
         public var s3BucketRegion: Swift.String?
 
         public init(
@@ -2664,6 +2710,8 @@ public struct CreateAgentRuntimeInput: Swift.Sendable {
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
     /// A unique, case-sensitive identifier to ensure idempotency of the request.
     public var clientToken: Swift.String?
+    /// The CPU configurations for the AgentCore Runtime. Defaults to a single ARM64 configuration when omitted. At most one entry is permitted. Immutable after creation. Supported only with Runtime platform version V2.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The description of the AgentCore Runtime.
     public var description: Swift.String?
     /// Environment variables to set in the AgentCore Runtime environment.
@@ -2697,6 +2745,7 @@ public struct CreateAgentRuntimeInput: Swift.Sendable {
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
         clientToken: Swift.String? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]? = nil,
@@ -2716,6 +2765,7 @@ public struct CreateAgentRuntimeInput: Swift.Sendable {
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
         self.clientToken = clientToken
+        self.cpuConfigurations = cpuConfigurations
         self.description = description
         self.environmentVariables = environmentVariables
         self.filesystemConfigurations = filesystemConfigurations
@@ -2733,7 +2783,7 @@ public struct CreateAgentRuntimeInput: Swift.Sendable {
 
 extension CreateAgentRuntimeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "CreateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -2925,6 +2975,8 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
     public var authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration?
     /// The capacity provider configuration for the AgentCore Runtime.
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
+    /// The CPU configurations for the AgentCore Runtime.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The timestamp when the AgentCore Runtime was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
@@ -2974,6 +3026,7 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
         allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]? = nil,
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
@@ -3000,6 +3053,7 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
         self.allowedPorts = allowedPorts
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
+        self.cpuConfigurations = cpuConfigurations
         self.createdAt = createdAt
         self.description = description
         self.environmentVariables = environmentVariables
@@ -3022,7 +3076,7 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
 
 extension GetAgentRuntimeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetAgentRuntimeOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), agentRuntimeVersion: \(Swift.String(describing: agentRuntimeVersion)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "GetAgentRuntimeOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), agentRuntimeVersion: \(Swift.String(describing: agentRuntimeVersion)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListAgentRuntimesInput: Swift.Sendable {
@@ -3158,6 +3212,8 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
     /// A unique, case-sensitive identifier to ensure idempotency of the request.
     public var clientToken: Swift.String?
+    /// The CPU configurations for the AgentCore Runtime. Immutable after creation. Supported only with Runtime platform version V2.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The updated description of the AgentCore Runtime.
     public var description: Swift.String?
     /// Updated environment variables to set in the AgentCore Runtime environment.
@@ -3191,6 +3247,7 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
         clientToken: Swift.String? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]? = nil,
@@ -3210,6 +3267,7 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
         self.clientToken = clientToken
+        self.cpuConfigurations = cpuConfigurations
         self.description = description
         self.environmentVariables = environmentVariables
         self.filesystemConfigurations = filesystemConfigurations
@@ -3227,7 +3285,7 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
 
 extension UpdateAgentRuntimeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "UpdateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateAgentRuntimeOutput: Swift.Sendable {
@@ -19494,15 +19552,24 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Supported vendor types for payment providers using non-standard auth protocols.
     public enum PaymentCredentialProviderVendorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Amazon Pay - AgentCore is a hosted Solution Provider (SP). The merchant grants SP access in Seller Central and shares merchantId, storeId, and its MWSAuthToken (or the delegated token from the V2 authorization-token exchange). AgentCore exchanges an MWSAuthToken, signs each API call with its own SP key (AMZN-PAY-RSASSA-PSS-V2), and sends the delegated token in the X-Amz-Pay-AuthToken header. https://developer.amazon.com/docs/amazon-pay-registration/token-exchange.html
+        case amazonpay
         /// Coinbase Developer Platform.
         case coinbasecdp
+        /// PayPal - the merchant's own PayPal REST app, called with a clientId/clientSecret the merchant creates in the PayPal Developer Dashboard. AgentCore mints a short-lived OAuth2 access token from these credentials when you request a token. https://developer.paypal.com/api/rest/
+        case paypal
+        /// Stripe - the merchant's own Stripe account, called with a restricted key the merchant creates in the Stripe Dashboard. https://docs.stripe.com/keys/restricted-api-keys
+        case stripe
         /// Stripe and Privy.
         case stripeprivy
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentCredentialProviderVendorType] {
             return [
+                .amazonpay,
                 .coinbasecdp,
+                .paypal,
+                .stripe,
                 .stripeprivy
             ]
         }
@@ -19514,12 +19581,127 @@ extension BedrockAgentCoreControlClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amazonpay: return "AmazonPay"
             case .coinbasecdp: return "CoinbaseCDP"
+            case .paypal: return "PayPal"
+            case .stripe: return "Stripe"
             case .stripeprivy: return "StripePrivy"
             case let .sdkUnknown(s): return s
             }
         }
     }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay region. Picks the API host and the x-amz-pay-region value.
+    public enum AmazonPayRegionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Europe (pay-api.amazon.eu).
+        case eu
+        /// North America (pay-api.amazon.com).
+        case na
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AmazonPayRegionType] {
+            return [
+                .eu,
+                .na
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eu: return "EU"
+            case .na: return "NA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay API environment. LIVE for production (pay-api.amazon.com) and SANDBOX for test (pay-api.amazon.com/sandbox). The mode is not encoded in the delegated token, so the merchant declares it.
+    public enum AmazonPayEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Production (pay-api.amazon.com).
+        case live
+        /// Test (pay-api.amazon.com/sandbox).
+        case sandbox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AmazonPayEnvironmentType] {
+            return [
+                .live,
+                .sandbox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .sandbox: return "SANDBOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay configuration - AgentCore is a hosted Solution Provider (SP). The merchant grants SP access in Seller Central out of band, then shares merchantId, storeId, and authorizationToken: either the MWSAuthToken (amzn.mws.) from the grant, or the delegated token from the V2 authorization-token exchange. The vend exchanges an MWSAuthToken with the AgentCore Payments live SP key, signs each call (AMZN-PAY-RSASSA-PSS-V2) with the SP KMS key named on the vend request, and sends the delegated token in the X-Amz-Pay-AuthToken header. https://developer.amazon.com/docs/amazon-pay-registration/token-exchange.html
+    public struct AmazonPayConfigurationInput: Swift.Sendable {
+        /// The Amazon Pay region the merchant's authorization token belongs to (NA or EU). AgentCore uses it to pick the Amazon Pay API host and the x-amz-pay-region value.
+        /// This member is required.
+        public var amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType?
+        /// Inline MWSAuthToken or delegated authorization token (MANAGED). Mutually exclusive with authorizationTokenConfig. AgentCore stores it as given and exchanges an MWSAuthToken at vend.
+        public var authorizationToken: Swift.String?
+        /// Reference to your Secrets Manager secret that holds the authorization token (EXTERNAL). Mutually exclusive with authorizationToken.
+        public var authorizationTokenConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        public var authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// Amazon Pay environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType?
+        /// Amazon Pay merchant ID (Seller ID) of the merchant account.
+        /// This member is required.
+        public var merchantId: Swift.String?
+        /// Amazon Pay client store ID of the merchant's store.
+        /// This member is required.
+        public var storeId: Swift.String?
+
+        public init(
+            amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType? = nil,
+            authorizationToken: Swift.String? = "",
+            authorizationTokenConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType? = nil,
+            merchantId: Swift.String? = nil,
+            storeId: Swift.String? = nil
+        ) {
+            self.amazonPayRegion = amazonPayRegion
+            self.authorizationToken = authorizationToken
+            self.authorizationTokenConfig = authorizationTokenConfig
+            self.authorizationTokenSource = authorizationTokenSource
+            self.environment = environment
+            self.merchantId = merchantId
+            self.storeId = storeId
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AmazonPayConfigurationInput(amazonPayRegion: \(Swift.String(describing: amazonPayRegion)), authorizationTokenConfig: \(Swift.String(describing: authorizationTokenConfig)), authorizationTokenSource: \(Swift.String(describing: authorizationTokenSource)), environment: \(Swift.String(describing: environment)), merchantId: \(Swift.String(describing: merchantId)), storeId: \(Swift.String(describing: storeId)), authorizationToken: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -19565,6 +19747,106 @@ extension BedrockAgentCoreControlClientTypes {
 extension BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CoinbaseCdpConfigurationInput(apiKeyId: \(Swift.String(describing: apiKeyId)), apiKeySecretConfig: \(Swift.String(describing: apiKeySecretConfig)), apiKeySecretSource: \(Swift.String(describing: apiKeySecretSource)), walletSecretConfig: \(Swift.String(describing: walletSecretConfig)), walletSecretSource: \(Swift.String(describing: walletSecretSource)), apiKeySecret: \"CONTENT_REDACTED\", walletSecret: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal API environment. LIVE for production (api-m.paypal.com), SANDBOX for test (api-m.sandbox.paypal.com).
+    public enum PayPalEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case live
+        case sandbox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PayPalEnvironmentType] {
+            return [
+                .live,
+                .sandbox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .sandbox: return "SANDBOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal configuration - the merchant's own PayPal REST app (clientId/clientSecret created in the PayPal Developer Dashboard). AgentCore mints a short-lived OAuth2 access token from these credentials when you request a token. https://developer.paypal.com/api/rest/
+    public struct PayPalConfigurationInput: Swift.Sendable {
+        /// PayPal REST app client ID.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// Inline client secret. AgentCore stores it for you (clientSecretSource MANAGED). Mutually exclusive with clientSecretConfig.
+        public var clientSecret: Swift.String?
+        /// Reference to your Secrets Manager secret that holds the client secret (EXTERNAL). Mutually exclusive with clientSecret.
+        public var clientSecretConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// PayPal environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType?
+
+        public init(
+            clientId: Swift.String? = nil,
+            clientSecret: Swift.String? = "",
+            clientSecretConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType? = nil
+        ) {
+            self.clientId = clientId
+            self.clientSecret = clientSecret
+            self.clientSecretConfig = clientSecretConfig
+            self.clientSecretSource = clientSecretSource
+            self.environment = environment
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PayPalConfigurationInput(clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), environment: \(Swift.String(describing: environment)), clientSecret: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Stripe configuration - a restricted key the merchant creates in the Stripe Dashboard. Stripe documents these as restricted API keys: https://docs.stripe.com/keys/restricted-api-keys The key is supplied only as a Secrets Manager reference. AgentCore accepts a restricted key (rk_live_* or rk_test_*) and rejects a secret key (sk_*) or a publishable key (pk_*). Rotate by pointing restrictedKeyConfig at a new secret version.
+    public struct StripeConfigurationInput: Swift.Sendable {
+        /// Stripe publishable key (pk_live_* or pk_test_*). Optional. Public by Stripe's design, so it is stored as a plain attribute on the provider record, never in Secrets Manager. Its mode must match the restricted key's (pk_test_ with rk_test_, pk_live_ with rk_live_).
+        public var publishableKey: Swift.String?
+        /// The restricted key value, supplied inline. Use this when AgentCore should own the secret (MANAGED): the service stores the value in a service-linked Secrets Manager secret. Mutually exclusive with restrictedKeyConfig.
+        public var restrictedKey: Swift.String?
+        /// Secrets Manager reference to a restricted key the merchant owns (EXTERNAL). Preferred over restrictedKey: the value never travels through this API, so it stays out of the CloudTrail request body and out of shell history. Mutually exclusive with restrictedKey.
+        public var restrictedKeyConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Who owns the Secrets Manager secret: MANAGED for AgentCore, EXTERNAL for the merchant. Optional — supply restrictedKey inline and MANAGED is implied, matching CoinbaseCDP and StripePrivy.
+        public var restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+
+        public init(
+            publishableKey: Swift.String? = nil,
+            restrictedKey: Swift.String? = "",
+            restrictedKeyConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil
+        ) {
+            self.publishableKey = publishableKey
+            self.restrictedKey = restrictedKey
+            self.restrictedKeyConfig = restrictedKeyConfig
+            self.restrictedKeySource = restrictedKeySource
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StripeConfigurationInput(publishableKey: \(Swift.String(describing: publishableKey)), restrictedKeyConfig: \(Swift.String(describing: restrictedKeyConfig)), restrictedKeySource: \(Swift.String(describing: restrictedKeySource)), restrictedKey: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -19625,6 +19907,12 @@ extension BedrockAgentCoreControlClientTypes {
         case coinbasecdpconfiguration(BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput)
         /// The Stripe Privy configuration.
         case stripeprivyconfiguration(BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput)
+        /// Configuration for a Stripe payment credential provider.
+        case stripeconfiguration(BedrockAgentCoreControlClientTypes.StripeConfigurationInput)
+        /// Configuration for a PayPal payment credential provider.
+        case paypalconfiguration(BedrockAgentCoreControlClientTypes.PayPalConfigurationInput)
+        /// Configuration for an Amazon Pay payment credential provider.
+        case amazonpayconfiguration(BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -19652,6 +19940,49 @@ public struct CreatePaymentCredentialProviderInput: Swift.Sendable {
         self.name = name
         self.providerConfigurationInput = providerConfigurationInput
         self.tags = tags
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay configuration output with secret ARNs. No SP key pair (service-owned) and no raw token value.
+    public struct AmazonPayConfigurationOutput: Swift.Sendable {
+        /// The Amazon Pay region the merchant's authorization token belongs to (NA or EU).
+        public var amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType?
+        /// ARN of the secret that holds the authorization token.
+        /// This member is required.
+        public var authorizationTokenArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// JSON key of the authorization token inside the secret value, for an EXTERNAL secret.
+        public var authorizationTokenJsonKey: Swift.String?
+        /// Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        public var authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// Amazon Pay environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType?
+        /// Amazon Pay merchant ID (Seller ID) of the merchant account.
+        /// This member is required.
+        public var merchantId: Swift.String?
+        /// Amazon Pay client store ID of the merchant's store.
+        /// This member is required.
+        public var storeId: Swift.String?
+
+        public init(
+            amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType? = nil,
+            authorizationTokenArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            authorizationTokenJsonKey: Swift.String? = nil,
+            authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType? = nil,
+            merchantId: Swift.String? = nil,
+            storeId: Swift.String? = nil
+        ) {
+            self.amazonPayRegion = amazonPayRegion
+            self.authorizationTokenArn = authorizationTokenArn
+            self.authorizationTokenJsonKey = authorizationTokenJsonKey
+            self.authorizationTokenSource = authorizationTokenSource
+            self.environment = environment
+            self.merchantId = merchantId
+            self.storeId = storeId
+        }
     }
 }
 
@@ -19693,6 +20024,72 @@ extension BedrockAgentCoreControlClientTypes {
             self.walletSecretArn = walletSecretArn
             self.walletSecretJsonKey = walletSecretJsonKey
             self.walletSecretSource = walletSecretSource
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal configuration output with secret ARNs
+    public struct PayPalConfigurationOutput: Swift.Sendable {
+        /// PayPal REST app client ID.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// ARN of the secret that holds the client secret.
+        /// This member is required.
+        public var clientSecretArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// The key within the Secrets Manager secret's JSON payload that holds the client secret. Present only when the secret stores the value under a named key rather than as the whole payload.
+        public var clientSecretJsonKey: Swift.String?
+        /// Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// PayPal environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType?
+
+        public init(
+            clientId: Swift.String? = nil,
+            clientSecretArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            clientSecretJsonKey: Swift.String? = nil,
+            clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType? = nil
+        ) {
+            self.clientId = clientId
+            self.clientSecretArn = clientSecretArn
+            self.clientSecretJsonKey = clientSecretJsonKey
+            self.clientSecretSource = clientSecretSource
+            self.environment = environment
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Stripe configuration output with secret ARNs Stripe configuration output for a MANUAL provider. Scoped to MANUAL on purpose. A QUICK_CREATE provider holds an OAuth access and refresh token and no restricted key, so it needs its own output shape rather than reusing this one — sharing it would leave a caller unable to tell which credential members to expect, since neither shape carries a mode discriminator.
+    public struct StripeConfigurationOutput: Swift.Sendable {
+        /// The Stripe account the restricted key belongs to. Reserved, and not populated yet: resolving it needs a Stripe GET /v1/account call the service does not make. Treat it as server-written and immutable — no request member sets it, and an update carries the stored value forward untouched. The check that a rotated key still belongs to the same Stripe account is NOT implemented, so do not rely on this field as a control.
+        public var connectedAccountId: Swift.String?
+        /// Stripe publishable key stored on the provider record. Present only when the merchant supplied one at create/update. Public by design, so it is echoed in plaintext, not as a secret ARN.
+        public var publishableKey: Swift.String?
+        /// Secrets Manager ARN of the restricted key. Always present: a MANUAL provider either points at the merchant's own secret (EXTERNAL) or at the service-linked secret AgentCore wrote (MANAGED).
+        /// This member is required.
+        public var restrictedKeyArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// The key within the Secrets Manager secret's JSON payload that holds the restricted key. Present only when the secret stores the value under a named key rather than as the whole payload.
+        public var restrictedKeyJsonKey: Swift.String?
+        /// Where the restricted key is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+
+        public init(
+            connectedAccountId: Swift.String? = nil,
+            publishableKey: Swift.String? = nil,
+            restrictedKeyArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            restrictedKeyJsonKey: Swift.String? = nil,
+            restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil
+        ) {
+            self.connectedAccountId = connectedAccountId
+            self.publishableKey = publishableKey
+            self.restrictedKeyArn = restrictedKeyArn
+            self.restrictedKeyJsonKey = restrictedKeyJsonKey
+            self.restrictedKeySource = restrictedKeySource
         }
     }
 }
@@ -19752,6 +20149,12 @@ extension BedrockAgentCoreControlClientTypes {
         case coinbasecdpconfiguration(BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationOutput)
         /// The Stripe Privy configuration.
         case stripeprivyconfiguration(BedrockAgentCoreControlClientTypes.StripePrivyConfigurationOutput)
+        /// Configuration of a Stripe payment credential provider.
+        case stripeconfiguration(BedrockAgentCoreControlClientTypes.StripeConfigurationOutput)
+        /// Configuration of a PayPal payment credential provider.
+        case paypalconfiguration(BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput)
+        /// Configuration of an Amazon Pay payment credential provider.
+        case amazonpayconfiguration(BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -20398,22 +20801,6 @@ public struct SubscriptionRequiredException: ClientRuntime.ModeledError, AWSClie
 
 extension BedrockAgentCoreControlClientTypes {
 
-    /// The configuration for an AWS Billing payment connector. Payments made through an AWS Billing payment connector are charged to the AWS account that owns the payment manager, and appear on that account's AWS bill as AWS Marketplace charges.
-    public struct AwsBillingConnectorConfiguration: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the AWS Marketplace service-linked role in the account that owns the payment manager. The service sets this value when it creates the connector.
-        /// This member is required.
-        public var iamRoleArn: Swift.String?
-
-        public init(
-            iamRoleArn: Swift.String? = nil
-        ) {
-            self.iamRoleArn = iamRoleArn
-        }
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes {
-
     /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
     public struct PaymentCredentialProviderConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the credential provider that stores the authentication credentials for the payment provider.
@@ -20430,13 +20817,35 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
-    /// The configuration for a payment connector. Specifies the payment provider type and either its associated credential provider or, for an AWS Billing payment connector, its billing configuration.
+    /// The configuration for an Amazon Web Services Billing payment connector. Payments made through an Amazon Web Services Billing payment connector are charged to the Amazon Web Services account that owns the payment manager, and appear on that account's Amazon Web Services bill as Amazon Web Services Marketplace charges.
+    public struct AwsBillingConnectorConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Marketplace service-linked role in the account that owns the payment manager. The service sets this value when it creates the connector.
+        /// This member is required.
+        public var iamRoleArn: Swift.String?
+
+        public init(
+            iamRoleArn: Swift.String? = nil
+        ) {
+            self.iamRoleArn = iamRoleArn
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The configuration for a payment connector. Specifies the payment provider type and either its associated credential provider or, for an Amazon Web Services Billing payment connector, its billing configuration.
     public enum CredentialsProviderConfiguration: Swift.Sendable {
         /// The credential provider configuration for a Coinbase CDP payment connector.
         case coinbasecdp(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
         /// The credential provider configuration for a Stripe Privy payment connector.
         case stripeprivy(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
-        /// The configuration for an AWS Billing payment connector. The service sets this configuration when it creates the connector and returns it in responses. Don't specify it when you create an AWS Billing payment connector.
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case stripe(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case paypal(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case amazonpay(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// The configuration for an Amazon Web Services Billing payment connector. The service sets this configuration when it creates the connector and returns it in responses. Don't specify it when you create an Amazon Web Services Billing payment connector.
         case awsbilling(BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration)
         case sdkUnknown(Swift.String)
     }
@@ -20474,15 +20883,21 @@ extension BedrockAgentCoreControlClientTypes {
 extension BedrockAgentCoreControlClientTypes {
 
     public enum PaymentConnectorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonPay
         case awsBilling
         case coinbaseCdp
+        case paypal
+        case stripe
         case stripePrivy
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentConnectorType] {
             return [
+                .amazonPay,
                 .awsBilling,
                 .coinbaseCdp,
+                .paypal,
+                .stripe,
                 .stripePrivy
             ]
         }
@@ -20494,8 +20909,11 @@ extension BedrockAgentCoreControlClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amazonPay: return "AmazonPay"
             case .awsBilling: return "AwsBilling"
             case .coinbaseCdp: return "CoinbaseCDP"
+            case .paypal: return "PayPal"
+            case .stripe: return "Stripe"
             case .stripePrivy: return "StripePrivy"
             case let .sdkUnknown(s): return s
             }
@@ -20506,7 +20924,7 @@ extension BedrockAgentCoreControlClientTypes {
 public struct CreatePaymentConnectorInput: Swift.Sendable {
     /// A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If you don't specify this field, a value is randomly generated for you. If this token matches a previous request, the service ignores the request, but doesn't return an error. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
     public var clientToken: Swift.String?
-    /// The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider. For an AwsBilling payment connector, omit this parameter or specify an empty list. The service uses the AWS Marketplace service-linked role in your account, which must exist before you create the connector, and you must have permission to call iam:GetRole on it.
+    /// The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider. For an AwsBilling payment connector, omit this parameter or specify an empty list. The service uses the Amazon Web Services Marketplace service-linked role in your account, which must exist before you create the connector, and you must have permission to call iam:GetRole on it.
     public var credentialProviderConfigurations: [BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration]?
     /// A description of the payment connector.
     public var description: Swift.String?
@@ -28150,6 +28568,7 @@ extension CreateAgentRuntimeInput {
         try writer["authorizerConfiguration"].write(value.authorizerConfiguration, with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.write(value:to:))
         try writer["capacityProviderConfiguration"].write(value.capacityProviderConfiguration, with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["cpuConfigurations"].writeList(value.cpuConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["filesystemConfigurations"].writeList(value.filesystemConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.FilesystemConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -28837,6 +29256,7 @@ extension UpdateAgentRuntimeInput {
         try writer["authorizerConfiguration"].write(value.authorizerConfiguration, with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.write(value:to:))
         try writer["capacityProviderConfiguration"].write(value.capacityProviderConfiguration, with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["cpuConfigurations"].writeList(value.cpuConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["filesystemConfigurations"].writeList(value.filesystemConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.FilesystemConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -30116,6 +30536,7 @@ extension GetAgentRuntimeOutput {
         value.allowedPorts = try reader["allowedPorts"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.AllowedPort.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.authorizerConfiguration = try reader["authorizerConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.read(from:))
         value.capacityProviderConfiguration = try reader["capacityProviderConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.read(from:))
+        value.cpuConfigurations = try reader["cpuConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.description = try reader["description"].readIfPresent()
         value.environmentVariables = try reader["environmentVariables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -35781,6 +36202,36 @@ extension BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amazonPayRegion"].write(value.amazonPayRegion)
+        try writer["authorizationToken"].write(value.authorizationToken)
+        try writer["authorizationTokenConfig"].write(value.authorizationTokenConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["authorizationTokenSource"].write(value.authorizationTokenSource)
+        try writer["environment"].write(value.environment)
+        try writer["merchantId"].write(value.merchantId)
+        try writer["storeId"].write(value.storeId)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput()
+        value.merchantId = try reader["merchantId"].readIfPresent() ?? ""
+        value.storeId = try reader["storeId"].readIfPresent() ?? ""
+        value.authorizationTokenArn = try reader["authorizationTokenArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.authorizationTokenJsonKey = try reader["authorizationTokenJsonKey"].readIfPresent()
+        value.authorizationTokenSource = try reader["authorizationTokenSource"].readIfPresent()
+        value.environment = try reader["environment"].readIfPresent() ?? .sdkUnknown("")
+        value.amazonPayRegion = try reader["amazonPayRegion"].readIfPresent()
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.ApiGatewayTargetConfiguration {
 
     static func write(value: BedrockAgentCoreControlClientTypes.ApiGatewayTargetConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -36883,6 +37334,21 @@ extension BedrockAgentCoreControlClientTypes.ContentConfiguration {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.CpuConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.CpuConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["architecture"].write(value.architecture)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.CpuConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.CpuConfiguration()
+        value.architecture = try reader["architecture"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.CpuOptions {
 
     static func write(value: BedrockAgentCoreControlClientTypes.CpuOptions?, to writer: SmithyJSON.Writer) throws {
@@ -36965,10 +37431,16 @@ extension BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration {
     static func write(value: BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .amazonpay(amazonpay):
+                try writer["amazonPay"].write(amazonpay, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
             case let .awsbilling(awsbilling):
                 try writer["awsBilling"].write(awsbilling, with: BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration.write(value:to:))
             case let .coinbasecdp(coinbasecdp):
                 try writer["coinbaseCDP"].write(coinbasecdp, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
+            case let .paypal(paypal):
+                try writer["payPal"].write(paypal, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
+            case let .stripe(stripe):
+                try writer["stripe"].write(stripe, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
             case let .stripeprivy(stripeprivy):
                 try writer["stripePrivy"].write(stripeprivy, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -36984,6 +37456,12 @@ extension BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration {
                 return .coinbasecdp(try reader["coinbaseCDP"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
             case "stripePrivy":
                 return .stripeprivy(try reader["stripePrivy"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "stripe":
+                return .stripe(try reader["stripe"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "payPal":
+                return .paypal(try reader["payPal"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "amazonPay":
+                return .amazonpay(try reader["amazonPay"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
             case "awsBilling":
                 return .awsbilling(try reader["awsBilling"].read(with: BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration.read(from:)))
             default:
@@ -41076,8 +41554,14 @@ extension BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationInput {
     static func write(value: BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .amazonpayconfiguration(amazonpayconfiguration):
+                try writer["amazonPayConfiguration"].write(amazonpayconfiguration, with: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput.write(value:to:))
             case let .coinbasecdpconfiguration(coinbasecdpconfiguration):
                 try writer["coinbaseCdpConfiguration"].write(coinbasecdpconfiguration, with: BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput.write(value:to:))
+            case let .paypalconfiguration(paypalconfiguration):
+                try writer["payPalConfiguration"].write(paypalconfiguration, with: BedrockAgentCoreControlClientTypes.PayPalConfigurationInput.write(value:to:))
+            case let .stripeconfiguration(stripeconfiguration):
+                try writer["stripeConfiguration"].write(stripeconfiguration, with: BedrockAgentCoreControlClientTypes.StripeConfigurationInput.write(value:to:))
             case let .stripeprivyconfiguration(stripeprivyconfiguration):
                 try writer["stripePrivyConfiguration"].write(stripeprivyconfiguration, with: BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -41096,9 +41580,41 @@ extension BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationOutput 
                 return .coinbasecdpconfiguration(try reader["coinbaseCdpConfiguration"].read(with: BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationOutput.read(from:)))
             case "stripePrivyConfiguration":
                 return .stripeprivyconfiguration(try reader["stripePrivyConfiguration"].read(with: BedrockAgentCoreControlClientTypes.StripePrivyConfigurationOutput.read(from:)))
+            case "stripeConfiguration":
+                return .stripeconfiguration(try reader["stripeConfiguration"].read(with: BedrockAgentCoreControlClientTypes.StripeConfigurationOutput.read(from:)))
+            case "payPalConfiguration":
+                return .paypalconfiguration(try reader["payPalConfiguration"].read(with: BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput.read(from:)))
+            case "amazonPayConfiguration":
+                return .amazonpayconfiguration(try reader["amazonPayConfiguration"].read(with: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PayPalConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["clientSecretConfig"].write(value.clientSecretConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["clientSecretSource"].write(value.clientSecretSource)
+        try writer["environment"].write(value.environment)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput()
+        value.clientId = try reader["clientId"].readIfPresent() ?? ""
+        value.clientSecretArn = try reader["clientSecretArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.clientSecretJsonKey = try reader["clientSecretJsonKey"].readIfPresent()
+        value.clientSecretSource = try reader["clientSecretSource"].readIfPresent()
+        value.environment = try reader["environment"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -42506,6 +43022,31 @@ extension BedrockAgentCoreControlClientTypes.StringValidation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BedrockAgentCoreControlClientTypes.StringValidation()
         value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.StripeConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["publishableKey"].write(value.publishableKey)
+        try writer["restrictedKey"].write(value.restrictedKey)
+        try writer["restrictedKeyConfig"].write(value.restrictedKeyConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["restrictedKeySource"].write(value.restrictedKeySource)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.StripeConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.StripeConfigurationOutput()
+        value.restrictedKeyArn = try reader["restrictedKeyArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.restrictedKeyJsonKey = try reader["restrictedKeyJsonKey"].readIfPresent()
+        value.restrictedKeySource = try reader["restrictedKeySource"].readIfPresent()
+        value.connectedAccountId = try reader["connectedAccountId"].readIfPresent()
+        value.publishableKey = try reader["publishableKey"].readIfPresent()
         return value
     }
 }
