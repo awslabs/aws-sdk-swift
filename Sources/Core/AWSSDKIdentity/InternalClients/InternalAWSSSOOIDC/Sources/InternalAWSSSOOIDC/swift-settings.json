@@ -1,0 +1,8 @@
+{
+    "service": "com.amazonaws.ssooidc#AWSSSOOIDCService",
+    "internalClient": true,
+    "operations": [
+        "com.amazonaws.ssooidc#CreateToken"
+    ],
+    "modelPath": "codegen/sdk-codegen/aws-models/sso-oidc.json"
+}

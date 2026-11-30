@@ -143,7 +143,6 @@ public struct DefaultS3AuthSchemeResolver: S3AuthSchemeResolver {
         val generator = AWSRestJson1ProtocolGenerator()
         generator.initializeMiddleware(context.ctx)
         generator.generateProtocolClient(context.ctx)
-        generator.generateSerializers(context.ctx)
         context.ctx.delegator.flushWriters()
         return context
     }
