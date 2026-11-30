@@ -10,10 +10,12 @@ set -eo pipefail
 # Delete the build products from any previous run of protocol tests.
 rm -rf codegen/protocol-test-codegen/build
 rm -rf codegen/protocol-test-codegen-local/build
+rm -rf codegen/presign-test-codegen/build
 
 # Regenerate protocol tests
 ./gradlew -p codegen/protocol-test-codegen build
 ./gradlew -p codegen/protocol-test-codegen-local build
+./gradlew -p codegen/presign-test-codegen build
 
 # Delete the generated Package.swift for protocol test packages so they may be seen in Xcode
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSRestJsonTestSDK/swift-codegen/AWSRestJsonTestSDK/Package.swift
