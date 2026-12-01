@@ -617,17 +617,21 @@ extension AgentRegistryControlClientTypes {
         public var protocolType: AgentRegistryControlClientTypes.AgentCoreGatewayProtocolType?
         /// The workload identity details for the AgentCore Gateway resource. Present when the gateway has a workload identity configured.
         public var workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template associated with the AgentCore Gateway resource. Present when the gateway has a workload identity template configured. Otherwise, this field is absent.
+        public var workloadIdentityTemplateArn: Swift.String?
 
         public init(
             authorizerConfiguration: AgentRegistryControlClientTypes.AuthorizerConfiguration? = nil,
             authorizerType: Swift.String? = nil,
             protocolType: AgentRegistryControlClientTypes.AgentCoreGatewayProtocolType? = nil,
-            workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails? = nil
+            workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails? = nil,
+            workloadIdentityTemplateArn: Swift.String? = nil
         ) {
             self.authorizerConfiguration = authorizerConfiguration
             self.authorizerType = authorizerType
             self.protocolType = protocolType
             self.workloadIdentityDetails = workloadIdentityDetails
+            self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
         }
     }
 }
@@ -692,15 +696,19 @@ extension AgentRegistryControlClientTypes {
         public var protocolConfiguration: AgentRegistryControlClientTypes.AgentCoreRuntimeProtocolConfiguration?
         /// The workload identity details for the AgentCore Runtime resource. Present when the runtime has a workload identity configured.
         public var workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template associated with the AgentCore Runtime resource. Present when the runtime has a workload identity template configured. Otherwise, this field is absent.
+        public var workloadIdentityTemplateArn: Swift.String?
 
         public init(
             authorizerConfiguration: AgentRegistryControlClientTypes.AuthorizerConfiguration? = nil,
             protocolConfiguration: AgentRegistryControlClientTypes.AgentCoreRuntimeProtocolConfiguration? = nil,
-            workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails? = nil
+            workloadIdentityDetails: AgentRegistryControlClientTypes.WorkloadIdentityDetails? = nil,
+            workloadIdentityTemplateArn: Swift.String? = nil
         ) {
             self.authorizerConfiguration = authorizerConfiguration
             self.protocolConfiguration = protocolConfiguration
             self.workloadIdentityDetails = workloadIdentityDetails
+            self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
         }
     }
 }
@@ -728,7 +736,7 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     }
 }
 
-/// This exception is thrown on a database (or other dependency) error. Modeled as a server error so SDKs retry it (5xx) and it feeds server-error alarming. Marked @retryable because it represents a transient downstream failure that is safe to retry (matches the forwarder's own retry-on-DependencyException behavior).
+/// A service that the request depends on returned an error or was unavailable. Retry the request.
 public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -916,17 +924,17 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 public struct AssociatePublisherInput: Swift.Sendable {
-    /// Optional categorization/hierarchy applied to the public identifier.
+    /// An optional ordered list of categories to include in the public identifier, after the domain. You can specify up to 8 categories. Each category can be up to 64 characters long and can contain lowercase letters, digits, periods (.), underscores (_), and hyphens (-).
     public var categories: [Swift.String]?
-    /// Optional client-provided idempotency token. Retries carrying the same token return the originally-created association instead of creating a duplicate.
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the service returns the original association instead of creating a new one.
     public var clientToken: Swift.String?
-    /// The Publisher to associate the Record with.
+    /// The Amazon Resource Name (ARN) of the publisher to associate the registry record with. The publisher must be ACTIVE.
     /// This member is required.
     public var publisherArn: Swift.String?
-    /// The Record being associated.
+    /// The Amazon Resource Name (ARN) of the registry record to associate with the publisher. The registry record must be APPROVED.
     /// This member is required.
     public var recordArn: Swift.String?
-    /// Optional single DNS label placed in front of the publisher domain (e.g. "agents" -> agents.acme.com). Absent means the Record sits directly on the publisher domain.
+    /// An optional Domain Name System (DNS) label to place in front of the publisher's domain in the public identifier. For example, agents with the domain example.com produces the authority agents.example.com. If you omit it, the public identifier uses the publisher's domain. The label can contain letters, digits, and hyphens, can't start or end with a hyphen, and can be up to 63 characters long.
     public var subdomain: Swift.String?
 
     public init(
@@ -946,7 +954,15 @@ public struct AssociatePublisherInput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// The Record<->Publisher association's status.
+    /// The status of an association between a registry record and a publisher:
+    ///
+    /// * PENDING_APPROVAL - The association is waiting for a curator to approve or reject it.
+    ///
+    /// * APPROVED - A curator approved the association.
+    ///
+    /// * REJECTED - A curator rejected the association.
+    ///
+    /// * SUSPENDED - The association was approved but is suspended, for example because the publisher's domain could no longer be verified. statusReason, when present, describes why.
     public enum AssociationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case approved
         case pendingApproval
@@ -980,29 +996,40 @@ extension AgentRegistryControlClientTypes {
     }
 }
 
-/// The new association between the registry record and the publisher, including the record's public identifier. A retry with the original clientToken returns the original association.
+/// The association between the registry record and the publisher, including the record's public identifier. A retry with the original clientToken returns the original association.
 public struct AssociatePublisherOutput: Swift.Sendable {
-    /// Server-generated public identifier. This is a URN, NOT an ARN: the public identifier is a public-facing, provider-neutral name (a Record may be hosted outside AWS), so it deliberately does not use the arn: scheme. Layout: urn:air:[<subdomain>.]<domain>:<namespace>:<identity>[;<kind>]
+    /// The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]:
     ///
-    /// * authority [<subdomain>.]<domain> — the publisher FQDN, with the optional subdomain folded in as a leading label (e.g. agents.acme.com; without a subdomain, just acme.com).
+    /// * authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase.
     ///
-    /// * <namespace> — the association's category values concatenated with : (zero-or-more segments; absent when no categories were supplied).
+    /// * category - The categories that you specified, in order, each followed by /. Absent if you specified none.
     ///
-    /// * <identity> — the Record name: letters, digits, ., _, / and -, as Vestry allows.
+    /// * name - The registry record's name.
     ///
-    /// * <kind> — the artifact kind from the Record's recordType (ai-catalog issue 59): MCP is mcp, AGENT and CUSTOM are agent, SKILL is skill, WEB_BOT is webbot. Absent for GATEWAY and when the association carried no recordType. The kind is part of the identifier, so urn:air:acme.com:x;mcp and urn:air:acme.com:x are two identifiers. Belfry mints ;; the pattern also admits #, +, $ and @, so identifiers minted with # before the delimiter settled on ; stay valid until they're re-minted. Examples: urn:air:acme.com:finance-agent (no subdomain/categories), urn:air:agents.acme.com:financial:money:finance-agent, urn:air:acme.com:weather;mcp.
+    /// * kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix.
+    ///
+    ///
+    /// For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
     /// This member is required.
     public var publicIdentifier: Swift.String?
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
     /// This member is required.
     public var publisher: Swift.String?
-    /// Registry Record Amazon Resource Name
+    /// The Amazon Resource Name (ARN) of the associated registry record.
     /// This member is required.
     public var recordArn: Swift.String?
-    /// The Record<->Publisher association's status.
+    /// The status of the association. A newly created association is PENDING_APPROVAL. A retry with the original clientToken returns the association's current status, which is one of the following:
+    ///
+    /// * PENDING_APPROVAL - The association is waiting for a curator to approve or reject it.
+    ///
+    /// * APPROVED - A curator approved the association.
+    ///
+    /// * REJECTED - A curator rejected the association.
+    ///
+    /// * SUSPENDED - The association was approved but is suspended, for example because the publisher's domain could no longer be verified. statusReason, when present, describes why.
     /// This member is required.
     public var status: AgentRegistryControlClientTypes.AssociationStatus?
-    /// The reason for the association's current status, such as why it is suspended. Present only when a reason is available.
+    /// The reason for the association's current status. Present only when a reason is available.
     public var statusReason: Swift.String?
 
     public init(
@@ -1020,8 +1047,13 @@ public struct AssociatePublisherOutput: Swift.Sendable {
     }
 }
 
+extension AssociatePublisherOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AssociatePublisherOutput(publicIdentifier: \(Swift.String(describing: publicIdentifier)), publisher: \(Swift.String(describing: publisher)), recordArn: \(Swift.String(describing: recordArn)), status: \(Swift.String(describing: status)), statusReason: \"CONTENT_REDACTED\")"}
+}
+
 public struct DisassociatePublisherInput: Swift.Sendable {
-    /// Registry Record Amazon Resource Name
+    /// The Amazon Resource Name (ARN) of the registry record to disassociate from its publisher.
     /// This member is required.
     public var recordArn: Swift.String?
 
@@ -1033,11 +1065,11 @@ public struct DisassociatePublisherInput: Swift.Sendable {
 }
 
 public struct ListPublisherAssociationsInput: Swift.Sendable {
-    /// Maximum number of items to be listed
+    /// The maximum number of results to return in a single call.
     public var maxResults: Swift.Int?
-    /// Opaque continuation token of previous paginated response
+    /// The token for the next page of results. Use the value returned in the previous response.
     public var nextToken: Swift.String?
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of a publisher. If you specify it, only the associations for this publisher are returned.
     public var publisherArn: Swift.String?
 
     public init(
@@ -1053,26 +1085,37 @@ public struct ListPublisherAssociationsInput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// An association between a registry record and a publisher, including the record's public identifier.
+    /// An association between a registry record and a publisher, including the public identifier assigned to the registry record.
     public struct PublisherAssociation: Swift.Sendable {
-        /// Server-generated public identifier. This is a URN, NOT an ARN: the public identifier is a public-facing, provider-neutral name (a Record may be hosted outside AWS), so it deliberately does not use the arn: scheme. Layout: urn:air:[<subdomain>.]<domain>:<namespace>:<identity>[;<kind>]
+        /// The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]:
         ///
-        /// * authority [<subdomain>.]<domain> — the publisher FQDN, with the optional subdomain folded in as a leading label (e.g. agents.acme.com; without a subdomain, just acme.com).
+        /// * authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase.
         ///
-        /// * <namespace> — the association's category values concatenated with : (zero-or-more segments; absent when no categories were supplied).
+        /// * category - The categories that you specified, in order, each followed by /. Absent if you specified none.
         ///
-        /// * <identity> — the Record name: letters, digits, ., _, / and -, as Vestry allows.
+        /// * name - The registry record's name.
         ///
-        /// * <kind> — the artifact kind from the Record's recordType (ai-catalog issue 59): MCP is mcp, AGENT and CUSTOM are agent, SKILL is skill, WEB_BOT is webbot. Absent for GATEWAY and when the association carried no recordType. The kind is part of the identifier, so urn:air:acme.com:x;mcp and urn:air:acme.com:x are two identifiers. Belfry mints ;; the pattern also admits #, +, $ and @, so identifiers minted with # before the delimiter settled on ; stay valid until they're re-minted. Examples: urn:air:acme.com:finance-agent (no subdomain/categories), urn:air:agents.acme.com:financial:money:finance-agent, urn:air:acme.com:weather;mcp.
+        /// * kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix.
+        ///
+        ///
+        /// For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
         /// This member is required.
         public var publicIdentifier: Swift.String?
-        /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+        /// The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
         /// This member is required.
         public var publisher: Swift.String?
-        /// Registry Record Amazon Resource Name
+        /// The Amazon Resource Name (ARN) of the associated registry record.
         /// This member is required.
         public var recordArn: Swift.String?
-        /// The Record<->Publisher association's status.
+        /// The status of the association is one of the following:
+        ///
+        /// * PENDING_APPROVAL - The association is waiting for a curator to approve or reject it.
+        ///
+        /// * APPROVED - A curator approved the association.
+        ///
+        /// * REJECTED - A curator rejected the association.
+        ///
+        /// * SUSPENDED - The association was approved but is suspended, for example because the publisher's domain could no longer be verified. statusReason, when present, describes why.
         /// This member is required.
         public var status: AgentRegistryControlClientTypes.AssociationStatus?
         /// The reason for the association's current status, such as why it is suspended. Present only when a reason is available.
@@ -1094,11 +1137,16 @@ extension AgentRegistryControlClientTypes {
     }
 }
 
+extension AgentRegistryControlClientTypes.PublisherAssociation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PublisherAssociation(publicIdentifier: \(Swift.String(describing: publicIdentifier)), publisher: \(Swift.String(describing: publisher)), recordArn: \(Swift.String(describing: recordArn)), status: \(Swift.String(describing: status)), statusReason: \"CONTENT_REDACTED\")"}
+}
+
 public struct ListPublisherAssociationsOutput: Swift.Sendable {
     /// The publisher associations on this page of results.
     /// This member is required.
     public var items: [AgentRegistryControlClientTypes.PublisherAssociation]?
-    /// Opaque continuation token of previous paginated response
+    /// The token to use to get the next page of results. Absent when there are no more results.
     public var nextToken: Swift.String?
 
     public init(
@@ -1112,7 +1160,7 @@ public struct ListPublisherAssociationsOutput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// The curator's decision on a Record's Publisher association.
+    /// A curator's decision on a publisher association: APPROVED or REJECTED.
     public enum AssociationApprovalStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case approved
         case rejected
@@ -1141,13 +1189,13 @@ extension AgentRegistryControlClientTypes {
 }
 
 public struct UpdatePublisherAssociationApprovalStatusInput: Swift.Sendable {
-    /// The curator's decision on a Record's Publisher association.
+    /// The decision on the association: APPROVED or REJECTED.
     /// This member is required.
     public var approvalStatus: AgentRegistryControlClientTypes.AssociationApprovalStatus?
-    /// The curator's reason for the decision; may be empty.
+    /// The reason for the decision. Can be an empty string, and can be up to 255 characters long.
     /// This member is required.
     public var approvalStatusReason: Swift.String?
-    /// Registry Record Amazon Resource Name
+    /// The Amazon Resource Name (ARN) of the registry record whose publisher association you're deciding on.
     /// This member is required.
     public var recordArn: Swift.String?
 
@@ -1160,6 +1208,11 @@ public struct UpdatePublisherAssociationApprovalStatusInput: Swift.Sendable {
         self.approvalStatusReason = approvalStatusReason
         self.recordArn = recordArn
     }
+}
+
+extension UpdatePublisherAssociationApprovalStatusInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdatePublisherAssociationApprovalStatusInput(approvalStatus: \(Swift.String(describing: approvalStatus)), recordArn: \(Swift.String(describing: recordArn)), approvalStatusReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdatePublisherAssociationApprovalStatusOutput: Swift.Sendable {
@@ -1215,20 +1268,20 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+    /// Identifies a publisher by one of the supported identifier types. A domain name is the only supported type.
     public enum Identifier: Swift.Sendable {
-        /// FQDN per RFC-1035/1123, case-insensitive, at least two labels.
+        /// The fully qualified domain name of the publisher, such as example.com. The name must have at least two labels and can be up to 253 characters long. Domain names aren't case sensitive.
         case domain(Swift.String)
         case sdkUnknown(Swift.String)
     }
 }
 
 public struct CreatePublisherInput: Swift.Sendable {
-    /// Optional client-provided idempotency token. Retries of the same Create request carrying the same token return the originally-created resource instead of creating a duplicate. Forwarded to BelfryGlobalCP. Optional and backward-compatible.
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the service returns the existing publisher instead of creating a new one.
     public var clientToken: Swift.String?
     /// The tags to attach to the publisher. Each tag is a key-value pair. You can attach up to 50 tags.
     public var tags: [Swift.String: Swift.String]?
-    /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+    /// The domain that the publisher represents.
     /// This member is required.
     public var value: AgentRegistryControlClientTypes.Identifier?
 
@@ -1245,7 +1298,7 @@ public struct CreatePublisherInput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// Server-generated DNS-01 challenge the caller must publish to prove ownership.
+    /// The Domain Name System (DNS) TXT record that you create to prove that you control a publisher's domain.
     public struct DomainChallenge: Swift.Sendable {
         /// The name of the DNS TXT record to create, such as _acme-challenge.example.com.
         /// This member is required.
@@ -1266,6 +1319,7 @@ extension AgentRegistryControlClientTypes {
 
 extension AgentRegistryControlClientTypes {
 
+    /// The type of a publisher's identifier. DOMAIN is the only supported value.
     public enum IdentifierType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case domain
         case sdkUnknown(Swift.String)
@@ -1292,6 +1346,17 @@ extension AgentRegistryControlClientTypes {
 
 extension AgentRegistryControlClientTypes {
 
+    /// The domain verification status of a publisher:
+    ///
+    /// * ACTION_REQUIRED - The registry is waiting to find the DNS TXT record described by domainChallenge.
+    ///
+    /// * ACTIVE - The domain is verified. You can associate registry records with the publisher.
+    ///
+    /// * SUSPENDED - The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing. If you can't restore the record, call ValidatePublisher to restart verification with a new challenge.
+    ///
+    /// * FAILED - Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
+    ///
+    /// * DELETING - A delete is in progress. You can't associate registry records with the publisher.
     public enum VerificationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case actionRequired
         case active
@@ -1334,34 +1399,24 @@ public struct CreatePublisherOutput: Swift.Sendable {
     /// The date and time that the publisher was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// Server-generated DNS-01 challenge the caller must publish to prove ownership.
+    /// The Domain Name System (DNS) TXT record to create to prove that you control the publisher's domain. While the publisher is ACTION_REQUIRED, create a TXT record with this recordName and recordValue. After the registry finds the record, the publisher becomes ACTIVE. You can then associate registry records with it by calling AssociatePublisher.
     public var domainChallenge: AgentRegistryControlClientTypes.DomainChallenge?
-    /// The identifier type. DOMAIN is the only supported value.
+    /// The type of the publisher's identifier. DOMAIN is the only supported value.
     public var identifierType: AgentRegistryControlClientTypes.IdentifierType?
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher.
     /// This member is required.
     public var publisherArn: Swift.String?
-    /// The domain verification status of the publisher:
-    ///
-    /// * ACTION_REQUIRED: The registry is waiting to find the DNS TXT record described by domainChallenge.
-    ///
-    /// * ACTIVE: The domain is verified. You can associate registry records with the publisher.
-    ///
-    /// * SUSPENDED: The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing.
-    ///
-    /// * FAILED: Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
-    ///
-    /// * DELETING: A delete is in progress.
+    /// The domain verification status of the publisher. A newly created publisher is ACTION_REQUIRED. A retry with the original clientToken returns the publisher's current status.
     /// This member is required.
     public var status: AgentRegistryControlClientTypes.VerificationStatus?
-    /// The reason for the publisher's current status, such as why verification failed. Present only when a reason is available.
+    /// The reason for the publisher's current status. Present only when a reason is available.
     public var statusReason: Swift.String?
     /// The tags attached to the publisher.
     public var tags: [Swift.String: Swift.String]?
     /// The date and time that the publisher was last updated.
     /// This member is required.
     public var updatedAt: Foundation.Date?
-    /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+    /// The domain that the publisher represents.
     /// This member is required.
     public var value: AgentRegistryControlClientTypes.Identifier?
 
@@ -1388,8 +1443,13 @@ public struct CreatePublisherOutput: Swift.Sendable {
     }
 }
 
+extension CreatePublisherOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreatePublisherOutput(createdAt: \(Swift.String(describing: createdAt)), domainChallenge: \(Swift.String(describing: domainChallenge)), identifierType: \(Swift.String(describing: identifierType)), publisherArn: \(Swift.String(describing: publisherArn)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), updatedAt: \(Swift.String(describing: updatedAt)), value: \(Swift.String(describing: value)), statusReason: \"CONTENT_REDACTED\")"}
+}
+
 public struct DeletePublisherInput: Swift.Sendable {
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher to delete.
     /// This member is required.
     public var publisherArn: Swift.String?
 
@@ -1401,7 +1461,7 @@ public struct DeletePublisherInput: Swift.Sendable {
 }
 
 public struct GetPublisherInput: Swift.Sendable {
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher to get.
     /// This member is required.
     public var publisherArn: Swift.String?
 
@@ -1417,24 +1477,24 @@ public struct GetPublisherOutput: Swift.Sendable {
     /// The date and time that the publisher was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// Server-generated DNS-01 challenge the caller must publish to prove ownership.
+    /// The DNS TXT record to create to verify that you control the publisher's domain.
     public var domainChallenge: AgentRegistryControlClientTypes.DomainChallenge?
-    /// The identifier type. DOMAIN is the only supported value.
+    /// The type of the publisher's identifier. DOMAIN is the only supported value.
     public var identifierType: AgentRegistryControlClientTypes.IdentifierType?
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher.
     /// This member is required.
     public var publisherArn: Swift.String?
     /// The domain verification status of the publisher:
     ///
-    /// * ACTION_REQUIRED: The registry is waiting to find the DNS TXT record described by domainChallenge.
+    /// * ACTION_REQUIRED - The registry is waiting to find the DNS TXT record described by domainChallenge.
     ///
-    /// * ACTIVE: The domain is verified. You can associate registry records with the publisher.
+    /// * ACTIVE - The domain is verified. You can associate registry records with the publisher.
     ///
-    /// * SUSPENDED: The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing.
+    /// * SUSPENDED - The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing. If you can't restore the record, call ValidatePublisher to restart verification with a new challenge.
     ///
-    /// * FAILED: Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
+    /// * FAILED - Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
     ///
-    /// * DELETING: A delete is in progress.
+    /// * DELETING - A delete is in progress. You can't associate registry records with the publisher.
     /// This member is required.
     public var status: AgentRegistryControlClientTypes.VerificationStatus?
     /// The reason for the publisher's current status, such as why verification failed. Present only when a reason is available.
@@ -1444,7 +1504,7 @@ public struct GetPublisherOutput: Swift.Sendable {
     /// The date and time that the publisher was last updated.
     /// This member is required.
     public var updatedAt: Foundation.Date?
-    /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+    /// The domain that the publisher represents.
     /// This member is required.
     public var value: AgentRegistryControlClientTypes.Identifier?
 
@@ -1471,10 +1531,15 @@ public struct GetPublisherOutput: Swift.Sendable {
     }
 }
 
+extension GetPublisherOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetPublisherOutput(createdAt: \(Swift.String(describing: createdAt)), domainChallenge: \(Swift.String(describing: domainChallenge)), identifierType: \(Swift.String(describing: identifierType)), publisherArn: \(Swift.String(describing: publisherArn)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), updatedAt: \(Swift.String(describing: updatedAt)), value: \(Swift.String(describing: value)), statusReason: \"CONTENT_REDACTED\")"}
+}
+
 public struct ListPublishersInput: Swift.Sendable {
-    /// Maximum number of items to be listed
+    /// The maximum number of results to return in a single call.
     public var maxResults: Swift.Int?
-    /// Opaque continuation token of previous paginated response
+    /// The token for the next page of results. Use the value returned in the previous response.
     public var nextToken: Swift.String?
 
     public init(
@@ -1488,24 +1553,34 @@ public struct ListPublishersInput: Swift.Sendable {
 
 extension AgentRegistryControlClientTypes {
 
-    /// Lightweight projection for list results.
+    /// Summary information about a publisher.
     public struct PublisherSummary: Swift.Sendable {
-        /// The number of registry records associated with the publisher, in any association status. Omitted when the count isn't available.
+        /// The number of registry records associated with the publisher, in any association status. Absent when the count isn't available.
         public var associationCount: Swift.Int?
         /// The date and time that the publisher was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
-        /// The identifier type. DOMAIN is the only supported value.
+        /// The type of the publisher's identifier. DOMAIN is the only supported value.
         public var identifierType: AgentRegistryControlClientTypes.IdentifierType?
-        /// The number of the publisher's associations that are in PENDING_APPROVAL. Omitted when the count isn't available.
+        /// The number of the publisher's associations that are PENDING_APPROVAL. Absent when the count isn't available.
         public var pendingAssociationApprovalCount: Swift.Int?
-        /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+        /// The Amazon Resource Name (ARN) of the publisher.
         /// This member is required.
         public var publisherArn: Swift.String?
-        /// The domain verification status of the publisher: ACTION_REQUIRED, ACTIVE, SUSPENDED, FAILED, or DELETING. Only an ACTIVE publisher accepts new registry record associations.
+        /// The domain verification status of the publisher. Only an ACTIVE publisher accepts new registry record associations. The status is one of the following:
+        ///
+        /// * ACTION_REQUIRED - The registry is waiting to find the Domain Name System (DNS) TXT record described by the publisher's domainChallenge, which GetPublisher returns.
+        ///
+        /// * ACTIVE - The domain is verified. You can associate registry records with the publisher.
+        ///
+        /// * SUSPENDED - The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing. If you can't restore the record, call ValidatePublisher to restart verification with a new challenge.
+        ///
+        /// * FAILED - Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
+        ///
+        /// * DELETING - A delete is in progress. You can't associate registry records with the publisher.
         /// This member is required.
         public var status: AgentRegistryControlClientTypes.VerificationStatus?
-        /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+        /// The domain that the publisher represents.
         /// This member is required.
         public var value: AgentRegistryControlClientTypes.Identifier?
 
@@ -1533,7 +1608,7 @@ public struct ListPublishersOutput: Swift.Sendable {
     /// Summaries of the publishers on this page of results.
     /// This member is required.
     public var items: [AgentRegistryControlClientTypes.PublisherSummary]?
-    /// Opaque continuation token of previous paginated response
+    /// The token to use to get the next page of results. Absent when there are no more results.
     public var nextToken: Swift.String?
 
     public init(
@@ -1546,7 +1621,7 @@ public struct ListPublishersOutput: Swift.Sendable {
 }
 
 public struct ValidatePublisherInput: Swift.Sendable {
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher to verify again.
     /// This member is required.
     public var publisherArn: Swift.String?
 
@@ -1562,34 +1637,24 @@ public struct ValidatePublisherOutput: Swift.Sendable {
     /// The date and time that the publisher was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// Server-generated DNS-01 challenge the caller must publish to prove ownership.
+    /// The new DNS TXT record to create to verify that you control the publisher's domain.
     public var domainChallenge: AgentRegistryControlClientTypes.DomainChallenge?
-    /// The identifier type. DOMAIN is the only supported value.
+    /// The type of the publisher's identifier. DOMAIN is the only supported value.
     public var identifierType: AgentRegistryControlClientTypes.IdentifierType?
-    /// ARN for an Identifier resource. Global (region-less) resource, so the region field is empty; the resource segment carries the identifier value, which may contain dots. Named PublisherIdentifierArn (RegionalCP's local name) so RegionalCP consumes it without a rename — which keeps its c2j/SDK model (generated from the un-projected source, where the top-level c2j plugin runs to preserve @idempotencyToken) showing the correct shape name. GlobalCP renames this to identifierArn in its own coral-export projection.
+    /// The Amazon Resource Name (ARN) of the publisher.
     /// This member is required.
     public var publisherArn: Swift.String?
-    /// The domain verification status of the publisher:
-    ///
-    /// * ACTION_REQUIRED: The registry is waiting to find the DNS TXT record described by domainChallenge.
-    ///
-    /// * ACTIVE: The domain is verified. You can associate registry records with the publisher.
-    ///
-    /// * SUSPENDED: The domain was verified, but a later check found the TXT record missing or changed. The publisher returns to ACTIVE when the record is found again, and becomes FAILED if the record stays missing.
-    ///
-    /// * FAILED: Verification didn't succeed, for example because the TXT record wasn't found in time or another account verified the domain first. Call ValidatePublisher to try again.
-    ///
-    /// * DELETING: A delete is in progress.
+    /// The domain verification status of the publisher. After verification restarts, the status is ACTION_REQUIRED.
     /// This member is required.
     public var status: AgentRegistryControlClientTypes.VerificationStatus?
-    /// The reason for the publisher's current status, such as why verification failed. Present only when a reason is available.
+    /// The reason for the publisher's current status. Present only when a reason is available.
     public var statusReason: Swift.String?
     /// The tags attached to the publisher.
     public var tags: [Swift.String: Swift.String]?
     /// The date and time that the publisher was last updated.
     /// This member is required.
     public var updatedAt: Foundation.Date?
-    /// The identifier value. Discriminated union — exactly one member is set. GA supports domain only; other identifier types are added as new members (backward-compatible) in a later task.
+    /// The domain that the publisher represents.
     /// This member is required.
     public var value: AgentRegistryControlClientTypes.Identifier?
 
@@ -1614,6 +1679,11 @@ public struct ValidatePublisherOutput: Swift.Sendable {
         self.updatedAt = updatedAt
         self.value = value
     }
+}
+
+extension ValidatePublisherOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ValidatePublisherOutput(createdAt: \(Swift.String(describing: createdAt)), domainChallenge: \(Swift.String(describing: domainChallenge)), identifierType: \(Swift.String(describing: identifierType)), publisherArn: \(Swift.String(describing: publisherArn)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), updatedAt: \(Swift.String(describing: updatedAt)), value: \(Swift.String(describing: value)), statusReason: \"CONTENT_REDACTED\")"}
 }
 
 extension AgentRegistryControlClientTypes {
@@ -2140,12 +2210,95 @@ extension AgentRegistryControlClientTypes {
 
 extension AgentRegistryControlClientTypes {
 
+    /// The source details for a registry record that was auto-detected from an Amazon Web Services DevOps Agent agent space.
+    public struct DevOpsAgentAgentSpaceSourceDetails: Swift.Sendable {
+        /// The timestamp when you created the agent space in Amazon Web Services DevOps Agent. This differs from the creation time of the registry record.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when you last updated the agent space in Amazon Web Services DevOps Agent. This differs from the last update time of the registry record.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// The source details for a registry record that was auto-detected from an Amazon Elastic Kubernetes Service (Amazon EKS) Deployment.
+    public struct EksDeploymentSourceDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Elastic Kubernetes Service (Amazon EKS) cluster that runs the Deployment.
+        /// This member is required.
+        public var clusterArn: Swift.String?
+        /// The name of the Kubernetes Deployment.
+        /// This member is required.
+        public var deploymentName: Swift.String?
+        /// The Kubernetes namespace of the Deployment.
+        /// This member is required.
+        public var namespace: Swift.String?
+        /// The Kubernetes service account that the Deployment's pods run as. Absent when the pod template does not set one, in which case the pods run as the namespace's default service account.
+        public var serviceAccountName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template of the Amazon EKS Pod Identity association for the Deployment's service account. Absent when the service account has no association, the association has no template, or its workload identity is disabled.
+        public var workloadIdentityTemplateArn: Swift.String?
+        /// The value of the agent-registry.amazonaws.com/workload-type label on the Deployment. The registry record type is derived from this value.
+        /// This member is required.
+        public var workloadType: Swift.String?
+
+        public init(
+            clusterArn: Swift.String? = nil,
+            deploymentName: Swift.String? = nil,
+            namespace: Swift.String? = nil,
+            serviceAccountName: Swift.String? = nil,
+            workloadIdentityTemplateArn: Swift.String? = nil,
+            workloadType: Swift.String? = nil
+        ) {
+            self.clusterArn = clusterArn
+            self.deploymentName = deploymentName
+            self.namespace = namespace
+            self.serviceAccountName = serviceAccountName
+            self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+            self.workloadType = workloadType
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// The source details for a registry record that was auto-detected from an Amazon Quick agent.
+    public struct QuickAgentSourceDetails: Swift.Sendable {
+        /// The timestamp when you created the agent in Amazon Quick. This differs from the creation time of the registry record.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when you last updated the agent in Amazon Quick. This differs from the last update time of the registry record.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
     /// The details about the upstream source from which a registry record was detected. Exactly one member is populated, corresponding to the source type.
     public enum SourceDetails: Swift.Sendable {
         /// The source details for a registry record that was auto-detected from an Amazon Bedrock AgentCore Runtime resource. Populated when the source type is AWS::BedrockAgentCore::Runtime.
         case agentcoreruntime(AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails)
         /// The source details for a registry record that was auto-detected from an Amazon Bedrock AgentCore Gateway resource. Populated when the source type is AWS::BedrockAgentCore::Gateway.
         case agentcoregateway(AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails)
+        /// The source details for a registry record that was auto-detected from an Amazon Quick agent. Populated when the source type is AWS::QuickSight::Agent.
+        case quickagent(AgentRegistryControlClientTypes.QuickAgentSourceDetails)
+        /// The source details for a registry record that was auto-detected from an Amazon Web Services DevOps Agent agent space. Populated when the source type is AWS::DevOpsAgent::AgentSpace.
+        case devopsagentagentspace(AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails)
+        /// The source details for a registry record that was auto-detected from an Amazon Elastic Kubernetes Service (Amazon EKS) Deployment. Populated when the source type is AWS::EKS::Deployment.
+        case eksdeployment(AgentRegistryControlClientTypes.EksDeploymentSourceDetails)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2155,12 +2308,18 @@ extension AgentRegistryControlClientTypes {
     public enum SourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case awsBedrockAgentcoreGateway
         case awsBedrockAgentcoreRuntime
+        case awsDevopsagentAgentspace
+        case awsEksDeployment
+        case awsQuickAgent
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SourceType] {
             return [
                 .awsBedrockAgentcoreGateway,
-                .awsBedrockAgentcoreRuntime
+                .awsBedrockAgentcoreRuntime,
+                .awsDevopsagentAgentspace,
+                .awsEksDeployment,
+                .awsQuickAgent
             ]
         }
 
@@ -2173,6 +2332,9 @@ extension AgentRegistryControlClientTypes {
             switch self {
             case .awsBedrockAgentcoreGateway: return "AWS::BedrockAgentCore::Gateway"
             case .awsBedrockAgentcoreRuntime: return "AWS::BedrockAgentCore::Runtime"
+            case .awsDevopsagentAgentspace: return "AWS::DevOpsAgent::AgentSpace"
+            case .awsEksDeployment: return "AWS::EKS::Deployment"
+            case .awsQuickAgent: return "AWS::QuickSight::Agent"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2260,7 +2422,6 @@ public struct CreateRegistryRecordInput: Swift.Sendable {
     /// The description of the registry record
     public var description: Swift.String?
     /// The typed descriptor content for the registry record
-    /// This member is required.
     public var descriptors: AgentRegistryControlClientTypes.Descriptors?
     /// The human-readable display name of the registry record
     public var displayName: Swift.String?
@@ -2532,6 +2693,94 @@ extension AgentRegistryControlClientTypes {
 
 extension AgentRegistryControlClientTypes {
 
+    /// The association between a registry record and a publisher.
+    public struct RegistryRecordPublisherAssociation: Swift.Sendable {
+        /// The public identifier assigned to the registry record. It has the form urn:air:authority:[category/...]name[:kind]:
+        ///
+        /// * authority - The publisher's domain, prefixed by the subdomain if you specified one, in lowercase.
+        ///
+        /// * category - The categories that you specified, in order, each followed by /. Absent if you specified none.
+        ///
+        /// * name - The registry record's name.
+        ///
+        /// * kind - A suffix derived from the record type: mcp for MCP, agent for AGENT and CUSTOM, skill for SKILL, and webbot for WEB_BOT. Gateway records have no suffix.
+        ///
+        ///
+        /// For example, urn:air:example.com:finance-agent, urn:air:agents.example.com:financial/money/finance-agent, and urn:air:example.com:weather:mcp.
+        /// This member is required.
+        public var publicIdentifier: Swift.String?
+        /// The Amazon Resource Name (ARN) of the publisher that the registry record is associated with.
+        /// This member is required.
+        public var publisherArn: Swift.String?
+        /// The status of the association.
+        /// This member is required.
+        public var status: AgentRegistryControlClientTypes.AssociationStatus?
+        /// The reason for the association's current status, such as why it is suspended. Present only when a reason is available.
+        public var statusReason: Swift.String?
+
+        public init(
+            publicIdentifier: Swift.String? = nil,
+            publisherArn: Swift.String? = nil,
+            status: AgentRegistryControlClientTypes.AssociationStatus? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.publicIdentifier = publicIdentifier
+            self.publisherArn = publisherArn
+            self.status = status
+            self.statusReason = statusReason
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RegistryRecordPublisherAssociation(publicIdentifier: \(Swift.String(describing: publicIdentifier)), publisherArn: \(Swift.String(describing: publisherArn)), status: \(Swift.String(describing: status)), statusReason: \"CONTENT_REDACTED\")"}
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// The quarantine status of the workload that a registry record describes. Valid values are:
+    ///
+    /// * QUARANTINING: The quarantine is in progress. Call GetRegistryRecord until the status is QUARANTINED.
+    ///
+    /// * QUARANTINED: The service denies invocations of the workload and has stopped its active sessions.
+    ///
+    /// * UNQUARANTINING: The service is lifting the quarantine. When it finishes, the record no longer has a quarantine status.
+    ///
+    ///
+    /// A record without a quarantine status is not quarantined.
+    public enum QuarantineStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case quarantined
+        case quarantining
+        case unquarantining
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuarantineStatus] {
+            return [
+                .quarantined,
+                .quarantining,
+                .unquarantining
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .quarantined: return "QUARANTINED"
+            case .quarantining: return "QUARANTINING"
+            case .unquarantining: return "UNQUARANTINING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
     /// A GitHub source that a skill record's content was synchronized from, and the commit that the registry read.
     public struct GitHubSynchronizedSource: Swift.Sendable {
         /// The commit that the source's branch or tag pointed to when the registry read it.
@@ -2633,6 +2882,16 @@ public struct GetRegistryRecordOutput: Swift.Sendable {
     public var name: Swift.String?
     /// The provenance lineage entries for the registry record. Populated for records created by auto-detection; each entry identifies the upstream source that the record was detected from.
     public var provenance: [AgentRegistryControlClientTypes.Provenance]?
+    /// The association between the registry record and a publisher. Present only when the registry record is associated with a publisher.
+    public var publisherAssociation: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation?
+    /// The reason that the account in quarantinedBy gave for the quarantine.
+    public var quarantineReason: Swift.String?
+    /// The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+    public var quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus?
+    /// The timestamp when the workload was quarantined.
+    public var quarantinedAt: Foundation.Date?
+    /// The Amazon Web Services account ID that quarantined the workload.
+    public var quarantinedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the registry record.
     /// This member is required.
     public var recordArn: Swift.String?
@@ -2670,6 +2929,11 @@ public struct GetRegistryRecordOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         provenance: [AgentRegistryControlClientTypes.Provenance]? = nil,
+        publisherAssociation: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation? = nil,
+        quarantineReason: Swift.String? = nil,
+        quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus? = nil,
+        quarantinedAt: Foundation.Date? = nil,
+        quarantinedBy: Swift.String? = nil,
         recordArn: Swift.String? = nil,
         recordId: Swift.String? = nil,
         recordType: AgentRegistryControlClientTypes.RecordType? = nil,
@@ -2691,6 +2955,11 @@ public struct GetRegistryRecordOutput: Swift.Sendable {
         self.displayName = displayName
         self.name = name
         self.provenance = provenance
+        self.publisherAssociation = publisherAssociation
+        self.quarantineReason = quarantineReason
+        self.quarantineStatus = quarantineStatus
+        self.quarantinedAt = quarantinedAt
+        self.quarantinedBy = quarantinedBy
         self.recordArn = recordArn
         self.recordId = recordId
         self.recordType = recordType
@@ -2705,7 +2974,7 @@ public struct GetRegistryRecordOutput: Swift.Sendable {
 
 extension GetRegistryRecordOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetRegistryRecordOutput(artifact: \(Swift.String(describing: artifact)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), descriptors: \(Swift.String(describing: descriptors)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenance: \(Swift.String(describing: provenance)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), synchronizedSource: \(Swift.String(describing: synchronizedSource)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadata: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "GetRegistryRecordOutput(artifact: \(Swift.String(describing: artifact)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), descriptors: \(Swift.String(describing: descriptors)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenance: \(Swift.String(describing: provenance)), publisherAssociation: \(Swift.String(describing: publisherAssociation)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), quarantinedAt: \(Swift.String(describing: quarantinedAt)), quarantinedBy: \(Swift.String(describing: quarantinedBy)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), synchronizedSource: \(Swift.String(describing: synchronizedSource)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadata: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", quarantineReason: \"CONTENT_REDACTED\")"}
 }
 
 extension AgentRegistryControlClientTypes {
@@ -2832,6 +3101,10 @@ extension AgentRegistryControlClientTypes {
         public var name: Swift.String?
         /// The condensed provenance lineage for the registry record. Each entry contains the source relation, source identifier, and source type of an auto-detection lineage entry. Populated for records created by auto-detection.
         public var provenanceSummaryList: [AgentRegistryControlClientTypes.ProvenanceSummary]?
+        /// The association between the registry record and a publisher. Present only when the registry record is associated with a publisher.
+        public var publisherAssociation: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation?
+        /// The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+        public var quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus?
         /// The Amazon Resource Name (ARN) of the registry record.
         /// This member is required.
         public var recordArn: Swift.String?
@@ -2863,6 +3136,8 @@ extension AgentRegistryControlClientTypes {
             displayName: Swift.String? = nil,
             name: Swift.String? = nil,
             provenanceSummaryList: [AgentRegistryControlClientTypes.ProvenanceSummary]? = nil,
+            publisherAssociation: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation? = nil,
+            quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus? = nil,
             recordArn: Swift.String? = nil,
             recordId: Swift.String? = nil,
             recordType: AgentRegistryControlClientTypes.RecordType? = nil,
@@ -2879,6 +3154,8 @@ extension AgentRegistryControlClientTypes {
             self.displayName = displayName
             self.name = name
             self.provenanceSummaryList = provenanceSummaryList
+            self.publisherAssociation = publisherAssociation
+            self.quarantineStatus = quarantineStatus
             self.recordArn = recordArn
             self.recordId = recordId
             self.recordType = recordType
@@ -2892,7 +3169,7 @@ extension AgentRegistryControlClientTypes {
 
 extension AgentRegistryControlClientTypes.RegistryRecordSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RegistryRecordSummary(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenanceSummaryList: \(Swift.String(describing: provenanceSummaryList)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+        "RegistryRecordSummary(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenanceSummaryList: \(Swift.String(describing: provenanceSummaryList)), publisherAssociation: \(Swift.String(describing: publisherAssociation)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
 }
 
 /// Response structure for listing registry records
@@ -2910,6 +3187,83 @@ public struct ListRegistryRecordsOutput: Swift.Sendable {
         self.nextToken = nextToken
         self.registryRecords = registryRecords
     }
+}
+
+public struct QuarantineRegisteredWorkloadInput: Swift.Sendable {
+    /// The reason for quarantining the workload.
+    /// This member is required.
+    public var reason: Swift.String?
+    /// The identifier of the registry record. You can specify:
+    ///
+    /// * The registry record ARN.
+    ///
+    /// * The registry record ID.
+    /// This member is required.
+    public var recordId: Swift.String?
+    /// The identifier of the registry. You can specify:
+    ///
+    /// * The registry ARN.
+    ///
+    /// * The registry ID.
+    /// This member is required.
+    public var registryId: Swift.String?
+
+    public init(
+        reason: Swift.String? = nil,
+        recordId: Swift.String? = nil,
+        registryId: Swift.String? = nil
+    ) {
+        self.reason = reason
+        self.recordId = recordId
+        self.registryId = registryId
+    }
+}
+
+extension QuarantineRegisteredWorkloadInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "QuarantineRegisteredWorkloadInput(recordId: \(Swift.String(describing: recordId)), registryId: \(Swift.String(describing: registryId)), reason: \"CONTENT_REDACTED\")"}
+}
+
+public struct QuarantineRegisteredWorkloadOutput: Swift.Sendable {
+    /// The timestamp when you requested the quarantine.
+    /// This member is required.
+    public var quarantineRequestedAt: Foundation.Date?
+    /// The quarantine status of the record. Because the operation is asynchronous, this is QUARANTINING.
+    /// This member is required.
+    public var quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus?
+    /// The reason you provided for the quarantine.
+    /// This member is required.
+    public var reason: Swift.String?
+    /// The ARN of the registry record.
+    /// This member is required.
+    public var recordArn: Swift.String?
+    /// The ID of the registry record.
+    /// This member is required.
+    public var recordId: Swift.String?
+    /// The ARN of the registry.
+    /// This member is required.
+    public var registryArn: Swift.String?
+
+    public init(
+        quarantineRequestedAt: Foundation.Date? = nil,
+        quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus? = nil,
+        reason: Swift.String? = nil,
+        recordArn: Swift.String? = nil,
+        recordId: Swift.String? = nil,
+        registryArn: Swift.String? = nil
+    ) {
+        self.quarantineRequestedAt = quarantineRequestedAt
+        self.quarantineStatus = quarantineStatus
+        self.reason = reason
+        self.recordArn = recordArn
+        self.recordId = recordId
+        self.registryArn = registryArn
+    }
+}
+
+extension QuarantineRegisteredWorkloadOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "QuarantineRegisteredWorkloadOutput(quarantineRequestedAt: \(Swift.String(describing: quarantineRequestedAt)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), registryArn: \(Swift.String(describing: registryArn)), reason: \"CONTENT_REDACTED\")"}
 }
 
 public struct SubmitRegistryRecordForApprovalInput: Swift.Sendable {
@@ -2959,6 +3313,58 @@ public struct SubmitRegistryRecordForApprovalOutput: Swift.Sendable {
         self.registryArn = registryArn
         self.status = status
         self.updatedAt = updatedAt
+    }
+}
+
+public struct UnquarantineRegisteredWorkloadInput: Swift.Sendable {
+    /// The identifier of the registry record. You can specify:
+    ///
+    /// * The registry record ARN.
+    ///
+    /// * The registry record ID.
+    /// This member is required.
+    public var recordId: Swift.String?
+    /// The identifier of the registry. You can specify:
+    ///
+    /// * The registry ARN.
+    ///
+    /// * The registry ID.
+    /// This member is required.
+    public var registryId: Swift.String?
+
+    public init(
+        recordId: Swift.String? = nil,
+        registryId: Swift.String? = nil
+    ) {
+        self.recordId = recordId
+        self.registryId = registryId
+    }
+}
+
+public struct UnquarantineRegisteredWorkloadOutput: Swift.Sendable {
+    /// The quarantine status of the record. Because the operation is asynchronous, this is UNQUARANTINING.
+    /// This member is required.
+    public var quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus?
+    /// The ARN of the registry record.
+    /// This member is required.
+    public var recordArn: Swift.String?
+    /// The ID of the registry record.
+    /// This member is required.
+    public var recordId: Swift.String?
+    /// The ARN of the registry.
+    /// This member is required.
+    public var registryArn: Swift.String?
+
+    public init(
+        quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus? = nil,
+        recordArn: Swift.String? = nil,
+        recordId: Swift.String? = nil,
+        registryArn: Swift.String? = nil
+    ) {
+        self.quarantineStatus = quarantineStatus
+        self.recordArn = recordArn
+        self.recordId = recordId
+        self.registryArn = registryArn
     }
 }
 
@@ -3707,6 +4113,14 @@ public struct UpdateRegistryRecordOutput: Swift.Sendable {
     public var name: Swift.String?
     /// The provenance lineage entries for the registry record. Populated for records created by auto-detection; each entry identifies the upstream source that the record was detected from.
     public var provenance: [AgentRegistryControlClientTypes.Provenance]?
+    /// The reason that the account in quarantinedBy gave for the quarantine.
+    public var quarantineReason: Swift.String?
+    /// The quarantine status of the workload that the record describes. Absent when the workload is not quarantined.
+    public var quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus?
+    /// The timestamp when the workload was quarantined.
+    public var quarantinedAt: Foundation.Date?
+    /// The Amazon Web Services account ID that quarantined the workload.
+    public var quarantinedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the registry record.
     /// This member is required.
     public var recordArn: Swift.String?
@@ -3742,6 +4156,10 @@ public struct UpdateRegistryRecordOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         provenance: [AgentRegistryControlClientTypes.Provenance]? = nil,
+        quarantineReason: Swift.String? = nil,
+        quarantineStatus: AgentRegistryControlClientTypes.QuarantineStatus? = nil,
+        quarantinedAt: Foundation.Date? = nil,
+        quarantinedBy: Swift.String? = nil,
         recordArn: Swift.String? = nil,
         recordId: Swift.String? = nil,
         recordType: AgentRegistryControlClientTypes.RecordType? = nil,
@@ -3762,6 +4180,10 @@ public struct UpdateRegistryRecordOutput: Swift.Sendable {
         self.displayName = displayName
         self.name = name
         self.provenance = provenance
+        self.quarantineReason = quarantineReason
+        self.quarantineStatus = quarantineStatus
+        self.quarantinedAt = quarantinedAt
+        self.quarantinedBy = quarantinedBy
         self.recordArn = recordArn
         self.recordId = recordId
         self.recordType = recordType
@@ -3775,7 +4197,7 @@ public struct UpdateRegistryRecordOutput: Swift.Sendable {
 
 extension UpdateRegistryRecordOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateRegistryRecordOutput(authorizationData: \(Swift.String(describing: authorizationData)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), descriptors: \(Swift.String(describing: descriptors)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenance: \(Swift.String(describing: provenance)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadata: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "UpdateRegistryRecordOutput(authorizationData: \(Swift.String(describing: authorizationData)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), createdByAutoDetection: \(Swift.String(describing: createdByAutoDetection)), customMetadataSchemaComplianceStatus: \(Swift.String(describing: customMetadataSchemaComplianceStatus)), descriptors: \(Swift.String(describing: descriptors)), displayName: \(Swift.String(describing: displayName)), name: \(Swift.String(describing: name)), provenance: \(Swift.String(describing: provenance)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), quarantinedAt: \(Swift.String(describing: quarantinedAt)), quarantinedBy: \(Swift.String(describing: quarantinedBy)), recordArn: \(Swift.String(describing: recordArn)), recordId: \(Swift.String(describing: recordId)), recordType: \(Swift.String(describing: recordType)), recordVersion: \(Swift.String(describing: recordVersion)), registryArn: \(Swift.String(describing: registryArn)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadata: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", quarantineReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateRegistryRecordStatusInput: Swift.Sendable {
@@ -3887,11 +4309,13 @@ extension AgentRegistryControlClientTypes {
 extension AgentRegistryControlClientTypes {
 
     public enum AutoDetectionScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
         case organization
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AutoDetectionScope] {
             return [
+                .account,
                 .organization
             ]
         }
@@ -3903,6 +4327,7 @@ extension AgentRegistryControlClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .account: return "ACCOUNT"
             case .organization: return "ORGANIZATION"
             case let .sdkUnknown(s): return s
             }
@@ -3917,7 +4342,11 @@ extension AgentRegistryControlClientTypes {
         /// Specifies whether auto-detection is requested for the registry. Setting this to true is necessary but not sufficient for auto-detection to become active; the preconditions of the configured scope must also be met.
         /// This member is required.
         public var enabled: Swift.Bool?
-        /// The source from which resources are detected. For example, ORGANIZATION sources resources from all member accounts of an Amazon Web Services organization.
+        /// The registry detects resources from this source. Valid values are:
+        ///
+        /// * ORGANIZATION – Sources resources from the management account and all member accounts of an Amazon Web Services organization.
+        ///
+        /// * ACCOUNT – Sources resources from only the Amazon Web Services account that owns the registry, and doesn't require an organization.
         /// This member is required.
         public var scope: AgentRegistryControlClientTypes.AutoDetectionScope?
 
@@ -4065,6 +4494,8 @@ public struct CreateRegistryInput: Swift.Sendable {
     /// The name of the registry
     /// This member is required.
     public var name: Swift.String?
+    /// The registry's record visibility configuration, as a stringified JSON object. It controls which records each caller can discover. To use this field, you must also have the agent-registry:PutRecordVisibilityConfiguration permission on registry/*.
+    public var recordVisibilityConfiguration: Swift.String?
     /// Tags to associate with the registry
     public var tags: [Swift.String: Swift.String]?
 
@@ -4077,6 +4508,7 @@ public struct CreateRegistryInput: Swift.Sendable {
         discoveryConfiguration: AgentRegistryControlClientTypes.DiscoveryConfiguration? = nil,
         encryptionConfiguration: AgentRegistryControlClientTypes.EncryptionConfiguration? = nil,
         name: Swift.String? = nil,
+        recordVisibilityConfiguration: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
         self.approvalConfiguration = approvalConfiguration
@@ -4087,13 +4519,14 @@ public struct CreateRegistryInput: Swift.Sendable {
         self.discoveryConfiguration = discoveryConfiguration
         self.encryptionConfiguration = encryptionConfiguration
         self.name = name
+        self.recordVisibilityConfiguration = recordVisibilityConfiguration
         self.tags = tags
     }
 }
 
 extension CreateRegistryInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateRegistryInput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetectionConfiguration: \(Swift.String(describing: autoDetectionConfiguration)), clientToken: \(Swift.String(describing: clientToken)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), tags: \(Swift.String(describing: tags)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "CreateRegistryInput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetectionConfiguration: \(Swift.String(describing: autoDetectionConfiguration)), clientToken: \(Swift.String(describing: clientToken)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), tags: \(Swift.String(describing: tags)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", recordVisibilityConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 /// Response structure for creating a registry
@@ -4246,6 +4679,110 @@ extension AgentRegistryControlClientTypes {
     }
 }
 
+extension AgentRegistryControlClientTypes {
+
+    /// The record visibility configuration in force for a registry.
+    public struct CurrentRecordVisibilityConfiguration: Swift.Sendable {
+        /// The configuration document, as a stringified JSON object.
+        /// This member is required.
+        public var document: Swift.String?
+        /// The revision of the configuration. Pass it as revision in a put or delete to apply the change only if the configuration hasn't changed since you read it.
+        /// This member is required.
+        public var revision: Swift.String?
+
+        public init(
+            document: Swift.String? = nil,
+            revision: Swift.String? = nil
+        ) {
+            self.document = document
+            self.revision = revision
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CurrentRecordVisibilityConfiguration(revision: \(Swift.String(describing: revision)), document: \"CONTENT_REDACTED\")"}
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// The type of a pending record visibility configuration change. It can be one of the following values:
+    ///
+    /// * PUT – Adds a configuration or replaces the whole existing configuration.
+    ///
+    /// * DELETE – Removes the configuration.
+    public enum RecordVisibilityConfigurationChange: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case delete
+        case put
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecordVisibilityConfigurationChange] {
+            return [
+                .delete,
+                .put
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .delete: return "DELETE"
+            case .put: return "PUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// A record visibility configuration change that hasn't taken effect yet.
+    public struct PendingRecordVisibilityConfiguration: Swift.Sendable {
+        /// The type of change.
+        /// This member is required.
+        public var change: AgentRegistryControlClientTypes.RecordVisibilityConfigurationChange?
+        /// The configuration document to apply, as a stringified JSON object. Present only for a PUT change.
+        public var document: Swift.String?
+
+        public init(
+            change: AgentRegistryControlClientTypes.RecordVisibilityConfigurationChange? = nil,
+            document: Swift.String? = nil
+        ) {
+            self.change = change
+            self.document = document
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PendingRecordVisibilityConfiguration(change: \(Swift.String(describing: change)), document: \"CONTENT_REDACTED\")"}
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// A registry's record visibility configuration: the configuration in force and any change that hasn't taken effect yet.
+    public struct RecordVisibilityConfigurationState: Swift.Sendable {
+        /// The configuration in force. Absent when the registry has no configuration.
+        public var current: AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration?
+        /// The change that hasn't taken effect yet. While the registry is UPDATE_FAILED with this change pending, an UpdateRegistry request without recordVisibilityConfiguration fails with a ConflictException.
+        public var pending: AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration?
+
+        public init(
+            current: AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration? = nil,
+            pending: AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration? = nil
+        ) {
+            self.current = current
+            self.pending = pending
+        }
+    }
+}
+
 /// Response structure for getting a registry
 public struct GetRegistryOutput: Swift.Sendable {
     /// Approval configuration for registry records
@@ -4266,6 +4803,8 @@ public struct GetRegistryOutput: Swift.Sendable {
     /// The name of the registry
     /// This member is required.
     public var name: Swift.String?
+    /// The registry's record visibility configuration and any pending change. Only the registry owner's account receives this member. Absent when the registry has no configuration and no pending change.
+    public var recordVisibilityConfigurationState: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState?
     /// The ARN of the registry
     /// This member is required.
     public var registryArn: Swift.String?
@@ -4290,6 +4829,7 @@ public struct GetRegistryOutput: Swift.Sendable {
         discoveryConfiguration: AgentRegistryControlClientTypes.DiscoveryConfiguration? = nil,
         encryptionConfiguration: AgentRegistryControlClientTypes.EncryptionConfiguration? = nil,
         name: Swift.String? = nil,
+        recordVisibilityConfigurationState: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState? = nil,
         registryArn: Swift.String? = nil,
         registryId: Swift.String? = nil,
         status: AgentRegistryControlClientTypes.RegistryStatus? = nil,
@@ -4304,6 +4844,7 @@ public struct GetRegistryOutput: Swift.Sendable {
         self.discoveryConfiguration = discoveryConfiguration
         self.encryptionConfiguration = encryptionConfiguration
         self.name = name
+        self.recordVisibilityConfigurationState = recordVisibilityConfigurationState
         self.registryArn = registryArn
         self.registryId = registryId
         self.status = status
@@ -4314,7 +4855,7 @@ public struct GetRegistryOutput: Swift.Sendable {
 
 extension GetRegistryOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetRegistryOutput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetection: \(Swift.String(describing: autoDetection)), createdAt: \(Swift.String(describing: createdAt)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), registryArn: \(Swift.String(describing: registryArn)), registryId: \(Swift.String(describing: registryId)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "GetRegistryOutput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetection: \(Swift.String(describing: autoDetection)), createdAt: \(Swift.String(describing: createdAt)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), recordVisibilityConfigurationState: \(Swift.String(describing: recordVisibilityConfigurationState)), registryArn: \(Swift.String(describing: registryArn)), registryId: \(Swift.String(describing: registryId)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
 }
 
 extension AgentRegistryControlClientTypes {
@@ -4546,6 +5087,62 @@ extension AgentRegistryControlClientTypes {
     }
 }
 
+extension AgentRegistryControlClientTypes {
+
+    /// Removes a registry's record visibility configuration.
+    public struct RecordVisibilityConfigurationDelete: Swift.Sendable {
+        /// The recordVisibilityConfigurationState.current.revision value from your last read of the registry. If it doesn't match the configuration in force, the request fails with a ConflictException. NO_CONFIG on a delete fails with a ValidationException. Omit the revision to remove the configuration unconditionally.
+        public var revision: Swift.String?
+
+        public init(
+            revision: Swift.String? = nil
+        ) {
+            self.revision = revision
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// Adds a record visibility configuration or replaces the whole existing configuration.
+    public struct RecordVisibilityConfigurationPut: Swift.Sendable {
+        /// The configuration document, as a stringified JSON object.
+        /// This member is required.
+        public var document: Swift.String?
+        /// The recordVisibilityConfigurationState.current.revision value from your last read of the registry, or NO_CONFIG to put the configuration only if the registry has none. If the precondition isn't met, the request fails with a ConflictException. Omit the revision to put the configuration unconditionally.
+        public var revision: Swift.String?
+
+        public init(
+            document: Swift.String? = nil,
+            revision: Swift.String? = nil
+        ) {
+            self.document = document
+            self.revision = revision
+        }
+    }
+}
+
+extension AgentRegistryControlClientTypes.RecordVisibilityConfigurationPut: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecordVisibilityConfigurationPut(revision: \(Swift.String(describing: revision)), document: \"CONTENT_REDACTED\")"}
+}
+
+extension AgentRegistryControlClientTypes {
+
+    /// A change to a registry's record visibility configuration. Specify exactly one of the following members:
+    ///
+    /// * put – Adds a configuration or replaces the whole existing configuration.
+    ///
+    /// * delete – Removes the configuration.
+    public enum RecordVisibilityConfigurationUpdate: Swift.Sendable {
+        /// Adds a record visibility configuration or replaces the whole existing configuration.
+        case put(AgentRegistryControlClientTypes.RecordVisibilityConfigurationPut)
+        /// Removes the record visibility configuration.
+        case delete(AgentRegistryControlClientTypes.RecordVisibilityConfigurationDelete)
+        case sdkUnknown(Swift.String)
+    }
+}
+
 /// Request structure for updating a registry
 public struct UpdateRegistryInput: Swift.Sendable {
     /// The updated approval configuration. The change applies only to records that move to PENDING_APPROVAL after the update; records already in PENDING_APPROVAL are unaffected.
@@ -4560,6 +5157,8 @@ public struct UpdateRegistryInput: Swift.Sendable {
     public var discoveryConfiguration: AgentRegistryControlClientTypes.UpdatedDiscoveryConfiguration?
     /// The updated name of the registry
     public var name: Swift.String?
+    /// The change to the registry's record visibility configuration. Omit this field to leave the configuration unchanged, unless a failed update left a pending change. To use this field, you must also have the agent-registry:PutRecordVisibilityConfiguration permission on the registry.
+    public var recordVisibilityConfiguration: AgentRegistryControlClientTypes.RecordVisibilityConfigurationUpdate?
     /// The identifier of the registry to update (ARN or ID)
     /// This member is required.
     public var registryId: Swift.String?
@@ -4571,6 +5170,7 @@ public struct UpdateRegistryInput: Swift.Sendable {
         description: AgentRegistryControlClientTypes.UpdatedDescription? = nil,
         discoveryConfiguration: AgentRegistryControlClientTypes.UpdatedDiscoveryConfiguration? = nil,
         name: Swift.String? = nil,
+        recordVisibilityConfiguration: AgentRegistryControlClientTypes.RecordVisibilityConfigurationUpdate? = nil,
         registryId: Swift.String? = nil
     ) {
         self.approvalConfiguration = approvalConfiguration
@@ -4579,6 +5179,7 @@ public struct UpdateRegistryInput: Swift.Sendable {
         self.description = description
         self.discoveryConfiguration = discoveryConfiguration
         self.name = name
+        self.recordVisibilityConfiguration = recordVisibilityConfiguration
         self.registryId = registryId
     }
 }
@@ -4603,6 +5204,8 @@ public struct UpdateRegistryOutput: Swift.Sendable {
     /// The name of the registry
     /// This member is required.
     public var name: Swift.String?
+    /// The registry's record visibility configuration and any pending change, as this update leaves them. Absent when the registry has no configuration and no pending change.
+    public var recordVisibilityConfigurationState: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState?
     /// The ARN of the registry
     /// This member is required.
     public var registryArn: Swift.String?
@@ -4627,6 +5230,7 @@ public struct UpdateRegistryOutput: Swift.Sendable {
         discoveryConfiguration: AgentRegistryControlClientTypes.DiscoveryConfiguration? = nil,
         encryptionConfiguration: AgentRegistryControlClientTypes.EncryptionConfiguration? = nil,
         name: Swift.String? = nil,
+        recordVisibilityConfigurationState: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState? = nil,
         registryArn: Swift.String? = nil,
         registryId: Swift.String? = nil,
         status: AgentRegistryControlClientTypes.RegistryStatus? = nil,
@@ -4641,6 +5245,7 @@ public struct UpdateRegistryOutput: Swift.Sendable {
         self.discoveryConfiguration = discoveryConfiguration
         self.encryptionConfiguration = encryptionConfiguration
         self.name = name
+        self.recordVisibilityConfigurationState = recordVisibilityConfigurationState
         self.registryArn = registryArn
         self.registryId = registryId
         self.status = status
@@ -4651,7 +5256,7 @@ public struct UpdateRegistryOutput: Swift.Sendable {
 
 extension UpdateRegistryOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateRegistryOutput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetection: \(Swift.String(describing: autoDetection)), createdAt: \(Swift.String(describing: createdAt)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), registryArn: \(Swift.String(describing: registryArn)), registryId: \(Swift.String(describing: registryId)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "UpdateRegistryOutput(approvalConfiguration: \(Swift.String(describing: approvalConfiguration)), autoDetection: \(Swift.String(describing: autoDetection)), createdAt: \(Swift.String(describing: createdAt)), discoveryConfiguration: \(Swift.String(describing: discoveryConfiguration)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), name: \(Swift.String(describing: name)), recordVisibilityConfigurationState: \(Swift.String(describing: recordVisibilityConfigurationState)), registryArn: \(Swift.String(describing: registryArn)), registryId: \(Swift.String(describing: registryId)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), updatedAt: \(Swift.String(describing: updatedAt)), customMetadataSchemaConfiguration: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
 }
 
 public struct TagResourceInput: Swift.Sendable {
@@ -4882,6 +5487,19 @@ extension ListTagsForResourceInput {
     }
 }
 
+extension QuarantineRegisteredWorkloadInput {
+
+    static func urlPathProvider(_ value: QuarantineRegisteredWorkloadInput) -> Swift.String? {
+        guard let registryId = value.registryId else {
+            return nil
+        }
+        guard let recordId = value.recordId else {
+            return nil
+        }
+        return "/registries/\(registryId.urlPercentEncoding())/records/\(recordId.urlPercentEncoding())/quarantine"
+    }
+}
+
 extension SubmitRegistryRecordForApprovalInput {
 
     static func urlPathProvider(_ value: SubmitRegistryRecordForApprovalInput) -> Swift.String? {
@@ -4902,6 +5520,19 @@ extension TagResourceInput {
             return nil
         }
         return "/tags/\(resourceArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension UnquarantineRegisteredWorkloadInput {
+
+    static func urlPathProvider(_ value: UnquarantineRegisteredWorkloadInput) -> Swift.String? {
+        guard let registryId = value.registryId else {
+            return nil
+        }
+        guard let recordId = value.recordId else {
+            return nil
+        }
+        return "/registries/\(registryId.urlPercentEncoding())/records/\(recordId.urlPercentEncoding())/unquarantine"
     }
 }
 
@@ -5021,6 +5652,7 @@ extension CreateRegistryInput {
         try writer["discoveryConfiguration"].write(value.discoveryConfiguration, with: AgentRegistryControlClientTypes.DiscoveryConfiguration.write(value:to:))
         try writer["encryptionConfiguration"].write(value.encryptionConfiguration, with: AgentRegistryControlClientTypes.EncryptionConfiguration.write(value:to:))
         try writer["name"].write(value.name)
+        try writer["recordVisibilityConfiguration"].write(value.recordVisibilityConfiguration)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -5063,6 +5695,14 @@ extension ListRegistryRecordsInput {
     }
 }
 
+extension QuarantineRegisteredWorkloadInput {
+
+    static func write(value: QuarantineRegisteredWorkloadInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["reason"].write(value.reason)
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -5090,6 +5730,7 @@ extension UpdateRegistryInput {
         try writer["description"].write(value.description, with: AgentRegistryControlClientTypes.UpdatedDescription.write(value:to:))
         try writer["discoveryConfiguration"].write(value.discoveryConfiguration, with: AgentRegistryControlClientTypes.UpdatedDiscoveryConfiguration.write(value:to:))
         try writer["name"].write(value.name)
+        try writer["recordVisibilityConfiguration"].write(value.recordVisibilityConfiguration, with: AgentRegistryControlClientTypes.RecordVisibilityConfigurationUpdate.write(value:to:))
     }
 }
 
@@ -5250,6 +5891,7 @@ extension GetRegistryOutput {
         value.discoveryConfiguration = try reader["discoveryConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.DiscoveryConfiguration.read(from:))
         value.encryptionConfiguration = try reader["encryptionConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.EncryptionConfiguration.read(from:))
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.recordVisibilityConfigurationState = try reader["recordVisibilityConfigurationState"].readIfPresent(with: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState.read(from:))
         value.registryArn = try reader["registryArn"].readIfPresent() ?? ""
         value.registryId = try reader["registryId"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -5277,6 +5919,11 @@ extension GetRegistryRecordOutput {
         value.displayName = try reader["displayName"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.provenance = try reader["provenance"].readListIfPresent(memberReadingClosure: AgentRegistryControlClientTypes.Provenance.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publisherAssociation = try reader["publisherAssociation"].readIfPresent(with: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation.read(from:))
+        value.quarantineReason = try reader["quarantineReason"].readIfPresent()
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent()
+        value.quarantinedAt = try reader["quarantinedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.quarantinedBy = try reader["quarantinedBy"].readIfPresent()
         value.recordArn = try reader["recordArn"].readIfPresent() ?? ""
         value.recordId = try reader["recordId"].readIfPresent() ?? ""
         value.recordType = try reader["recordType"].readIfPresent() ?? .sdkUnknown("")
@@ -5354,6 +6001,23 @@ extension ListTagsForResourceOutput {
     }
 }
 
+extension QuarantineRegisteredWorkloadOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> QuarantineRegisteredWorkloadOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = QuarantineRegisteredWorkloadOutput()
+        value.quarantineRequestedAt = try reader["quarantineRequestedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["reason"].readIfPresent() ?? ""
+        value.recordArn = try reader["recordArn"].readIfPresent() ?? ""
+        value.recordId = try reader["recordId"].readIfPresent() ?? ""
+        value.registryArn = try reader["registryArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension SubmitRegistryRecordForApprovalOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SubmitRegistryRecordForApprovalOutput {
@@ -5374,6 +6038,21 @@ extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
         return TagResourceOutput()
+    }
+}
+
+extension UnquarantineRegisteredWorkloadOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UnquarantineRegisteredWorkloadOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UnquarantineRegisteredWorkloadOutput()
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.recordArn = try reader["recordArn"].readIfPresent() ?? ""
+        value.recordId = try reader["recordId"].readIfPresent() ?? ""
+        value.registryArn = try reader["registryArn"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -5406,6 +6085,7 @@ extension UpdateRegistryOutput {
         value.discoveryConfiguration = try reader["discoveryConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.DiscoveryConfiguration.read(from:))
         value.encryptionConfiguration = try reader["encryptionConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.EncryptionConfiguration.read(from:))
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.recordVisibilityConfigurationState = try reader["recordVisibilityConfigurationState"].readIfPresent(with: AgentRegistryControlClientTypes.RecordVisibilityConfigurationState.read(from:))
         value.registryArn = try reader["registryArn"].readIfPresent() ?? ""
         value.registryId = try reader["registryId"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -5433,6 +6113,10 @@ extension UpdateRegistryRecordOutput {
         value.displayName = try reader["displayName"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.provenance = try reader["provenance"].readListIfPresent(memberReadingClosure: AgentRegistryControlClientTypes.Provenance.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.quarantineReason = try reader["quarantineReason"].readIfPresent()
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent()
+        value.quarantinedAt = try reader["quarantinedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.quarantinedBy = try reader["quarantinedBy"].readIfPresent()
         value.recordArn = try reader["recordArn"].readIfPresent() ?? ""
         value.recordId = try reader["recordId"].readIfPresent() ?? ""
         value.recordType = try reader["recordType"].readIfPresent() ?? .sdkUnknown("")
@@ -5777,6 +6461,25 @@ enum ListTagsForResourceOutputError {
     }
 }
 
+enum QuarantineRegisteredWorkloadOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum SubmitRegistryRecordForApprovalOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -5808,6 +6511,25 @@ enum TagResourceOutputError {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UnquarantineRegisteredWorkloadOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6060,6 +6782,7 @@ extension AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails {
         try writer["authorizerType"].write(value.authorizerType)
         try writer["protocolType"].write(value.protocolType)
         try writer["workloadIdentityDetails"].write(value.workloadIdentityDetails, with: AgentRegistryControlClientTypes.WorkloadIdentityDetails.write(value:to:))
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails {
@@ -6069,6 +6792,7 @@ extension AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails {
         value.authorizerType = try reader["authorizerType"].readIfPresent()
         value.authorizerConfiguration = try reader["authorizerConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.AuthorizerConfiguration.read(from:))
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: AgentRegistryControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -6095,6 +6819,7 @@ extension AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails {
         try writer["authorizerConfiguration"].write(value.authorizerConfiguration, with: AgentRegistryControlClientTypes.AuthorizerConfiguration.write(value:to:))
         try writer["protocolConfiguration"].write(value.protocolConfiguration, with: AgentRegistryControlClientTypes.AgentCoreRuntimeProtocolConfiguration.write(value:to:))
         try writer["workloadIdentityDetails"].write(value.workloadIdentityDetails, with: AgentRegistryControlClientTypes.WorkloadIdentityDetails.write(value:to:))
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails {
@@ -6103,6 +6828,7 @@ extension AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails {
         value.protocolConfiguration = try reader["protocolConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.AgentCoreRuntimeProtocolConfiguration.read(from:))
         value.authorizerConfiguration = try reader["authorizerConfiguration"].readIfPresent(with: AgentRegistryControlClientTypes.AuthorizerConfiguration.read(from:))
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: AgentRegistryControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -6347,6 +7073,17 @@ extension AgentRegistryControlClientTypes.ClaimMatchValueType {
     }
 }
 
+extension AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration()
+        value.document = try reader["document"].readIfPresent() ?? ""
+        value.revision = try reader["revision"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension AgentRegistryControlClientTypes.CustomClaimValidationType {
 
     static func write(value: AgentRegistryControlClientTypes.CustomClaimValidationType?, to writer: SmithyJSON.Writer) throws {
@@ -6484,6 +7221,23 @@ extension AgentRegistryControlClientTypes.DescriptorSourceFromUrl {
     }
 }
 
+extension AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails {
+
+    static func write(value: AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAt"].writeTimestamp(value.createdAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["updatedAt"].writeTimestamp(value.updatedAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension AgentRegistryControlClientTypes.DiscoveryConfiguration {
 
     static func write(value: AgentRegistryControlClientTypes.DiscoveryConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -6508,6 +7262,31 @@ extension AgentRegistryControlClientTypes.DomainChallenge {
         var value = AgentRegistryControlClientTypes.DomainChallenge()
         value.recordName = try reader["recordName"].readIfPresent() ?? ""
         value.recordValue = try reader["recordValue"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AgentRegistryControlClientTypes.EksDeploymentSourceDetails {
+
+    static func write(value: AgentRegistryControlClientTypes.EksDeploymentSourceDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clusterArn"].write(value.clusterArn)
+        try writer["deploymentName"].write(value.deploymentName)
+        try writer["namespace"].write(value.namespace)
+        try writer["serviceAccountName"].write(value.serviceAccountName)
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["workloadType"].write(value.workloadType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.EksDeploymentSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.EksDeploymentSourceDetails()
+        value.clusterArn = try reader["clusterArn"].readIfPresent() ?? ""
+        value.namespace = try reader["namespace"].readIfPresent() ?? ""
+        value.deploymentName = try reader["deploymentName"].readIfPresent() ?? ""
+        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
+        value.workloadType = try reader["workloadType"].readIfPresent() ?? ""
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -6669,6 +7448,17 @@ extension AgentRegistryControlClientTypes.OAuth2AuthorizationData {
     }
 }
 
+extension AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration()
+        value.change = try reader["change"].readIfPresent() ?? .sdkUnknown("")
+        value.document = try reader["document"].readIfPresent()
+        return value
+    }
+}
+
 extension AgentRegistryControlClientTypes.PrivateEndpoint {
 
     static func write(value: AgentRegistryControlClientTypes.PrivateEndpoint?, to writer: SmithyJSON.Writer) throws {
@@ -6777,6 +7567,23 @@ extension AgentRegistryControlClientTypes.PublisherSummary {
     }
 }
 
+extension AgentRegistryControlClientTypes.QuickAgentSourceDetails {
+
+    static func write(value: AgentRegistryControlClientTypes.QuickAgentSourceDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAt"].writeTimestamp(value.createdAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["updatedAt"].writeTimestamp(value.updatedAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.QuickAgentSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.QuickAgentSourceDetails()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension AgentRegistryControlClientTypes.RecordTypeSchemaOverride {
 
     static func write(value: AgentRegistryControlClientTypes.RecordTypeSchemaOverride?, to writer: SmithyJSON.Writer) throws {
@@ -6791,6 +7598,49 @@ extension AgentRegistryControlClientTypes.RecordTypeSchemaOverride {
         value.recordType = try reader["recordType"].readIfPresent() ?? .sdkUnknown("")
         value.schema = try reader["schema"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension AgentRegistryControlClientTypes.RecordVisibilityConfigurationDelete {
+
+    static func write(value: AgentRegistryControlClientTypes.RecordVisibilityConfigurationDelete?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["revision"].write(value.revision)
+    }
+}
+
+extension AgentRegistryControlClientTypes.RecordVisibilityConfigurationPut {
+
+    static func write(value: AgentRegistryControlClientTypes.RecordVisibilityConfigurationPut?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["document"].write(value.document)
+        try writer["revision"].write(value.revision)
+    }
+}
+
+extension AgentRegistryControlClientTypes.RecordVisibilityConfigurationState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.RecordVisibilityConfigurationState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.RecordVisibilityConfigurationState()
+        value.current = try reader["current"].readIfPresent(with: AgentRegistryControlClientTypes.CurrentRecordVisibilityConfiguration.read(from:))
+        value.pending = try reader["pending"].readIfPresent(with: AgentRegistryControlClientTypes.PendingRecordVisibilityConfiguration.read(from:))
+        return value
+    }
+}
+
+extension AgentRegistryControlClientTypes.RecordVisibilityConfigurationUpdate {
+
+    static func write(value: AgentRegistryControlClientTypes.RecordVisibilityConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .delete(delete):
+                try writer["delete"].write(delete, with: AgentRegistryControlClientTypes.RecordVisibilityConfigurationDelete.write(value:to:))
+            case let .put(put):
+                try writer["put"].write(put, with: AgentRegistryControlClientTypes.RecordVisibilityConfigurationPut.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 }
 
@@ -6919,6 +7769,19 @@ extension AgentRegistryControlClientTypes.RegistryRecordOAuthCredentialProvider 
     }
 }
 
+extension AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation()
+        value.publicIdentifier = try reader["publicIdentifier"].readIfPresent() ?? ""
+        value.publisherArn = try reader["publisherArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
 extension AgentRegistryControlClientTypes.RegistryRecordSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AgentRegistryControlClientTypes.RegistryRecordSummary {
@@ -6938,7 +7801,9 @@ extension AgentRegistryControlClientTypes.RegistryRecordSummary {
         value.createdByAutoDetection = try reader["createdByAutoDetection"].readIfPresent()
         value.createdBy = try reader["createdBy"].readIfPresent()
         value.provenanceSummaryList = try reader["provenanceSummaryList"].readListIfPresent(memberReadingClosure: AgentRegistryControlClientTypes.ProvenanceSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publisherAssociation = try reader["publisherAssociation"].readIfPresent(with: AgentRegistryControlClientTypes.RegistryRecordPublisherAssociation.read(from:))
         value.customMetadataSchemaComplianceStatus = try reader["customMetadataSchemaComplianceStatus"].readIfPresent()
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent()
         return value
     }
 }
@@ -7075,6 +7940,12 @@ extension AgentRegistryControlClientTypes.SourceDetails {
                 try writer["agentcoreGateway"].write(agentcoregateway, with: AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails.write(value:to:))
             case let .agentcoreruntime(agentcoreruntime):
                 try writer["agentcoreRuntime"].write(agentcoreruntime, with: AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails.write(value:to:))
+            case let .devopsagentagentspace(devopsagentagentspace):
+                try writer["devopsAgentAgentSpace"].write(devopsagentagentspace, with: AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails.write(value:to:))
+            case let .eksdeployment(eksdeployment):
+                try writer["eksDeployment"].write(eksdeployment, with: AgentRegistryControlClientTypes.EksDeploymentSourceDetails.write(value:to:))
+            case let .quickagent(quickagent):
+                try writer["quickAgent"].write(quickagent, with: AgentRegistryControlClientTypes.QuickAgentSourceDetails.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -7088,6 +7959,12 @@ extension AgentRegistryControlClientTypes.SourceDetails {
                 return .agentcoreruntime(try reader["agentcoreRuntime"].read(with: AgentRegistryControlClientTypes.AgentCoreRuntimeSourceDetails.read(from:)))
             case "agentcoreGateway":
                 return .agentcoregateway(try reader["agentcoreGateway"].read(with: AgentRegistryControlClientTypes.AgentCoreGatewaySourceDetails.read(from:)))
+            case "quickAgent":
+                return .quickagent(try reader["quickAgent"].read(with: AgentRegistryControlClientTypes.QuickAgentSourceDetails.read(from:)))
+            case "devopsAgentAgentSpace":
+                return .devopsagentagentspace(try reader["devopsAgentAgentSpace"].read(with: AgentRegistryControlClientTypes.DevOpsAgentAgentSpaceSourceDetails.read(from:)))
+            case "eksDeployment":
+                return .eksdeployment(try reader["eksDeployment"].read(with: AgentRegistryControlClientTypes.EksDeploymentSourceDetails.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }

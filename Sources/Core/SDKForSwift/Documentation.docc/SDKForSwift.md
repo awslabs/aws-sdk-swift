@@ -173,6 +173,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSArtifact](/sdk-for-swift/latest/api/awsartifact/documentation/awsartifact)
 
+[AWSAssurance](/sdk-for-swift/latest/api/awsassurance/documentation/awsassurance)
+
 [AWSAthena](/sdk-for-swift/latest/api/awsathena/documentation/awsathena)
 
 [AWSAuditManager](/sdk-for-swift/latest/api/awsauditmanager/documentation/awsauditmanager)
@@ -332,6 +334,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSConnectParticipant](/sdk-for-swift/latest/api/awsconnectparticipant/documentation/awsconnectparticipant)
 
 [AWSConnectScheduling](/sdk-for-swift/latest/api/awsconnectscheduling/documentation/awsconnectscheduling)
+
+[AWSContext](/sdk-for-swift/latest/api/awscontext/documentation/awscontext)
 
 [AWSContinuum](/sdk-for-swift/latest/api/awscontinuum/documentation/awscontinuum)
 
