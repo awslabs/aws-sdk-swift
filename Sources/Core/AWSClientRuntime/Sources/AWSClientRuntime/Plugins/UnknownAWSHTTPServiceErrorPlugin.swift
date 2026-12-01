@@ -44,12 +44,13 @@ private struct ErrorInterceptor<
     ) async throws {
 
         // If the response is an error AND the error type is UnknownHTTPServiceError,
-        // then create an UnknownAWSHTTPServiceError and replace the error with that
+        // then replace it with an AWS unknown error, or the AWS error type for its error code.
         // If the response is success or is any other type of error, leave it unmodified.
         do {
             _ = try context.getOutput()
         } catch let smithyUnknownError as UnknownHTTPServiceError {
-            let awsUnknownError = UnknownAWSHTTPServiceError(
+            // An error code with a candidate type, i.e. `InvalidAccessKeyId`, is replaced with that type.
+            let awsUnknownError = UnknownAWSHTTPServiceError.makeError(
                 httpResponse: smithyUnknownError.httpResponse,
                 message: smithyUnknownError.message,
                 requestID: smithyUnknownError.httpResponse.requestID,

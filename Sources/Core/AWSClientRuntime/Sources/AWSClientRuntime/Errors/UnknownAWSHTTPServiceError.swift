@@ -53,6 +53,24 @@ extension UnknownAWSHTTPServiceError {
     /// Returns an appropriate error object to represent a HTTP response that could not be matched to a known error type.
     ///
     /// May return an instance of `UnknownAWSHTTPServiceError` or another error type.
+    /// - Parameter baseError: The protocol's base error for the response.
+    /// - Returns: An error that represents the response.
+    public static func makeError<Base: BaseError>(
+        baseError: Base
+    ) throws -> Error {
+        makeError(
+            httpResponse: baseError.httpResponse,
+            message: baseError.message,
+            requestID: baseError.requestID,
+            requestID2: baseError.requestID2,
+            typeName: baseError.code
+        )
+    }
+
+    /// Returns an appropriate error object to represent a HTTP response that could not be matched to a known error type.
+    ///
+    /// Returns an instance of the candidate error type whose error code is `typeName`, i.e. `InvalidAccessKeyId`, if
+    /// there is one, else an `UnknownAWSHTTPServiceError`.
     /// - Parameters:
     ///   - httpResponse: The HTTP/HTTPS response for the error
     ///   - message: The message associated with this error, or `nil`.
@@ -60,26 +78,30 @@ extension UnknownAWSHTTPServiceError {
     ///   - requestID2: The request ID2 associated with this error (ID2 used on S3 only.)  Defaults to `nil`.
     ///   - typeName: The non-namespaced name of the error type for this error, or `nil`.
     /// - Returns: An error that represents the response.
-    public static func makeError<Base: BaseError>(
-        baseError: Base
-    ) throws -> Error {
+    public static func makeError(
+        httpResponse: HTTPResponse,
+        message: String?,
+        requestID: String?,
+        requestID2: String? = nil,
+        typeName: String?
+    ) -> Error {
         let candidates: [UnknownAWSHTTPErrorCandidate.Type] = [
             InvalidAccessKeyId.self
         ]
-        if let Candidate = candidates.first(where: { $0.errorCode == baseError.code }) {
+        if let Candidate = candidates.first(where: { $0.errorCode == typeName }) {
             return Candidate.init(
-                httpResponse: baseError.httpResponse,
-                message: baseError.message,
-                requestID: baseError.requestID,
-                requestID2: baseError.requestID2
+                httpResponse: httpResponse,
+                message: message,
+                requestID: requestID,
+                requestID2: requestID2
             )
         }
         return UnknownAWSHTTPServiceError(
-            httpResponse: baseError.httpResponse,
-            message: baseError.message,
-            requestID: baseError.requestID,
-            requestID2: baseError.requestID2,
-            typeName: baseError.code
+            httpResponse: httpResponse,
+            message: message,
+            requestID: requestID,
+            requestID2: requestID2,
+            typeName: typeName
         )
     }
 }
