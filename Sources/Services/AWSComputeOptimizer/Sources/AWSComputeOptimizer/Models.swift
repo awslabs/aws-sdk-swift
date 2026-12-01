@@ -2322,6 +2322,7 @@ extension ComputeOptimizerClientTypes {
         case recommendationOptionsSavingsOpportunityPercentage
         case rootVolume
         case tags
+        case utilizationMetricsVolumeConsumedBytesMaximum
         case utilizationMetricsVolumeIopsExceededMaximum
         case utilizationMetricsVolumeReadBytesPerSecondMaximum
         case utilizationMetricsVolumeReadOpsPerSecondMaximum
@@ -2364,6 +2365,7 @@ extension ComputeOptimizerClientTypes {
                 .recommendationOptionsSavingsOpportunityPercentage,
                 .rootVolume,
                 .tags,
+                .utilizationMetricsVolumeConsumedBytesMaximum,
                 .utilizationMetricsVolumeIopsExceededMaximum,
                 .utilizationMetricsVolumeReadBytesPerSecondMaximum,
                 .utilizationMetricsVolumeReadOpsPerSecondMaximum,
@@ -2412,6 +2414,7 @@ extension ComputeOptimizerClientTypes {
             case .recommendationOptionsSavingsOpportunityPercentage: return "RecommendationOptionsSavingsOpportunityPercentage"
             case .rootVolume: return "RootVolume"
             case .tags: return "Tags"
+            case .utilizationMetricsVolumeConsumedBytesMaximum: return "UtilizationMetricsVolumeConsumedBytesMaximum"
             case .utilizationMetricsVolumeIopsExceededMaximum: return "UtilizationMetricsVolumeIOPSExceededMaximum"
             case .utilizationMetricsVolumeReadBytesPerSecondMaximum: return "UtilizationMetricsVolumeReadBytesPerSecondMaximum"
             case .utilizationMetricsVolumeReadOpsPerSecondMaximum: return "UtilizationMetricsVolumeReadOpsPerSecondMaximum"
@@ -3053,6 +3056,7 @@ extension ComputeOptimizerClientTypes {
         case utilizationMetricsPacketsInFromSourceMaximum
         case utilizationMetricsSetTypeCmdsSum
         case utilizationMetricsUserConnectedSum
+        case utilizationMetricsVolumeConsumedBytesMaximum
         case utilizationMetricsVolumeReadOpsPerSecondMaximum
         case utilizationMetricsVolumeWriteOpsPerSecondMaximum
         case sdkUnknown(Swift.String)
@@ -3096,6 +3100,7 @@ extension ComputeOptimizerClientTypes {
                 .utilizationMetricsPacketsInFromSourceMaximum,
                 .utilizationMetricsSetTypeCmdsSum,
                 .utilizationMetricsUserConnectedSum,
+                .utilizationMetricsVolumeConsumedBytesMaximum,
                 .utilizationMetricsVolumeReadOpsPerSecondMaximum,
                 .utilizationMetricsVolumeWriteOpsPerSecondMaximum
             ]
@@ -3145,6 +3150,7 @@ extension ComputeOptimizerClientTypes {
             case .utilizationMetricsPacketsInFromSourceMaximum: return "UtilizationMetricsPacketsInFromSourceMaximum"
             case .utilizationMetricsSetTypeCmdsSum: return "UtilizationMetricsSetTypeCmdsSum"
             case .utilizationMetricsUserConnectedSum: return "UtilizationMetricsUserConnectedSum"
+            case .utilizationMetricsVolumeConsumedBytesMaximum: return "UtilizationMetricsVolumeConsumedBytesMaximum"
             case .utilizationMetricsVolumeReadOpsPerSecondMaximum: return "UtilizationMetricsVolumeReadOpsPerSecondMaximum"
             case .utilizationMetricsVolumeWriteOpsPerSecondMaximum: return "UtilizationMetricsVolumeWriteOpsPerSecondMaximum"
             case let .sdkUnknown(s): return s
@@ -4146,9 +4152,9 @@ extension ComputeOptimizerClientTypes {
         public var volumeSize: Swift.Int
         /// The volume type. The volume types can be the following:
         ///
-        /// * General Purpose SSD gp2 and gp3
+        /// * General Purpose SSD gp2, gp3, and gp3a
         ///
-        /// * Provisioned IOPS SSD io1, io2, and io2 Block Express
+        /// * Provisioned IOPS SSD io1, io2, io2 Block Express, and io2a
         ///
         /// * Throughput Optimized HDD st1
         ///
@@ -4294,6 +4300,7 @@ extension ComputeOptimizerClientTypes {
 extension ComputeOptimizerClientTypes {
 
     public enum EBSMetricName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case volumeConsumedBytes
         case volumeIopsExceeded
         case volumeReadBytesPerSecond
         case volumeReadOpsPerSecond
@@ -4304,6 +4311,7 @@ extension ComputeOptimizerClientTypes {
 
         public static var allCases: [EBSMetricName] {
             return [
+                .volumeConsumedBytes,
                 .volumeIopsExceeded,
                 .volumeReadBytesPerSecond,
                 .volumeReadOpsPerSecond,
@@ -4320,6 +4328,7 @@ extension ComputeOptimizerClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .volumeConsumedBytes: return "VolumeConsumedBytes"
             case .volumeIopsExceeded: return "VolumeIOPSExceeded"
             case .volumeReadBytesPerSecond: return "VolumeReadBytesPerSecond"
             case .volumeReadOpsPerSecond: return "VolumeReadOpsPerSecond"
@@ -4349,6 +4358,8 @@ extension ComputeOptimizerClientTypes {
         /// * VolumeIOPSExceeded - Indicates whether the volume's provisioned IOPS performance was exceeded in a specified period of time. A value of 1 means the provisioned IOPS were exceeded; a value of 0 means they were not. Unit: None
         ///
         /// * VolumeThroughputExceeded - Indicates whether the volume's provisioned throughput performance was exceeded in a specified period of time. A value of 1 means the provisioned throughput was exceeded; a value of 0 means it was not. Unit: None
+        ///
+        /// * VolumeConsumedBytes - The peak bytes consumed on the volume in a specified period of time. Unit: Bytes
         public var name: ComputeOptimizerClientTypes.EBSMetricName?
         /// The statistic of the utilization metric. The Compute Optimizer API, Command Line Interface (CLI), and SDKs return utilization metrics using only the Maximum statistic, which is the highest value observed during the specified period. The Compute Optimizer console displays graphs for some utilization metrics using the Average statistic, which is the value of Sum / SampleCount during the specified period. For more information, see [Viewing resource recommendations](https://docs.aws.amazon.com/compute-optimizer/latest/ug/viewing-recommendations.html) in the Compute Optimizer User Guide. You can also get averaged utilization metric data for your resources using Amazon CloudWatch. For more information, see the [Amazon CloudWatch User Guide](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html).
         public var statistic: ComputeOptimizerClientTypes.MetricStatistic?
@@ -4450,7 +4461,7 @@ extension ComputeOptimizerClientTypes {
         public var effectiveRecommendationPreferences: ComputeOptimizerClientTypes.EBSEffectiveRecommendationPreferences?
         /// The finding classification of the volume. Findings for volumes include:
         ///
-        /// * NotOptimized —A volume is considered not optimized when Compute Optimizer identifies a recommendation that can provide better performance for your workload.
+        /// * NotOptimized - A volume is considered not optimized when Compute Optimizer identifies a recommendation that can provide better performance or cost for your workload. If the top recommendation for a volume is gp3a or io2a, the finding is NotOptimized.
         ///
         /// * Optimized —An volume is considered optimized when Compute Optimizer determines that the volume is correctly provisioned to run your workload based on the chosen volume type. For optimized resources, Compute Optimizer might recommend a new generation volume type.
         public var finding: ComputeOptimizerClientTypes.EBSFinding?
@@ -6422,6 +6433,7 @@ extension ComputeOptimizerClientTypes {
         case packetsInFromSource
         case setTypeCmds
         case userConnected
+        case volumeConsumedBytes
         case volumeReadOpsPerSecond
         case volumeWriteOpsPerSecond
         case sdkUnknown(Swift.String)
@@ -6454,6 +6466,7 @@ extension ComputeOptimizerClientTypes {
                 .packetsInFromSource,
                 .setTypeCmds,
                 .userConnected,
+                .volumeConsumedBytes,
                 .volumeReadOpsPerSecond,
                 .volumeWriteOpsPerSecond
             ]
@@ -6492,6 +6505,7 @@ extension ComputeOptimizerClientTypes {
             case .packetsInFromSource: return "PacketsInFromSource"
             case .setTypeCmds: return "SetTypeCmds"
             case .userConnected: return "UserConnected"
+            case .volumeConsumedBytes: return "VolumeConsumedBytes"
             case .volumeReadOpsPerSecond: return "VolumeReadOpsPerSecond"
             case .volumeWriteOpsPerSecond: return "VolumeWriteOpsPerSecond"
             case let .sdkUnknown(s): return s

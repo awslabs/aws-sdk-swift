@@ -131,6 +131,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSAmplifyBackend](/sdk-for-swift/latest/api/awsamplifybackend/documentation/awsamplifybackend)
 
+[AWSAmplifyGen3](/sdk-for-swift/latest/api/awsamplifygen3/documentation/awsamplifygen3)
+
 [AWSAmplifyUIBuilder](/sdk-for-swift/latest/api/awsamplifyuibuilder/documentation/awsamplifyuibuilder)
 
 [AWSApiGatewayManagementApi](/sdk-for-swift/latest/api/awsapigatewaymanagementapi/documentation/awsapigatewaymanagementapi)

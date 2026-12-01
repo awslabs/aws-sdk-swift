@@ -8751,12 +8751,45 @@ extension EC2ClientTypes {
     }
 }
 
+extension EC2ClientTypes {
+
+    public enum TrimState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrimState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// Describes volume attachment details.
 public struct AttachVolumeOutput: Swift.Sendable {
     /// The ARN of the Amazon Web Services-managed resource to which the volume is attached.
     public var associatedResource: Swift.String?
     /// The time stamp when the attachment initiated.
     public var attachTime: Foundation.Date?
+    /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZoneId: Swift.String?
     /// Indicates whether the EBS volume is deleted on instance termination.
     public var deleteOnTermination: Swift.Bool?
     /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -8769,28 +8802,40 @@ public struct AttachVolumeOutput: Swift.Sendable {
     public var instanceOwningService: Swift.String?
     /// The attachment state of the volume.
     public var state: EC2ClientTypes.VolumeAttachmentState?
+    /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimState: EC2ClientTypes.TrimState?
     /// The ID of the volume.
     public var volumeId: Swift.String?
 
     public init(
         associatedResource: Swift.String? = nil,
         attachTime: Foundation.Date? = nil,
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         deleteOnTermination: Swift.Bool? = nil,
         device: Swift.String? = nil,
         ebsCardIndex: Swift.Int? = nil,
         instanceId: Swift.String? = nil,
         instanceOwningService: Swift.String? = nil,
         state: EC2ClientTypes.VolumeAttachmentState? = nil,
+        trimState: EC2ClientTypes.TrimState? = nil,
         volumeId: Swift.String? = nil
     ) {
         self.associatedResource = associatedResource
         self.attachTime = attachTime
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.deleteOnTermination = deleteOnTermination
         self.device = device
         self.ebsCardIndex = ebsCardIndex
         self.instanceId = instanceId
         self.instanceOwningService = instanceOwningService
         self.state = state
+        self.trimState = trimState
         self.volumeId = volumeId
     }
 }
@@ -10753,8 +10798,10 @@ extension EC2ClientTypes {
     public enum VolumeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case gp2
         case gp3
+        case gp3a
         case io1
         case io2
+        case io2a
         case sc1
         case st1
         case standard
@@ -10764,8 +10811,10 @@ extension EC2ClientTypes {
             return [
                 .gp2,
                 .gp3,
+                .gp3a,
                 .io1,
                 .io2,
+                .io2a,
                 .sc1,
                 .st1,
                 .standard
@@ -10781,8 +10830,10 @@ extension EC2ClientTypes {
             switch self {
             case .gp2: return "gp2"
             case .gp3: return "gp3"
+            case .gp3a: return "gp3a"
             case .io1: return "io1"
             case .io2: return "io2"
+            case .io2a: return "io2a"
             case .sc1: return "sc1"
             case .st1: return "st1"
             case .standard: return "standard"
@@ -10799,20 +10850,24 @@ public struct CopyVolumesInput: Swift.Sendable {
     public var dryRun: Swift.Bool?
     /// Indicates whether to encrypt the volume copy. If the source volume is encrypted, the service always encrypts the copy regardless of this value. Set to true to encrypt a copy of an unencrypted source volume during the copy operation. If you set Encrypted to true but do not specify KmsKeyId, the service uses the default KMS key for EBS encryption in your account.
     public var encrypted: Swift.Bool?
-    /// The number of I/O operations per second (IOPS) to provision for the volume copy. Required for io1 and io2 volumes. Optional for gp3 volumes. Omit for all other volume types. Full provisioned IOPS performance can be achieved only once the volume copy is fully initialized. Valid ranges:
+    /// The number of I/O operations per second (IOPS) to provision for the volume copy. Required for io1, io2, and io2a volumes. Optional for gp3 and gp3a volumes. Omit for all other volume types. Full provisioned IOPS performance can be achieved only once the volume copy is fully initialized. Valid ranges:
     ///
     /// * gp3: 3,000 (default) - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS. Default: 3,000
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
+    ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
     ///
     /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS.
     public var iops: Swift.Int?
     /// The identifier of the KMS key to use for encryption of the volume copy. Specify a symmetric encryption KMS key. You can specify a KMS key using the key ID, key ARN, alias name, or alias ARN. If you set Encrypted to true but do not specify this parameter, the service uses the default KMS key for EBS encryption in your account. For cross-account volume copies, this must be a KMS key in the calling account.
     public var kmsKeyId: Swift.String?
-    /// Indicates whether to enable Amazon EBS Multi-Attach for the volume copy. If you enable Multi-Attach, you can attach the volume to up to 16 Nitro instances in the same Availability Zone simultaneously. Supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html).
+    /// Indicates whether to enable Amazon EBS Multi-Attach for the volume copy. If you enable Multi-Attach, you can attach the volume to up to 16 Nitro instances in the same Availability Zone simultaneously. Supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html).
     public var multiAttachEnabled: Swift.Bool?
     /// The size of the volume copy, in GiBs. The size must be equal to or greater than the size of the source volume. If not specified, the size defaults to the size of the source volume. Maximum supported sizes:
     ///
@@ -10820,9 +10875,13 @@ public struct CopyVolumesInput: Swift.Sendable {
     ///
     /// * gp3: 65,536 GiB
     ///
+    /// * gp3a: 65,536 GiB
+    ///
     /// * io1: 16,384 GiB
     ///
     /// * io2: 65,536 GiB
+    ///
+    /// * io2a: 65,536 GiB
     ///
     /// * st1 and sc1: 16,384 GiB
     ///
@@ -10833,7 +10892,7 @@ public struct CopyVolumesInput: Swift.Sendable {
     public var sourceVolumeId: Swift.String?
     /// The tags to apply to the volume copy during creation.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
-    /// The throughput to provision for the volume copy, in MiB/s. Supported for gp3 volumes only. Omit for all other volume types. Full provisioned throughput performance can be achieved only once the volume copy is fully initialized. Valid Range: 125 - 2000 MiB/s
+    /// The throughput to provision for the volume copy, in MiB/s. Supported for gp3 and gp3a volumes only. Omit for all other volume types. Full provisioned throughput performance can be achieved only once the volume copy is fully initialized. Valid Range: 125 - 2000 MiB/s
     public var throughput: Swift.Int?
     /// The volume type for the volume copy. If not specified, the volume type defaults to gp2.
     public var volumeType: EC2ClientTypes.VolumeType?
@@ -10873,6 +10932,10 @@ extension EC2ClientTypes {
         public var associatedResource: Swift.String?
         /// The time stamp when the attachment initiated.
         public var attachTime: Foundation.Date?
+        /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+        public var availabilityZoneId: Swift.String?
         /// Indicates whether the EBS volume is deleted on instance termination.
         public var deleteOnTermination: Swift.Bool?
         /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -10885,29 +10948,105 @@ extension EC2ClientTypes {
         public var instanceOwningService: Swift.String?
         /// The attachment state of the volume.
         public var state: EC2ClientTypes.VolumeAttachmentState?
+        /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimState: EC2ClientTypes.TrimState?
         /// The ID of the volume.
         public var volumeId: Swift.String?
 
         public init(
             associatedResource: Swift.String? = nil,
             attachTime: Foundation.Date? = nil,
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             device: Swift.String? = nil,
             ebsCardIndex: Swift.Int? = nil,
             instanceId: Swift.String? = nil,
             instanceOwningService: Swift.String? = nil,
             state: EC2ClientTypes.VolumeAttachmentState? = nil,
+            trimState: EC2ClientTypes.TrimState? = nil,
             volumeId: Swift.String? = nil
         ) {
             self.associatedResource = associatedResource
             self.attachTime = attachTime
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.deleteOnTermination = deleteOnTermination
             self.device = device
             self.ebsCardIndex = ebsCardIndex
             self.instanceId = instanceId
             self.instanceOwningService = instanceOwningService
             self.state = state
+            self.trimState = trimState
             self.volumeId = volumeId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum MultiAzConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multiAz1
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultiAzConfigurationType] {
+            return [
+                .multiAz1
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multiAz1: return "multi-az-1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// A standby Availability Zone of a Multi-Availability Zone volume.
+    public struct StandbyVolumeAvailabilityZone: Swift.Sendable {
+        /// The name of the standby Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the standby Availability Zone.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration of a volume.
+    public struct MultiAvailabilityZoneVolumeConfiguration: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. Valid values: multi-az-1. For this configuration, the volume is synchronously replicated to a standby replica in a second Availability Zone.
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// The standby Availability Zone of the Multi-Availability Zone volume.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZone]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZone]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.standbyAvailabilityZones = standbyAvailabilityZones
         }
     }
 }
@@ -11010,6 +11149,35 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum TrimOnAttach: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrimOnAttach] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a volume.
     public struct Volume: Swift.Sendable {
         /// This parameter is not returned by CreateVolume. Information about the volume attachments.
@@ -11024,12 +11192,14 @@ extension EC2ClientTypes {
         public var encrypted: Swift.Bool?
         /// This parameter is not returned by CreateVolume. Indicates whether the volume was created using fast snapshot restore.
         public var fastRestored: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         public var iops: Swift.Int?
         /// The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the volume.
         public var kmsKeyId: Swift.String?
         /// Indicates whether Amazon EBS Multi-Attach is enabled.
         public var multiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The Amazon Resource Name (ARN) of the Outpost.
@@ -11050,6 +11220,12 @@ extension EC2ClientTypes {
         public var tags: [EC2ClientTypes.Tag]?
         /// The throughput that the volume supports, in MiB/s.
         public var throughput: Swift.Int?
+        /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The Amazon Resource Name (ARN) of the volume.
         public var volumeArn: Swift.String?
         /// The ID of the volume.
@@ -11069,6 +11245,7 @@ extension EC2ClientTypes {
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
             multiAttachEnabled: Swift.Bool? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             ownerId: Swift.String? = nil,
@@ -11079,6 +11256,7 @@ extension EC2ClientTypes {
             state: EC2ClientTypes.VolumeState? = nil,
             tags: [EC2ClientTypes.Tag]? = nil,
             throughput: Swift.Int? = nil,
+            trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             volumeArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
             volumeInitializationRate: Swift.Int? = nil,
@@ -11093,6 +11271,7 @@ extension EC2ClientTypes {
             self.iops = iops
             self.kmsKeyId = kmsKeyId
             self.multiAttachEnabled = multiAttachEnabled
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.ownerId = ownerId
@@ -11103,6 +11282,7 @@ extension EC2ClientTypes {
             self.state = state
             self.tags = tags
             self.throughput = throughput
+            self.trimOnAttach = trimOnAttach
             self.volumeArn = volumeArn
             self.volumeId = volumeId
             self.volumeInitializationRate = volumeInitializationRate
@@ -19850,9 +20030,9 @@ extension EC2ClientTypes {
         ///
         /// * active: The firewall inspects traffic for the VPC.
         ///
-        /// * disabling: Amazon Web Services is removing the firewall from the VPC.
+        /// * disabling: AWS is removing the firewall from the VPC.
         ///
-        /// * pending: Amazon Web Services is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
+        /// * pending: AWS is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
         public var firewallOnboardingStatus: EC2ClientTypes.FirewallOnboardingStatus?
 
         public init(
@@ -20469,6 +20649,44 @@ extension EC2ClientTypes.FleetLaunchTemplateSpecificationRequest: Swift.CustomDe
 
 extension EC2ClientTypes {
 
+    /// A standby Availability Zone for a Multi-Availability Zone volume.
+    public struct StandbyVolumeAvailabilityZoneRequest: Swift.Sendable {
+        /// The name of the standby Availability Zone. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+        public var availabilityZone: Swift.String?
+        /// The ID of the standby Availability Zone. For example, use1-az1. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration to apply to a volume.
+    public struct MultiAvailabilityZoneVolumeConfigurationRequest: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. Valid values: multi-az-1. For this configuration, the volume is synchronously replicated to a standby replica in a second Availability Zone.
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// The standby Availability Zone for the Multi-Availability Zone volume. You must specify exactly one.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.standbyAvailabilityZones = standbyAvailabilityZones
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct FleetEbsBlockDeviceRequest: Swift.Sendable {
         /// Indicates whether the EBS volume is deleted on instance termination. For more information, see [Preserve data when an instance is terminated](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html) in the Amazon EC2 User Guide.
@@ -20483,22 +20701,28 @@ extension EC2ClientTypes {
         ///
         /// * If you are creating a block device mapping from an existing encrypted volume, you can include this parameter, and specify either true or false. However, if you specify false, the parameter is ignored and the block device mapping is always encrypted. In this case, we recommend that you omit the parameter.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1 and io2 volumes. The default for gp3 volumes is 3,000 IOPS.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes is 3,000 IOPS.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption. This parameter is only supported on BlockDeviceMapping objects called by [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
@@ -20506,9 +20730,13 @@ extension EC2ClientTypes {
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -20522,6 +20750,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
@@ -20531,6 +20760,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeSize = volumeSize
@@ -21513,10 +21743,12 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// Indicates whether the volume is encrypted.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
         /// The throughput that the volume supports, in MiB/s.
@@ -21531,6 +21763,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
@@ -21540,6 +21773,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeSize = volumeSize
@@ -22669,24 +22903,30 @@ extension EC2ClientTypes {
         ///
         /// * If you are creating a block device mapping from an existing encrypted volume, you can include this parameter, and specify either true or false. However, if you specify false, the parameter is ignored and the block device mapping is always encrypted. In this case, we recommend that you omit the parameter.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1 and io2 volumes. The default for gp3 volumes is 3,000 IOPS.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is required for io1, io2, and io2a volumes. The default for gp3 and gp3a volumes is 3,000 IOPS.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption. This parameter is only supported on BlockDeviceMapping objects called by [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), and [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html).
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ARN of the Outpost on which the snapshot is stored. This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html).
         public var outpostArn: Swift.String?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput that the volume supports, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. For more information, see [Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
         ///
@@ -22703,9 +22943,13 @@ extension EC2ClientTypes {
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -22722,6 +22966,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             outpostArn: Swift.String? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
@@ -22736,6 +22981,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.outpostArn = outpostArn
             self.snapshotId = snapshotId
             self.throughput = throughput
@@ -26273,22 +26519,28 @@ extension EC2ClientTypes {
         public var ebsCardIndex: Swift.Int?
         /// Indicates whether the EBS volume is encrypted. Encrypted volumes can only be attached to instances that support Amazon EBS encryption. If you are creating a volume from a snapshot, you can't specify an encryption value.
         public var encrypted: Swift.Bool?
-        /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
+        /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting. The following are the supported values for each volume type:
         ///
         /// * gp3: 3,000 - 80,000 IOPS
+        ///
+        /// * gp3a: 1,000 - 80,000 IOPS
         ///
         /// * io1: 100 - 64,000 IOPS
         ///
         /// * io2: 100 - 256,000 IOPS
         ///
+        /// * io2a: 100 - 256,000 IOPS
         ///
-        /// For io2 volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is supported for io1, io2, and gp3 volumes only.
+        ///
+        /// For io2 and io2a volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On other instances, you can achieve performance up to 32,000 IOPS. This parameter is supported for io1, io2, io2a, gp3, and gp3a volumes only.
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
-        /// The throughput to provision for a gp3 volume, with a maximum of 2,000 MiB/s. Valid Range: Minimum value of 125. Maximum value of 2,000.
+        /// The throughput to provision for a gp3 or gp3a volume, with a maximum of 2,000 MiB/s. Valid Range: Minimum value of 125. Maximum value of 2,000.
         public var throughput: Swift.Int?
         /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
         ///
@@ -26305,9 +26557,13 @@ extension EC2ClientTypes {
         ///
         /// * gp3: 1 - 65,536 GiB
         ///
+        /// * gp3a: 1 - 65,536 GiB
+        ///
         /// * io1: 4 - 16,384 GiB
         ///
         /// * io2: 4 - 65,536 GiB
+        ///
+        /// * io2a: 4 - 65,536 GiB
         ///
         /// * st1 and sc1: 125 - 16,384 GiB
         ///
@@ -26322,6 +26578,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
@@ -26333,6 +26590,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
@@ -27886,6 +28144,8 @@ extension EC2ClientTypes {
         public var iops: Swift.Int?
         /// Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for EBS encryption.
         public var kmsKeyId: Swift.String?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The ID of the snapshot.
         public var snapshotId: Swift.String?
         /// The throughput that the volume supports, in MiB/s.
@@ -27903,6 +28163,7 @@ extension EC2ClientTypes {
             encrypted: Swift.Bool? = nil,
             iops: Swift.Int? = nil,
             kmsKeyId: Swift.String? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
@@ -27914,6 +28175,7 @@ extension EC2ClientTypes {
             self.encrypted = encrypted
             self.iops = iops
             self.kmsKeyId = kmsKeyId
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
@@ -41004,7 +41266,7 @@ public struct CreateVirtualEdgeNetworkRouteServerPeerOutput: Swift.Sendable {
 }
 
 public struct CreateVolumeInput: Swift.Sendable {
-    /// The ID of the Availability Zone in which to create the volume. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
+    /// The name of the Availability Zone in which to create the volume. For example, us-east-1a. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
     public var availabilityZone: Swift.String?
     /// The ID of the Availability Zone in which to create the volume. For example, use1-az1. Either AvailabilityZone or AvailabilityZoneId must be specified, but not both.
     public var availabilityZoneId: Swift.String?
@@ -41014,13 +41276,17 @@ public struct CreateVolumeInput: Swift.Sendable {
     public var dryRun: Swift.Bool?
     /// Indicates whether the volume should be encrypted. The effect of setting the encryption state to true depends on the volume origin (new or from a snapshot), starting encryption state, ownership, and whether encryption by default is enabled. For more information, see [Encryption by default](https://docs.aws.amazon.com/ebs/latest/userguide/work-with-ebs-encr.html#encryption-by-default) in the Amazon EBS User Guide. Encrypted Amazon EBS volumes must be attached to instances that support Amazon EBS encryption. For more information, see [Supported instance types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption-requirements.html#ebs-encryption_supported_instances).
     public var encrypted: Swift.Bool?
-    /// The number of I/O operations per second (IOPS) to provision for the volume. Required for io1 and io2 volumes. Optional for gp3 volumes. Omit for all other volume types. Valid ranges:
+    /// The number of I/O operations per second (IOPS) to provision for the volume. Required for io1, io2, and io2a volumes. Optional for gp3 and gp3a volumes. Omit for all other volume types. Valid ranges:
     ///
     /// * gp3: 3,000 (default) - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS. Default: 3,000
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
+    ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
     ///
     /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS.
@@ -41038,8 +41304,10 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// Amazon Web Services authenticates the KMS key asynchronously. Therefore, if you specify an ID, alias, or ARN that is not valid, the action can appear to complete, but eventually fails.
     public var kmsKeyId: Swift.String?
-    /// Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
+    /// Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone volume, specify the configuration type and the standby Availability Zone.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?
     /// Reserved for internal use.
     public var `operator`: EC2ClientTypes.OperatorRequest?
     /// The Amazon Resource Name (ARN) of the Outpost on which to create the volume. If you intend to use a volume with an instance running on an outpost, then you must create the volume on the same outpost as the instance. You can't use a volume created in an Amazon Web Services Region with an instance on an Amazon Web Services outpost, or the other way around.
@@ -41050,9 +41318,13 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// * gp3: 1 - 65,536 GiB
     ///
+    /// * gp3a: 1 - 65,536 GiB
+    ///
     /// * io1: 4 - 16,384 GiB
     ///
     /// * io2: 4 - 65,536 GiB
+    ///
+    /// * io2a: 4 - 65,536 GiB
     ///
     /// * st1 and sc1: 125 - 16,384 GiB
     ///
@@ -41062,8 +41334,14 @@ public struct CreateVolumeInput: Swift.Sendable {
     public var snapshotId: Swift.String?
     /// The tags to apply to the volume during creation.
     public var tagSpecifications: [EC2ClientTypes.TagSpecification]?
-    /// The throughput to provision for the volume, in MiB/s. Supported for gp3 volumes only. Omit for all other volume types. Valid Range: 125 - 2000 MiB/s
+    /// The throughput to provision for the volume, in MiB/s. Supported for gp3 and gp3a volumes only. Omit for all other volume types. Valid Range: 125 - 2000 MiB/s
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. If you omit this parameter, the default is enabled for gp3a and io2a volumes, and disabled for gp2, gp3, io1, io2, sc1, and st1 volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is also known as volume initialization. Specifying a volume initialization rate ensures that the volume is initialized at a predictable and consistent rate after creation. This parameter is supported only for volumes created from snapshots. Omit this parameter if:
     ///
     /// * You want to create the volume using fast snapshot restore. You must specify a snapshot that is enabled for fast snapshot restore. In this case, the volume is fully initialized at creation. If you specify a snapshot that is enabled for fast snapshot restore and a volume initialization rate, the volume will be initialized at the specified rate instead of fast snapshot restore.
@@ -41077,7 +41355,11 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// * General Purpose SSD: gp2 | gp3
     ///
+    /// * General Purpose Adaptive SSD: gp3a
+    ///
     /// * Provisioned IOPS SSD: io1 | io2
+    ///
+    /// * Provisioned IOPS Adaptive SSD: io2a
     ///
     /// * Throughput Optimized HDD: st1
     ///
@@ -41098,12 +41380,14 @@ public struct CreateVolumeInput: Swift.Sendable {
         iops: Swift.Int? = nil,
         kmsKeyId: Swift.String? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest? = nil,
         `operator`: EC2ClientTypes.OperatorRequest? = nil,
         outpostArn: Swift.String? = nil,
         size: Swift.Int? = nil,
         snapshotId: Swift.String? = nil,
         tagSpecifications: [EC2ClientTypes.TagSpecification]? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeInitializationRate: Swift.Int? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
@@ -41115,12 +41399,14 @@ public struct CreateVolumeInput: Swift.Sendable {
         self.iops = iops
         self.kmsKeyId = kmsKeyId
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.`operator` = `operator`
         self.outpostArn = outpostArn
         self.size = size
         self.snapshotId = snapshotId
         self.tagSpecifications = tagSpecifications
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeInitializationRate = volumeInitializationRate
         self.volumeType = volumeType
     }
@@ -41140,12 +41426,14 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var encrypted: Swift.Bool?
     /// This parameter is not returned by CreateVolume. Indicates whether the volume was created using fast snapshot restore.
     public var fastRestored: Swift.Bool?
-    /// The number of I/O operations per second (IOPS). For gp3, io1, and io2 volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
+    /// The number of I/O operations per second (IOPS). For gp3, gp3a, io1, io2, and io2a volumes, this represents the number of IOPS that are provisioned for the volume. For gp2 volumes, this represents the baseline performance of the volume and the rate at which the volume accumulates I/O credits for bursting.
     public var iops: Swift.Int?
     /// The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the volume.
     public var kmsKeyId: Swift.String?
     /// Indicates whether Amazon EBS Multi-Attach is enabled.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
     /// The service provider that manages the volume.
     public var `operator`: EC2ClientTypes.OperatorResponse?
     /// The Amazon Resource Name (ARN) of the Outpost.
@@ -41166,6 +41454,12 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var tags: [EC2ClientTypes.Tag]?
     /// The throughput that the volume supports, in MiB/s.
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// The Amazon Resource Name (ARN) of the volume.
     public var volumeArn: Swift.String?
     /// The ID of the volume.
@@ -41185,6 +41479,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         iops: Swift.Int? = nil,
         kmsKeyId: Swift.String? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
         `operator`: EC2ClientTypes.OperatorResponse? = nil,
         outpostArn: Swift.String? = nil,
         ownerId: Swift.String? = nil,
@@ -41195,6 +41490,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         state: EC2ClientTypes.VolumeState? = nil,
         tags: [EC2ClientTypes.Tag]? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeArn: Swift.String? = nil,
         volumeId: Swift.String? = nil,
         volumeInitializationRate: Swift.Int? = nil,
@@ -41209,6 +41505,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.iops = iops
         self.kmsKeyId = kmsKeyId
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.`operator` = `operator`
         self.outpostArn = outpostArn
         self.ownerId = ownerId
@@ -41219,6 +41516,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.state = state
         self.tags = tags
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeArn = volumeArn
         self.volumeId = volumeId
         self.volumeInitializationRate = volumeInitializationRate
@@ -55423,7 +55721,7 @@ public struct DescribeImagesInput: Swift.Sendable {
     ///
     /// * block-device-mapping.volume-size - The volume size of the Amazon EBS volume, in GiB.
     ///
-    /// * block-device-mapping.volume-type - The volume type of the Amazon EBS volume (io1 | io2 | gp2 | gp3 | sc1 | st1 | standard).
+    /// * block-device-mapping.volume-type - The volume type of the Amazon EBS volume (io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1 | standard).
     ///
     /// * block-device-mapping.encrypted - A Boolean that indicates whether the Amazon EBS volume is encrypted.
     ///
@@ -56881,10 +57179,18 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         public var ebsCardIndex: Swift.Int?
+        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the EBS volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The attachment state.
         public var status: EC2ClientTypes.AttachmentStatus?
+        /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+        ///
+        /// * enabled: The volume reports TRIM support to the operating system.
+        ///
+        /// * disabled: The volume does not report TRIM support to the operating system.
+        public var trimState: EC2ClientTypes.TrimState?
         /// The ID of the EBS volume.
         public var volumeId: Swift.String?
         /// The ID of the Amazon Web Services account that owns the volume. This parameter is returned only for volumes that are attached to Amazon Web Services-managed resources.
@@ -56895,8 +57201,10 @@ extension EC2ClientTypes {
             attachTime: Foundation.Date? = nil,
             deleteOnTermination: Swift.Bool? = nil,
             ebsCardIndex: Swift.Int? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             status: EC2ClientTypes.AttachmentStatus? = nil,
+            trimState: EC2ClientTypes.TrimState? = nil,
             volumeId: Swift.String? = nil,
             volumeOwnerId: Swift.String? = nil
         ) {
@@ -56904,8 +57212,10 @@ extension EC2ClientTypes {
             self.attachTime = attachTime
             self.deleteOnTermination = deleteOnTermination
             self.ebsCardIndex = ebsCardIndex
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.status = status
+            self.trimState = trimState
             self.volumeId = volumeId
             self.volumeOwnerId = volumeOwnerId
         }
@@ -68649,7 +68959,7 @@ public struct DescribeSpotInstanceRequestsInput: Swift.Sendable {
     ///
     /// * launch.block-device-mapping.volume-size - The size of the EBS volume, in GiB.
     ///
-    /// * launch.block-device-mapping.volume-type - The type of EBS volume: gp2 or gp3 for General Purpose SSD, io1 or io2 for Provisioned IOPS SSD, st1 for Throughput Optimized HDD, sc1 for Cold HDD, or standard for Magnetic.
+    /// * launch.block-device-mapping.volume-type - The type of EBS volume: gp2 or gp3 for General Purpose SSD, gp3a for General Purpose Adaptive SSD, io1 or io2 for Provisioned IOPS SSD, io2a for Provisioned IOPS Adaptive SSD, st1 for Throughput Optimized HDD, sc1 for Cold HDD, or standard for Magnetic.
     ///
     /// * launch.group-id - The ID of the security group for the instance.
     ///
@@ -71739,7 +72049,7 @@ public struct DescribeVolumesInput: Swift.Sendable {
     ///
     /// * volume-id - The volume ID.
     ///
-    /// * volume-type - The Amazon EBS volume type (gp2 | gp3 | io1 | io2 | st1 | sc1| standard)
+    /// * volume-type - The Amazon EBS volume type (gp2 | gp3 | gp3a | io1 | io2 | io2a | st1 | sc1| standard)
     public var filters: [EC2ClientTypes.Filter]?
     /// Indicates whether to include managed resources in the output. If this parameter is set to true, the output includes resources that are managed by Amazon Web Services services, even if managed resource visibility is set to hidden.
     public var includeManagedResources: Swift.Bool?
@@ -71793,7 +72103,7 @@ public struct DescribeVolumesModificationsInput: Swift.Sendable {
     ///
     /// * original-size - The original size of the volume, in GiB.
     ///
-    /// * original-volume-type - The original volume type of the volume (standard | io1 | io2 | gp2 | sc1 | st1).
+    /// * original-volume-type - The original volume type of the volume (standard | io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
     ///
     /// * originalMultiAttachEnabled - Indicates whether Multi-Attach support was enabled (true | false).
     ///
@@ -71803,7 +72113,7 @@ public struct DescribeVolumesModificationsInput: Swift.Sendable {
     ///
     /// * target-size - The target size of the volume, in GiB.
     ///
-    /// * target-volume-type - The target volume type of the volume (standard | io1 | io2 | gp2 | sc1 | st1).
+    /// * target-volume-type - The target volume type of the volume (standard | io1 | io2 | io2a | gp2 | gp3 | gp3a | sc1 | st1).
     ///
     /// * targetMultiAttachEnabled - Indicates whether Multi-Attach support is to be enabled (true | false).
     ///
@@ -71884,10 +72194,14 @@ extension EC2ClientTypes {
         public var originalIops: Swift.Int?
         /// The original setting for Amazon EBS Multi-Attach.
         public var originalMultiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration of the volume before the modification.
+        public var originalMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The original size of the volume, in GiB.
         public var originalSize: Swift.Int?
         /// The original throughput of the volume, in MiB/s.
         public var originalThroughput: Swift.Int?
+        /// The TrimOnAttach setting of the volume before the modification.
+        public var originalTrimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The original EBS volume type of the volume.
         public var originalVolumeType: EC2ClientTypes.VolumeType?
         /// The modification progress, from 0 to 100 percent complete.
@@ -71900,10 +72214,14 @@ extension EC2ClientTypes {
         public var targetIops: Swift.Int?
         /// The target setting for Amazon EBS Multi-Attach.
         public var targetMultiAttachEnabled: Swift.Bool?
+        /// The Multi-Availability Zone configuration that the volume is being modified to.
+        public var targetMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The target size of the volume, in GiB.
         public var targetSize: Swift.Int?
         /// The target throughput of the volume, in MiB/s.
         public var targetThroughput: Swift.Int?
+        /// The TrimOnAttach setting that the volume is being modified to.
+        public var targetTrimOnAttach: EC2ClientTypes.TrimOnAttach?
         /// The target EBS volume type of the volume.
         public var targetVolumeType: EC2ClientTypes.VolumeType?
         /// The ID of the volume.
@@ -71915,16 +72233,20 @@ extension EC2ClientTypes {
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             originalIops: Swift.Int? = nil,
             originalMultiAttachEnabled: Swift.Bool? = nil,
+            originalMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             originalSize: Swift.Int? = nil,
             originalThroughput: Swift.Int? = nil,
+            originalTrimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             originalVolumeType: EC2ClientTypes.VolumeType? = nil,
             progress: Swift.Int? = nil,
             startTime: Foundation.Date? = nil,
             statusMessage: Swift.String? = nil,
             targetIops: Swift.Int? = nil,
             targetMultiAttachEnabled: Swift.Bool? = nil,
+            targetMultiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             targetSize: Swift.Int? = nil,
             targetThroughput: Swift.Int? = nil,
+            targetTrimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
             targetVolumeType: EC2ClientTypes.VolumeType? = nil,
             volumeId: Swift.String? = nil
         ) {
@@ -71933,16 +72255,20 @@ extension EC2ClientTypes {
             self.`operator` = `operator`
             self.originalIops = originalIops
             self.originalMultiAttachEnabled = originalMultiAttachEnabled
+            self.originalMultiAvailabilityZoneConfiguration = originalMultiAvailabilityZoneConfiguration
             self.originalSize = originalSize
             self.originalThroughput = originalThroughput
+            self.originalTrimOnAttach = originalTrimOnAttach
             self.originalVolumeType = originalVolumeType
             self.progress = progress
             self.startTime = startTime
             self.statusMessage = statusMessage
             self.targetIops = targetIops
             self.targetMultiAttachEnabled = targetMultiAttachEnabled
+            self.targetMultiAvailabilityZoneConfiguration = targetMultiAvailabilityZoneConfiguration
             self.targetSize = targetSize
             self.targetThroughput = targetThroughput
+            self.targetTrimOnAttach = targetTrimOnAttach
             self.targetVolumeType = targetVolumeType
             self.volumeId = volumeId
         }
@@ -72167,6 +72493,114 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    public enum FailoverReadiness: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case insufficientData
+        case notReady
+        case ready
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FailoverReadiness] {
+            return [
+                .insufficientData,
+                .notReady,
+                .ready
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .insufficientData: return "insufficient-data"
+            case .notReady: return "not-ready"
+            case .ready: return "ready"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum ReplicationDataState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case catchingUp
+        case inSync
+        case insufficientData
+        case outOfSync
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationDataState] {
+            return [
+                .catchingUp,
+                .inSync,
+                .insufficientData,
+                .outOfSync
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .catchingUp: return "catching-up"
+            case .inSync: return "in-sync"
+            case .insufficientData: return "insufficient-data"
+            case .outOfSync: return "out-of-sync"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// The status information related to a Multi-Availability Zone volume.
+    public struct MultiAvailabilityZoneStatusDetails: Swift.Sendable {
+        /// When replicationDataState is catching-up, the data that was written to the active replica while the volume was out-of-sync is being replicated to the standby replica. This value is the percentage of that data that has been replicated, from 0 to 100.
+        public var catchupProgress: Swift.Int?
+        /// When replicationDataState is catching-up, the total number of bytes that were written to the active replica while the volume was out-of-sync and must be replicated to the standby replica. This value does not change during the catch-up. Use catchupProgress to monitor how much has been replicated.
+        public var catchupTotalBytes: Swift.Int?
+        /// The readiness of the volume to fail over to its standby Availability Zone. Failover readiness reflects both the health of the standby Availability Zone infrastructure and the data replication state. This value is based on the most recent metric view and might not reflect the real-time state. If you need to fail over, call FailoverVolumes, which performs a real-time readiness check. Valid values:
+        ///
+        /// * ready: The volume can fail over to its standby Availability Zone.
+        ///
+        /// * not-ready: The volume cannot fail over at this time.
+        ///
+        /// * insufficient-data: There is not enough data to determine failover readiness.
+        public var failoverReadiness: EC2ClientTypes.FailoverReadiness?
+        /// The state of data replication between the active and standby replicas of the volume. Valid values:
+        ///
+        /// * in-sync: The standby replica maintains the same data as the active replica.
+        ///
+        /// * catching-up: Replication has resumed and is catching up on data that was written to the active replica while the volume was out-of-sync.
+        ///
+        /// * out-of-sync: Replication has stopped and the volume was out-of-sync.
+        ///
+        /// * insufficient-data: There is not enough data to determine the replication data state.
+        public var replicationDataState: EC2ClientTypes.ReplicationDataState?
+
+        public init(
+            catchupProgress: Swift.Int? = nil,
+            catchupTotalBytes: Swift.Int? = nil,
+            failoverReadiness: EC2ClientTypes.FailoverReadiness? = nil,
+            replicationDataState: EC2ClientTypes.ReplicationDataState? = nil
+        ) {
+            self.catchupProgress = catchupProgress
+            self.catchupTotalBytes = catchupTotalBytes
+            self.failoverReadiness = failoverReadiness
+            self.replicationDataState = replicationDataState
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum VolumeStatusName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case initializationState
         case ioEnabled
@@ -72292,6 +72726,8 @@ extension EC2ClientTypes {
         public var events: [EC2ClientTypes.VolumeStatusEvent]?
         /// Information about the volume initialization. It can take up to 5 minutes for the volume initialization information to be updated. Only available for volumes created from snapshots. Not available for empty volumes created without a snapshot. For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html).
         public var initializationStatusDetails: EC2ClientTypes.InitializationStatusDetails?
+        /// The status information related to the Multi-Availability Zone volume. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneStatusDetails: EC2ClientTypes.MultiAvailabilityZoneStatusDetails?
         /// The service provider that manages the resource.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The Amazon Resource Name (ARN) of the Outpost.
@@ -72308,6 +72744,7 @@ extension EC2ClientTypes {
             availabilityZoneId: Swift.String? = nil,
             events: [EC2ClientTypes.VolumeStatusEvent]? = nil,
             initializationStatusDetails: EC2ClientTypes.InitializationStatusDetails? = nil,
+            multiAvailabilityZoneStatusDetails: EC2ClientTypes.MultiAvailabilityZoneStatusDetails? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
@@ -72319,6 +72756,7 @@ extension EC2ClientTypes {
             self.availabilityZoneId = availabilityZoneId
             self.events = events
             self.initializationStatusDetails = initializationStatusDetails
+            self.multiAvailabilityZoneStatusDetails = multiAvailabilityZoneStatusDetails
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.volumeId = volumeId
@@ -73881,6 +74319,10 @@ public struct DetachVolumeOutput: Swift.Sendable {
     public var associatedResource: Swift.String?
     /// The time stamp when the attachment initiated.
     public var attachTime: Foundation.Date?
+    /// The name of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZone (the active Availability Zone) and the standby Availability Zone in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone of the attachment. For a Multi-Availability Zone volume, compare this value with the volume's AvailabilityZoneId (the active Availability Zone) and the standby Availability Zone ID in its MultiAvailabilityZoneConfiguration to determine whether the instance is in the active or the standby Availability Zone.
+    public var availabilityZoneId: Swift.String?
     /// Indicates whether the EBS volume is deleted on instance termination.
     public var deleteOnTermination: Swift.Bool?
     /// The device name. If the volume is attached to an Amazon Web Services-managed resource, this parameter returns null.
@@ -73893,28 +74335,40 @@ public struct DetachVolumeOutput: Swift.Sendable {
     public var instanceOwningService: Swift.String?
     /// The attachment state of the volume.
     public var state: EC2ClientTypes.VolumeAttachmentState?
+    /// A read-only value that indicates whether the volume is reporting TRIM support to the operating system for this attachment. Amazon EBS sets this value from the volume's TrimOnAttach setting when the volume attaches, and the value doesn't change for the life of the attachment. You can't set TrimState directly. To change it, modify TrimOnAttach, then detach and reattach the volume. For volumes with Multi-Attach enabled, each attachment has its own TrimState. This value isn't returned for unattached volumes. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimState: EC2ClientTypes.TrimState?
     /// The ID of the volume.
     public var volumeId: Swift.String?
 
     public init(
         associatedResource: Swift.String? = nil,
         attachTime: Foundation.Date? = nil,
+        availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         deleteOnTermination: Swift.Bool? = nil,
         device: Swift.String? = nil,
         ebsCardIndex: Swift.Int? = nil,
         instanceId: Swift.String? = nil,
         instanceOwningService: Swift.String? = nil,
         state: EC2ClientTypes.VolumeAttachmentState? = nil,
+        trimState: EC2ClientTypes.TrimState? = nil,
         volumeId: Swift.String? = nil
     ) {
         self.associatedResource = associatedResource
         self.attachTime = attachTime
+        self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.deleteOnTermination = deleteOnTermination
         self.device = device
         self.ebsCardIndex = ebsCardIndex
         self.instanceId = instanceId
         self.instanceOwningService = instanceOwningService
         self.state = state
+        self.trimState = trimState
         self.volumeId = volumeId
     }
 }
@@ -77038,6 +77492,102 @@ public struct ExportVerifiedAccessInstanceClientConfigurationOutput: Swift.Senda
         self.userTrustProvider = userTrustProvider
         self.verifiedAccessInstanceId = verifiedAccessInstanceId
         self.version = version
+    }
+}
+
+public struct FailoverVolumesInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The ID of the instance. The instance must be in the Availability Zone specified by SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId. EBS fails over all Multi-AZ volumes that are attached to the instance and have their active replica in the specified Availability Zone. Either VolumeId or InstanceId must be specified, but not both.
+    public var instanceId: Swift.String?
+    /// The name of the Availability Zone that the volume's active replica is in, or that the instance is in. For example, us-east-1a. Either SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId must be specified, but not both.
+    public var sourceActiveAvailabilityZone: Swift.String?
+    /// The ID of the Availability Zone that the volume's active replica is in, or that the instance is in. For example, use1-az1. Either SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId must be specified, but not both.
+    public var sourceActiveAvailabilityZoneId: Swift.String?
+    /// The ID of the Multi-AZ volume to fail over. The Multi-AZ volume's active replica must be in the Availability Zone specified by SourceActiveAvailabilityZone or SourceActiveAvailabilityZoneId. Either VolumeId or InstanceId must be specified, but not both.
+    public var volumeId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        instanceId: Swift.String? = nil,
+        sourceActiveAvailabilityZone: Swift.String? = nil,
+        sourceActiveAvailabilityZoneId: Swift.String? = nil,
+        volumeId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.instanceId = instanceId
+        self.sourceActiveAvailabilityZone = sourceActiveAvailabilityZone
+        self.sourceActiveAvailabilityZoneId = sourceActiveAvailabilityZoneId
+        self.volumeId = volumeId
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes an Availability Zone by both its name and ID.
+    public struct FailoverAvailabilityZone: Swift.Sendable {
+        /// The name of the Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone.
+        public var availabilityZoneId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
+    /// Describes a single volume that was failed over, including its active and standby Availability Zones before and after the failover.
+    public struct VolumeFailoverInfo: Swift.Sendable {
+        /// The name of the Availability Zone that was active before the failover.
+        public var sourceActiveAvailabilityZone: Swift.String?
+        /// The ID of the Availability Zone that was active before the failover.
+        public var sourceActiveAvailabilityZoneId: Swift.String?
+        /// The Availability Zone that was standby before the failover. Each entry includes the Availability Zone name and ID.
+        public var sourceStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]?
+        /// The name of the Availability Zone that will become active after the failover.
+        public var targetActiveAvailabilityZone: Swift.String?
+        /// The ID of the Availability Zone that will become active after the failover.
+        public var targetActiveAvailabilityZoneId: Swift.String?
+        /// The Availability Zone that will become standby after the failover. Each entry includes the Availability Zone name and ID.
+        public var targetStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]?
+        /// The ID of the volume.
+        public var volumeId: Swift.String?
+
+        public init(
+            sourceActiveAvailabilityZone: Swift.String? = nil,
+            sourceActiveAvailabilityZoneId: Swift.String? = nil,
+            sourceStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]? = nil,
+            targetActiveAvailabilityZone: Swift.String? = nil,
+            targetActiveAvailabilityZoneId: Swift.String? = nil,
+            targetStandbyAvailabilityZones: [EC2ClientTypes.FailoverAvailabilityZone]? = nil,
+            volumeId: Swift.String? = nil
+        ) {
+            self.sourceActiveAvailabilityZone = sourceActiveAvailabilityZone
+            self.sourceActiveAvailabilityZoneId = sourceActiveAvailabilityZoneId
+            self.sourceStandbyAvailabilityZones = sourceStandbyAvailabilityZones
+            self.targetActiveAvailabilityZone = targetActiveAvailabilityZone
+            self.targetActiveAvailabilityZoneId = targetActiveAvailabilityZoneId
+            self.targetStandbyAvailabilityZones = targetStandbyAvailabilityZones
+            self.volumeId = volumeId
+        }
+    }
+}
+
+public struct FailoverVolumesOutput: Swift.Sendable {
+    /// The failover details for each volume that was failed over, including its volume ID and the Availability Zones that it failed over from and to.
+    public var volumeFailovers: [EC2ClientTypes.VolumeFailoverInfo]?
+
+    public init(
+        volumeFailovers: [EC2ClientTypes.VolumeFailoverInfo]? = nil
+    ) {
+        self.volumeFailovers = volumeFailovers
     }
 }
 
@@ -85588,6 +86138,8 @@ extension EC2ClientTypes {
         public var createTime: Foundation.Date?
         /// The number of I/O operations per second (IOPS) for the volume.
         public var iops: Swift.Int?
+        /// The Multi-Availability Zone configuration of the volume when it was sent to the Recycle Bin. Returned only for Multi-Availability Zone volumes.
+        public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
         /// The ARN of the Outpost on which the volume is stored. For more information, see [Amazon EBS volumes on Outposts](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-outposts.html) in the Amazon EBS User Guide.
@@ -85616,6 +86168,7 @@ extension EC2ClientTypes {
             availabilityZoneId: Swift.String? = nil,
             createTime: Foundation.Date? = nil,
             iops: Swift.Int? = nil,
+            multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration? = nil,
             `operator`: EC2ClientTypes.OperatorResponse? = nil,
             outpostArn: Swift.String? = nil,
             recycleBinEnterTime: Foundation.Date? = nil,
@@ -85632,6 +86185,7 @@ extension EC2ClientTypes {
             self.availabilityZoneId = availabilityZoneId
             self.createTime = createTime
             self.iops = iops
+            self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
             self.`operator` = `operator`
             self.outpostArn = outpostArn
             self.recycleBinEnterTime = recycleBinEnterTime
@@ -90454,31 +91008,64 @@ public struct ModifyVerifiedAccessTrustProviderOutput: Swift.Sendable {
     }
 }
 
+extension EC2ClientTypes {
+
+    /// The Multi-Availability Zone configuration to apply when modifying a volume.
+    public struct MultiAvailabilityZoneVolumeConfigurationModifyRequest: Swift.Sendable {
+        /// The type of Multi-Availability Zone configuration for the volume. To change the standby Availability Zone, you do not need to specify this parameter, only StandbyAvailabilityZones. Valid values: multi-az-1
+        public var configurationType: EC2ClientTypes.MultiAzConfigurationType?
+        /// Specifies whether to force-detach the volume from any instance in the current standby Availability Zone as part of relocating the standby replica. Before EBS can relocate the standby replica, the volume must be detached from the current standby Availability Zone. Set this parameter to true to have EBS detach it for you instead of detaching it yourself first. If the volume is attached and you do not set this parameter, the request fails. Setting it to true is highly recommended when the standby Availability Zone is unavailable, because a normal detach might not complete.
+        public var forceDetachStandby: Swift.Bool?
+        /// The Availability Zone to move the standby replica to. You must specify exactly one.
+        public var standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]?
+
+        public init(
+            configurationType: EC2ClientTypes.MultiAzConfigurationType? = nil,
+            forceDetachStandby: Swift.Bool? = nil,
+            standbyAvailabilityZones: [EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest]? = nil
+        ) {
+            self.configurationType = configurationType
+            self.forceDetachStandby = forceDetachStandby
+            self.standbyAvailabilityZones = standbyAvailabilityZones
+        }
+    }
+}
+
 public struct ModifyVolumeInput: Swift.Sendable {
     /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
     public var dryRun: Swift.Bool?
-    /// The target IOPS rate of the volume. This parameter is valid only for gp3, io1, and io2 volumes. The following are the supported values for each volume type:
+    /// The target IOPS rate of the volume. This parameter is valid only for gp3, gp3a, io1, io2, and io2a volumes. The following are the supported values for each volume type:
     ///
     /// * gp3: 3,000 - 80,000 IOPS
+    ///
+    /// * gp3a: 1,000 - 80,000 IOPS
     ///
     /// * io1: 100 - 64,000 IOPS
     ///
     /// * io2: 100 - 256,000 IOPS
     ///
+    /// * io2a: 100 - 256,000 IOPS
     ///
-    /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS. Default: The existing value is retained if you keep the same volume type. If you change the volume type to io1, io2, or gp3, the default is 3,000.
+    ///
+    /// [Instances built on the Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can support up to 256,000 IOPS. Other instances can support up to 32,000 IOPS. Default: The existing value is retained if you keep the same volume type. If you change the volume type to io1, io2, io2a, gp3, or gp3a, the default is 3,000.
     public var iops: Swift.Int?
-    /// Specifies whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [ Nitro-based instances](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1 and io2 volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
+    /// Specifies whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach the volume to up to 16 [ Nitro-based instances](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the same Availability Zone. This parameter is supported with io1, io2, and io2a volumes only. For more information, see [ Amazon EBS Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the Amazon EBS User Guide.
     public var multiAttachEnabled: Swift.Bool?
+    /// The Multi-Availability Zone configuration for the volume. To move the standby replica to a different Availability Zone, specify the new standby Availability Zone in StandbyAvailabilityZones.
+    public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest?
     /// The target size of the volume, in GiB. The target volume size must be greater than or equal to the existing size of the volume. The following are the supported volumes sizes for each volume type:
     ///
     /// * gp2: 1 - 16,384 GiB
     ///
     /// * gp3: 1 - 65,536 GiB
     ///
+    /// * gp3a: 1 - 65,536 GiB
+    ///
     /// * io1: 4 - 16,384 GiB
     ///
     /// * io2: 4 - 65,536 GiB
+    ///
+    /// * io2a: 4 - 65,536 GiB
     ///
     /// * st1 and sc1: 125 - 16,384 GiB
     ///
@@ -90487,8 +91074,14 @@ public struct ModifyVolumeInput: Swift.Sendable {
     ///
     /// Default: The existing size is retained.
     public var size: Swift.Int?
-    /// The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 volumes. The maximum value is 2,000. Default: The existing value is retained if the source and target volume type is gp3. Otherwise, the default value is 125. Valid Range: Minimum value of 125. Maximum value of 2,000.
+    /// The target throughput of the volume, in MiB/s. This parameter is valid only for gp3 and gp3a volumes. The maximum value is 2,000. Default: The existing value is retained if the source and target volume type is gp3 or gp3a. Otherwise, the default value is 125. Valid Range: Minimum value of 125. Maximum value of 2,000.
     public var throughput: Swift.Int?
+    /// Specifies whether the volume reports TRIM support to the operating system when the volume is attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To check whether an attached volume is reporting TRIM support, use TrimState in the attachments of the volume using DescribeVolumes. Volumes created from a snapshot don't inherit the source volume's setting. For more information, see [Amazon EBS TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the Amazon EBS User Guide. If you use ModifyVolume to change this setting, you must detach and reattach the volume to the EC2 instance. Valid values:
+    ///
+    /// * enabled: The volume reports TRIM support to the operating system.
+    ///
+    /// * disabled: The volume does not report TRIM support to the operating system.
+    public var trimOnAttach: EC2ClientTypes.TrimOnAttach?
     /// The ID of the volume.
     /// This member is required.
     public var volumeId: Swift.String?
@@ -90499,16 +91092,20 @@ public struct ModifyVolumeInput: Swift.Sendable {
         dryRun: Swift.Bool? = nil,
         iops: Swift.Int? = nil,
         multiAttachEnabled: Swift.Bool? = nil,
+        multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest? = nil,
         size: Swift.Int? = nil,
         throughput: Swift.Int? = nil,
+        trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeId: Swift.String? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.dryRun = dryRun
         self.iops = iops
         self.multiAttachEnabled = multiAttachEnabled
+        self.multiAvailabilityZoneConfiguration = multiAvailabilityZoneConfiguration
         self.size = size
         self.throughput = throughput
+        self.trimOnAttach = trimOnAttach
         self.volumeId = volumeId
         self.volumeType = volumeType
     }
@@ -100497,6 +101094,13 @@ extension ExportVerifiedAccessInstanceClientConfigurationInput {
     }
 }
 
+extension FailoverVolumesInput {
+
+    static func urlPathProvider(_ value: FailoverVolumesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetActiveVpnTunnelStatusInput {
 
     static func urlPathProvider(_ value: GetActiveVpnTunnelStatusInput) -> Swift.String? {
@@ -105384,6 +105988,7 @@ extension CreateVolumeInput {
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["MultiAttachEnabled"].write(value.multiAttachEnabled)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["Operator"].write(value.`operator`, with: EC2ClientTypes.OperatorRequest.write(value:to:))
         try writer["OutpostArn"].write(value.outpostArn)
         try writer["Size"].write(value.size)
@@ -105392,6 +105997,7 @@ extension CreateVolumeInput {
             try writer["TagSpecification"].writeList(value.tagSpecifications, memberWritingClosure: EC2ClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
         }
         try writer["Throughput"].write(value.throughput)
+        try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("CreateVolume")
@@ -111584,6 +112190,20 @@ extension ExportVerifiedAccessInstanceClientConfigurationInput {
     }
 }
 
+extension FailoverVolumesInput {
+
+    static func write(value: FailoverVolumesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["InstanceId"].write(value.instanceId)
+        try writer["SourceActiveAvailabilityZone"].write(value.sourceActiveAvailabilityZone)
+        try writer["SourceActiveAvailabilityZoneId"].write(value.sourceActiveAvailabilityZoneId)
+        try writer["VolumeId"].write(value.volumeId)
+        try writer["Action"].write("FailoverVolumes")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension GetActiveVpnTunnelStatusInput {
 
     static func write(value: GetActiveVpnTunnelStatusInput?, to writer: SmithyFormURL.Writer) throws {
@@ -114123,8 +114743,10 @@ extension ModifyVolumeInput {
         try writer["DryRun"].write(value.dryRun)
         try writer["Iops"].write(value.iops)
         try writer["MultiAttachEnabled"].write(value.multiAttachEnabled)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest.write(value:to:))
         try writer["Size"].write(value.size)
         try writer["Throughput"].write(value.throughput)
+        try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeId"].write(value.volumeId)
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("ModifyVolume")
@@ -116237,12 +116859,15 @@ extension AttachVolumeOutput {
         var value = AttachVolumeOutput()
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.state = try reader["status"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         return value
     }
@@ -117911,6 +118536,7 @@ extension CreateVolumeOutput {
         value.iops = try reader["iops"].readIfPresent()
         value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         value.multiAttachEnabled = try reader["multiAttachEnabled"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.outpostArn = try reader["outpostArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
@@ -117921,6 +118547,7 @@ extension CreateVolumeOutput {
         value.state = try reader["status"].readIfPresent()
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.throughput = try reader["throughput"].readIfPresent()
+        value.trimOnAttach = try reader["trimOnAttach"].readIfPresent()
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
@@ -122188,12 +122815,15 @@ extension DetachVolumeOutput {
         var value = DetachVolumeOutput()
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.state = try reader["status"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         return value
     }
@@ -123098,6 +123728,18 @@ extension ExportVerifiedAccessInstanceClientConfigurationOutput {
         value.userTrustProvider = try reader["userTrustProvider"].readIfPresent(with: EC2ClientTypes.VerifiedAccessInstanceUserTrustProviderClientConfiguration.read(from:))
         value.verifiedAccessInstanceId = try reader["verifiedAccessInstanceId"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
+        return value
+    }
+}
+
+extension FailoverVolumesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> FailoverVolumesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = FailoverVolumesOutput()
+        value.volumeFailovers = try reader["volumeFailoverSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.VolumeFailoverInfo.read(from:), memberNodeInfo: "item", isFlattened: false)
         return value
     }
 }
@@ -134155,6 +134797,19 @@ enum ExportVerifiedAccessInstanceClientConfigurationOutputError {
     }
 }
 
+enum FailoverVolumesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetActiveVpnTunnelStatusOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -140597,6 +141252,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.write(value:to:))
         try writer["OutpostArn"].write(value.outpostArn)
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
@@ -140617,6 +141273,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         value.throughput = try reader["throughput"].readIfPresent()
         value.outpostArn = try reader["outpostArn"].readIfPresent()
         value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.encrypted = try reader["encrypted"].readIfPresent()
         value.volumeInitializationRate = try reader["VolumeInitializationRate"].readIfPresent()
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
@@ -140638,6 +141295,7 @@ extension EC2ClientTypes.EbsBlockDeviceResponse {
         value.snapshotId = try reader["snapshotId"].readIfPresent()
         value.volumeSize = try reader["volumeSize"].readIfPresent()
         value.volumeType = try reader["volumeType"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -140688,6 +141346,8 @@ extension EC2ClientTypes.EbsInstanceBlockDevice {
         value.volumeOwnerId = try reader["volumeOwnerId"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.trimState = try reader["trimState"].readIfPresent()
         return value
     }
 }
@@ -141168,6 +141828,17 @@ extension EC2ClientTypes.FailedQueuedPurchaseDeletion {
     }
 }
 
+extension EC2ClientTypes.FailoverAvailabilityZone {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.FailoverAvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.FailoverAvailabilityZone()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        return value
+    }
+}
+
 extension EC2ClientTypes.FastLaunchLaunchTemplateSpecificationRequest {
 
     static func write(value: EC2ClientTypes.FastLaunchLaunchTemplateSpecificationRequest?, to writer: SmithyFormURL.Writer) throws {
@@ -141367,6 +142038,7 @@ extension EC2ClientTypes.FleetEbsBlockDeviceRequest {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeSize"].write(value.volumeSize)
@@ -144929,6 +145601,7 @@ extension EC2ClientTypes.LaunchTemplateEbsBlockDevice {
         value.throughput = try reader["throughput"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -144942,6 +145615,7 @@ extension EC2ClientTypes.LaunchTemplateEbsBlockDeviceRequest {
         try writer["Encrypted"].write(value.encrypted)
         try writer["Iops"].write(value.iops)
         try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["MultiAvailabilityZoneConfiguration"].write(value.multiAvailabilityZoneConfiguration, with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest.write(value:to:))
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
@@ -146169,6 +146843,61 @@ extension EC2ClientTypes.MovingAddressStatus {
         value.moveStatus = try reader["moveStatus"].readIfPresent()
         value.publicIp = try reader["publicIp"].readIfPresent()
         return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneStatusDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MultiAvailabilityZoneStatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MultiAvailabilityZoneStatusDetails()
+        value.replicationDataState = try reader["replicationDataState"].readIfPresent()
+        value.failoverReadiness = try reader["failoverReadiness"].readIfPresent()
+        value.catchupProgress = try reader["catchupProgress"].readIfPresent()
+        value.catchupTotalBytes = try reader["catchupTotalBytes"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZone.write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration()
+        value.configurationType = try reader["configurationType"].readIfPresent()
+        value.standbyAvailabilityZones = try reader["standbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationModifyRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        try writer["ForceDetachStandby"].write(value.forceDetachStandby)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest.write(value:to:), memberNodeInfo: "StandbyAvailabilityZone", isFlattened: true)
+        }
+    }
+}
+
+extension EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest {
+
+    static func write(value: EC2ClientTypes.MultiAvailabilityZoneVolumeConfigurationRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationType"].write(value.configurationType)
+        if !(value.standbyAvailabilityZones?.isEmpty ?? true) {
+            try writer["StandbyAvailabilityZone"].writeList(value.standbyAvailabilityZones, memberWritingClosure: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest.write(value:to:), memberNodeInfo: "StandbyAvailabilityZone", isFlattened: true)
+        }
     }
 }
 
@@ -149784,6 +150513,32 @@ extension EC2ClientTypes.StaleSecurityGroup {
     }
 }
 
+extension EC2ClientTypes.StandbyVolumeAvailabilityZone {
+
+    static func write(value: EC2ClientTypes.StandbyVolumeAvailabilityZone?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.StandbyVolumeAvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.StandbyVolumeAvailabilityZone()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest {
+
+    static func write(value: EC2ClientTypes.StandbyVolumeAvailabilityZoneRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["AvailabilityZoneId"].write(value.availabilityZoneId)
+    }
+}
+
 extension EC2ClientTypes.StateReason {
 
     static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.StateReason {
@@ -152024,6 +152779,8 @@ extension EC2ClientTypes.Volume {
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.trimOnAttach = try reader["trimOnAttach"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.size = try reader["size"].readIfPresent()
         value.snapshotId = try reader["snapshotId"].readIfPresent()
@@ -152046,6 +152803,9 @@ extension EC2ClientTypes.VolumeAttachment {
         value.associatedResource = try reader["associatedResource"].readIfPresent()
         value.instanceOwningService = try reader["instanceOwningService"].readIfPresent()
         value.ebsCardIndex = try reader["ebsCardIndex"].readIfPresent()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.trimState = try reader["trimState"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.instanceId = try reader["instanceId"].readIfPresent()
         value.device = try reader["device"].readIfPresent()
@@ -152060,6 +152820,22 @@ extension EC2ClientTypes.VolumeDetail {
     static func write(value: EC2ClientTypes.VolumeDetail?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Size"].write(value.size)
+    }
+}
+
+extension EC2ClientTypes.VolumeFailoverInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumeFailoverInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumeFailoverInfo()
+        value.volumeId = try reader["volumeId"].readIfPresent()
+        value.sourceActiveAvailabilityZone = try reader["sourceActiveAvailabilityZone"].readIfPresent()
+        value.sourceActiveAvailabilityZoneId = try reader["sourceActiveAvailabilityZoneId"].readIfPresent()
+        value.sourceStandbyAvailabilityZones = try reader["sourceStandbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FailoverAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        value.targetActiveAvailabilityZone = try reader["targetActiveAvailabilityZone"].readIfPresent()
+        value.targetActiveAvailabilityZoneId = try reader["targetActiveAvailabilityZoneId"].readIfPresent()
+        value.targetStandbyAvailabilityZones = try reader["targetStandbyAvailabilityZoneSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.FailoverAvailabilityZone.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
     }
 }
 
@@ -152085,6 +152861,10 @@ extension EC2ClientTypes.VolumeModification {
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
+        value.originalMultiAvailabilityZoneConfiguration = try reader["originalMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.targetMultiAvailabilityZoneConfiguration = try reader["targetMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
+        value.targetTrimOnAttach = try reader["targetTrimOnAttach"].readIfPresent()
+        value.originalTrimOnAttach = try reader["originalTrimOnAttach"].readIfPresent()
         return value
     }
 }
@@ -152109,6 +152889,7 @@ extension EC2ClientTypes.VolumeRecycleBinInfo {
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.recycleBinEnterTime = try reader["recycleBinEnterTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.recycleBinExitTime = try reader["recycleBinExitTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         return value
     }
 }
@@ -152189,6 +152970,7 @@ extension EC2ClientTypes.VolumeStatusItem {
         value.initializationStatusDetails = try reader["initializationStatusDetails"].readIfPresent(with: EC2ClientTypes.InitializationStatusDetails.read(from:))
         value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
+        value.multiAvailabilityZoneStatusDetails = try reader["multiAvailabilityZoneStatusDetails"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneStatusDetails.read(from:))
         return value
     }
 }
