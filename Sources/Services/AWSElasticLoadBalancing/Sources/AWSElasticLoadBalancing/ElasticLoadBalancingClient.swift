@@ -12,6 +12,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -22,7 +23,7 @@ import class Smithy.ContextBuilder
 @_spi(SmithyReadWrite) import class SmithyFormURL.Writer
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -73,6 +74,7 @@ public final class ElasticLoadBalancingClient: AWSClientRuntime.AWSServiceClient
     public let config: ElasticLoadBalancingClient.ElasticLoadBalancingClientConfig
     let serviceName = "Elastic Load Balancing"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use ElasticLoadBalancingClient.ElasticLoadBalancingClientConfig instead")
     public typealias Config = ElasticLoadBalancingClient.ElasticLoadBalancingClientConfiguration
@@ -83,6 +85,7 @@ public final class ElasticLoadBalancingClient: AWSClientRuntime.AWSServiceClient
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: ElasticLoadBalancingClient.ElasticLoadBalancingClientConfig) instead")
@@ -127,6 +130,7 @@ extension ElasticLoadBalancingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -173,6 +177,7 @@ extension ElasticLoadBalancingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -199,6 +204,7 @@ extension ElasticLoadBalancingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Elastic Load Balancing")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -228,6 +234,7 @@ extension ElasticLoadBalancingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -254,6 +261,7 @@ extension ElasticLoadBalancingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Elastic Load Balancing")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -284,6 +292,7 @@ extension ElasticLoadBalancingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -314,6 +323,7 @@ extension ElasticLoadBalancingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Elastic Load Balancing"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -358,6 +368,7 @@ extension ElasticLoadBalancingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -404,6 +415,7 @@ extension ElasticLoadBalancingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -430,6 +442,7 @@ extension ElasticLoadBalancingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Elastic Load Balancing")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -459,6 +472,7 @@ extension ElasticLoadBalancingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -485,6 +499,7 @@ extension ElasticLoadBalancingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Elastic Load Balancing")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -515,6 +530,7 @@ extension ElasticLoadBalancingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -545,6 +561,7 @@ extension ElasticLoadBalancingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Elastic Load Balancing"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -579,6 +596,7 @@ extension ElasticLoadBalancingClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -652,7 +670,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddTagsInput, AddTagsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AddTagsOutput>(AddTagsOutput.httpOutput(from:), AddTagsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddTagsInput, AddTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -722,7 +741,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ApplySecurityGroupsToLoadBalancerInput, ApplySecurityGroupsToLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ApplySecurityGroupsToLoadBalancerOutput>(ApplySecurityGroupsToLoadBalancerOutput.httpOutput(from:), ApplySecurityGroupsToLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ApplySecurityGroupsToLoadBalancerInput, ApplySecurityGroupsToLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ApplySecurityGroupsToLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -793,7 +813,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AttachLoadBalancerToSubnetsInput, AttachLoadBalancerToSubnetsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AttachLoadBalancerToSubnetsOutput>(AttachLoadBalancerToSubnetsOutput.httpOutput(from:), AttachLoadBalancerToSubnetsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AttachLoadBalancerToSubnetsInput, AttachLoadBalancerToSubnetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AttachLoadBalancerToSubnetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -861,7 +882,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ConfigureHealthCheckInput, ConfigureHealthCheckOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ConfigureHealthCheckOutput>(ConfigureHealthCheckOutput.httpOutput(from:), ConfigureHealthCheckOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ConfigureHealthCheckInput, ConfigureHealthCheckOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ConfigureHealthCheckOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -932,7 +954,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAppCookieStickinessPolicyInput, CreateAppCookieStickinessPolicyOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAppCookieStickinessPolicyOutput>(CreateAppCookieStickinessPolicyOutput.httpOutput(from:), CreateAppCookieStickinessPolicyOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAppCookieStickinessPolicyInput, CreateAppCookieStickinessPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAppCookieStickinessPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1003,7 +1026,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLBCookieStickinessPolicyInput, CreateLBCookieStickinessPolicyOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateLBCookieStickinessPolicyOutput>(CreateLBCookieStickinessPolicyOutput.httpOutput(from:), CreateLBCookieStickinessPolicyOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLBCookieStickinessPolicyInput, CreateLBCookieStickinessPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLBCookieStickinessPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1082,7 +1106,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLoadBalancerInput, CreateLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateLoadBalancerOutput>(CreateLoadBalancerOutput.httpOutput(from:), CreateLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLoadBalancerInput, CreateLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1154,7 +1179,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLoadBalancerListenersInput, CreateLoadBalancerListenersOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateLoadBalancerListenersOutput>(CreateLoadBalancerListenersOutput.httpOutput(from:), CreateLoadBalancerListenersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLoadBalancerListenersInput, CreateLoadBalancerListenersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLoadBalancerListenersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1226,7 +1252,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLoadBalancerPolicyInput, CreateLoadBalancerPolicyOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateLoadBalancerPolicyOutput>(CreateLoadBalancerPolicyOutput.httpOutput(from:), CreateLoadBalancerPolicyOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLoadBalancerPolicyInput, CreateLoadBalancerPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLoadBalancerPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1289,7 +1316,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLoadBalancerInput, DeleteLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteLoadBalancerOutput>(DeleteLoadBalancerOutput.httpOutput(from:), DeleteLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLoadBalancerInput, DeleteLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1357,7 +1385,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLoadBalancerListenersInput, DeleteLoadBalancerListenersOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteLoadBalancerListenersOutput>(DeleteLoadBalancerListenersOutput.httpOutput(from:), DeleteLoadBalancerListenersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLoadBalancerListenersInput, DeleteLoadBalancerListenersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLoadBalancerListenersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1426,7 +1455,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLoadBalancerPolicyInput, DeleteLoadBalancerPolicyOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteLoadBalancerPolicyOutput>(DeleteLoadBalancerPolicyOutput.httpOutput(from:), DeleteLoadBalancerPolicyOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLoadBalancerPolicyInput, DeleteLoadBalancerPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLoadBalancerPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1495,7 +1525,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeregisterInstancesFromLoadBalancerInput, DeregisterInstancesFromLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeregisterInstancesFromLoadBalancerOutput>(DeregisterInstancesFromLoadBalancerOutput.httpOutput(from:), DeregisterInstancesFromLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeregisterInstancesFromLoadBalancerInput, DeregisterInstancesFromLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeregisterInstancesFromLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1558,7 +1589,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAccountLimitsInput, DescribeAccountLimitsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeAccountLimitsOutput>(DescribeAccountLimitsOutput.httpOutput(from:), DescribeAccountLimitsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAccountLimitsInput, DescribeAccountLimitsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAccountLimitsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1627,7 +1659,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInstanceHealthInput, DescribeInstanceHealthOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeInstanceHealthOutput>(DescribeInstanceHealthOutput.httpOutput(from:), DescribeInstanceHealthOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInstanceHealthInput, DescribeInstanceHealthOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInstanceHealthOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1696,7 +1729,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLoadBalancerAttributesInput, DescribeLoadBalancerAttributesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeLoadBalancerAttributesOutput>(DescribeLoadBalancerAttributesOutput.httpOutput(from:), DescribeLoadBalancerAttributesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLoadBalancerAttributesInput, DescribeLoadBalancerAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLoadBalancerAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1765,7 +1799,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLoadBalancerPoliciesInput, DescribeLoadBalancerPoliciesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeLoadBalancerPoliciesOutput>(DescribeLoadBalancerPoliciesOutput.httpOutput(from:), DescribeLoadBalancerPoliciesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLoadBalancerPoliciesInput, DescribeLoadBalancerPoliciesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLoadBalancerPoliciesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1833,7 +1868,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLoadBalancerPolicyTypesInput, DescribeLoadBalancerPolicyTypesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeLoadBalancerPolicyTypesOutput>(DescribeLoadBalancerPolicyTypesOutput.httpOutput(from:), DescribeLoadBalancerPolicyTypesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLoadBalancerPolicyTypesInput, DescribeLoadBalancerPolicyTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLoadBalancerPolicyTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1902,7 +1938,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLoadBalancersInput, DescribeLoadBalancersOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeLoadBalancersOutput>(DescribeLoadBalancersOutput.httpOutput(from:), DescribeLoadBalancersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLoadBalancersInput, DescribeLoadBalancersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLoadBalancersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1970,7 +2007,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTagsInput, DescribeTagsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeTagsOutput>(DescribeTagsOutput.httpOutput(from:), DescribeTagsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTagsInput, DescribeTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2039,7 +2077,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DetachLoadBalancerFromSubnetsInput, DetachLoadBalancerFromSubnetsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DetachLoadBalancerFromSubnetsOutput>(DetachLoadBalancerFromSubnetsOutput.httpOutput(from:), DetachLoadBalancerFromSubnetsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DetachLoadBalancerFromSubnetsInput, DetachLoadBalancerFromSubnetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DetachLoadBalancerFromSubnetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2108,7 +2147,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableAvailabilityZonesForLoadBalancerInput, DisableAvailabilityZonesForLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DisableAvailabilityZonesForLoadBalancerOutput>(DisableAvailabilityZonesForLoadBalancerOutput.httpOutput(from:), DisableAvailabilityZonesForLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableAvailabilityZonesForLoadBalancerInput, DisableAvailabilityZonesForLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisableAvailabilityZonesForLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2176,7 +2216,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableAvailabilityZonesForLoadBalancerInput, EnableAvailabilityZonesForLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<EnableAvailabilityZonesForLoadBalancerOutput>(EnableAvailabilityZonesForLoadBalancerOutput.httpOutput(from:), EnableAvailabilityZonesForLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableAvailabilityZonesForLoadBalancerInput, EnableAvailabilityZonesForLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<EnableAvailabilityZonesForLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2254,7 +2295,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ModifyLoadBalancerAttributesInput, ModifyLoadBalancerAttributesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ModifyLoadBalancerAttributesOutput>(ModifyLoadBalancerAttributesOutput.httpOutput(from:), ModifyLoadBalancerAttributesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ModifyLoadBalancerAttributesInput, ModifyLoadBalancerAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ModifyLoadBalancerAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2323,7 +2365,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RegisterInstancesWithLoadBalancerInput, RegisterInstancesWithLoadBalancerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RegisterInstancesWithLoadBalancerOutput>(RegisterInstancesWithLoadBalancerOutput.httpOutput(from:), RegisterInstancesWithLoadBalancerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterInstancesWithLoadBalancerInput, RegisterInstancesWithLoadBalancerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterInstancesWithLoadBalancerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2391,7 +2434,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RemoveTagsInput, RemoveTagsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RemoveTagsOutput>(RemoveTagsOutput.httpOutput(from:), RemoveTagsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RemoveTagsInput, RemoveTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RemoveTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2463,7 +2507,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetLoadBalancerListenerSSLCertificateInput, SetLoadBalancerListenerSSLCertificateOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SetLoadBalancerListenerSSLCertificateOutput>(SetLoadBalancerListenerSSLCertificateOutput.httpOutput(from:), SetLoadBalancerListenerSSLCertificateOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetLoadBalancerListenerSSLCertificateInput, SetLoadBalancerListenerSSLCertificateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetLoadBalancerListenerSSLCertificateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2533,7 +2578,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetLoadBalancerPoliciesForBackendServerInput, SetLoadBalancerPoliciesForBackendServerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SetLoadBalancerPoliciesForBackendServerOutput>(SetLoadBalancerPoliciesForBackendServerOutput.httpOutput(from:), SetLoadBalancerPoliciesForBackendServerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetLoadBalancerPoliciesForBackendServerInput, SetLoadBalancerPoliciesForBackendServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetLoadBalancerPoliciesForBackendServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2604,7 +2650,8 @@ extension ElasticLoadBalancingClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetLoadBalancerPoliciesOfListenerInput, SetLoadBalancerPoliciesOfListenerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SetLoadBalancerPoliciesOfListenerOutput>(SetLoadBalancerPoliciesOfListenerOutput.httpOutput(from:), SetLoadBalancerPoliciesOfListenerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetLoadBalancerPoliciesOfListenerInput, SetLoadBalancerPoliciesOfListenerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetLoadBalancerPoliciesOfListenerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Elastic Load Balancing", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

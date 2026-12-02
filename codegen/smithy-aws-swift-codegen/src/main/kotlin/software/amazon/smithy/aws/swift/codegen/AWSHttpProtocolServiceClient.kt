@@ -85,6 +85,14 @@ class AWSHttpProtocolServiceClient(
                         true,
                     )
                 }
+                "disableClockSkewCorrection" -> {
+                    ConfigProperty(
+                        "disableClockSkewCorrection",
+                        SwiftTypes.Bool,
+                        { it.format("AWSClientConfigDefaultsProvider.disableClockSkewCorrection()") },
+                        true,
+                    )
+                }
                 "clientLogMode" -> {
                     ConfigProperty(
                         "clientLogMode",

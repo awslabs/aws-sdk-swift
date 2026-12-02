@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -74,6 +75,7 @@ public final class OdbClient: AWSClientRuntime.AWSServiceClient {
     public let config: OdbClient.OdbClientConfig
     let serviceName = "odb"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use OdbClient.OdbClientConfig instead")
     public typealias Config = OdbClient.OdbClientConfiguration
@@ -84,6 +86,7 @@ public final class OdbClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: OdbClient.OdbClientConfig) instead")
@@ -128,6 +131,7 @@ extension OdbClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension OdbClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension OdbClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "odb")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension OdbClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension OdbClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "odb")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension OdbClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension OdbClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "odb"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension OdbClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension OdbClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension OdbClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "odb")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension OdbClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension OdbClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "odb")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension OdbClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension OdbClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "odb"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension OdbClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -661,7 +679,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptMarketplaceRegistrationInput, AcceptMarketplaceRegistrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptMarketplaceRegistrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -740,7 +759,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateIamRoleToResourceInput, AssociateIamRoleToResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateIamRoleToResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -819,7 +839,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateVirtualMachinesToCloudVmClusterInput, AssociateVirtualMachinesToCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateVirtualMachinesToCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -899,7 +920,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateVirtualMachinesToExadbVmClusterInput, AssociateVirtualMachinesToExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateVirtualMachinesToExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -980,7 +1002,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAutonomousDatabaseInput, CreateAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1061,7 +1084,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAutonomousDatabaseBackupInput, CreateAutonomousDatabaseBackupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAutonomousDatabaseBackupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1140,7 +1164,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAutonomousDatabaseWalletInput, CreateAutonomousDatabaseWalletOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAutonomousDatabaseWalletOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1221,7 +1246,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCloudAutonomousVmClusterInput, CreateCloudAutonomousVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCloudAutonomousVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1301,7 +1327,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCloudExadataInfrastructureInput, CreateCloudExadataInfrastructureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCloudExadataInfrastructureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1382,7 +1409,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCloudVmClusterInput, CreateCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1463,7 +1491,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateExadbVmClusterInput, CreateExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1544,7 +1573,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateExascaleDbStorageVaultInput, CreateExascaleDbStorageVaultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateExascaleDbStorageVaultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1624,7 +1654,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOdbNetworkInput, CreateOdbNetworkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOdbNetworkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1704,7 +1735,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOdbPeeringConnectionInput, CreateOdbPeeringConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOdbPeeringConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1783,7 +1815,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAutonomousDatabaseInput, DeleteAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1862,7 +1895,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAutonomousDatabaseBackupInput, DeleteAutonomousDatabaseBackupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAutonomousDatabaseBackupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1940,7 +1974,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCloudAutonomousVmClusterInput, DeleteCloudAutonomousVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCloudAutonomousVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2019,7 +2054,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCloudExadataInfrastructureInput, DeleteCloudExadataInfrastructureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCloudExadataInfrastructureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2097,7 +2133,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCloudVmClusterInput, DeleteCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2176,7 +2213,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteExadbVmClusterInput, DeleteExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2255,7 +2293,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteExascaleDbStorageVaultInput, DeleteExascaleDbStorageVaultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteExascaleDbStorageVaultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2333,7 +2372,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOdbNetworkInput, DeleteOdbNetworkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOdbNetworkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2411,7 +2451,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOdbPeeringConnectionInput, DeleteOdbPeeringConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOdbPeeringConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2490,7 +2531,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateIamRoleFromResourceInput, DisassociateIamRoleFromResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateIamRoleFromResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2569,7 +2611,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateVirtualMachinesFromCloudVmClusterInput, DisassociateVirtualMachinesFromCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateVirtualMachinesFromCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2648,7 +2691,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateVirtualMachinesFromExadbVmClusterInput, DisassociateVirtualMachinesFromExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateVirtualMachinesFromExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2727,7 +2771,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<FailoverAutonomousDatabaseInput, FailoverAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<FailoverAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2805,7 +2850,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAutonomousDatabaseInput, GetAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2883,7 +2929,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAutonomousDatabaseBackupInput, GetAutonomousDatabaseBackupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAutonomousDatabaseBackupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2961,7 +3008,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAutonomousDatabaseWalletDetailsInput, GetAutonomousDatabaseWalletDetailsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAutonomousDatabaseWalletDetailsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3039,7 +3087,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCloudAutonomousVmClusterInput, GetCloudAutonomousVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCloudAutonomousVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3117,7 +3166,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCloudExadataInfrastructureInput, GetCloudExadataInfrastructureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCloudExadataInfrastructureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3195,7 +3245,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesInput, GetCloudExadataInfrastructureUnallocatedResourcesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCloudExadataInfrastructureUnallocatedResourcesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3273,7 +3324,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCloudVmClusterInput, GetCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3351,7 +3403,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDbNodeInput, GetDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDbNodeInput, GetDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDbNodeInput, GetDbNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDbNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3429,7 +3482,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDbServerInput, GetDbServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDbServerInput, GetDbServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDbServerInput, GetDbServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDbServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3507,7 +3561,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetExadbVmClusterInput, GetExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3585,7 +3640,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetExascaleDbStorageVaultInput, GetExascaleDbStorageVaultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetExascaleDbStorageVaultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3662,7 +3718,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOciOnboardingStatusInput, GetOciOnboardingStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOciOnboardingStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3740,7 +3797,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOdbNetworkInput, GetOdbNetworkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOdbNetworkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3818,7 +3876,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOdbPeeringConnectionInput, GetOdbPeeringConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOdbPeeringConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3895,7 +3954,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<InitializeServiceInput, InitializeServiceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<InitializeServiceInput, InitializeServiceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<InitializeServiceInput, InitializeServiceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<InitializeServiceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3973,7 +4033,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabaseBackupsInput, ListAutonomousDatabaseBackupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabaseBackupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4050,7 +4111,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabaseCharacterSetsInput, ListAutonomousDatabaseCharacterSetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabaseCharacterSetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4128,7 +4190,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabaseClonesInput, ListAutonomousDatabaseClonesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabaseClonesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4206,7 +4269,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabasePeersInput, ListAutonomousDatabasePeersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabasePeersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4284,7 +4348,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabaseRefreshableClonesInput, ListAutonomousDatabaseRefreshableClonesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabaseRefreshableClonesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4361,7 +4426,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabaseVersionsInput, ListAutonomousDatabaseVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabaseVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4438,7 +4504,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousDatabasesInput, ListAutonomousDatabasesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousDatabasesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4516,7 +4583,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutonomousVirtualMachinesInput, ListAutonomousVirtualMachinesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutonomousVirtualMachinesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4594,7 +4662,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCloudAutonomousVmClustersInput, ListCloudAutonomousVmClustersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCloudAutonomousVmClustersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4671,7 +4740,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCloudExadataInfrastructuresInput, ListCloudExadataInfrastructuresOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCloudExadataInfrastructuresOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4749,7 +4819,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCloudVmClustersInput, ListCloudVmClustersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCloudVmClustersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4827,7 +4898,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDbNodesInput, ListDbNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDbNodesInput, ListDbNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDbNodesInput, ListDbNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDbNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4905,7 +4977,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDbServersInput, ListDbServersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDbServersInput, ListDbServersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDbServersInput, ListDbServersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDbServersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4982,7 +5055,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDbSystemShapesInput, ListDbSystemShapesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDbSystemShapesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5060,7 +5134,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListExadbVmClustersInput, ListExadbVmClustersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListExadbVmClustersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5138,7 +5213,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListExascaleDbStorageVaultsInput, ListExascaleDbStorageVaultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListExascaleDbStorageVaultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5215,7 +5291,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListFlexComponentsInput, ListFlexComponentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListFlexComponentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5292,7 +5369,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGiMinorVersionsInput, ListGiMinorVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGiMinorVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5369,7 +5447,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGiVersionsInput, ListGiVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGiVersionsInput, ListGiVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGiVersionsInput, ListGiVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGiVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5446,7 +5525,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOdbNetworksInput, ListOdbNetworksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOdbNetworksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5524,7 +5604,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOdbPeeringConnectionsInput, ListOdbPeeringConnectionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOdbPeeringConnectionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5602,7 +5683,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSystemVersionsInput, ListSystemVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSystemVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5676,7 +5758,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5755,7 +5838,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RebootAutonomousDatabaseInput, RebootAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RebootAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5833,7 +5917,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RebootDbNodeInput, RebootDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RebootDbNodeInput, RebootDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RebootDbNodeInput, RebootDbNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RebootDbNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5912,7 +5997,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RestoreAutonomousDatabaseInput, RestoreAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RestoreAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5991,7 +6077,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ShrinkAutonomousDatabaseInput, ShrinkAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ShrinkAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6070,7 +6157,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartAutonomousDatabaseInput, StartAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6149,7 +6237,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartAutonomousDatabaseRefreshInput, StartAutonomousDatabaseRefreshOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartAutonomousDatabaseRefreshOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6227,7 +6316,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartDbNodeInput, StartDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartDbNodeInput, StartDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartDbNodeInput, StartDbNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartDbNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6306,7 +6396,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopAutonomousDatabaseInput, StopAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6384,7 +6475,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopDbNodeInput, StopDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopDbNodeInput, StopDbNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopDbNodeInput, StopDbNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopDbNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6463,7 +6555,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SwitchoverAutonomousDatabaseInput, SwitchoverAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SwitchoverAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6538,7 +6631,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6612,7 +6706,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6691,7 +6786,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAutonomousDatabaseInput, UpdateAutonomousDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAutonomousDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6770,7 +6866,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAutonomousDatabaseBackupInput, UpdateAutonomousDatabaseBackupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAutonomousDatabaseBackupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6849,7 +6946,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCloudAutonomousVmClusterInput, UpdateCloudAutonomousVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCloudAutonomousVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6928,7 +7026,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCloudExadataInfrastructureInput, UpdateCloudExadataInfrastructureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCloudExadataInfrastructureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7007,7 +7106,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCloudExadataInfrastructureStorageCapacityInput, UpdateCloudExadataInfrastructureStorageCapacityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCloudExadataInfrastructureStorageCapacityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7086,7 +7186,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCloudVmClusterInput, UpdateCloudVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCloudVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7165,7 +7266,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateExadbVmClusterInput, UpdateExadbVmClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateExadbVmClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7244,7 +7346,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateExascaleCloudExadataInfrastructureInput, UpdateExascaleCloudExadataInfrastructureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateExascaleCloudExadataInfrastructureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7323,7 +7426,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateExascaleDbStorageVaultInput, UpdateExascaleDbStorageVaultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateExascaleDbStorageVaultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7402,7 +7506,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOdbNetworkInput, UpdateOdbNetworkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOdbNetworkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7481,7 +7586,8 @@ extension OdbClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOdbPeeringConnectionInput, UpdateOdbPeeringConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOdbPeeringConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("odb", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

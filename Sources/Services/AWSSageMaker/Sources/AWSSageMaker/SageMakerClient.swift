@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -74,6 +75,7 @@ public final class SageMakerClient: AWSClientRuntime.AWSServiceClient {
     public let config: SageMakerClient.SageMakerClientConfig
     let serviceName = "SageMaker"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use SageMakerClient.SageMakerClientConfig instead")
     public typealias Config = SageMakerClient.SageMakerClientConfiguration
@@ -84,6 +86,7 @@ public final class SageMakerClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: SageMakerClient.SageMakerClientConfig) instead")
@@ -128,6 +131,7 @@ extension SageMakerClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension SageMakerClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension SageMakerClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "SageMaker")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension SageMakerClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension SageMakerClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "SageMaker")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension SageMakerClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension SageMakerClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "SageMaker"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension SageMakerClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension SageMakerClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension SageMakerClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "SageMaker")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension SageMakerClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension SageMakerClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "SageMaker")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension SageMakerClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension SageMakerClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "SageMaker"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension SageMakerClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -658,7 +676,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddAssociationInput, AddAssociationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddAssociationInput, AddAssociationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddAssociationInput, AddAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -741,7 +760,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddCandidateInput, AddCandidateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddCandidateInput, AddCandidateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddCandidateInput, AddCandidateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddCandidateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -818,7 +838,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddInferenceGatewayInput, AddInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -887,7 +908,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddTagsInput, AddTagsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddTagsInput, AddTagsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddTagsInput, AddTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -962,7 +984,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateTrialComponentInput, AssociateTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1037,7 +1060,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AttachClusterNodeNetworkInterfaceInput, AttachClusterNodeNetworkInterfaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AttachClusterNodeNetworkInterfaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1111,7 +1135,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AttachClusterNodeVolumeInput, AttachClusterNodeVolumeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AttachClusterNodeVolumeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1187,7 +1212,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchAddClusterNodesInput, BatchAddClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchAddClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1265,7 +1291,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDeleteClusterNodesInput, BatchDeleteClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDeleteClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1334,7 +1361,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDescribeModelPackageInput, BatchDescribeModelPackageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDescribeModelPackageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1414,7 +1442,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchRebootClusterNodesInput, BatchRebootClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchRebootClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1496,7 +1525,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchReplaceClusterNodesInput, BatchReplaceClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchReplaceClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1572,7 +1602,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAIBenchmarkJobInput, CreateAIBenchmarkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAIBenchmarkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1648,7 +1679,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAIRecommendationJobInput, CreateAIRecommendationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAIRecommendationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1723,7 +1755,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAIWorkloadConfigInput, CreateAIWorkloadConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAIWorkloadConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1797,7 +1830,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateActionInput, CreateActionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateActionInput, CreateActionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateActionInput, CreateActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1866,7 +1900,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAlgorithmInput, CreateAlgorithmOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAlgorithmOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1941,7 +1976,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAppInput, CreateAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAppInput, CreateAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAppInput, CreateAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2015,7 +2051,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAppImageConfigInput, CreateAppImageConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAppImageConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2089,7 +2126,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateArtifactInput, CreateArtifactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateArtifactInput, CreateArtifactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateArtifactInput, CreateArtifactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateArtifactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2164,7 +2202,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAutoMLJobInput, CreateAutoMLJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAutoMLJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2239,7 +2278,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAutoMLJobV2Input, CreateAutoMLJobV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAutoMLJobV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2314,7 +2354,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateClusterInput, CreateClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateClusterInput, CreateClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateClusterInput, CreateClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2391,7 +2432,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateClusterExtensionInput, CreateClusterExtensionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateClusterExtensionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2466,7 +2508,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateClusterSchedulerConfigInput, CreateClusterSchedulerConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateClusterSchedulerConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2535,7 +2578,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCodeRepositoryInput, CreateCodeRepositoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCodeRepositoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2621,7 +2665,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCompilationJobInput, CreateCompilationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCompilationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2696,7 +2741,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateComputeQuotaInput, CreateComputeQuotaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateComputeQuotaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2770,7 +2816,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateContextInput, CreateContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateContextInput, CreateContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateContextInput, CreateContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2845,7 +2892,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataQualityJobDefinitionInput, CreateDataQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2920,7 +2968,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDeviceFleetInput, CreateDeviceFleetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDeviceFleetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3002,7 +3051,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainInput, CreateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3076,7 +3126,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEdgeDeploymentPlanInput, CreateEdgeDeploymentPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEdgeDeploymentPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3150,7 +3201,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEdgeDeploymentStageInput, CreateEdgeDeploymentStageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEdgeDeploymentStageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3224,7 +3276,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEdgePackagingJobInput, CreateEdgePackagingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEdgePackagingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3302,7 +3355,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEndpointInput, CreateEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEndpointInput, CreateEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEndpointInput, CreateEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3376,7 +3430,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEndpointConfigInput, CreateEndpointConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEndpointConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3450,7 +3505,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateExperimentInput, CreateExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateExperimentInput, CreateExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateExperimentInput, CreateExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3525,7 +3581,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateFeatureGroupInput, CreateFeatureGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateFeatureGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3600,7 +3657,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateFlowDefinitionInput, CreateFlowDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateFlowDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3676,7 +3734,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlobalInferenceGatewayInput, CreateGlobalInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlobalInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3751,7 +3810,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateHubInput, CreateHubOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateHubInput, CreateHubOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateHubInput, CreateHubOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateHubOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3820,7 +3880,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateHubContentPresignedUrlsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3896,7 +3957,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateHubContentReferenceInput, CreateHubContentReferenceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateHubContentReferenceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3971,7 +4033,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateHumanTaskUiInput, CreateHumanTaskUiOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateHumanTaskUiOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4046,7 +4109,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateHyperParameterTuningJobInput, CreateHyperParameterTuningJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateHyperParameterTuningJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4121,7 +4185,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateImageInput, CreateImageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateImageInput, CreateImageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateImageInput, CreateImageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateImageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4198,7 +4263,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateImageVersionInput, CreateImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateImageVersionInput, CreateImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateImageVersionInput, CreateImageVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateImageVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4272,7 +4338,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateInferenceComponentInput, CreateInferenceComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateInferenceComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4347,7 +4414,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateInferenceExperimentInput, CreateInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4422,7 +4490,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateInferenceRecommendationsJobInput, CreateInferenceRecommendationsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateInferenceRecommendationsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4499,7 +4568,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateInferenceRouterInput, CreateInferenceRouterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateInferenceRouterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4587,7 +4657,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateJobInput, CreateJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateJobInput, CreateJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateJobInput, CreateJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4671,7 +4742,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLabelingJobInput, CreateLabelingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLabelingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4748,7 +4820,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLeaderboardInput, CreateLeaderboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLeaderboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4822,7 +4895,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMlflowAppInput, CreateMlflowAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMlflowAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4896,7 +4970,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMlflowTrackingServerInput, CreateMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4970,7 +5045,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelInput, CreateModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelInput, CreateModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelInput, CreateModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5045,7 +5121,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelBiasJobDefinitionInput, CreateModelBiasJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelBiasJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5120,7 +5197,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelCardInput, CreateModelCardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelCardInput, CreateModelCardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelCardInput, CreateModelCardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelCardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5196,7 +5274,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelCardExportJobInput, CreateModelCardExportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelCardExportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5271,7 +5350,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelExplainabilityJobDefinitionInput, CreateModelExplainabilityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelExplainabilityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5349,7 +5429,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelMonitorConfigInput, CreateModelMonitorConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelMonitorConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5429,7 +5510,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelPackageInput, CreateModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelPackageInput, CreateModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelPackageInput, CreateModelPackageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelPackageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5503,7 +5585,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelPackageGroupInput, CreateModelPackageGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelPackageGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5578,7 +5661,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateModelQualityJobDefinitionInput, CreateModelQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateModelQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5653,7 +5737,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMonitoringScheduleInput, CreateMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5736,7 +5821,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateNotebookInstanceInput, CreateNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5810,7 +5896,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateNotebookInstanceLifecycleConfigInput, CreateNotebookInstanceLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateNotebookInstanceLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5885,7 +5972,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOptimizationJobInput, CreateOptimizationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOptimizationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5961,7 +6049,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartnerAppInput, CreatePartnerAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartnerAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6035,7 +6124,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartnerAppPresignedUrlInput, CreatePartnerAppPresignedUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartnerAppPresignedUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6112,7 +6202,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePipelineInput, CreatePipelineOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePipelineInput, CreatePipelineOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePipelineInput, CreatePipelineOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePipelineOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6190,7 +6281,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePresignedDomainUrlInput, CreatePresignedDomainUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePresignedDomainUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6264,7 +6356,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePresignedMlflowAppUrlInput, CreatePresignedMlflowAppUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePresignedMlflowAppUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6338,7 +6431,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePresignedMlflowTrackingServerUrlInput, CreatePresignedMlflowTrackingServerUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePresignedMlflowTrackingServerUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6407,7 +6501,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePresignedNotebookInstanceUrlInput, CreatePresignedNotebookInstanceUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePresignedNotebookInstanceUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6483,7 +6578,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProcessingJobInput, CreateProcessingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProcessingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6564,7 +6660,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateProjectInput, CreateProjectOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProjectInput, CreateProjectOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProjectInput, CreateProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6639,7 +6736,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSpaceInput, CreateSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6713,7 +6811,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateStudioLifecycleConfigInput, CreateStudioLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateStudioLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6812,7 +6911,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTrainingJobInput, CreateTrainingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTrainingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6915,7 +7015,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTrainingPlanInput, CreateTrainingPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTrainingPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6999,7 +7100,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTrainingSessionInput, CreateTrainingSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTrainingSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7088,7 +7190,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTransformJobInput, CreateTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTransformJobInput, CreateTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTransformJobInput, CreateTransformJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTransformJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7163,7 +7266,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTrialInput, CreateTrialOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTrialInput, CreateTrialOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTrialInput, CreateTrialOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTrialOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7237,7 +7341,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTrialComponentInput, CreateTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7312,7 +7417,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserProfileInput, CreateUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserProfileInput, CreateUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserProfileInput, CreateUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7381,7 +7487,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkforceInput, CreateWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkforceInput, CreateWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkforceInput, CreateWorkforceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkforceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7456,7 +7563,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkteamInput, CreateWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkteamInput, CreateWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkteamInput, CreateWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7530,7 +7638,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAIBenchmarkJobInput, DeleteAIBenchmarkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAIBenchmarkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7604,7 +7713,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAIRecommendationJobInput, DeleteAIRecommendationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAIRecommendationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7679,7 +7789,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAIWorkloadConfigInput, DeleteAIWorkloadConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAIWorkloadConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7753,7 +7864,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteActionInput, DeleteActionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteActionInput, DeleteActionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteActionInput, DeleteActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7827,7 +7939,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAlgorithmInput, DeleteAlgorithmOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAlgorithmOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7902,7 +8015,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAppInput, DeleteAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAppInput, DeleteAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAppInput, DeleteAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7976,7 +8090,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAppImageConfigInput, DeleteAppImageConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAppImageConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8050,7 +8165,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteArtifactInput, DeleteArtifactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteArtifactInput, DeleteArtifactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteArtifactInput, DeleteArtifactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteArtifactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8124,7 +8240,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAssociationInput, DeleteAssociationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAssociationInput, DeleteAssociationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAssociationInput, DeleteAssociationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAssociationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8198,7 +8315,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCandidateInput, DeleteCandidateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCandidateInput, DeleteCandidateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCandidateInput, DeleteCandidateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCandidateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8273,7 +8391,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteClusterInput, DeleteClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteClusterInput, DeleteClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteClusterInput, DeleteClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8349,7 +8468,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteClusterExtensionInput, DeleteClusterExtensionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteClusterExtensionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8423,7 +8543,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteClusterSchedulerConfigInput, DeleteClusterSchedulerConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteClusterSchedulerConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8492,7 +8613,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCodeRepositoryInput, DeleteCodeRepositoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCodeRepositoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8566,7 +8688,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCompilationJobInput, DeleteCompilationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCompilationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8640,7 +8763,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteComputeQuotaInput, DeleteComputeQuotaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteComputeQuotaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8714,7 +8838,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteContextInput, DeleteContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteContextInput, DeleteContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteContextInput, DeleteContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8788,7 +8913,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataQualityJobDefinitionInput, DeleteDataQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8862,7 +8988,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDeviceFleetInput, DeleteDeviceFleetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDeviceFleetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8937,7 +9064,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainInput, DeleteDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9011,7 +9139,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEdgeDeploymentPlanInput, DeleteEdgeDeploymentPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEdgeDeploymentPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9085,7 +9214,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEdgeDeploymentStageInput, DeleteEdgeDeploymentStageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEdgeDeploymentStageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9154,7 +9284,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEndpointInput, DeleteEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteEndpointInput, DeleteEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEndpointInput, DeleteEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9223,7 +9354,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEndpointConfigInput, DeleteEndpointConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEndpointConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9297,7 +9429,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEndpointPolicyInput, DeleteEndpointPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEndpointPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9371,7 +9504,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9445,7 +9579,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteFeatureGroupInput, DeleteFeatureGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteFeatureGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9520,7 +9655,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteFlowDefinitionInput, DeleteFlowDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteFlowDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9594,7 +9730,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlobalInferenceGatewayInput, DeleteGlobalInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlobalInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9669,7 +9806,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteHubInput, DeleteHubOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteHubInput, DeleteHubOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteHubInput, DeleteHubOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteHubOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9744,7 +9882,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteHubContentInput, DeleteHubContentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteHubContentInput, DeleteHubContentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteHubContentInput, DeleteHubContentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteHubContentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9818,7 +9957,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteHubContentReferenceInput, DeleteHubContentReferenceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteHubContentReferenceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9892,7 +10032,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteHumanTaskUiInput, DeleteHumanTaskUiOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteHumanTaskUiOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9961,7 +10102,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteHyperParameterTuningJobInput, DeleteHyperParameterTuningJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteHyperParameterTuningJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10036,7 +10178,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteImageInput, DeleteImageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteImageInput, DeleteImageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteImageInput, DeleteImageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteImageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10111,7 +10254,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteImageVersionInput, DeleteImageVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteImageVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10180,7 +10324,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteInferenceComponentInput, DeleteInferenceComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteInferenceComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10255,7 +10400,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteInferenceExperimentInput, DeleteInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10330,7 +10476,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteInferenceRouterInput, DeleteInferenceRouterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteInferenceRouterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10411,7 +10558,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteJobInput, DeleteJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteJobInput, DeleteJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteJobInput, DeleteJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10486,7 +10634,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLeaderboardInput, DeleteLeaderboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLeaderboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10560,7 +10709,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMlflowAppInput, DeleteMlflowAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMlflowAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10634,7 +10784,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMlflowTrackingServerInput, DeleteMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10703,7 +10854,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelInput, DeleteModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelInput, DeleteModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelInput, DeleteModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10777,7 +10929,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelBiasJobDefinitionInput, DeleteModelBiasJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelBiasJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10852,7 +11005,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelCardInput, DeleteModelCardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelCardInput, DeleteModelCardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelCardInput, DeleteModelCardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelCardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10926,7 +11080,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelExplainabilityJobDefinitionInput, DeleteModelExplainabilityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelExplainabilityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11001,7 +11156,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelMonitorConfigInput, DeleteModelMonitorConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelMonitorConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11075,7 +11231,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelPackageInput, DeleteModelPackageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelPackageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11149,7 +11306,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelPackageGroupInput, DeleteModelPackageGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelPackageGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11218,7 +11376,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelPackageGroupPolicyInput, DeleteModelPackageGroupPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelPackageGroupPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11292,7 +11451,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteModelQualityJobDefinitionInput, DeleteModelQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteModelQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11366,7 +11526,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMonitoringScheduleInput, DeleteMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11435,7 +11596,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteNotebookInstanceInput, DeleteNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11504,7 +11666,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteNotebookInstanceLifecycleConfigInput, DeleteNotebookInstanceLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteNotebookInstanceLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11578,7 +11741,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOptimizationJobInput, DeleteOptimizationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOptimizationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11654,7 +11818,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeletePartnerAppInput, DeletePartnerAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeletePartnerAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11730,7 +11895,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeletePipelineInput, DeletePipelineOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeletePipelineInput, DeletePipelineOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeletePipelineInput, DeletePipelineOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeletePipelineOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11805,7 +11971,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProcessingJobInput, DeleteProcessingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProcessingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11879,7 +12046,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteProjectInput, DeleteProjectOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteProjectInput, DeleteProjectOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProjectInput, DeleteProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11954,7 +12122,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12029,7 +12198,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteStudioLifecycleConfigInput, DeleteStudioLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteStudioLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12098,7 +12268,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTagsInput, DeleteTagsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTagsInput, DeleteTagsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTagsInput, DeleteTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12173,7 +12344,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTrainingJobInput, DeleteTrainingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTrainingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12253,7 +12425,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTrainingSessionInput, DeleteTrainingSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTrainingSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12327,7 +12500,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTrialInput, DeleteTrialOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTrialInput, DeleteTrialOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTrialInput, DeleteTrialOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTrialOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12401,7 +12575,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTrialComponentInput, DeleteTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12476,7 +12651,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserProfileInput, DeleteUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12545,7 +12721,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkforceInput, DeleteWorkforceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkforceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12619,7 +12796,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkteamInput, DeleteWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12688,7 +12866,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeregisterDevicesInput, DeregisterDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeregisterDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12762,7 +12941,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAIBenchmarkJobInput, DescribeAIBenchmarkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAIBenchmarkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12836,7 +13016,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAIRecommendationJobInput, DescribeAIRecommendationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAIRecommendationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12910,7 +13091,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAIWorkloadConfigInput, DescribeAIWorkloadConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAIWorkloadConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12984,7 +13166,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeActionInput, DescribeActionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeActionInput, DescribeActionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeActionInput, DescribeActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13053,7 +13236,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAlgorithmInput, DescribeAlgorithmOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAlgorithmOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13127,7 +13311,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAppInput, DescribeAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAppInput, DescribeAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAppInput, DescribeAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13201,7 +13386,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAppImageConfigInput, DescribeAppImageConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAppImageConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13275,7 +13461,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeArtifactInput, DescribeArtifactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeArtifactInput, DescribeArtifactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeArtifactInput, DescribeArtifactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeArtifactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13349,7 +13536,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAutoMLJobInput, DescribeAutoMLJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAutoMLJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13423,7 +13611,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAutoMLJobV2Input, DescribeAutoMLJobV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeAutoMLJobV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13497,7 +13686,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeCapacityReservationInput, DescribeCapacityReservationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeCapacityReservationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13571,7 +13761,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterInput, DescribeClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterInput, DescribeClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterInput, DescribeClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13645,7 +13836,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterEventInput, DescribeClusterEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13719,7 +13911,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterExtensionInput, DescribeClusterExtensionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterExtensionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13793,7 +13986,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterNodeInput, DescribeClusterNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13867,7 +14061,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterOperationInput, DescribeClusterOperationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterOperationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13941,7 +14136,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeClusterSchedulerConfigInput, DescribeClusterSchedulerConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeClusterSchedulerConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14010,7 +14206,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeCodeRepositoryInput, DescribeCodeRepositoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeCodeRepositoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14084,7 +14281,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeCompilationJobInput, DescribeCompilationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeCompilationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14158,7 +14356,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeComputeQuotaInput, DescribeComputeQuotaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeComputeQuotaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14232,7 +14431,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeContextInput, DescribeContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeContextInput, DescribeContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeContextInput, DescribeContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14306,7 +14506,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeDataQualityJobDefinitionInput, DescribeDataQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeDataQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14380,7 +14581,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeDeviceInput, DescribeDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeDeviceInput, DescribeDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeDeviceInput, DescribeDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14454,7 +14656,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeDeviceFleetInput, DescribeDeviceFleetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeDeviceFleetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14528,7 +14731,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeDomainInput, DescribeDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeDomainInput, DescribeDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeDomainInput, DescribeDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14602,7 +14806,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeEdgeDeploymentPlanInput, DescribeEdgeDeploymentPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeEdgeDeploymentPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14676,7 +14881,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeEdgePackagingJobInput, DescribeEdgePackagingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeEdgePackagingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14745,7 +14951,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeEndpointInput, DescribeEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeEndpointInput, DescribeEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeEndpointInput, DescribeEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14814,7 +15021,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeEndpointConfigInput, DescribeEndpointConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeEndpointConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14888,7 +15096,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeExperimentInput, DescribeExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeExperimentInput, DescribeExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeExperimentInput, DescribeExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14962,7 +15171,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeFeatureGroupInput, DescribeFeatureGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeFeatureGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15036,7 +15246,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeFeatureMetadataInput, DescribeFeatureMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeFeatureMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15110,7 +15321,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeFlowDefinitionInput, DescribeFlowDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeFlowDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15184,7 +15396,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeGlobalInferenceGatewayInput, DescribeGlobalInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeGlobalInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15258,7 +15471,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeHubInput, DescribeHubOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeHubInput, DescribeHubOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeHubInput, DescribeHubOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeHubOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15332,7 +15546,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeHubContentInput, DescribeHubContentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeHubContentInput, DescribeHubContentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeHubContentInput, DescribeHubContentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeHubContentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15406,7 +15621,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeHumanTaskUiInput, DescribeHumanTaskUiOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeHumanTaskUiOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15480,7 +15696,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeHyperParameterTuningJobInput, DescribeHyperParameterTuningJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeHyperParameterTuningJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15554,7 +15771,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeImageInput, DescribeImageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeImageInput, DescribeImageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeImageInput, DescribeImageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeImageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15628,7 +15846,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeImageVersionInput, DescribeImageVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeImageVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15697,7 +15916,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInferenceComponentInput, DescribeInferenceComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInferenceComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15771,7 +15991,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInferenceExperimentInput, DescribeInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15845,7 +16066,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInferenceRecommendationsJobInput, DescribeInferenceRecommendationsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInferenceRecommendationsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15919,7 +16141,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInferenceRouterInput, DescribeInferenceRouterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInferenceRouterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16001,7 +16224,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeJobInput, DescribeJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeJobInput, DescribeJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeJobInput, DescribeJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16079,7 +16303,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeJobSchemaVersionInput, DescribeJobSchemaVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeJobSchemaVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16153,7 +16378,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLabelingJobInput, DescribeLabelingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLabelingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16227,7 +16453,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLineageGroupInput, DescribeLineageGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLineageGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16301,7 +16528,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeMlflowAppInput, DescribeMlflowAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeMlflowAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16375,7 +16603,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeMlflowTrackingServerInput, DescribeMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16444,7 +16673,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelInput, DescribeModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelInput, DescribeModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelInput, DescribeModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16518,7 +16748,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelBiasJobDefinitionInput, DescribeModelBiasJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelBiasJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16592,7 +16823,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelCardInput, DescribeModelCardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelCardInput, DescribeModelCardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelCardInput, DescribeModelCardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelCardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16666,7 +16898,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelCardExportJobInput, DescribeModelCardExportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelCardExportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16740,7 +16973,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelExplainabilityJobDefinitionInput, DescribeModelExplainabilityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelExplainabilityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16809,7 +17043,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelPackageInput, DescribeModelPackageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelPackageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16878,7 +17113,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelPackageGroupInput, DescribeModelPackageGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelPackageGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16952,7 +17188,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeModelQualityJobDefinitionInput, DescribeModelQualityJobDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeModelQualityJobDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17026,7 +17263,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeMonitoringScheduleInput, DescribeMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17095,7 +17333,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeNotebookInstanceInput, DescribeNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17164,7 +17403,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeNotebookInstanceLifecycleConfigInput, DescribeNotebookInstanceLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeNotebookInstanceLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17238,7 +17478,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeOptimizationJobInput, DescribeOptimizationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeOptimizationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17312,7 +17553,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribePartnerAppInput, DescribePartnerAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribePartnerAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17386,7 +17628,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribePipelineInput, DescribePipelineOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribePipelineInput, DescribePipelineOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribePipelineInput, DescribePipelineOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribePipelineOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17460,7 +17703,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribePipelineDefinitionForExecutionInput, DescribePipelineDefinitionForExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribePipelineDefinitionForExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17534,7 +17778,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribePipelineExecutionInput, DescribePipelineExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribePipelineExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17608,7 +17853,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeProcessingJobInput, DescribeProcessingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeProcessingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17677,7 +17923,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeProjectInput, DescribeProjectOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeProjectInput, DescribeProjectOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeProjectInput, DescribeProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17751,7 +17998,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeReservedCapacityInput, DescribeReservedCapacityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeReservedCapacityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17825,7 +18073,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeResourceAssociationsInput, DescribeResourceAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeResourceAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17899,7 +18148,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeSpaceInput, DescribeSpaceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeSpaceInput, DescribeSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeSpaceInput, DescribeSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17973,7 +18223,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeStudioLifecycleConfigInput, DescribeStudioLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeStudioLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18042,7 +18293,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeSubscribedWorkteamInput, DescribeSubscribedWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeSubscribedWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18116,7 +18368,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrainingJobInput, DescribeTrainingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrainingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18190,7 +18443,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrainingPlanInput, DescribeTrainingPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrainingPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18264,7 +18518,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrainingPlanExtensionHistoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18346,7 +18601,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrainingSessionInput, DescribeTrainingSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrainingSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18420,7 +18676,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTransformJobInput, DescribeTransformJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTransformJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18494,7 +18751,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrialInput, DescribeTrialOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrialInput, DescribeTrialOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrialInput, DescribeTrialOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrialOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18568,7 +18826,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTrialComponentInput, DescribeTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18643,7 +18902,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeUserProfileInput, DescribeUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18712,7 +18972,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeWorkforceInput, DescribeWorkforceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeWorkforceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18781,7 +19042,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeWorkteamInput, DescribeWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18855,7 +19117,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DetachClusterNodeVolumeInput, DetachClusterNodeVolumeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DetachClusterNodeVolumeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18924,7 +19187,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableSagemakerServicecatalogPortfolioInput, DisableSagemakerServicecatalogPortfolioOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisableSagemakerServicecatalogPortfolioOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18998,7 +19262,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateTrialComponentInput, DisassociateTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19067,7 +19332,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableSagemakerServicecatalogPortfolioInput, EnableSagemakerServicecatalogPortfolioOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<EnableSagemakerServicecatalogPortfolioOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19141,7 +19407,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ExtendTrainingPlanInput, ExtendTrainingPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ExtendTrainingPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19215,7 +19482,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCandidateInput, GetCandidateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCandidateInput, GetCandidateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCandidateInput, GetCandidateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCandidateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19289,7 +19557,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCapacityReservationUsageInput, GetCapacityReservationUsageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCapacityReservationUsageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19358,7 +19627,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDeviceFleetReportInput, GetDeviceFleetReportOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDeviceFleetReportOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19432,7 +19702,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEndpointPolicyInput, GetEndpointPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEndpointPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19506,7 +19777,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLeaderboardInput, GetLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLeaderboardInput, GetLeaderboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLeaderboardInput, GetLeaderboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLeaderboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19580,7 +19852,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLineageGroupPolicyInput, GetLineageGroupPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLineageGroupPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19654,7 +19927,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetModelMonitorConfigInput, GetModelMonitorConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetModelMonitorConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19728,7 +20002,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetModelMonitorExecutionInput, GetModelMonitorExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetModelMonitorExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19797,7 +20072,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetModelPackageGroupPolicyInput, GetModelPackageGroupPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetModelPackageGroupPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19866,7 +20142,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSagemakerServicecatalogPortfolioStatusInput, GetSagemakerServicecatalogPortfolioStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSagemakerServicecatalogPortfolioStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19940,7 +20217,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetScalingConfigurationRecommendationInput, GetScalingConfigurationRecommendationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetScalingConfigurationRecommendationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20009,7 +20287,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSearchSuggestionsInput, GetSearchSuggestionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSearchSuggestionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20085,7 +20364,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ImportHubContentInput, ImportHubContentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ImportHubContentInput, ImportHubContentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ImportHubContentInput, ImportHubContentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ImportHubContentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20154,7 +20434,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAIBenchmarkJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20223,7 +20504,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAIRecommendationJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20292,7 +20574,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAIWorkloadConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20366,7 +20649,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListActionsInput, ListActionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListActionsInput, ListActionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListActionsInput, ListActionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListActionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20435,7 +20719,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAlgorithmsInput, ListAlgorithmsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAlgorithmsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20509,7 +20794,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAliasesInput, ListAliasesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAliasesInput, ListAliasesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAliasesInput, ListAliasesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAliasesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20578,7 +20864,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAppImageConfigsInput, ListAppImageConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAppImageConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20647,7 +20934,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAppsInput, ListAppsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAppsInput, ListAppsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAppsInput, ListAppsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAppsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20721,7 +21009,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListArtifactsInput, ListArtifactsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListArtifactsInput, ListArtifactsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListArtifactsInput, ListArtifactsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListArtifactsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20795,7 +21084,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAssociationsInput, ListAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAssociationsInput, ListAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAssociationsInput, ListAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20864,7 +21154,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAutoMLJobsInput, ListAutoMLJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAutoMLJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20938,7 +21229,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCandidatesInput, ListCandidatesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCandidatesInput, ListCandidatesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCandidatesInput, ListCandidatesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCandidatesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21012,7 +21304,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCandidatesForAutoMLJobInput, ListCandidatesForAutoMLJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCandidatesForAutoMLJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21081,7 +21374,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCapacityReservationsInput, ListCapacityReservationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCapacityReservationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21155,7 +21449,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterEventsInput, ListClusterEventsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterEventsInput, ListClusterEventsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterEventsInput, ListClusterEventsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterEventsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21224,7 +21519,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterExtensionVersionsInput, ListClusterExtensionVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterExtensionVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21298,7 +21594,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterExtensionsInput, ListClusterExtensionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterExtensionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21372,7 +21669,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterNodesInput, ListClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterNodesInput, ListClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterNodesInput, ListClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21446,7 +21744,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterOperationsInput, ListClusterOperationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterOperationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21515,7 +21814,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClusterSchedulerConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21584,7 +21884,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClustersInput, ListClustersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClustersInput, ListClustersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClustersInput, ListClustersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClustersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21653,7 +21954,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCodeRepositoriesInput, ListCodeRepositoriesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCodeRepositoriesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21722,7 +22024,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCompilationJobsInput, ListCompilationJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCompilationJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21791,7 +22094,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListComputeQuotasInput, ListComputeQuotasOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListComputeQuotasOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21865,7 +22169,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListContextsInput, ListContextsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListContextsInput, ListContextsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListContextsInput, ListContextsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListContextsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21934,7 +22239,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityJobDefinitionsInput, ListDataQualityJobDefinitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityJobDefinitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22003,7 +22309,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDeviceFleetsInput, ListDeviceFleetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDeviceFleetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22072,7 +22379,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDevicesInput, ListDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22141,7 +22449,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDomainsInput, ListDomainsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDomainsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22210,7 +22519,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEdgeDeploymentPlansInput, ListEdgeDeploymentPlansOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEdgeDeploymentPlansOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22279,7 +22589,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEdgePackagingJobsInput, ListEdgePackagingJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEdgePackagingJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22348,7 +22659,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEndpointConfigsInput, ListEndpointConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEndpointConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22417,7 +22729,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEndpointsInput, ListEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEndpointsInput, ListEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEndpointsInput, ListEndpointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEndpointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22486,7 +22799,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListExperimentsInput, ListExperimentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExperimentsInput, ListExperimentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListExperimentsInput, ListExperimentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListExperimentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22555,7 +22869,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListFeatureGroupsInput, ListFeatureGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListFeatureGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22624,7 +22939,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListFlowDefinitionsInput, ListFlowDefinitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListFlowDefinitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22693,7 +23009,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGlobalInferenceGatewaysInput, ListGlobalInferenceGatewaysOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGlobalInferenceGatewaysOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22767,7 +23084,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListHubContentVersionsInput, ListHubContentVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListHubContentVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22841,7 +23159,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListHubContentsInput, ListHubContentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListHubContentsInput, ListHubContentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListHubContentsInput, ListHubContentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListHubContentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22910,7 +23229,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListHubsInput, ListHubsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListHubsInput, ListHubsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListHubsInput, ListHubsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListHubsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22979,7 +23299,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListHumanTaskUisInput, ListHumanTaskUisOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListHumanTaskUisOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23048,7 +23369,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListHyperParameterTuningJobsInput, ListHyperParameterTuningJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListHyperParameterTuningJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23122,7 +23444,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListImageVersionsInput, ListImageVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListImageVersionsInput, ListImageVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListImageVersionsInput, ListImageVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListImageVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23191,7 +23514,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListImagesInput, ListImagesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListImagesInput, ListImagesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListImagesInput, ListImagesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListImagesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23260,7 +23584,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceComponentsInput, ListInferenceComponentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceComponentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23329,7 +23654,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceExperimentsInput, ListInferenceExperimentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceExperimentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23403,7 +23729,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceGatewaysInput, ListInferenceGatewaysOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceGatewaysOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23477,7 +23804,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceRecommendationsJobStepsInput, ListInferenceRecommendationsJobStepsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceRecommendationsJobStepsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23546,7 +23874,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceRecommendationsJobsInput, ListInferenceRecommendationsJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceRecommendationsJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23615,7 +23944,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInferenceRoutersInput, ListInferenceRoutersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInferenceRoutersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23693,7 +24023,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListJobSchemaVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23766,7 +24097,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListJobsInput, ListJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23835,7 +24167,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLabelingJobsInput, ListLabelingJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLabelingJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23909,7 +24242,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLabelingJobsForWorkteamInput, ListLabelingJobsForWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLabelingJobsForWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23978,7 +24312,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLeaderboardsInput, ListLeaderboardsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLeaderboardsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24047,7 +24382,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLineageGroupsInput, ListLineageGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLineageGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24116,7 +24452,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMlflowAppsInput, ListMlflowAppsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMlflowAppsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24185,7 +24522,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMlflowTrackingServersInput, ListMlflowTrackingServersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMlflowTrackingServersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24254,7 +24592,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelBiasJobDefinitionsInput, ListModelBiasJobDefinitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelBiasJobDefinitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24323,7 +24662,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelCardExportJobsInput, ListModelCardExportJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelCardExportJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24397,7 +24737,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelCardVersionsInput, ListModelCardVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelCardVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24466,7 +24807,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelCardsInput, ListModelCardsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelCardsInput, ListModelCardsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelCardsInput, ListModelCardsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelCardsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24535,7 +24877,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelExplainabilityJobDefinitionsInput, ListModelExplainabilityJobDefinitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelExplainabilityJobDefinitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24604,7 +24947,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelMetadataInput, ListModelMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelMetadataInput, ListModelMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelMetadataInput, ListModelMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24673,7 +25017,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelMonitorConfigsInput, ListModelMonitorConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelMonitorConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24742,7 +25087,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelMonitorExecutionsInput, ListModelMonitorExecutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelMonitorExecutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24811,7 +25157,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelPackageGroupsInput, ListModelPackageGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelPackageGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24880,7 +25227,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelPackagesInput, ListModelPackagesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelPackagesInput, ListModelPackagesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelPackagesInput, ListModelPackagesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelPackagesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24949,7 +25297,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelQualityJobDefinitionsInput, ListModelQualityJobDefinitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelQualityJobDefinitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25018,7 +25367,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListModelsInput, ListModelsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListModelsInput, ListModelsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListModelsInput, ListModelsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListModelsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25092,7 +25442,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMonitoringAlertHistoryInput, ListMonitoringAlertHistoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMonitoringAlertHistoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25166,7 +25517,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMonitoringAlertsInput, ListMonitoringAlertsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMonitoringAlertsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25235,7 +25587,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMonitoringExecutionsInput, ListMonitoringExecutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMonitoringExecutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25304,7 +25657,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMonitoringSchedulesInput, ListMonitoringSchedulesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMonitoringSchedulesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25373,7 +25727,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotebookInstanceLifecycleConfigsInput, ListNotebookInstanceLifecycleConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotebookInstanceLifecycleConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25442,7 +25797,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotebookInstancesInput, ListNotebookInstancesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotebookInstancesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25511,7 +25867,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOptimizationJobsInput, ListOptimizationJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOptimizationJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25580,7 +25937,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPartnerAppsInput, ListPartnerAppsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPartnerAppsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25654,7 +26012,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPipelineExecutionStepsInput, ListPipelineExecutionStepsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPipelineExecutionStepsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25728,7 +26087,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPipelineExecutionsInput, ListPipelineExecutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPipelineExecutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25802,7 +26162,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPipelineParametersForExecutionInput, ListPipelineParametersForExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPipelineParametersForExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25876,7 +26237,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPipelineVersionsInput, ListPipelineVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPipelineVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25945,7 +26307,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPipelinesInput, ListPipelinesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPipelinesInput, ListPipelinesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPipelinesInput, ListPipelinesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPipelinesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26014,7 +26377,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProcessingJobsInput, ListProcessingJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProcessingJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26083,7 +26447,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListProjectsInput, ListProjectsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListProjectsInput, ListProjectsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProjectsInput, ListProjectsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProjectsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26152,7 +26517,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceCatalogsInput, ListResourceCatalogsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceCatalogsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26221,7 +26587,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSpacesInput, ListSpacesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSpacesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26290,7 +26657,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListStageDevicesInput, ListStageDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListStageDevicesInput, ListStageDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListStageDevicesInput, ListStageDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListStageDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26364,7 +26732,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListStudioLifecycleConfigsInput, ListStudioLifecycleConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListStudioLifecycleConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26433,7 +26802,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSubscribedWorkteamsInput, ListSubscribedWorkteamsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSubscribedWorkteamsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26502,7 +26872,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsInput, ListTagsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsInput, ListTagsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsInput, ListTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26571,7 +26942,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrainingJobsInput, ListTrainingJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrainingJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26645,7 +27017,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrainingJobsForHyperParameterTuningJobInput, ListTrainingJobsForHyperParameterTuningJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrainingJobsForHyperParameterTuningJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26714,7 +27087,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrainingPlansInput, ListTrainingPlansOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrainingPlansOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26787,7 +27161,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrainingSessionsInput, ListTrainingSessionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrainingSessionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26856,7 +27231,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTransformJobsInput, ListTransformJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTransformJobsInput, ListTransformJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTransformJobsInput, ListTransformJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTransformJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -26936,7 +27312,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrialComponentsInput, ListTrialComponentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrialComponentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27010,7 +27387,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTrialsInput, ListTrialsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTrialsInput, ListTrialsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTrialsInput, ListTrialsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTrialsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27084,7 +27462,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUltraServersByReservedCapacityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27153,7 +27532,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserProfilesInput, ListUserProfilesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserProfilesInput, ListUserProfilesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserProfilesInput, ListUserProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27222,7 +27602,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkforcesInput, ListWorkforcesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkforcesInput, ListWorkforcesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkforcesInput, ListWorkforcesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkforcesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27291,7 +27672,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkteamsInput, ListWorkteamsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkteamsInput, ListWorkteamsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkteamsInput, ListWorkteamsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkteamsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27366,7 +27748,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<MoveClusterNodesInput, MoveClusterNodesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<MoveClusterNodesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27440,7 +27823,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutEndpointPolicyInput, PutEndpointPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutEndpointPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27514,7 +27898,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutModelPackageGroupPolicyInput, PutModelPackageGroupPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutModelPackageGroupPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27588,7 +27973,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<QueryLineageInput, QueryLineageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<QueryLineageInput, QueryLineageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<QueryLineageInput, QueryLineageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<QueryLineageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27662,7 +28048,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RegisterDevicesInput, RegisterDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RegisterDevicesInput, RegisterDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterDevicesInput, RegisterDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27737,7 +28124,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RemoveInferenceGatewayInput, RemoveInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RemoveInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27811,7 +28199,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RenderUiTemplateInput, RenderUiTemplateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RenderUiTemplateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27888,7 +28277,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RetryPipelineExecutionInput, RetryPipelineExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RetryPipelineExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -27957,7 +28347,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchInput, SearchOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchInput, SearchOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchInput, SearchOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28038,7 +28429,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchTrainingPlanOfferingsInput, SearchTrainingPlanOfferingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchTrainingPlanOfferingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28115,7 +28507,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendPipelineExecutionStepFailureInput, SendPipelineExecutionStepFailureOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendPipelineExecutionStepFailureOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28192,7 +28585,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendPipelineExecutionStepSuccessInput, SendPipelineExecutionStepSuccessOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendPipelineExecutionStepSuccessOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28266,7 +28660,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartClusterHealthCheckInput, StartClusterHealthCheckOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartClusterHealthCheckOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28335,7 +28730,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartEdgeDeploymentStageInput, StartEdgeDeploymentStageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartEdgeDeploymentStageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28410,7 +28806,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartInferenceExperimentInput, StartInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28485,7 +28882,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMlflowTrackingServerInput, StartMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28559,7 +28957,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMonitoringScheduleInput, StartMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28633,7 +29032,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartNotebookInstanceInput, StartNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28710,7 +29110,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartPipelineExecutionInput, StartPipelineExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartPipelineExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28785,7 +29186,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartSessionInput, StartSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartSessionInput, StartSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartSessionInput, StartSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28859,7 +29261,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopAIBenchmarkJobInput, StopAIBenchmarkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopAIBenchmarkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -28933,7 +29336,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopAIRecommendationJobInput, StopAIRecommendationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopAIRecommendationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29007,7 +29411,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopAutoMLJobInput, StopAutoMLJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopAutoMLJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29081,7 +29486,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopCompilationJobInput, StopCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopCompilationJobInput, StopCompilationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopCompilationJobInput, StopCompilationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopCompilationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29150,7 +29556,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopEdgeDeploymentStageInput, StopEdgeDeploymentStageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopEdgeDeploymentStageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29219,7 +29626,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopEdgePackagingJobInput, StopEdgePackagingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopEdgePackagingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29293,7 +29701,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopHyperParameterTuningJobInput, StopHyperParameterTuningJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopHyperParameterTuningJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29368,7 +29777,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopInferenceExperimentInput, StopInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29442,7 +29852,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopInferenceRecommendationsJobInput, StopInferenceRecommendationsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopInferenceRecommendationsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29522,7 +29933,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopJobInput, StopJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopJobInput, StopJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopJobInput, StopJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29596,7 +30008,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopLabelingJobInput, StopLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopLabelingJobInput, StopLabelingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopLabelingJobInput, StopLabelingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopLabelingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29671,7 +30084,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopMlflowTrackingServerInput, StopMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29745,7 +30159,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopMonitoringScheduleInput, StopMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29814,7 +30229,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopNotebookInstanceInput, StopNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29888,7 +30304,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopOptimizationJobInput, StopOptimizationJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopOptimizationJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -29964,7 +30381,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopPipelineExecutionInput, StopPipelineExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopPipelineExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30038,7 +30456,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopProcessingJobInput, StopProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopProcessingJobInput, StopProcessingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopProcessingJobInput, StopProcessingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopProcessingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30112,7 +30531,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopTrainingJobInput, StopTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTrainingJobInput, StopTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTrainingJobInput, StopTrainingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTrainingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30192,7 +30612,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTrainingSessionInput, StopTrainingSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTrainingSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30266,7 +30687,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopTransformJobInput, StopTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTransformJobInput, StopTransformJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTransformJobInput, StopTransformJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTransformJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30341,7 +30763,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateActionInput, UpdateActionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateActionInput, UpdateActionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateActionInput, UpdateActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30415,7 +30838,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAppImageConfigInput, UpdateAppImageConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAppImageConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30490,7 +30914,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateArtifactInput, UpdateArtifactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateArtifactInput, UpdateArtifactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateArtifactInput, UpdateArtifactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateArtifactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30566,7 +30991,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClusterInput, UpdateClusterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClusterInput, UpdateClusterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClusterInput, UpdateClusterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClusterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30649,7 +31075,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClusterExtensionInput, UpdateClusterExtensionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClusterExtensionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30725,7 +31152,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClusterSchedulerConfigInput, UpdateClusterSchedulerConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClusterSchedulerConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30800,7 +31228,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClusterSoftwareInput, UpdateClusterSoftwareOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClusterSoftwareOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30874,7 +31303,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCodeRepositoryInput, UpdateCodeRepositoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCodeRepositoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -30950,7 +31380,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateComputeQuotaInput, UpdateComputeQuotaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateComputeQuotaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31025,7 +31456,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateContextInput, UpdateContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateContextInput, UpdateContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateContextInput, UpdateContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31099,7 +31531,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDeviceFleetInput, UpdateDeviceFleetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDeviceFleetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31168,7 +31601,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDevicesInput, UpdateDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDevicesInput, UpdateDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDevicesInput, UpdateDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31244,7 +31678,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDomainInput, UpdateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31318,7 +31753,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateEndpointInput, UpdateEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEndpointInput, UpdateEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEndpointInput, UpdateEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31392,7 +31828,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEndpointWeightsAndCapacitiesInput, UpdateEndpointWeightsAndCapacitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEndpointWeightsAndCapacitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31467,7 +31904,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31542,7 +31980,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateFeatureGroupInput, UpdateFeatureGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateFeatureGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31616,7 +32055,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateFeatureMetadataInput, UpdateFeatureMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateFeatureMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31691,7 +32131,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlobalInferenceGatewayInput, UpdateGlobalInferenceGatewayOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlobalInferenceGatewayOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31765,7 +32206,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateHubInput, UpdateHubOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateHubInput, UpdateHubOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateHubInput, UpdateHubOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateHubOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31853,7 +32295,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateHubContentInput, UpdateHubContentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateHubContentInput, UpdateHubContentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateHubContentInput, UpdateHubContentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateHubContentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -31928,7 +32371,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateHubContentReferenceInput, UpdateHubContentReferenceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateHubContentReferenceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32003,7 +32447,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateImageInput, UpdateImageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateImageInput, UpdateImageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateImageInput, UpdateImageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateImageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32078,7 +32523,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateImageVersionInput, UpdateImageVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateImageVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32152,7 +32598,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateInferenceComponentInput, UpdateInferenceComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateInferenceComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32226,7 +32673,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateInferenceComponentRuntimeConfigInput, UpdateInferenceComponentRuntimeConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateInferenceComponentRuntimeConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32301,7 +32749,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateInferenceExperimentInput, UpdateInferenceExperimentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateInferenceExperimentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32377,7 +32826,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateInferenceRouterInput, UpdateInferenceRouterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateInferenceRouterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32452,7 +32902,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMlflowAppInput, UpdateMlflowAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMlflowAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32528,7 +32979,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMlflowTrackingServerInput, UpdateMlflowTrackingServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMlflowTrackingServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32604,7 +33056,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateModelCardInput, UpdateModelCardOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateModelCardInput, UpdateModelCardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateModelCardInput, UpdateModelCardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateModelCardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32680,7 +33133,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateModelMonitorConfigInput, UpdateModelMonitorConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateModelMonitorConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32754,7 +33208,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateModelPackageInput, UpdateModelPackageOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateModelPackageOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32829,7 +33284,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMonitoringAlertInput, UpdateMonitoringAlertOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMonitoringAlertOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32904,7 +33360,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMonitoringScheduleInput, UpdateMonitoringScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMonitoringScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -32978,7 +33435,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateNotebookInstanceInput, UpdateNotebookInstanceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateNotebookInstanceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33052,7 +33510,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateNotebookInstanceLifecycleConfigInput, UpdateNotebookInstanceLifecycleConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateNotebookInstanceLifecycleConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33128,7 +33587,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdatePartnerAppInput, UpdatePartnerAppOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdatePartnerAppOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33203,7 +33663,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdatePipelineInput, UpdatePipelineOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdatePipelineInput, UpdatePipelineOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdatePipelineInput, UpdatePipelineOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdatePipelineOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33278,7 +33739,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdatePipelineExecutionInput, UpdatePipelineExecutionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdatePipelineExecutionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33353,7 +33815,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdatePipelineVersionInput, UpdatePipelineVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdatePipelineVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33427,7 +33890,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateProjectInput, UpdateProjectOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateProjectInput, UpdateProjectOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateProjectInput, UpdateProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33503,7 +33967,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33578,7 +34043,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTrainingJobInput, UpdateTrainingJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTrainingJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33653,7 +34119,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTrialInput, UpdateTrialOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTrialInput, UpdateTrialOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTrialInput, UpdateTrialOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTrialOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33728,7 +34195,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTrialComponentInput, UpdateTrialComponentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTrialComponentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33804,7 +34272,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33878,7 +34347,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateWorkforceInput, UpdateWorkforceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateWorkforceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -33952,7 +34422,8 @@ extension SageMakerClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateWorkteamInput, UpdateWorkteamOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateWorkteamOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("SageMaker", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
