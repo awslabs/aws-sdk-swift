@@ -153,7 +153,7 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
                 entry = next
             }
             throw error
-        } catch let error as NonRecoverableWhenNoValidCachedCredentialsError {
+        } catch let error as RecoverableWhileCachedValidError {
             guard resetCount == startCount else { throw error }
             // Recoverable while the cached credentials are still valid: keep serving them under a backoff.
             if let entry, entry.credentials != nil,

@@ -30,11 +30,11 @@ extension NonRecoverableCredentialError: CustomStringConvertible {
     }
 }
 
-/// NonRecoverableWhenNoValidCachedCredentialsError is an internal signal from a token-backed source
+/// RecoverableWhileCachedValidError is an internal signal from a token-backed source
 /// (SSO) whose token failed: the caching layer treats it as a recoverable refresh failure while the
 /// cached credentials are still valid, and as a NonRecoverableCredentialError once they are missing
 /// or expired. It is never surfaced to callers directly; the cache converts it.
-struct NonRecoverableWhenNoValidCachedCredentialsError: Error {
+struct RecoverableWhileCachedValidError: Error {
     let underlying: (any Error)?
     let actionableMessage: String
 }
