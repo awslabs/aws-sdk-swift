@@ -80,7 +80,7 @@ public struct SSOAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                     credentialFeatureIDs: credentialFeatureIDs + tokenFeatureIDs
                 ).getIdentity(identityProperties: identityProperties)
             } catch let error as ClientError {
-                throw NonRecoverableWhenNoValidCachedCredentialsError(
+                throw RecoverableWhileCachedValidError(
                     underlying: error,
                     actionableMessage: "Failed to resolve SSO token. Sign in again, for example with `aws sso login`."
                 )
