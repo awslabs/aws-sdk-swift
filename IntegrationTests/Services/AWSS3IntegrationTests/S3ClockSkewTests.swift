@@ -9,6 +9,9 @@ import AWSClientRuntime
 import AWSS3
 import AwsCommonRuntimeKit
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import SmithyHTTPAPI
 import SmithyIdentity
 import SmithyIdentityAPI
