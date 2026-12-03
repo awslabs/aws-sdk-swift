@@ -713,6 +713,7 @@ extension EFSClient {
     /// - `FileSystemLimitExceeded` : Returned if the Amazon Web Services account has already created the maximum number of file systems allowed per account.
     /// - `InsufficientThroughputCapacity` : Returned if there's not enough capacity to provision additional throughput. This value might be returned when you try to create a file system in provisioned throughput mode, when you attempt to increase the provisioned throughput of an existing file system, or when you attempt to change an existing file system from Bursting Throughput to Provisioned Throughput mode. Try again later.
     /// - `InternalServerError` : Returned if an error occurred on the server side.
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
     /// - `ThroughputLimitExceeded` : Returned if the throughput mode or amount of provisioned throughput can't be changed because the throughput limit of 1024 MiB/s has been reached.
     /// - `UnsupportedAvailabilityZone` : Returned if the requested Amazon EFS functionality is not available in the specified Availability Zone.
     public func createFileSystem(input: CreateFileSystemInput) async throws -> CreateFileSystemOutput {
@@ -772,55 +773,100 @@ extension EFSClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `CreateMountSession` operation on the `EFS` service.
+    ///
+    /// Creates a mount session for an Amazon EFS file system and returns a set of endpoints that you can use to mount the file system. Each endpoint includes an IP address, a port, and a mount token that a client presents when it connects to the endpoint. To create a mount session, the file system's lifecycle state must be available. For more information, see [DescribeFileSystems]. This operation requires permissions for the elasticfilesystem:CreateMountSession action.
+    ///
+    /// - Parameter input: The parameters for creating a mount session for an Amazon EFS file system. (Type: `CreateMountSessionInput`)
+    ///
+    /// - Returns: The endpoints that you can use to mount the file system, and the file system and Availability Zone that they apply to. (Type: `CreateMountSessionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `BadRequest` : Returned if the request is malformed or contains an error such as an invalid parameter value or a missing required parameter.
+    /// - `FileSystemNotFound` : Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
+    /// - `IncorrectFileSystemLifeCycleState` : Returned if the file system's lifecycle state is not "available".
+    /// - `InternalServerError` : Returned if an error occurred on the server side.
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
+    public func createMountSession(input: CreateMountSessionInput) async throws -> CreateMountSessionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createMountSession")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "elasticfilesystem")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateMountSessionInput, CreateMountSessionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateMountSessionInput, CreateMountSessionOutput>(CreateMountSessionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateMountSessionInput, CreateMountSessionOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateMountSessionInput, CreateMountSessionOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateMountSessionInput, CreateMountSessionOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: CreateMountSessionInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMountSessionInput, CreateMountSessionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateMountSessionOutput>(CreateMountSessionOutput.httpOutput(from:), CreateMountSessionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMountSessionInput, CreateMountSessionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateMountSessionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EFS", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateMountSessionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMountSessionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMountSessionInput, CreateMountSessionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMountSessionInput, CreateMountSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EFS"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMountSessionInput, CreateMountSessionOutput>(serviceID: serviceName, version: EFSClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EFS")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateMountSession")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `CreateMountTarget` operation on the `EFS` service.
     ///
-    /// Creates a mount target for a file system. You can then mount the file system on EC2 instances by using the mount target. You can create one mount target in each Availability Zone in your VPC. All EC2 instances in a VPC within a given Availability Zone share a single mount target for a given file system. If you have multiple subnets in an Availability Zone, you create a mount target in one of the subnets. EC2 instances do not need to be in the same subnet as the mount target in order to access their file system. You can create only one mount target for a One Zone file system. You must create that mount target in the same Availability Zone in which the file system is located. Use the AvailabilityZoneName and AvailabiltyZoneId properties in the [DescribeFileSystems] response object to get this information. Use the subnetId associated with the file system's Availability Zone when creating the mount target. For more information, see [Amazon EFS: How it Works](https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html). To create a mount target for a file system, the file system's lifecycle state must be available. For more information, see [DescribeFileSystems]. In the request, provide the following:
-    ///
-    /// * The file system ID for which you are creating the mount target.
-    ///
-    /// * A subnet ID, which determines the following:
-    ///
-    /// * The VPC in which Amazon EFS creates the mount target
-    ///
-    /// * The Availability Zone in which Amazon EFS creates the mount target
-    ///
-    /// * The IP address range from which Amazon EFS selects the IP address of the mount target (if you don't specify an IP address in the request)
-    ///
-    ///
-    ///
-    ///
-    ///
-    /// After creating the mount target, Amazon EFS returns a response that includes, a MountTargetId and an IpAddress. You use this IP address when mounting the file system in an EC2 instance. You can also use the mount target's DNS name when mounting the file system. The EC2 instance on which you mount the file system by using the mount target can resolve the mount target's DNS name to its IP address. For more information, see [How it Works: Implementation Overview](https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html#how-it-works-implementation). Note that you can create mount targets for a file system in only one VPC, and there can be only one mount target per Availability Zone. That is, if the file system already has one or more mount targets created for it, the subnet specified in the request to add another mount target must meet the following requirements:
-    ///
-    /// * Must belong to the same VPC as the subnets of the existing mount targets
-    ///
-    /// * Must not be in the same Availability Zone as any of the subnets of the existing mount targets
-    ///
-    ///
-    /// If the request satisfies the requirements, Amazon EFS does the following:
+    /// Creates a mount target for a file system. You can then mount the file system on EC2 instances by using the mount target. For more information about mount targets, see [Managing mount targets](https://docs.aws.amazon.com/efs/latest/ug/accessing-fs.html). To create a mount target for an EFS file system, the file system's lifecycle state must be available. For more information, see [DescribeFileSystems]. After creating the mount target, Amazon EFS returns a response that includes a MountTargetId and an IP address (IpAddress or Ipv6Address). You use this IP address when mounting the file system in an EC2 instance. You can also use the mount target's DNS name when mounting the file system. The EC2 instance on which you mount the file system by using the mount target can resolve the mount target's DNS name to its IP address. For more information, see [How Amazon EFS works](https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html). Note that you can create mount targets for a file system in only one VPC, and there can be only one mount target per Availability Zone. For more information, see [Creating mount targets](https://docs.aws.amazon.com/efs/latest/ug/manage-fs-access-create-delete-mount-targets.html). If the request satisfies the requirements, Amazon EFS does the following:
     ///
     /// * Creates a new mount target in the specified subnet.
     ///
-    /// * Also creates a new network interface in the subnet as follows:
+    /// * Creates a new network interface in the subnet with the folowing:
     ///
-    /// * If the request provides an IpAddress, Amazon EFS assigns that IP address to the network interface. Otherwise, Amazon EFS assigns a free address in the subnet (in the same way that the Amazon EC2 CreateNetworkInterface call does when a request does not specify a primary private IP address).
+    /// * The description Mount target fsmt-id for file system fs-id  where  fsmt-id  is the mount target ID, and  fs-id  is the FileSystemId.
     ///
-    /// * If the request provides SecurityGroups, this network interface is associated with those security groups. Otherwise, it belongs to the default security group for the subnet's VPC.
-    ///
-    /// * Assigns the description Mount target fsmt-id for file system fs-id  where  fsmt-id  is the mount target ID, and  fs-id  is the FileSystemId.
-    ///
-    /// * Sets the requesterManaged property of the network interface to true, and the requesterId value to EFS.
+    /// * The requesterManaged property of the network interface set to true, and the requesterId value set to EFS.
     ///
     ///
-    /// Each Amazon EFS mount target has one corresponding requester-managed EC2 network interface. After the network interface is created, Amazon EFS sets the NetworkInterfaceId field in the mount target's description to the network interface ID, and the IpAddress field to its address. If network interface creation fails, the entire CreateMountTarget operation fails.
+    /// Each mount target has one corresponding requester-managed EC2 network interface. After the network interface is created, Amazon EFS sets the NetworkInterfaceId field in the mount target's description to the network interface ID, and the IP address to its address. If network interface creation fails, the entire CreateMountTarget operation fails.
     ///
     ///
-    /// The CreateMountTarget call returns only after creating the network interface, but while the mount target state is still creating, you can check the mount target creation status by calling the [DescribeMountTargets] operation, which among other things returns the mount target state. We recommend that you create a mount target in each of the Availability Zones. There are cost considerations for using a file system in an Availability Zone through a mount target created in another Availability Zone. For more information, see [Amazon EFS pricing](http://aws.amazon.com/efs/pricing/). In addition, by always using a mount target local to the instance's Availability Zone, you eliminate a partial failure scenario. If the Availability Zone in which your mount target is created goes down, then you can't access your file system through that mount target. This operation requires permissions for the following action on the file system:
+    /// The CreateMountTarget call returns only after creating the network interface, but while the mount target state is still creating, you can check the mount target creation status by calling the [DescribeMountTargets] operation, which among other things returns the mount target state. This operation requires permissions for the following action on the file system:
     ///
     /// * elasticfilesystem:CreateMountTarget
     ///
     ///
-    /// This operation also requires permissions for the following Amazon EC2 actions:
+    /// Unless you use the [Amazon EFS service-linked role](https://docs.aws.amazon.com/efs/latest/ug/using-service-linked-roles.html), which performs these actions on your behalf by default, this operation also requires permissions for the following Amazon EC2 actions:
     ///
     /// * ec2:DescribeSubnets
     ///
@@ -835,18 +881,19 @@ extension EFSClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AvailabilityZonesMismatch` : Returned if the Availability Zone that was specified for a mount target is different from the Availability Zone that was specified for One Zone storage. For more information, see [Regional and One Zone storage redundancy](https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html).
+    /// - `AvailabilityZonesMismatch` : Returned if the Availability Zone that was specified for the mount target is different from the file system's Availability Zone. For more information, see [Regional and One Zone storage redundancy](https://docs.aws.amazon.com/efs/latest/ug/accessing-fs).
     /// - `BadRequest` : Returned if the request is malformed or contains an error such as an invalid parameter value or a missing required parameter.
     /// - `FileSystemNotFound` : Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
     /// - `IncorrectFileSystemLifeCycleState` : Returned if the file system's lifecycle state is not "available".
     /// - `InternalServerError` : Returned if an error occurred on the server side.
-    /// - `IpAddressInUse` : Returned if the request specified an IpAddress that is already in use in the subnet.
+    /// - `IpAddressInUse` : Returned if the request specified an IP address (IpAddress or Ipv6Address) that is already in use in the subnet.
     /// - `MountTargetConflict` : Returned if the mount target would violate one of the specified restrictions based on the file system's existing mount targets.
     /// - `NetworkInterfaceLimitExceeded` : The calling account has reached the limit for elastic network interfaces for the specific Amazon Web Services Region. Either delete some network interfaces or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Network interfaces per Region entry in the Network interfaces table).
-    /// - `NoFreeAddressesInSubnet` : Returned if IpAddress was not specified in the request and there are no free IP addresses in the subnet.
+    /// - `NoFreeAddressesInSubnet` : Returned no IpAddress or Ipv6Address was provided in the request and there are no free IP addresses in the specified subnet.
     /// - `SecurityGroupLimitExceeded` : Returned if the number of SecurityGroups specified in the request is greater than the limit, which is based on account quota. Either delete some security groups or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table).
     /// - `SecurityGroupNotFound` : Returned if one of the specified security groups doesn't exist in the subnet's virtual private cloud (VPC).
     /// - `SubnetNotFound` : Returned if there is no subnet with ID SubnetId provided in the request.
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
     /// - `UnsupportedAvailabilityZone` : Returned if the requested Amazon EFS functionality is not available in the specified Availability Zone.
     public func createMountTarget(input: CreateMountTargetInput) async throws -> CreateMountTargetOutput {
         let context = Smithy.ContextBuilder()
@@ -1270,7 +1317,7 @@ extension EFSClient {
     /// * elasticfilesystem:DeleteMountTarget
     ///
     ///
-    /// The DeleteMountTarget call returns while the mount target state is still deleting. You can check the mount target deletion by calling the [DescribeMountTargets] operation, which returns a list of mount target descriptions for the given file system. The operation also requires permissions for the following Amazon EC2 action on the mount target's network interface:
+    /// The DeleteMountTarget call returns while the mount target state is still deleting. You can check the mount target deletion by calling the [DescribeMountTargets] operation, which returns a list of mount target descriptions for the given file system. Unless you use the [Amazon EFS service-linked role](https://docs.aws.amazon.com/efs/latest/ug/using-service-linked-roles.html), which performs this action on your behalf by default, this operation also requires permissions for the following Amazon EC2 action on the mount target's network interface:
     ///
     /// * ec2:DeleteNetworkInterface
     ///
@@ -1285,6 +1332,7 @@ extension EFSClient {
     /// - `DependencyTimeout` : The service timed out trying to fulfill the request, and the client should try the call again.
     /// - `InternalServerError` : Returned if an error occurred on the server side.
     /// - `MountTargetNotFound` : Returned if there is no mount target with the specified ID found in the caller's Amazon Web Services account.
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
     public func deleteMountTarget(input: DeleteMountTargetInput) async throws -> DeleteMountTargetOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1353,6 +1401,7 @@ extension EFSClient {
     /// - `FileSystemNotFound` : Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
     /// - `InternalServerError` : Returned if an error occurred on the server side.
     /// - `ReplicationNotFound` : Returned if the specified file system does not have a replication configuration.
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
     public func deleteReplicationConfiguration(input: DeleteReplicationConfigurationInput) async throws -> DeleteReplicationConfigurationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1582,9 +1631,7 @@ extension EFSClient {
         }
         builder.interceptors.add(ClientRuntime.URLPathMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>(DescribeAccountPreferencesInput.urlPathProvider(_:)))
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>())
-        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>(contentType: "application/json"))
-        builder.serialize(ClientRuntime.BodyMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: DescribeAccountPreferencesInput.write(value:to:)))
-        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>(DescribeAccountPreferencesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DescribeAccountPreferencesOutput>(DescribeAccountPreferencesOutput.httpOutput(from:), DescribeAccountPreferencesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeAccountPreferencesInput, DescribeAccountPreferencesOutput>(clientLogMode: config.clientLogMode))
         builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
@@ -1629,7 +1676,7 @@ extension EFSClient {
     /// - `BadRequest` : Returned if the request is malformed or contains an error such as an invalid parameter value or a missing required parameter.
     /// - `FileSystemNotFound` : Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
     /// - `InternalServerError` : Returned if an error occurred on the server side.
-    /// - `PolicyNotFound` : Returned if no backup is specified for a One Zone EFS file system.
+    /// - `PolicyNotFound` : Returned if the specified IAM policy or resource policy cannot be located or accessed. Depending on the action being performed, the error may also be returned if the default file system policy is in effect for the EFS file system or if no backup policy is specified.
     /// - `ValidationException` : Returned if the Backup service is not available in the Amazon Web Services Region in which the request was made.
     public func describeBackupPolicy(input: DescribeBackupPolicyInput) async throws -> DescribeBackupPolicyOutput {
         let context = Smithy.ContextBuilder()
@@ -1698,7 +1745,7 @@ extension EFSClient {
     /// - `BadRequest` : Returned if the request is malformed or contains an error such as an invalid parameter value or a missing required parameter.
     /// - `FileSystemNotFound` : Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
     /// - `InternalServerError` : Returned if an error occurred on the server side.
-    /// - `PolicyNotFound` : Returned if no backup is specified for a One Zone EFS file system.
+    /// - `PolicyNotFound` : Returned if the specified IAM policy or resource policy cannot be located or accessed. Depending on the action being performed, the error may also be returned if the default file system policy is in effect for the EFS file system or if no backup policy is specified.
     public func describeFileSystemPolicy(input: DescribeFileSystemPolicyInput) async throws -> DescribeFileSystemPolicyOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1961,7 +2008,7 @@ extension EFSClient {
 
     /// Performs the `DescribeMountTargets` operation on the `EFS` service.
     ///
-    /// Returns the descriptions of all the current mount targets, or a specific mount target, for a file system. When requesting all of the current mount targets, the order of mount targets returned in the response is unspecified. This operation requires permissions for the elasticfilesystem:DescribeMountTargets action, on either the file system ID that you specify in FileSystemId, or on the file system of the mount target that you specify in MountTargetId.
+    /// Returns the descriptions of all the current mount targets, or a specific mount target, for a file system. When requesting all of the current mount targets, the order of mount targets returned in the response is unspecified. This operation requires permissions for the elasticfilesystem:DescribeMountTargets action, on either the file system ID that you specify in FileSystemId, or on the file system of the mount target that you specify in MountTargetId. The corresponding CLI command is describe-mount-targets.
     ///
     /// - Parameter input: (Type: `DescribeMountTargetsInput`)
     ///
@@ -2243,7 +2290,7 @@ extension EFSClient {
     ///
     /// * elasticfilesystem:ModifyMountTargetSecurityGroups action on the mount target's file system.
     ///
-    /// * ec2:ModifyNetworkInterfaceAttribute action on the mount target's network interface.
+    /// * ec2:ModifyNetworkInterfaceAttribute action on the mount target's network interface. Unless you use the [Amazon EFS service-linked role](https://docs.aws.amazon.com/efs/latest/ug/using-service-linked-roles.html), which performs this action on your behalf by default, you must have this permission.
     ///
     /// - Parameter input: (Type: `ModifyMountTargetSecurityGroupsInput`)
     ///
@@ -2258,6 +2305,7 @@ extension EFSClient {
     /// - `MountTargetNotFound` : Returned if there is no mount target with the specified ID found in the caller's Amazon Web Services account.
     /// - `SecurityGroupLimitExceeded` : Returned if the number of SecurityGroups specified in the request is greater than the limit, which is based on account quota. Either delete some security groups or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table).
     /// - `SecurityGroupNotFound` : Returned if one of the specified security groups doesn't exist in the subnet's virtual private cloud (VPC).
+    /// - `ThrottlingException` : Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
     public func modifyMountTargetSecurityGroups(input: ModifyMountTargetSecurityGroupsInput) async throws -> ModifyMountTargetSecurityGroupsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)

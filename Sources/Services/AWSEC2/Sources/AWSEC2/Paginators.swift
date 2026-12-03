@@ -3187,6 +3187,104 @@ extension PaginatorSequence where OperationStackInput == DescribeSecondaryInterf
     }
 }
 extension EC2Client {
+    /// Paginate over `[DescribeSecondaryNetworkAclAssociationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondaryNetworkAclAssociationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondaryNetworkAclAssociationsOutput`
+    public func describeSecondaryNetworkAclAssociationsPaginated(input: DescribeSecondaryNetworkAclAssociationsInput) -> ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondaryNetworkAclAssociations(input:))
+    }
+}
+
+extension DescribeSecondaryNetworkAclAssociationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondaryNetworkAclAssociationsInput {
+        return DescribeSecondaryNetworkAclAssociationsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            secondaryNetworkAclAssociationIds: self.secondaryNetworkAclAssociationIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondaryNetworkAclAssociationsInput, OperationStackOutput == DescribeSecondaryNetworkAclAssociationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondaryNetworkAclAssociationsPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondaryNetworkAclAssociation]`
+    /// - Returns: `[EC2ClientTypes.SecondaryNetworkAclAssociation]`
+    public func secondaryNetworkAclAssociations() async throws -> [EC2ClientTypes.SecondaryNetworkAclAssociation] {
+        return try await self.asyncCompactMap { item in item.secondaryNetworkAclAssociations }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeSecondaryNetworkAclEntriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondaryNetworkAclEntriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondaryNetworkAclEntriesOutput`
+    public func describeSecondaryNetworkAclEntriesPaginated(input: DescribeSecondaryNetworkAclEntriesInput) -> ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclEntriesInput, DescribeSecondaryNetworkAclEntriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondaryNetworkAclEntries(input:))
+    }
+}
+
+extension DescribeSecondaryNetworkAclEntriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondaryNetworkAclEntriesInput {
+        return DescribeSecondaryNetworkAclEntriesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondaryNetworkAclEntriesInput, OperationStackOutput == DescribeSecondaryNetworkAclEntriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondaryNetworkAclEntriesPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondaryNetworkAclEntry]`
+    /// - Returns: `[EC2ClientTypes.SecondaryNetworkAclEntry]`
+    public func secondaryNetworkAclEntries() async throws -> [EC2ClientTypes.SecondaryNetworkAclEntry] {
+        return try await self.asyncCompactMap { item in item.secondaryNetworkAclEntries }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeSecondaryNetworkAclsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondaryNetworkAclsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondaryNetworkAclsOutput`
+    public func describeSecondaryNetworkAclsPaginated(input: DescribeSecondaryNetworkAclsInput) -> ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondaryNetworkAcls(input:))
+    }
+}
+
+extension DescribeSecondaryNetworkAclsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondaryNetworkAclsInput {
+        return DescribeSecondaryNetworkAclsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            secondaryNetworkAclIds: self.secondaryNetworkAclIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondaryNetworkAclsInput, OperationStackOutput == DescribeSecondaryNetworkAclsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondaryNetworkAclsPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondaryNetworkAcl]`
+    /// - Returns: `[EC2ClientTypes.SecondaryNetworkAcl]`
+    public func secondaryNetworkAcls() async throws -> [EC2ClientTypes.SecondaryNetworkAcl] {
+        return try await self.asyncCompactMap { item in item.secondaryNetworkAcls }
+    }
+}
+extension EC2Client {
     /// Paginate over `[DescribeSecondaryNetworksOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -4279,6 +4377,268 @@ extension PaginatorSequence where OperationStackInput == DescribeVerifiedAccessT
     /// - Returns: `[EC2ClientTypes.VerifiedAccessTrustProvider]`
     public func verifiedAccessTrustProviders() async throws -> [EC2ClientTypes.VerifiedAccessTrustProvider] {
         return try await self.asyncCompactMap { item in item.verifiedAccessTrustProviders }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput`
+    public func describeVirtualEdgeNetworkGatewayAllowedAdvertisementsPaginated(input: DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayAllowedAdvertisements(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput {
+        return DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayAllowedAdvertisementsPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement]`
+    public func virtualEdgeNetworkGatewayAllowedAdvertisements() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayAllowedAdvertisement] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayAllowedAdvertisements }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayRoutesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayRoutesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayRoutesOutput`
+    public func describeVirtualEdgeNetworkGatewayRoutesPaginated(input: DescribeVirtualEdgeNetworkGatewayRoutesInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRoutesInput, DescribeVirtualEdgeNetworkGatewayRoutesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayRoutes(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRoutesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayRoutesInput {
+        return DescribeVirtualEdgeNetworkGatewayRoutesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayRoutesInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayRoutesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayRoutesPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayRoute]`
+    public func virtualEdgeNetworkGatewayRoutes() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayRoute] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayRoutes }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput`
+    public func describeVirtualEdgeNetworkGatewayRouteTableAssociationsPaginated(input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayRouteTableAssociations(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput {
+        return DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkGatewayRouteTableAssociationIds: self.virtualEdgeNetworkGatewayRouteTableAssociationIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayRouteTableAssociationsPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation]`
+    public func virtualEdgeNetworkGatewayRouteTableAssociations() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociation] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayRouteTableAssociations }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayRouteTableFibInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput`
+    public func describeVirtualEdgeNetworkGatewayRouteTableFibPaginated(input: DescribeVirtualEdgeNetworkGatewayRouteTableFibInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayRouteTableFib(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableFibInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayRouteTableFibInput {
+        return DescribeVirtualEdgeNetworkGatewayRouteTableFibInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkGatewayRouteTableId: self.virtualEdgeNetworkGatewayRouteTableId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayRouteTableFibInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayRouteTableFibOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayRouteTableFibPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry]`
+    public func virtualEdgeNetworkGatewayRoutes() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteFibEntry] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayRoutes }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayRouteTableRibInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput`
+    public func describeVirtualEdgeNetworkGatewayRouteTableRibPaginated(input: DescribeVirtualEdgeNetworkGatewayRouteTableRibInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayRouteTableRib(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTableRibInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayRouteTableRibInput {
+        return DescribeVirtualEdgeNetworkGatewayRouteTableRibInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkGatewayRouteTableId: self.virtualEdgeNetworkGatewayRouteTableId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayRouteTableRibInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayRouteTableRibOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayRouteTableRibPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry]`
+    public func virtualEdgeNetworkGatewayRoutes() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteRibEntry] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayRoutes }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewayRouteTablesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewayRouteTablesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewayRouteTablesOutput`
+    public func describeVirtualEdgeNetworkGatewayRouteTablesPaginated(input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGatewayRouteTables(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewayRouteTablesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewayRouteTablesInput {
+        return DescribeVirtualEdgeNetworkGatewayRouteTablesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkGatewayRouteTableIds: self.virtualEdgeNetworkGatewayRouteTableIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewayRouteTablesInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewayRouteTablesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewayRouteTablesPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable]`
+    public func virtualEdgeNetworkGatewayRouteTables() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTable] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGatewayRouteTables }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkGatewaysOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkGatewaysInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkGatewaysOutput`
+    public func describeVirtualEdgeNetworkGatewaysPaginated(input: DescribeVirtualEdgeNetworkGatewaysInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkGateways(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkGatewaysInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkGatewaysInput {
+        return DescribeVirtualEdgeNetworkGatewaysInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkGatewayIds: self.virtualEdgeNetworkGatewayIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkGatewaysInput, OperationStackOutput == DescribeVirtualEdgeNetworkGatewaysOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkGatewaysPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkGateway]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkGateway]`
+    public func virtualEdgeNetworkGateways() async throws -> [EC2ClientTypes.VirtualEdgeNetworkGateway] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkGateways }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeVirtualEdgeNetworkRouteServerPeersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVirtualEdgeNetworkRouteServerPeersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVirtualEdgeNetworkRouteServerPeersOutput`
+    public func describeVirtualEdgeNetworkRouteServerPeersPaginated(input: DescribeVirtualEdgeNetworkRouteServerPeersInput) -> ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVirtualEdgeNetworkRouteServerPeers(input:))
+    }
+}
+
+extension DescribeVirtualEdgeNetworkRouteServerPeersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVirtualEdgeNetworkRouteServerPeersInput {
+        return DescribeVirtualEdgeNetworkRouteServerPeersInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            virtualEdgeNetworkRouteServerPeerIds: self.virtualEdgeNetworkRouteServerPeerIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVirtualEdgeNetworkRouteServerPeersInput, OperationStackOutput == DescribeVirtualEdgeNetworkRouteServerPeersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVirtualEdgeNetworkRouteServerPeersPaginated`
+    /// to access the nested member `[EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer]`
+    /// - Returns: `[EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer]`
+    public func virtualEdgeNetworkRouteServerPeers() async throws -> [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeer] {
+        return try await self.asyncCompactMap { item in item.virtualEdgeNetworkRouteServerPeers }
     }
 }
 extension EC2Client {

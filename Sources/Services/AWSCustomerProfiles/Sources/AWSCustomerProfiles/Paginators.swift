@@ -169,6 +169,37 @@ extension PaginatorSequence where OperationStackInput == ListEventTriggersInput,
     }
 }
 extension CustomerProfilesClient {
+    /// Paginate over `[ListIntentTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIntentTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIntentTypesOutput`
+    public func listIntentTypesPaginated(input: ListIntentTypesInput) -> ClientRuntime.PaginatorSequence<ListIntentTypesInput, ListIntentTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListIntentTypesInput, ListIntentTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIntentTypes(input:))
+    }
+}
+
+extension ListIntentTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIntentTypesInput {
+        return ListIntentTypesInput(
+            intentDomain: self.intentDomain,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIntentTypesInput, OperationStackOutput == ListIntentTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIntentTypesPaginated`
+    /// to access the nested member `[CustomerProfilesClientTypes.IntentTypeGroup]`
+    /// - Returns: `[CustomerProfilesClientTypes.IntentTypeGroup]`
+    public func items() async throws -> [CustomerProfilesClientTypes.IntentTypeGroup] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CustomerProfilesClient {
     /// Paginate over `[ListObjectTypeAttributesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

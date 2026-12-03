@@ -627,12 +627,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func associateCollector(input: AssociateCollectorInput) async throws -> AssociateCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -701,12 +701,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func createCodeFinding(input: CreateCodeFindingInput) async throws -> CreateCodeFindingOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -775,13 +775,13 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
-    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Review your quota and request an increase if needed.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func createCodeScan(input: CreateCodeScanInput) async throws -> CreateCodeScanOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -850,12 +850,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Review your quota and request an increase if needed.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func createCollector(input: CreateCollectorInput) async throws -> CreateCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -917,20 +917,20 @@ extension ContinuumClient {
     ///
     /// Creates an environment and starts its validation and any requested provisioning. Storage provisioning and dependency checks may continue after the initial 201 response; use GetEnvironment to observe completion.
     ///
-    /// - Parameter input: Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration. (Type: `CreateEnvironmentInput`)
+    /// - Parameter input: Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration. Pentest settings belong to configuration.pentestConfiguration. (Type: `CreateEnvironmentInput`)
     ///
     /// - Returns: Contains the identifier and ARN of the newly created environment. (Type: `CreateEnvironmentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
-    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Review your quota and request an increase if needed.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func createEnvironment(input: CreateEnvironmentInput) async throws -> CreateEnvironmentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -989,7 +989,7 @@ extension ContinuumClient {
 
     /// Performs the `CreateIntegration` operation on the `Continuum` service.
     ///
-    /// Creates a new integration with an external source provider. Repeating an identical request with the same clientToken returns the original integrationId, integrationArn, and createdAt. Token records are retained for eight hours after success or terminal failure, including after the integration is deleted; replaying a deleted integration's token does not recreate it. An identical request with a retained terminal failure returns the recorded error. Reusing a token with different parameters returns ValidationException. A fresh token starts a new create attempt; if the name is already owned by another integration, ConflictException includes that integration's identifier. An attempt still in progress may return ThrottlingException with retryAfterSeconds set to 1; retry with the same token and identical parameters. GitHub authorization codes are single use. Retry an unresolved attempt with its original token and unchanged parameters first. If the service reports a terminal failure, an expired attempt, or a successful token exchange whose integration could not be saved, restart GitHub authorization with a fresh token and authorization code. The service does not checkpoint provider results for recovery by another request.
+    /// Creates a Continuum Integration. The ContinuumControlPlane adapter Lambda forwards the API Gateway event (customer identity + FAS) to HoFES, which executes this operation.
     ///
     /// - Parameter input: Specifies the provider configuration and name for the new integration. (Type: `CreateIntegrationInput`)
     ///
@@ -998,12 +998,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Review your quota and request an increase if needed.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ServiceQuotaExceededException` : The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func createIntegration(input: CreateIntegrationInput) async throws -> CreateIntegrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1061,6 +1061,225 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `CreatePackageDecision` operation on the `Continuum` service.
+    ///
+    /// Evaluates one package against the service-managed malicious-package baseline and the calling account's policies, and records an immutable decision. Call it before installing a package to learn whether to allow or deny it.
+    ///
+    /// - Parameter input: Input for CreatePackageDecision. (Type: `CreatePackageDecisionInput`)
+    ///
+    /// - Returns: Output for CreatePackageDecision. (Type: `CreatePackageDecisionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func createPackageDecision(input: CreatePackageDecisionInput) async throws -> CreatePackageDecisionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createPackageDecision")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreatePackageDecisionInput, CreatePackageDecisionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(CreatePackageDecisionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(hostPrefix: "data-"))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: CreatePackageDecisionInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreatePackageDecisionOutput>(CreatePackageDecisionOutput.httpOutput(from:), CreatePackageDecisionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreatePackageDecisionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreatePackageDecisionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePackageDecisionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePackageDecisionInput, CreatePackageDecisionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreatePackageDecision")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateSupplyChainPolicy` operation on the `Continuum` service.
+    ///
+    /// Creates a Supply Chain policy in the calling account and Region. A policy holds up to five deny rules, which CreatePackageDecision evaluates for every package.
+    ///
+    /// - Parameter input: Input for CreateSupplyChainPolicy. (Type: `CreateSupplyChainPolicyInput`)
+    ///
+    /// - Returns: Output for CreateSupplyChainPolicy. (Type: `CreateSupplyChainPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func createSupplyChainPolicy(input: CreateSupplyChainPolicyInput) async throws -> CreateSupplyChainPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createSupplyChainPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(CreateSupplyChainPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: CreateSupplyChainPolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSupplyChainPolicyOutput>(CreateSupplyChainPolicyOutput.httpOutput(from:), CreateSupplyChainPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateSupplyChainPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateSupplyChainPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSupplyChainPolicyInput, CreateSupplyChainPolicyOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateSupplyChainPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateSupplyChainPolicyException` operation on the `Continuum` service.
+    ///
+    /// Creates a policy exception that suppresses specific rules of one policy, customer-managed or service-managed, for packages that match a package identity, until the exception expires. An exception never produces an allow decision on its own.
+    ///
+    /// - Parameter input: Input for CreateSupplyChainPolicyException. (Type: `CreateSupplyChainPolicyExceptionInput`)
+    ///
+    /// - Returns: Output for CreateSupplyChainPolicyException. (Type: `CreateSupplyChainPolicyExceptionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func createSupplyChainPolicyException(input: CreateSupplyChainPolicyExceptionInput) async throws -> CreateSupplyChainPolicyExceptionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createSupplyChainPolicyException")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(CreateSupplyChainPolicyExceptionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: CreateSupplyChainPolicyExceptionInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSupplyChainPolicyExceptionOutput>(CreateSupplyChainPolicyExceptionOutput.httpOutput(from:), CreateSupplyChainPolicyExceptionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateSupplyChainPolicyExceptionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateSupplyChainPolicyExceptionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSupplyChainPolicyExceptionInput, CreateSupplyChainPolicyExceptionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateSupplyChainPolicyException")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeleteCollector` operation on the `Continuum` service.
     ///
     /// Deletes the Collector for the caller's account. The Collector first enters PENDING_DELETION, then the service removes its schedule, AWS Config service-linked recorder, versioned S3 bucket, KMS key, and persisted record.
@@ -1072,12 +1291,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func deleteCollector(input: DeleteCollectorInput) async throws -> DeleteCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1142,12 +1361,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func deleteEnvironment(input: DeleteEnvironmentInput) async throws -> DeleteEnvironmentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1203,7 +1422,7 @@ extension ContinuumClient {
 
     /// Performs the `DeleteIntegration` operation on the `Continuum` service.
     ///
-    /// Deletes an integration and releases its name and account quota. Its retained CreateIntegration token receipt can still replay the original result without recreating the integration. Shared provider registrations are retained: deleting one integration does not remove provider access used by another integration. A fresh GitHub CreateIntegration attempt requires a fresh OAuth authorization code and a new clientToken.
+    /// Deletes a Continuum integration owned by the forwarded customer account.
     ///
     /// - Parameter input: Specifies the integration to delete. (Type: `DeleteIntegrationInput`)
     ///
@@ -1212,12 +1431,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func deleteIntegration(input: DeleteIntegrationInput) async throws -> DeleteIntegrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1271,6 +1490,144 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteSupplyChainPolicy` operation on the `Continuum` service.
+    ///
+    /// Deletes a policy and every policy exception that references it.
+    ///
+    /// - Parameter input: Input for DeleteSupplyChainPolicy. (Type: `DeleteSupplyChainPolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteSupplyChainPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func deleteSupplyChainPolicy(input: DeleteSupplyChainPolicyInput) async throws -> DeleteSupplyChainPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .delete)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteSupplyChainPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>(DeleteSupplyChainPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSupplyChainPolicyOutput>(DeleteSupplyChainPolicyOutput.httpOutput(from:), DeleteSupplyChainPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSupplyChainPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteSupplyChainPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSupplyChainPolicyInput, DeleteSupplyChainPolicyOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteSupplyChainPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteSupplyChainPolicyException` operation on the `Continuum` service.
+    ///
+    /// Deletes a policy exception. Subsequent decisions no longer consider this exception.
+    ///
+    /// - Parameter input: Input for DeleteSupplyChainPolicyException. (Type: `DeleteSupplyChainPolicyExceptionInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteSupplyChainPolicyExceptionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func deleteSupplyChainPolicyException(input: DeleteSupplyChainPolicyExceptionInput) async throws -> DeleteSupplyChainPolicyExceptionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .delete)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteSupplyChainPolicyException")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>(DeleteSupplyChainPolicyExceptionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSupplyChainPolicyExceptionOutput>(DeleteSupplyChainPolicyExceptionOutput.httpOutput(from:), DeleteSupplyChainPolicyExceptionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSupplyChainPolicyExceptionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteSupplyChainPolicyExceptionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSupplyChainPolicyExceptionInput, DeleteSupplyChainPolicyExceptionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteSupplyChainPolicyException")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DisassociateCollector` operation on the `Continuum` service.
     ///
     /// Removes one Collector association from this Environment, preserving its other associations. The stored Collector data-access role is cleared when no Collector associations remain. The Environment owner must have permission to disassociate. A current Collector access grant is not required, and the Collector does not need to remain active or present, so stale or revoked associations can be cleaned up.
@@ -1282,11 +1639,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func disassociateCollector(input: DisassociateCollectorInput) async throws -> DisassociateCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1354,11 +1711,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCodeFinding(input: GetCodeFindingInput) async throws -> GetCodeFindingOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1423,11 +1780,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCodeIssue(input: GetCodeIssueInput) async throws -> GetCodeIssueOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1492,11 +1849,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCodeIssueArtifact(input: GetCodeIssueArtifactInput) async throws -> GetCodeIssueArtifactOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1561,11 +1918,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCodeScan(input: GetCodeScanInput) async throws -> GetCodeScanOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1630,11 +1987,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCollector(input: GetCollectorInput) async throws -> GetCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1699,10 +2056,10 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getCollectorDataAccessAuthorization(input: GetCollectorDataAccessAuthorizationInput) async throws -> GetCollectorDataAccessAuthorizationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1768,11 +2125,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getEnvironment(input: GetEnvironmentInput) async throws -> GetEnvironmentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1828,7 +2185,7 @@ extension ContinuumClient {
 
     /// Performs the `GetIntegration` operation on the `Continuum` service.
     ///
-    /// Retrieves information about an integration.
+    /// Reads a Continuum integration owned by the forwarded customer account.
     ///
     /// - Parameter input: Specifies the integration to retrieve. (Type: `GetIntegrationInput`)
     ///
@@ -1837,11 +2194,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getIntegration(input: GetIntegrationInput) async throws -> GetIntegrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1895,6 +2252,75 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetPackageDecision` operation on the `Continuum` service.
+    ///
+    /// Returns one package decision owned by the calling account. Never re-evaluates. Use ListDecisionEvidence to read the evidence recorded for the decision.
+    ///
+    /// - Parameter input: Input for GetPackageDecision. (Type: `GetPackageDecisionInput`)
+    ///
+    /// - Returns: Output for GetPackageDecision. (Type: `GetPackageDecisionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func getPackageDecision(input: GetPackageDecisionInput) async throws -> GetPackageDecisionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getPackageDecision")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetPackageDecisionInput, GetPackageDecisionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>(GetPackageDecisionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>(hostPrefix: "data-"))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetPackageDecisionOutput>(GetPackageDecisionOutput.httpOutput(from:), GetPackageDecisionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetPackageDecisionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPackageDecisionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPackageDecisionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPackageDecisionInput, GetPackageDecisionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetPackageDecision")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetResourcePolicy` operation on the `Continuum` service.
     ///
     /// Retrieves the resource policy attached to a Continuum resource.
@@ -1906,11 +2332,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func getResourcePolicy(input: GetResourcePolicyInput) async throws -> GetResourcePolicyOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1965,6 +2391,282 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetSupplyChainManagedPolicy` operation on the `Continuum` service.
+    ///
+    /// Returns one read-only policy created and managed by an AWS service, such as the malicious-package baseline. You can read a service-managed policy and create policy exceptions for it, but you can't change or delete it.
+    ///
+    /// - Parameter input: Input for GetSupplyChainManagedPolicy. (Type: `GetSupplyChainManagedPolicyInput`)
+    ///
+    /// - Returns: Output for GetSupplyChainManagedPolicy. (Type: `GetSupplyChainManagedPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func getSupplyChainManagedPolicy(input: GetSupplyChainManagedPolicyInput) async throws -> GetSupplyChainManagedPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getSupplyChainManagedPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>(GetSupplyChainManagedPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSupplyChainManagedPolicyOutput>(GetSupplyChainManagedPolicyOutput.httpOutput(from:), GetSupplyChainManagedPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetSupplyChainManagedPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetSupplyChainManagedPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSupplyChainManagedPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSupplyChainManagedPolicyInput, GetSupplyChainManagedPolicyOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetSupplyChainManagedPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetSupplyChainPolicy` operation on the `Continuum` service.
+    ///
+    /// Returns one policy owned by the calling account. The path identifier is the opaque ID returned by CreateSupplyChainPolicy.
+    ///
+    /// - Parameter input: Input for GetSupplyChainPolicy. (Type: `GetSupplyChainPolicyInput`)
+    ///
+    /// - Returns: Output for GetSupplyChainPolicy. (Type: `GetSupplyChainPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func getSupplyChainPolicy(input: GetSupplyChainPolicyInput) async throws -> GetSupplyChainPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getSupplyChainPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>(GetSupplyChainPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSupplyChainPolicyOutput>(GetSupplyChainPolicyOutput.httpOutput(from:), GetSupplyChainPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetSupplyChainPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetSupplyChainPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSupplyChainPolicyInput, GetSupplyChainPolicyOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetSupplyChainPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetSupplyChainPolicyException` operation on the `Continuum` service.
+    ///
+    /// Returns one policy exception owned by the calling account, with its status computed from expiresAt. The path identifier is the opaque ID returned by CreateSupplyChainPolicyException.
+    ///
+    /// - Parameter input: Input for GetSupplyChainPolicyException. (Type: `GetSupplyChainPolicyExceptionInput`)
+    ///
+    /// - Returns: Output for GetSupplyChainPolicyException. (Type: `GetSupplyChainPolicyExceptionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func getSupplyChainPolicyException(input: GetSupplyChainPolicyExceptionInput) async throws -> GetSupplyChainPolicyExceptionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getSupplyChainPolicyException")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>(GetSupplyChainPolicyExceptionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSupplyChainPolicyExceptionOutput>(GetSupplyChainPolicyExceptionOutput.httpOutput(from:), GetSupplyChainPolicyExceptionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetSupplyChainPolicyExceptionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetSupplyChainPolicyExceptionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSupplyChainPolicyExceptionInput, GetSupplyChainPolicyExceptionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetSupplyChainPolicyException")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetVulnerability` operation on the `Continuum` service.
+    ///
+    /// Returns metadata for one vulnerability ID, such as an ID from MandatoryBaselineEvidence.vulnerabilityIds.
+    ///
+    /// - Parameter input: Input for GetVulnerability. (Type: `GetVulnerabilityInput`)
+    ///
+    /// - Returns: Output for GetVulnerability. (Type: `GetVulnerabilityOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func getVulnerability(input: GetVulnerabilityInput) async throws -> GetVulnerabilityOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getVulnerability")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetVulnerabilityInput, GetVulnerabilityOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>(GetVulnerabilityInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>(hostPrefix: "data-"))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetVulnerabilityOutput>(GetVulnerabilityOutput.httpOutput(from:), GetVulnerabilityOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetVulnerabilityOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetVulnerabilityOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVulnerabilityOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVulnerabilityInput, GetVulnerabilityOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetVulnerability")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListAssociatedCollectors` operation on the `Continuum` service.
     ///
     /// Lists the Collectors currently associated with one Environment in ascending collectorId order. Each entry carries the Collector ARN, so a listed association can be passed straight to DisassociateCollector, including when the Collector belongs to another account. An association recorded before Continuum persisted the ARN is omitted from the response, because without the ARN it cannot be acted on.
@@ -1976,11 +2678,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listAssociatedCollectors(input: ListAssociatedCollectorsInput) async throws -> ListAssociatedCollectorsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2046,11 +2748,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listAssociatedEnvironments(input: ListAssociatedEnvironmentsInput) async throws -> ListAssociatedEnvironmentsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2116,11 +2818,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listCodeFindings(input: ListCodeFindingsInput) async throws -> ListCodeFindingsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2186,11 +2888,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listCodeIssueArtifacts(input: ListCodeIssueArtifactsInput) async throws -> ListCodeIssueArtifactsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2256,11 +2958,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listCodeIssues(input: ListCodeIssuesInput) async throws -> ListCodeIssuesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2326,11 +3028,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listCodeScans(input: ListCodeScansInput) async throws -> ListCodeScansOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2396,10 +3098,10 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listCollectors(input: ListCollectorsInput) async throws -> ListCollectorsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2453,6 +3155,76 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListDecisionEvidence` operation on the `Continuum` service.
+    ///
+    /// Returns the immutable evidence recorded for one decision: which baseline, rules, and policy exceptions applied to the package. Never re-evaluates.
+    ///
+    /// - Parameter input: Input for ListDecisionEvidence. (Type: `ListDecisionEvidenceInput`)
+    ///
+    /// - Returns: Output for ListDecisionEvidence. (Type: `ListDecisionEvidenceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func listDecisionEvidence(input: ListDecisionEvidenceInput) async throws -> ListDecisionEvidenceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listDecisionEvidence")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListDecisionEvidenceInput, ListDecisionEvidenceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(ListDecisionEvidenceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(hostPrefix: "data-"))
+        builder.serialize(ClientRuntime.QueryItemMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(ListDecisionEvidenceInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDecisionEvidenceOutput>(ListDecisionEvidenceOutput.httpOutput(from:), ListDecisionEvidenceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListDecisionEvidenceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListDecisionEvidenceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDecisionEvidenceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDecisionEvidenceInput, ListDecisionEvidenceOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListDecisionEvidence")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListEnvironments` operation on the `Continuum` service.
     ///
     /// Lists all environments in your account in descending environmentId order. This complete-inventory operation intentionally has no response filters; see the input documentation for the API standards justification.
@@ -2464,10 +3236,10 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listEnvironments(input: ListEnvironmentsInput) async throws -> ListEnvironmentsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2524,7 +3296,7 @@ extension ContinuumClient {
 
     /// Performs the `ListIntegrations` operation on the `Continuum` service.
     ///
-    /// Lists the integrations in your account in descending integrationId order.
+    /// Lists Continuum integrations owned by the forwarded customer account.
     ///
     /// - Parameter input: Specifies pagination parameters for listing integrations. (Type: `ListIntegrationsInput`)
     ///
@@ -2533,10 +3305,10 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func listIntegrations(input: ListIntegrationsInput) async throws -> ListIntegrationsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -2591,6 +3363,282 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListPackageDecisions` operation on the `Continuum` service.
+    ///
+    /// Lists the package decisions made for the calling account, newest first by completedAt. Decisions are retained for 45 days.
+    ///
+    /// - Parameter input: Input for ListPackageDecisions. (Type: `ListPackageDecisionsInput`)
+    ///
+    /// - Returns: Output for ListPackageDecisions. (Type: `ListPackageDecisionsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func listPackageDecisions(input: ListPackageDecisionsInput) async throws -> ListPackageDecisionsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listPackageDecisions")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListPackageDecisionsInput, ListPackageDecisionsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(ListPackageDecisionsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(hostPrefix: "data-"))
+        builder.serialize(ClientRuntime.QueryItemMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(ListPackageDecisionsInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListPackageDecisionsOutput>(ListPackageDecisionsOutput.httpOutput(from:), ListPackageDecisionsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListPackageDecisionsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListPackageDecisionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPackageDecisionsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPackageDecisionsInput, ListPackageDecisionsOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListPackageDecisions")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListSupplyChainPolicies` operation on the `Continuum` service.
+    ///
+    /// Lists customer-managed and service-managed policies visible to the calling account in the current Region.
+    ///
+    /// - Parameter input: Input for ListSupplyChainPolicies. (Type: `ListSupplyChainPoliciesInput`)
+    ///
+    /// - Returns: Output for ListSupplyChainPolicies. (Type: `ListSupplyChainPoliciesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func listSupplyChainPolicies(input: ListSupplyChainPoliciesInput) async throws -> ListSupplyChainPoliciesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listSupplyChainPolicies")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>(ListSupplyChainPoliciesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>(ListSupplyChainPoliciesInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSupplyChainPoliciesOutput>(ListSupplyChainPoliciesOutput.httpOutput(from:), ListSupplyChainPoliciesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListSupplyChainPoliciesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListSupplyChainPoliciesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSupplyChainPoliciesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSupplyChainPoliciesInput, ListSupplyChainPoliciesOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListSupplyChainPolicies")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListSupplyChainPolicyExceptions` operation on the `Continuum` service.
+    ///
+    /// Lists policy exceptions owned by the calling account in the current Region.
+    ///
+    /// - Parameter input: Input for ListSupplyChainPolicyExceptions. (Type: `ListSupplyChainPolicyExceptionsInput`)
+    ///
+    /// - Returns: Output for ListSupplyChainPolicyExceptions. (Type: `ListSupplyChainPolicyExceptionsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func listSupplyChainPolicyExceptions(input: ListSupplyChainPolicyExceptionsInput) async throws -> ListSupplyChainPolicyExceptionsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listSupplyChainPolicyExceptions")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>(ListSupplyChainPolicyExceptionsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>(ListSupplyChainPolicyExceptionsInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSupplyChainPolicyExceptionsOutput>(ListSupplyChainPolicyExceptionsOutput.httpOutput(from:), ListSupplyChainPolicyExceptionsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListSupplyChainPolicyExceptionsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListSupplyChainPolicyExceptionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSupplyChainPolicyExceptionsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSupplyChainPolicyExceptionsInput, ListSupplyChainPolicyExceptionsOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListSupplyChainPolicyExceptions")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListTagsForResource` operation on the `Continuum` service.
+    ///
+    /// Returns the tags on a Continuum resource.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListTagsForResourceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListTagsForResourceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listTagsForResource")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListTagsForResourceInput, ListTagsForResourceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(ListTagsForResourceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListTagsForResourceOutput>(ListTagsForResourceOutput.httpOutput(from:), ListTagsForResourceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListTagsForResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListTagsForResource")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `PutResourcePolicy` operation on the `Continuum` service.
     ///
     /// Creates or replaces the resource policy attached to a Continuum resource.
@@ -2602,12 +3650,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func putResourcePolicy(input: PutResourcePolicyInput) async throws -> PutResourcePolicyOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2666,7 +3714,7 @@ extension ContinuumClient {
 
     /// Performs the `StartIntegrationAuthorization` operation on the `Continuum` service.
     ///
-    /// Starts an OAuth authorization for a new integration and returns the values the caller sends to the provider's authorization endpoint. The authorization belongs to the calling AWS account, can be redeemed once by CreateIntegration from that same account, and expires after ten minutes.
+    /// Starts an OAuth authorization for a new Continuum integration. Returns a server-stored OAuth state nonce and the PKCE code challenge for the matching code verifier HoFES retains. The caller sends the state and code challenge to the provider's authorize endpoint; CreateIntegration redeems the authorization code with the matching state.
     ///
     /// - Parameter input: Specifies the provider to authorize and, optionally, the name the new integration will use. (Type: `StartIntegrationAuthorizationInput`)
     ///
@@ -2675,11 +3723,11 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func startIntegrationAuthorization(input: StartIntegrationAuthorizationInput) async throws -> StartIntegrationAuthorizationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2736,6 +3784,148 @@ extension ContinuumClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `TagResource` operation on the `Continuum` service.
+    ///
+    /// Adds tags to a Continuum resource, or changes the values of tags that it already has. Tags that the request doesn't name stay as they are.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `TagResourceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `TagResourceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "tagResource")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<TagResourceInput, TagResourceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<TagResourceInput, TagResourceOutput>(TagResourceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<TagResourceInput, TagResourceOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: TagResourceInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<TagResourceOutput>(TagResourceOutput.httpOutput(from:), TagResourceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "TagResource")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UntagResource` operation on the `Continuum` service.
+    ///
+    /// Removes tags from a Continuum resource. A key that the resource doesn't have is ignored.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UntagResourceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UntagResourceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .delete)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "untagResource")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UntagResourceInput, UntagResourceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UntagResourceInput, UntagResourceOutput>(UntagResourceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<UntagResourceInput, UntagResourceOutput>(UntagResourceInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagResourceOutput>(UntagResourceOutput.httpOutput(from:), UntagResourceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UntagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UntagResource")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `UpdateCollector` operation on the `Continuum` service.
     ///
     /// Updates the customer-controlled mutable properties of a Collector. Only the name and Kubernetes cluster IAM role can be changed.
@@ -2747,12 +3937,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func updateCollector(input: UpdateCollectorInput) async throws -> UpdateCollectorOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .patch)
@@ -2811,21 +4001,21 @@ extension ContinuumClient {
 
     /// Performs the `UpdateEnvironment` operation on the `Continuum` service.
     ///
-    /// Updates the customer-controlled mutable properties of an environment. Only the name, the environment's S3 integration source and repository selections, its scan frequency, its network policy, and its patch creation policy can be changed.
+    /// Updates the customer-controlled mutable properties of an environment. Only the name, the environment's S3 integration source and repository selections, its scan frequency, its network policy, its patch creation policy, its focus mode, and its pentest configuration can be changed.
     ///
-    /// - Parameter input: Specifies the mutable environment properties. Supply a name or a change under configuration.codeConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network and patchCreationPolicy replace the corresponding policies. (Type: `UpdateEnvironmentInput`)
+    /// - Parameter input: Specifies the mutable environment properties. Supply a name, a change under configuration.codeConfiguration, or configuration.pentestConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network, patchCreationPolicy and focusMode replace the corresponding policies. A focusMode change applies only to findings created after it; findings created before it are unaffected. (Type: `UpdateEnvironmentInput`)
     ///
     /// - Returns: Contains the current state of the updated environment. Use GetEnvironment to read its source and environment configuration. (Type: `UpdateEnvironmentOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func updateEnvironment(input: UpdateEnvironmentInput) async throws -> UpdateEnvironmentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .patch)
@@ -2884,7 +4074,7 @@ extension ContinuumClient {
 
     /// Performs the `UpdateIntegration` operation on the `Continuum` service.
     ///
-    /// Rotates the credentials used by an Amazon S3 integration. Only S3 integrations can be updated; GitHub integrations cannot be modified. The integration's name, provider type, and bucket remain fixed. The caller must have iam:PassRole permission for the supplied role, including when only the external ID changes. Continuum verifies that the role can be assumed with the requested external ID and can access the existing bucket before saving both credentials atomically. Omitting externalId preserves its current value. Repeating both current credentials leaves updatedAt unchanged, but still requires authorization and access validation.
+    /// Updates a Continuum integration. Only S3 integrations can be updated today; GitHub integrations cannot be modified. The integration's name, provider type, and bucket remain fixed.
     ///
     /// - Parameter input: Specifies the S3 integration and the credentials to validate and save. (Type: `UpdateIntegrationInput`)
     ///
@@ -2893,12 +4083,12 @@ extension ContinuumClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
-    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource.
-    /// - `InternalServerException` : The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
-    /// - `ResourceNotFoundException` : The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
     /// - `ThrottlingException` : The request was denied due to request throttling.
-    /// - `ValidationException` : [no documentation found]
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
     public func updateIntegration(input: UpdateIntegrationInput) async throws -> UpdateIntegrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .patch)
@@ -2943,6 +4133,152 @@ extension ContinuumClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateIntegration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateSupplyChainPolicy` operation on the `Continuum` service.
+    ///
+    /// Updates an existing policy. You can change the description, add rules, and change rules that have no active policy exception. The name can't be changed, existing rules can't be removed, and rules with an active policy exception can't be changed until the exception expires or is deleted. The policy's ID, ARN, and tags don't change.
+    ///
+    /// - Parameter input: Input for UpdateSupplyChainPolicy. (Type: `UpdateSupplyChainPolicyInput`)
+    ///
+    /// - Returns: Output for UpdateSupplyChainPolicy. (Type: `UpdateSupplyChainPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func updateSupplyChainPolicy(input: UpdateSupplyChainPolicyInput) async throws -> UpdateSupplyChainPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .patch)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateSupplyChainPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>(UpdateSupplyChainPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: UpdateSupplyChainPolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateSupplyChainPolicyOutput>(UpdateSupplyChainPolicyOutput.httpOutput(from:), UpdateSupplyChainPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSupplyChainPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateSupplyChainPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSupplyChainPolicyInput, UpdateSupplyChainPolicyOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSupplyChainPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateSupplyChainPolicyException` operation on the `Continuum` service.
+    ///
+    /// Replaces the mutable fields of an active policy exception: the rules it suppresses, the package it applies to, the justification, and the expiry time. The name and the referenced policy can't be changed, and an expired exception can't be updated. The exception's ID, ARN, and tags don't change.
+    ///
+    /// - Parameter input: Input for UpdateSupplyChainPolicyException. (Type: `UpdateSupplyChainPolicyExceptionInput`)
+    ///
+    /// - Returns: Output for UpdateSupplyChainPolicyException. (Type: `UpdateSupplyChainPolicyExceptionOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
+    /// - `ConflictException` : The request conflicts with the current state of the resource. Check the state of the resource and try again.
+    /// - `InternalServerException` : An unexpected error occurred on the server. Try the request again.
+    /// - `ResourceNotFoundException` : The resource you requested doesn't exist. Check the identifier and try again.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The request isn't valid. Check the request parameters and try again.
+    public func updateSupplyChainPolicyException(input: UpdateSupplyChainPolicyExceptionInput) async throws -> UpdateSupplyChainPolicyExceptionOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .patch)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateSupplyChainPolicyException")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "continuum")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>(UpdateSupplyChainPolicyExceptionInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: UpdateSupplyChainPolicyExceptionInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateSupplyChainPolicyExceptionOutput>(UpdateSupplyChainPolicyExceptionOutput.httpOutput(from:), UpdateSupplyChainPolicyExceptionOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSupplyChainPolicyExceptionOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Continuum", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateSupplyChainPolicyExceptionOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Continuum"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSupplyChainPolicyExceptionInput, UpdateSupplyChainPolicyExceptionOutput>(serviceID: serviceName, version: ContinuumClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Continuum")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSupplyChainPolicyException")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

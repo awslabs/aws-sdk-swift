@@ -1014,6 +1014,7 @@ extension ECRClientTypes {
         case dockerhub
         case ecr
         case ecrpublic
+        case ecrpublicpremium
         case githubcontainerregistry
         case gitlabcontainerregistry
         case k8s
@@ -1027,6 +1028,7 @@ extension ECRClientTypes {
                 .dockerhub,
                 .ecr,
                 .ecrpublic,
+                .ecrpublicpremium,
                 .githubcontainerregistry,
                 .gitlabcontainerregistry,
                 .k8s,
@@ -1046,6 +1048,7 @@ extension ECRClientTypes {
             case .dockerhub: return "docker-hub"
             case .ecr: return "ecr"
             case .ecrpublic: return "ecr-public"
+            case .ecrpublicpremium: return "ecr-public-premium"
             case .githubcontainerregistry: return "github-container-registry"
             case .gitlabcontainerregistry: return "gitlab-container-registry"
             case .k8s: return "k8s"
@@ -1057,9 +1060,9 @@ extension ECRClientTypes {
 }
 
 public struct CreatePullThroughCacheRuleInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream registry.
+    /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream registry. You can't use this parameter with the Amazon ECR Public Premium upstream registry.
     public var credentialArn: Swift.String?
-    /// Amazon Resource Name (ARN) of the IAM role to be assumed by Amazon ECR to authenticate to the ECR upstream registry. This role must be in the same account as the registry that you are configuring.
+    /// The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the upstream registry. This role must be in the same account as the registry that you are configuring. For an Amazon ECR Public Premium upstream registry, specify this role together with upstreamRoleArn. If you specify neither role, Amazon ECR uses its service-linked role.
     public var customRoleArn: Swift.String?
     /// The repository name prefix to use when caching images from the source registry. There is always an assumed / applied to the end of the prefix. If you specify ecr-public as the prefix, Amazon ECR treats that as ecr-public/.
     /// This member is required.
@@ -1073,6 +1076,8 @@ public struct CreatePullThroughCacheRuleInput: Swift.Sendable {
     /// * Amazon ECR (ecr) – .dkr.ecr..amazonaws.com
     ///
     /// * Amazon ECR Public (ecr-public) – public.ecr.aws
+    ///
+    /// * Amazon ECR Public Premium (ecr-public-premium) – ecr-premium.aws.com, the registry endpoint for Amazon ECR Public Premium images
     ///
     /// * Docker Hub (docker-hub) – registry-1.docker.io
     ///
@@ -1089,6 +1094,8 @@ public struct CreatePullThroughCacheRuleInput: Swift.Sendable {
     public var upstreamRegistryUrl: Swift.String?
     /// The repository name prefix of the upstream registry to match with the upstream repository name. When this field isn't specified, Amazon ECR will use the ROOT.
     public var upstreamRepositoryPrefix: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR assumes through customRoleArn to authenticate to the Amazon ECR Public Premium upstream registry. You can use this parameter only for the Amazon ECR Public Premium upstream registry, and it requires customRoleArn.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         credentialArn: Swift.String? = nil,
@@ -1097,7 +1104,8 @@ public struct CreatePullThroughCacheRuleInput: Swift.Sendable {
         registryId: Swift.String? = nil,
         upstreamRegistry: ECRClientTypes.UpstreamRegistry? = nil,
         upstreamRegistryUrl: Swift.String? = nil,
-        upstreamRepositoryPrefix: Swift.String? = nil
+        upstreamRepositoryPrefix: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.credentialArn = credentialArn
         self.customRoleArn = customRoleArn
@@ -1106,6 +1114,7 @@ public struct CreatePullThroughCacheRuleInput: Swift.Sendable {
         self.upstreamRegistry = upstreamRegistry
         self.upstreamRegistryUrl = upstreamRegistryUrl
         self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 
@@ -1126,6 +1135,8 @@ public struct CreatePullThroughCacheRuleOutput: Swift.Sendable {
     public var upstreamRegistryUrl: Swift.String?
     /// The upstream repository prefix associated with the pull through cache rule.
     public var upstreamRepositoryPrefix: Swift.String?
+    /// The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         createdAt: Foundation.Date? = nil,
@@ -1135,7 +1146,8 @@ public struct CreatePullThroughCacheRuleOutput: Swift.Sendable {
         registryId: Swift.String? = nil,
         upstreamRegistry: ECRClientTypes.UpstreamRegistry? = nil,
         upstreamRegistryUrl: Swift.String? = nil,
-        upstreamRepositoryPrefix: Swift.String? = nil
+        upstreamRepositoryPrefix: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.createdAt = createdAt
         self.credentialArn = credentialArn
@@ -1145,6 +1157,7 @@ public struct CreatePullThroughCacheRuleOutput: Swift.Sendable {
         self.upstreamRegistry = upstreamRegistry
         self.upstreamRegistryUrl = upstreamRegistryUrl
         self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 
@@ -1796,6 +1809,8 @@ public struct DeletePullThroughCacheRuleOutput: Swift.Sendable {
     public var upstreamRegistryUrl: Swift.String?
     /// The upstream repository prefix associated with the pull through cache rule.
     public var upstreamRepositoryPrefix: Swift.String?
+    /// The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         createdAt: Foundation.Date? = nil,
@@ -1804,7 +1819,8 @@ public struct DeletePullThroughCacheRuleOutput: Swift.Sendable {
         ecrRepositoryPrefix: Swift.String? = nil,
         registryId: Swift.String? = nil,
         upstreamRegistryUrl: Swift.String? = nil,
-        upstreamRepositoryPrefix: Swift.String? = nil
+        upstreamRepositoryPrefix: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.createdAt = createdAt
         self.credentialArn = credentialArn
@@ -1813,6 +1829,7 @@ public struct DeletePullThroughCacheRuleOutput: Swift.Sendable {
         self.registryId = registryId
         self.upstreamRegistryUrl = upstreamRegistryUrl
         self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 
@@ -3416,6 +3433,8 @@ extension ECRClientTypes {
         public var upstreamRegistryUrl: Swift.String?
         /// The upstream repository prefix associated with the pull through cache rule.
         public var upstreamRepositoryPrefix: Swift.String?
+        /// The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry.
+        public var upstreamRoleArn: Swift.String?
 
         public init(
             createdAt: Foundation.Date? = nil,
@@ -3426,7 +3445,8 @@ extension ECRClientTypes {
             updatedAt: Foundation.Date? = nil,
             upstreamRegistry: ECRClientTypes.UpstreamRegistry? = nil,
             upstreamRegistryUrl: Swift.String? = nil,
-            upstreamRepositoryPrefix: Swift.String? = nil
+            upstreamRepositoryPrefix: Swift.String? = nil,
+            upstreamRoleArn: Swift.String? = nil
         ) {
             self.createdAt = createdAt
             self.credentialArn = credentialArn
@@ -3437,6 +3457,7 @@ extension ECRClientTypes {
             self.upstreamRegistry = upstreamRegistry
             self.upstreamRegistryUrl = upstreamRegistryUrl
             self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+            self.upstreamRoleArn = upstreamRoleArn
         }
     }
 }
@@ -5996,26 +6017,30 @@ public struct UpdateImageStorageClassOutput: Swift.Sendable {
 }
 
 public struct UpdatePullThroughCacheRuleInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream registry.
+    /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that identifies the credentials to authenticate to the upstream registry. You can't use this parameter with the Amazon ECR Public Premium upstream registry.
     public var credentialArn: Swift.String?
-    /// Amazon Resource Name (ARN) of the IAM role to be assumed by Amazon ECR to authenticate to the ECR upstream registry. This role must be in the same account as the registry that you are configuring.
+    /// The Amazon Resource Name (ARN) of the IAM role that Amazon ECR assumes to authenticate to the upstream registry. This role must be in the same account as the registry that you are configuring. For an Amazon ECR Public Premium upstream registry, specify this role together with upstreamRoleArn. If you specify neither role, Amazon ECR uses its service-linked role.
     public var customRoleArn: Swift.String?
     /// The repository name prefix to use when caching images from the source registry.
     /// This member is required.
     public var ecrRepositoryPrefix: Swift.String?
     /// The Amazon Web Services account ID associated with the registry associated with the pull through cache rule. If you do not specify a registry, the default registry is assumed.
     public var registryId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role in the aws partition that Amazon ECR assumes through customRoleArn to authenticate to the Amazon ECR Public Premium upstream registry. You can use this parameter only for the Amazon ECR Public Premium upstream registry, and it requires customRoleArn. If you omit both customRoleArn and upstreamRoleArn, Amazon ECR uses its service-linked role.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         credentialArn: Swift.String? = nil,
         customRoleArn: Swift.String? = nil,
         ecrRepositoryPrefix: Swift.String? = nil,
-        registryId: Swift.String? = nil
+        registryId: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.credentialArn = credentialArn
         self.customRoleArn = customRoleArn
         self.ecrRepositoryPrefix = ecrRepositoryPrefix
         self.registryId = registryId
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 
@@ -6032,6 +6057,8 @@ public struct UpdatePullThroughCacheRuleOutput: Swift.Sendable {
     public var updatedAt: Foundation.Date?
     /// The upstream repository prefix associated with the pull through cache rule.
     public var upstreamRepositoryPrefix: Swift.String?
+    /// The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         credentialArn: Swift.String? = nil,
@@ -6039,7 +6066,8 @@ public struct UpdatePullThroughCacheRuleOutput: Swift.Sendable {
         ecrRepositoryPrefix: Swift.String? = nil,
         registryId: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
-        upstreamRepositoryPrefix: Swift.String? = nil
+        upstreamRepositoryPrefix: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.credentialArn = credentialArn
         self.customRoleArn = customRoleArn
@@ -6047,6 +6075,7 @@ public struct UpdatePullThroughCacheRuleOutput: Swift.Sendable {
         self.registryId = registryId
         self.updatedAt = updatedAt
         self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 
@@ -6245,6 +6274,8 @@ public struct ValidatePullThroughCacheRuleOutput: Swift.Sendable {
     public var upstreamRegistryUrl: Swift.String?
     /// The upstream repository prefix associated with the pull through cache rule.
     public var upstreamRepositoryPrefix: Swift.String?
+    /// The ARN of the IAM role that Amazon ECR assumes to authenticate to the Amazon ECR Public Premium upstream registry.
+    public var upstreamRoleArn: Swift.String?
 
     public init(
         credentialArn: Swift.String? = nil,
@@ -6254,7 +6285,8 @@ public struct ValidatePullThroughCacheRuleOutput: Swift.Sendable {
         isValid: Swift.Bool = false,
         registryId: Swift.String? = nil,
         upstreamRegistryUrl: Swift.String? = nil,
-        upstreamRepositoryPrefix: Swift.String? = nil
+        upstreamRepositoryPrefix: Swift.String? = nil,
+        upstreamRoleArn: Swift.String? = nil
     ) {
         self.credentialArn = credentialArn
         self.customRoleArn = customRoleArn
@@ -6264,6 +6296,7 @@ public struct ValidatePullThroughCacheRuleOutput: Swift.Sendable {
         self.registryId = registryId
         self.upstreamRegistryUrl = upstreamRegistryUrl
         self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        self.upstreamRoleArn = upstreamRoleArn
     }
 }
 

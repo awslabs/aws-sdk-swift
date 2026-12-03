@@ -18,6 +18,8 @@ import protocol ClientRuntime.ServiceError
 public struct AccessDeniedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The error code associated with the access denial. Not always present.
+        public internal(set) var errorCode: Swift.String? = nil
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -32,8 +34,10 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, ClientRuntime.S
     public var requestID: Swift.String?
 
     public init(
+        errorCode: Swift.String? = nil,
         message: Swift.String? = nil
     ) {
+        self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
@@ -151,6 +155,8 @@ extension CloudWatchOmniClientTypes {
         case idcGroup
         /// An Identity Center user.
         case idcUser
+        /// A service level objective (SLO).
+        case slo
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AccessGrantPrincipalType] {
@@ -162,7 +168,8 @@ extension CloudWatchOmniClientTypes {
                 .iamRoot,
                 .iamUser,
                 .idcGroup,
-                .idcUser
+                .idcUser,
+                .slo
             ]
         }
 
@@ -181,6 +188,7 @@ extension CloudWatchOmniClientTypes {
             case .iamUser: return "IAM_USER"
             case .idcGroup: return "IDC_GROUP"
             case .idcUser: return "IDC_USER"
+            case .slo: return "SLO"
             case let .sdkUnknown(s): return s
             }
         }
@@ -630,8 +638,75 @@ extension CloudWatchOmniClientTypes {
 
 extension CloudWatchOmniClientTypes {
 
+    /// The AgentCore evaluation role in an organization member account.
+    public struct AgentCoreEvaluationRole: Swift.Sendable {
+        /// The ARN of the AgentCore evaluation role in the target account.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Settings for the AgentCore evaluation role to create in an organization member account. Setting this structure requests an AgentCore evaluation role; omit it to create none.
+    public struct AgentCoreEvaluationRoleConfiguration: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An AgentCore Runtime target.
+    public struct AgentCoreRuntimeDefinition: Swift.Sendable {
+        /// The ARN of the AgentCore Runtime. Each run specifies one of its endpoints.
+        /// This member is required.
+        public var runtimeArn: Swift.String?
+
+        public init(
+            runtimeArn: Swift.String? = nil
+        ) {
+            self.runtimeArn = runtimeArn
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An endpoint of the experiment's AgentCore Runtime.
+    public struct AgentCoreRuntimeTarget: Swift.Sendable {
+        /// The ARN of the runtime endpoint. Must belong to the experiment's runtimeArn.
+        /// This member is required.
+        public var endpointArn: Swift.String?
+        /// The request sent to the agent for each turn, in the AgentCore datasetExecutionConfig format: a JSON object containing exactly one {{turn.input}} as a complete string value. The AgentCore default is {"prompt":"{{turn.input}}"}. An invalid template fails with a ValidationException.
+        public var requestTemplate: Swift.String?
+        /// The runtime version the endpoint pointed to. For hosted runs, output only and resolved when the run starts. Optional for reported runs.
+        public var version: Swift.String?
+
+        public init(
+            endpointArn: Swift.String? = nil,
+            requestTemplate: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.endpointArn = endpointArn
+            self.requestTemplate = requestTemplate
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
     /// Supported notification target type.
     public enum NotificationTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Investigation target. When the alert enters one of the rule's trigger states, CloudWatch requests an investigation of the alert. While an investigation of the alert is open, later requests for the alert join it instead of starting another. The target's {@code arn} is the ARN of an external agent integration, as returned by {@code ListIntegrations}. When the alert is saved, the integration must be an active external agent integration in the caller's account and this endpoint's Region. {@code trigger.stateValues} must name the states that request an investigation, from {@code WARNING}, {@code CRITICAL} and {@code NODATA}. An omitted or empty list, which means any state, is rejected, as is {@code OK}: a recovery has nothing to investigate. Any metadata key is rejected.
+        case investigation
         /// PagerDuty target.
         case pagerduty
         /// Slack target.
@@ -642,6 +717,7 @@ extension CloudWatchOmniClientTypes {
 
         public static var allCases: [NotificationTargetType] {
             return [
+                .investigation,
                 .pagerduty,
                 .slack,
                 .sns
@@ -655,6 +731,7 @@ extension CloudWatchOmniClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .investigation: return "investigation"
             case .pagerduty: return "pagerduty"
             case .slack: return "slack"
             case .sns: return "sns"
@@ -695,7 +772,7 @@ extension CloudWatchOmniClientTypes {
     public enum AlertState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The alert is breaching its critical threshold.
         case critical
-        /// The evaluation produced no data. Reported only when {@code rule.telemetryRule.noData.treatAs} resolves to {@code NODATA}, which is also the behaviour when {@code noData} is omitted.
+        /// The evaluation produced no data. For a telemetry alert, reported only when {@code rule.telemetryRule.noData.treatAs} resolves to {@code NODATA}, which is also the behaviour when {@code noData} is omitted. An SLO alert reports NODATA while the SLO has no published measurement for the window.
         case nodata
         /// The alert is within its normal threshold.
         case ok
@@ -792,6 +869,132 @@ extension CloudWatchOmniClientTypes {
             case .enabled: return "ENABLED"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A burn-rate condition. With a single window, the burn rate over windowMinutes is compared with the thresholds. With a short window as well, the lower of the two burn rates is compared, so the alert fires only when both windows breach. At least one threshold is required; each is breached at or above its value. CRITICAL takes precedence over WARNING.
+    public struct SloBurnRateCondition: Swift.Sendable {
+        /// The alert is CRITICAL when the burn rate reaches or exceeds this multiple of the sustainable rate. Greater than 0, and greater than warningThreshold when both are set.
+        public var criticalThreshold: Swift.Double?
+        /// The short window of a pair, in multiples of 5 minutes from 5 through 10080 and shorter than windowMinutes. Omit for a single window. Recommended pairs are 60/5, 360/30, 1440/60 and 4320/360.
+        public var shortWindowMinutes: Swift.Int?
+        /// The alert is WARNING when the burn rate reaches or exceeds this multiple of the sustainable rate. Greater than 0.
+        public var warningThreshold: Swift.Double?
+        /// The burn-rate window in multiples of 5 minutes, from 5 through 10080 (7 days).
+        /// This member is required.
+        public var windowMinutes: Swift.Int?
+
+        public init(
+            criticalThreshold: Swift.Double? = nil,
+            shortWindowMinutes: Swift.Int? = nil,
+            warningThreshold: Swift.Double? = nil,
+            windowMinutes: Swift.Int? = nil
+        ) {
+            self.criticalThreshold = criticalThreshold
+            self.shortWindowMinutes = shortWindowMinutes
+            self.warningThreshold = warningThreshold
+            self.windowMinutes = windowMinutes
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An error-budget condition on the share of the error budget consumed over the SLO's window, from 0 to 1. At least one threshold is required; each is breached at or above its value. A criticalThreshold of 1 fires when the SLO itself misses its target.
+    public struct SloErrorBudgetCondition: Swift.Sendable {
+        /// The alert is CRITICAL when the consumed ratio reaches or exceeds this value. Greater than 0 and at most 1, and greater than warningThreshold when both are set.
+        public var criticalThreshold: Swift.Double?
+        /// The alert is WARNING when the consumed ratio reaches or exceeds this value. Greater than 0 and at most 1.
+        public var warningThreshold: Swift.Double?
+
+        public init(
+            criticalThreshold: Swift.Double? = nil,
+            warningThreshold: Swift.Double? = nil
+        ) {
+            self.criticalThreshold = criticalThreshold
+            self.warningThreshold = warningThreshold
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The condition of an SLO alert. Exactly one member is set.
+    public enum SloAlertCondition: Swift.Sendable {
+        /// Fire on how fast the error budget is being spent.
+        case burnrate(CloudWatchOmniClientTypes.SloBurnRateCondition)
+        /// Fire on how much of the error budget has been spent.
+        case errorbudget(CloudWatchOmniClientTypes.SloErrorBudgetCondition)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Evaluation cadence. {@code intervalSeconds} must be one of {30, 60, 120, 300, 600, 900, 1800, 3600}; {@code pendingDurationSeconds} and {@code recoveryDurationSeconds} must be multiples of {@code intervalSeconds}. A duration of 0 means fire/clear immediately with no delay. On UpdateAlert a supplied evaluation block is replaced whole, not merged: an omitted {@code pendingDurationSeconds} or {@code recoveryDurationSeconds} is cleared to unset (no such duration), not preserved and not defaulted to 0. {@code intervalSeconds} is required whenever the block is present. All enforced server-side / by the front-door validator.
+    public struct AlertEvaluation: Swift.Sendable {
+        /// The interval between evaluations, in seconds.
+        /// This member is required.
+        public var intervalSeconds: Swift.Int?
+        /// The duration a breach must persist before the alert fires, in seconds.
+        public var pendingDurationSeconds: Swift.Int?
+        /// The duration a recovery must persist before the alert clears, in seconds.
+        public var recoveryDurationSeconds: Swift.Int?
+
+        public init(
+            intervalSeconds: Swift.Int? = nil,
+            pendingDurationSeconds: Swift.Int? = nil,
+            recoveryDurationSeconds: Swift.Int? = nil
+        ) {
+            self.intervalSeconds = intervalSeconds
+            self.pendingDurationSeconds = pendingDurationSeconds
+            self.recoveryDurationSeconds = recoveryDurationSeconds
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Configures how the alert reacts when an evaluation produces no data. {@code treatAs} carries the resulting state; defaults to {@code NODATA} when omitted.
+    public struct NoData: Swift.Sendable {
+        /// The state to report when an evaluation produces no data.
+        /// This member is required.
+        public var treatAs: CloudWatchOmniClientTypes.AlertState?
+
+        public init(
+            treatAs: CloudWatchOmniClientTypes.AlertState? = nil
+        ) {
+            self.treatAs = treatAs
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An alert built on a service level objective (SLO). The service evaluates the SLO's published burn rates and error budget on the alert's behalf and GetAlert returns the rule as written. CreateAlert requires sloId, condition and evaluation. UpdateAlert applies each supplied member independently and preserves omitted members.
+    public struct SloRule: Swift.Sendable {
+        /// What makes the alert fire. Exactly one member is set. Required on create; omit on update to keep the current condition. When supplied on update, the condition block is replaced whole.
+        public var condition: CloudWatchOmniClientTypes.SloAlertCondition?
+        /// The evaluation cadence and durations. Required on create; omit on update to keep the current evaluation settings. When supplied on update, the evaluation block is replaced whole.
+        public var evaluation: CloudWatchOmniClientTypes.AlertEvaluation?
+        /// How the alert behaves when no fresh SLO measurement is available. Omit on create to use NODATA. Omit on update to keep the current behavior. When supplied on update, the noData block is replaced whole.
+        public var noData: CloudWatchOmniClientTypes.NoData?
+        /// The SLO the alert is built on. It must be in the same space as the alert, and the caller must be allowed to read it. Required on create; omit on update to keep the current SLO.
+        public var sloId: Swift.String?
+
+        public init(
+            condition: CloudWatchOmniClientTypes.SloAlertCondition? = nil,
+            evaluation: CloudWatchOmniClientTypes.AlertEvaluation? = nil,
+            noData: CloudWatchOmniClientTypes.NoData? = nil,
+            sloId: Swift.String? = nil
+        ) {
+            self.condition = condition
+            self.evaluation = evaluation
+            self.noData = noData
+            self.sloId = sloId
         }
     }
 }
@@ -901,46 +1104,6 @@ extension CloudWatchOmniClientTypes {
 
 extension CloudWatchOmniClientTypes {
 
-    /// Evaluation cadence. {@code intervalSeconds} must be one of {30, 60, 120, 300, 600, 900, 1800, 3600}; {@code pendingDurationSeconds} and {@code recoveryDurationSeconds} must be multiples of {@code intervalSeconds}. A duration of 0 means fire/clear immediately with no delay. On UpdateAlert a supplied evaluation block is replaced whole, not merged: an omitted {@code pendingDurationSeconds} or {@code recoveryDurationSeconds} is cleared to unset (no such duration), not preserved and not defaulted to 0. {@code intervalSeconds} is required whenever the block is present. All enforced server-side / by the front-door validator.
-    public struct AlertEvaluation: Swift.Sendable {
-        /// The interval between evaluations, in seconds.
-        /// This member is required.
-        public var intervalSeconds: Swift.Int?
-        /// The duration a breach must persist before the alert fires, in seconds.
-        public var pendingDurationSeconds: Swift.Int?
-        /// The duration a recovery must persist before the alert clears, in seconds.
-        public var recoveryDurationSeconds: Swift.Int?
-
-        public init(
-            intervalSeconds: Swift.Int? = nil,
-            pendingDurationSeconds: Swift.Int? = nil,
-            recoveryDurationSeconds: Swift.Int? = nil
-        ) {
-            self.intervalSeconds = intervalSeconds
-            self.pendingDurationSeconds = pendingDurationSeconds
-            self.recoveryDurationSeconds = recoveryDurationSeconds
-        }
-    }
-}
-
-extension CloudWatchOmniClientTypes {
-
-    /// Configures how the alert reacts when an evaluation produces no data. {@code treatAs} carries the resulting state; defaults to {@code NODATA} when omitted.
-    public struct NoData: Swift.Sendable {
-        /// The state to report when an evaluation produces no data.
-        /// This member is required.
-        public var treatAs: CloudWatchOmniClientTypes.AlertState?
-
-        public init(
-            treatAs: CloudWatchOmniClientTypes.AlertState? = nil
-        ) {
-            self.treatAs = treatAs
-        }
-    }
-}
-
-extension CloudWatchOmniClientTypes {
-
     /// Query language for an alert rule expression.
     public enum QueryLanguage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// PromQL query language.
@@ -1021,10 +1184,12 @@ extension CloudWatchOmniClientTypes {
 
 extension CloudWatchOmniClientTypes {
 
-    /// Top-level rule definition. {@code telemetryRule} members are optional at the Smithy level to support PATCH semantics on UpdateAlert (send only the sub-blocks you want to change). On CreateAlert, presence is enforced by the service-side validator.
+    /// Top-level rule definition. Exactly one member is set. Rule members are optional at the Smithy level to support PATCH semantics on UpdateAlert. Both rule kinds apply only the sub-blocks supplied; a present block replaces that block whole. CreateAlert requires a complete rule through service-side validation.
     public enum Rule: Swift.Sendable {
         /// The telemetry-based rule definition.
         case telemetryrule(CloudWatchOmniClientTypes.TelemetryRule)
+        /// An alert on the burn rate or the error budget of a service level objective (SLO) in the same space. On UpdateAlert, omitted members stay unchanged and a supplied block replaces that block whole. An alert cannot switch between telemetryRule and sloRule.
+        case slorule(CloudWatchOmniClientTypes.SloRule)
         case sdkUnknown(Swift.String)
     }
 }
@@ -1172,6 +1337,8 @@ extension CloudWatchOmniClientTypes {
         public var names: [Swift.String]?
         /// Filter to alerts by whether notifications are enabled.
         public var notificationsEnabled: Swift.Bool?
+        /// Filter to alerts whose {@code rule.sloRule.sloId} matches any entry (OR semantics). Alerts with a telemetryRule never match, and an unknown id matches nothing. Combines with the other filters using AND; it is not part of the {@code names}, {@code namePrefix}, {@code ids} exclusion.
+        public var sloIds: [Swift.String]?
         /// Filter to alerts currently in any of these states (OR semantics).
         public var stateValue: [CloudWatchOmniClientTypes.AlertState]?
 
@@ -1180,12 +1347,14 @@ extension CloudWatchOmniClientTypes {
             namePrefix: Swift.String? = nil,
             names: [Swift.String]? = nil,
             notificationsEnabled: Swift.Bool? = nil,
+            sloIds: [Swift.String]? = nil,
             stateValue: [CloudWatchOmniClientTypes.AlertState]? = nil
         ) {
             self.ids = ids
             self.namePrefix = namePrefix
             self.names = names
             self.notificationsEnabled = notificationsEnabled
+            self.sloIds = sloIds
             self.stateValue = stateValue
         }
     }
@@ -1274,6 +1443,8 @@ extension CloudWatchOmniClientTypes {
         public var notificationStatus: CloudWatchOmniClientTypes.NotificationStatus?
         /// The ID of the access profile associated with the alert.
         public var profileId: Swift.String?
+        /// The SLO the alert is built on. Present only for alerts with an sloRule; absent for telemetry alerts.
+        public var sloId: Swift.String?
         /// The ID of the space the alert belongs to.
         public var spaceId: Swift.String?
         /// Live evaluation state (read-only, system-managed).
@@ -1290,6 +1461,7 @@ extension CloudWatchOmniClientTypes {
             name: Swift.String? = nil,
             notificationStatus: CloudWatchOmniClientTypes.NotificationStatus? = nil,
             profileId: Swift.String? = nil,
+            sloId: Swift.String? = nil,
             spaceId: Swift.String? = nil,
             state: CloudWatchOmniClientTypes.AlertStateInfo? = nil,
             updatedAt: Foundation.Date? = nil
@@ -1300,9 +1472,490 @@ extension CloudWatchOmniClientTypes {
             self.name = name
             self.notificationStatus = notificationStatus
             self.profileId = profileId
+            self.sloId = sloId
             self.spaceId = spaceId
             self.state = state
             self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. What was measured in an evidence window, and how it compared to the expectation learned for it.
+    public struct EvidenceMeasurement: Swift.Sendable {
+        /// True when the expectation came from a newly learned, still-thin baseline, so the comparison is less reliable than usual.
+        public var baselineIsNew: Swift.Bool?
+        /// The value observed in this window.
+        public var currentValue: Swift.Double?
+        /// Lower bound of the expected range. Absent when the detector produces a point prediction instead, or bounds only the other side.
+        public var expectedLower: Swift.Double?
+        /// Upper bound of the expected range. Absent when the detector produces a point prediction instead, or bounds only the other side.
+        public var expectedUpper: Swift.Double?
+        /// The point prediction. Absent when the detector produces a band instead.
+        public var expectedValue: Swift.Double?
+        /// Minutes the figures cover: the aggregation bucket width on most detectors, and the elapsed span of the episode so far on detectors that report running totals.
+        public var periodMinutes: Swift.Int?
+        /// What was measured. Absent on a metric anomaly, where the anomaly itself already names the metric.
+        public var quantity: Swift.String?
+        /// How many units the figures were computed over — calls for an error rate, turns for a per-turn quantity, events for a log count, buckets for a volume drop. A rate alone cannot distinguish 5 failures in 20 calls from 5 in 20,000.
+        public var sampleCount: Swift.Int?
+        /// How the quantity was aggregated, as a CloudWatch statistic name — "Sum", "Average", "Maximum", "Minimum", "SampleCount" or a percentile. Absent when nothing aggregated the figure in CloudWatch's sense, as on a derived error rate or request rate.
+        public var statistic: Swift.String?
+        /// The value the comparison had to cross for this detector to fire, in the same unit as currentValue. Distinct from expectedLower and expectedUpper, which describe the learned normal range: a detector can fire on a boundary it chose rather than on the edge of that range. Absent whenever the band itself was the boundary, which is every anomaly but a trace one today.
+        public var threshold: Swift.Double?
+        /// Transform applied before comparison. Absent when the raw value was compared.
+        public var transform: Swift.String?
+        /// Unit of currentValue, expectedValue, expectedLower and expectedUpper. On a metric anomaly this is the unit CloudWatch published the metric as, so it is absent when the metric was published without one, and on a counted statistic, which has no unit.
+        public var unit: Swift.String?
+
+        public init(
+            baselineIsNew: Swift.Bool? = nil,
+            currentValue: Swift.Double? = nil,
+            expectedLower: Swift.Double? = nil,
+            expectedUpper: Swift.Double? = nil,
+            expectedValue: Swift.Double? = nil,
+            periodMinutes: Swift.Int? = nil,
+            quantity: Swift.String? = nil,
+            sampleCount: Swift.Int? = nil,
+            statistic: Swift.String? = nil,
+            threshold: Swift.Double? = nil,
+            transform: Swift.String? = nil,
+            unit: Swift.String? = nil
+        ) {
+            self.baselineIsNew = baselineIsNew
+            self.currentValue = currentValue
+            self.expectedLower = expectedLower
+            self.expectedUpper = expectedUpper
+            self.expectedValue = expectedValue
+            self.periodMinutes = periodMinutes
+            self.quantity = quantity
+            self.sampleCount = sampleCount
+            self.statistic = statistic
+            self.threshold = threshold
+            self.transform = transform
+            self.unit = unit
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a log anomaly's evidence window.
+    public struct LogEvidenceDetails: Swift.Sendable {
+        /// The class of HTTP status code a status-code anomaly counted: "1xx" through "5xx". Open-ended — treat an unrecognized value as opaque rather than failing.
+        public var statusClass: Swift.String?
+        /// The name of the log field the status codes were read from.
+        public var statusCodeField: Swift.String?
+
+        public init(
+            statusClass: Swift.String? = nil,
+            statusCodeField: Swift.String? = nil
+        ) {
+            self.statusClass = statusClass
+            self.statusCodeField = statusCodeField
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A metric whose event volume fell away. The observed and expected volume are in measurement; these are the fields specific to how the drop was judged.
+    public struct MetricCountDrop: Swift.Sendable {
+        /// Probability of seeing this many zero buckets under the learned zero rate.
+        public var tailProbability: Swift.Double?
+        /// Buckets in the examined window that reported exactly zero, out of measurement.sampleCount.
+        public var zeroCount: Swift.Int?
+
+        public init(
+            tailProbability: Swift.Double? = nil,
+            zeroCount: Swift.Int? = nil
+        ) {
+            self.tailProbability = tailProbability
+            self.zeroCount = zeroCount
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A metric that stopped reporting.
+    public struct MetricSignalLoss: Swift.Sendable {
+        /// When the metric last reported a value.
+        public var lastReportedAt: Foundation.Date?
+        /// The last value reported before the gap.
+        public var lastValue: Swift.Double?
+        /// Minutes with no data as of this occurrence.
+        public var missingMinutes: Swift.Int?
+
+        public init(
+            lastReportedAt: Foundation.Date? = nil,
+            lastValue: Swift.Double? = nil,
+            missingMinutes: Swift.Int? = nil
+        ) {
+            self.lastReportedAt = lastReportedAt
+            self.lastValue = lastValue
+            self.missingMinutes = missingMinutes
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A metric that started reporting after a period of absence.
+    public struct MetricSignalOnset: Swift.Sendable {
+        /// Minutes the metric was absent before it returned.
+        public var absentMinutes: Swift.Int?
+        /// The first value reported after the gap.
+        public var firstValue: Swift.Double?
+
+        public init(
+            absentMinutes: Swift.Int? = nil,
+            firstValue: Swift.Double? = nil
+        ) {
+            self.absentMinutes = absentMinutes
+            self.firstValue = firstValue
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a metric anomaly's evidence window. At most one member is present, matching the family of detector that raised the occurrence; a plain deviation carries none of them and relies on measurement alone.
+    public struct MetricEvidenceDetails: Swift.Sendable {
+        /// Present when the metric's event volume fell away.
+        public var countDrop: CloudWatchOmniClientTypes.MetricCountDrop?
+        /// Present when the metric stopped reporting.
+        public var signalLoss: CloudWatchOmniClientTypes.MetricSignalLoss?
+        /// Present when the metric resumed reporting after an absence.
+        public var signalOnset: CloudWatchOmniClientTypes.MetricSignalOnset?
+
+        public init(
+            countDrop: CloudWatchOmniClientTypes.MetricCountDrop? = nil,
+            signalLoss: CloudWatchOmniClientTypes.MetricSignalLoss? = nil,
+            signalOnset: CloudWatchOmniClientTypes.MetricSignalOnset? = nil
+        ) {
+            self.countDrop = countDrop
+            self.signalLoss = signalLoss
+            self.signalOnset = signalOnset
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a trace anomaly's evidence window.
+    public struct TraceEvidenceDetails: Swift.Sendable {
+        /// Tools that also crossed their own threshold in this window. See topContributors for what accounted for the excess.
+        public var alarmedTools: [Swift.String]?
+        /// Tools that also alarmed beyond those listed in alarmedTools.
+        public var alarmedToolsOmitted: Swift.Int?
+        /// Failed calls in this window — the exact numerator behind an error-rate measurement. Kept rather than derived because reconstructing it from a rounded rate loses precision at high call volumes.
+        public var errorCount: Swift.Int?
+
+        public init(
+            alarmedTools: [Swift.String]? = nil,
+            alarmedToolsOmitted: Swift.Int? = nil,
+            errorCount: Swift.Int? = nil
+        ) {
+            self.alarmedTools = alarmedTools
+            self.alarmedToolsOmitted = alarmedToolsOmitted
+            self.errorCount = errorCount
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to the signal type an evidence window was recorded for.
+    public enum EvidenceDetails: Swift.Sendable {
+        /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a log anomaly's evidence window.
+        case log(CloudWatchOmniClientTypes.LogEvidenceDetails)
+        /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a metric anomaly's evidence window. At most one member is present, matching the family of detector that raised the occurrence; a plain deviation carries none of them and relies on measurement alone.
+        case metric(CloudWatchOmniClientTypes.MetricEvidenceDetails)
+        /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Fields specific to a trace anomaly's evidence window.
+        case trace(CloudWatchOmniClientTypes.TraceEvidenceDetails)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. One sample from a telemetry stream attached to an anomaly. For a log anomaly this is a real log line of the matched pattern. The structure is reused for other anomaly sample types; when a sample type records its own time it populates recordedAt, and when it does not (log lines today) the member is absent.
+    public struct TelemetrySample: Swift.Sendable {
+        /// The sample text, as it was recorded.
+        /// This member is required.
+        public var message: Swift.String?
+        /// Time the sample was recorded. Absent for log samples — the service does not store a per-line time, so the member is omitted. Present when a sample type records one.
+        public var recordedAt: Foundation.Date?
+
+        public init(
+            message: Swift.String? = nil,
+            recordedAt: Foundation.Date? = nil
+        ) {
+            self.message = message
+            self.recordedAt = recordedAt
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. One contributor to the anomalous excess in an evidence window, and the share of that excess it accounts for.
+    public struct TopContributor: Swift.Sendable {
+        /// The dimension this contributor is a value of.
+        public var dimension: Swift.String?
+        /// The contributor's name.
+        public var name: Swift.String?
+        /// Share attributed to this contributor, from 0.0 to 1.0. The basis differs by dimension: a tool share is a share of the anomalous excess, while an error-class or status-code share is a share of the total. The total is not on the response, so the bases cannot be reconciled — compare shares within a dimension, and do not sum across dimensions.
+        public var share: Swift.Double?
+
+        public init(
+            dimension: Swift.String? = nil,
+            name: Swift.String? = nil,
+            share: Swift.Double? = nil
+        ) {
+            self.dimension = dimension
+            self.name = name
+            self.share = share
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A single per-occurrence evidence sample retained for an anomaly episode. Sensitive customer content.
+    public struct Evidence: Swift.Sendable {
+        /// The rule that raised this occurrence. May differ between occurrences in the same episode.
+        public var detector: Swift.String?
+        /// End of the window these figures cover.
+        public var endedAt: Foundation.Date?
+        /// What was measured in this window and how it compared to expectation.
+        public var measurement: CloudWatchOmniClientTypes.EvidenceMeasurement?
+        /// Contributors with excess beyond those listed in topContributors.
+        public var omittedContributors: Swift.Int?
+        /// The trace sampling rate: the share of the service's calls that its raw spans kept, measured over the last hour against a view that counts every call. When source is "raw", this is the lowest share measured against any of the service's views. When source names a view, it is the share measured against that view. Absent when the view it is measured against (for raw evidence, every view of the service) counted too few calls in the last hour. Present only on trace evidence.
+        public var sampledFraction: Swift.Double?
+        /// Fields specific to the signal type.
+        public var signalDetails: CloudWatchOmniClientTypes.EvidenceDetails?
+        /// What the figures were computed from.
+        public var source: Swift.String?
+        /// Start of the window these figures cover.
+        public var startedAt: Foundation.Date?
+        /// Telemetry recorded in this window. May be absent on older occurrences even when the signal type produces samples, because the total retained per anomaly is bounded and the most recent occurrences are kept.
+        public var telemetrySamples: [CloudWatchOmniClientTypes.TelemetrySample]?
+        /// What accounted for the anomalous excess, by dimension.
+        public var topContributors: [CloudWatchOmniClientTypes.TopContributor]?
+
+        public init(
+            detector: Swift.String? = nil,
+            endedAt: Foundation.Date? = nil,
+            measurement: CloudWatchOmniClientTypes.EvidenceMeasurement? = nil,
+            omittedContributors: Swift.Int? = nil,
+            sampledFraction: Swift.Double? = nil,
+            signalDetails: CloudWatchOmniClientTypes.EvidenceDetails? = nil,
+            source: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            telemetrySamples: [CloudWatchOmniClientTypes.TelemetrySample]? = nil,
+            topContributors: [CloudWatchOmniClientTypes.TopContributor]? = nil
+        ) {
+            self.detector = detector
+            self.endedAt = endedAt
+            self.measurement = measurement
+            self.omittedContributors = omittedContributors
+            self.sampledFraction = sampledFraction
+            self.signalDetails = signalDetails
+            self.source = source
+            self.startedAt = startedAt
+            self.telemetrySamples = telemetrySamples
+            self.topContributors = topContributors
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Context graph node types.
+    public enum NodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case remoteService
+        case resource
+        case service
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NodeType] {
+            return [
+                .remoteService,
+                .resource,
+                .service
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .remoteService: return "REMOTE_SERVICE"
+            case .resource: return "RESOURCE"
+            case .service: return "SERVICE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Severity levels for detected anomalies. These values are lowercase, and observation severities (ObservationSeverity) are uppercase. Anomalies also carry an info level, which observations do not.
+    public enum Severity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case info
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Severity] {
+            return [
+                .critical,
+                .high,
+                .info,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "critical"
+            case .high: return "high"
+            case .info: return "info"
+            case .low: return "low"
+            case .medium: return "medium"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The telemetry signal type in which an anomaly was detected. These values are lowercase, and the context graph signal types are uppercase.
+    public enum AnomalySignalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case logs
+        case metrics
+        case traces
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnomalySignalType] {
+            return [
+                .logs,
+                .metrics,
+                .traces
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .logs: return "logs"
+            case .metrics: return "metrics"
+            case .traces: return "traces"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. An anomaly detected for a monitored service.
+    public struct Anomaly: Swift.Sendable {
+        /// The unique identifier of the anomaly episode.
+        /// This member is required.
+        public var anomalyId: Swift.String?
+        /// The analyzer-specific classification of what kind of anomaly this is.
+        public var anomalyType: Swift.String?
+        /// Cloud provider from the topology node identity (e.g. "aws", "azure").
+        public var cloudProvider: Swift.String?
+        /// A human-readable description of the detected behavior. Sensitive customer content.
+        public var description: Swift.String?
+        /// Arbitrary key-value details. Nested values are flattened to strings. Sensitive customer content.
+        public var details: [Swift.String: Swift.String]?
+        /// Up to 100 timestamped per-occurrence samples.
+        public var evidenceSamples: [CloudWatchOmniClientTypes.Evidence]?
+        /// Timestamp of the first occurrence in this episode, serialized as epoch seconds.
+        public var firstSeenAt: Foundation.Date?
+        /// Timestamp of the most recent occurrence in this episode, serialized as epoch seconds.
+        public var lastSeenAt: Foundation.Date?
+        /// Topology graph node ID resolved at write time. Absent when the topology resolver could not match the service to a graph node.
+        public var nodeId: Swift.String?
+        /// Whether the node is a service, a resource, or a remote service.
+        public var nodeType: CloudWatchOmniClientTypes.NodeType?
+        /// Total occurrences merged into this anomaly episode.
+        public var occurrenceCount: Swift.Int?
+        /// The monitored service the anomaly was detected on.
+        /// This member is required.
+        public var service: Swift.String?
+        /// The severity of the anomaly as most recently evaluated.
+        public var severity: CloudWatchOmniClientTypes.Severity?
+        /// The kind of telemetry signal the anomaly was detected in.
+        /// This member is required.
+        public var signalType: CloudWatchOmniClientTypes.AnomalySignalType?
+        /// Account that produced the signal (may differ from owner for centralized monitoring).
+        public var sourceAccountId: Swift.String?
+        /// Region where the source signal was produced.
+        public var sourceRegion: Swift.String?
+        /// Short human-readable label assigned by the analyzer. Sensitive customer content.
+        public var title: Swift.String?
+
+        public init(
+            anomalyId: Swift.String? = nil,
+            anomalyType: Swift.String? = nil,
+            cloudProvider: Swift.String? = nil,
+            description: Swift.String? = nil,
+            details: [Swift.String: Swift.String]? = nil,
+            evidenceSamples: [CloudWatchOmniClientTypes.Evidence]? = nil,
+            firstSeenAt: Foundation.Date? = nil,
+            lastSeenAt: Foundation.Date? = nil,
+            nodeId: Swift.String? = nil,
+            nodeType: CloudWatchOmniClientTypes.NodeType? = nil,
+            occurrenceCount: Swift.Int? = nil,
+            service: Swift.String? = nil,
+            severity: CloudWatchOmniClientTypes.Severity? = nil,
+            signalType: CloudWatchOmniClientTypes.AnomalySignalType? = nil,
+            sourceAccountId: Swift.String? = nil,
+            sourceRegion: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.anomalyId = anomalyId
+            self.anomalyType = anomalyType
+            self.cloudProvider = cloudProvider
+            self.description = description
+            self.details = details
+            self.evidenceSamples = evidenceSamples
+            self.firstSeenAt = firstSeenAt
+            self.lastSeenAt = lastSeenAt
+            self.nodeId = nodeId
+            self.nodeType = nodeType
+            self.occurrenceCount = occurrenceCount
+            self.service = service
+            self.severity = severity
+            self.signalType = signalType
+            self.sourceAccountId = sourceAccountId
+            self.sourceRegion = sourceRegion
+            self.title = title
         }
     }
 }
@@ -1358,6 +2011,59 @@ extension CloudWatchOmniClientTypes {
 
 extension CloudWatchOmniClientTypes {
 
+    /// The severity level assigned to an observation. These values are uppercase, and anomaly severities (Severity) are lowercase.
+    public enum ObservationSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ObservationSeverity] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. One automatic-investigation entry: the integration that investigates observations, and the lowest severity it investigates. An entry covers the entire account.
+    public struct AutoInvestigationEntry: Swift.Sendable {
+        /// The ARN of an active AWS DevOps Agent integration in the account and Region of the configuration. At most 1011 characters, the AWS-wide ARN limit.
+        /// This member is required.
+        public var integrationArn: Swift.String?
+        /// The lowest observation severity that starts an investigation. An investigation starts only for an observation whose severity, ranked LOW below MEDIUM below HIGH, is at or above this value. In a PutIntelligenceConfiguration request, an entry for the stored entry's integration sent without this member keeps the stored value. A new entry, or an entry for another integration, sent without it gets HIGH, so only HIGH observations start an investigation. GetIntelligenceConfiguration and the PutIntelligenceConfiguration output always show the value in effect, HIGH for an entry stored without one.
+        public var minimumSeverity: CloudWatchOmniClientTypes.ObservationSeverity?
+
+        public init(
+            integrationArn: Swift.String? = nil,
+            minimumSeverity: CloudWatchOmniClientTypes.ObservationSeverity? = nil
+        ) {
+            self.integrationArn = integrationArn
+            self.minimumSeverity = minimumSeverity
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
     /// A set of temporary AWS credentials.
     public struct AwsCredentials: Swift.Sendable {
         /// The AWS access key ID.
@@ -1387,44 +2093,38 @@ extension CloudWatchOmniClientTypes {
     }
 }
 
-/// The operation could not be completed because of a conflict with the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+extension CloudWatchOmniClientTypes {
 
-    public struct Properties: Swift.Sendable {
-        /// The type of conflict that caused the request to fail. Not always present.
-        public internal(set) var conflictType: Swift.String? = nil
-        /// The error code associated with the conflict. Not always present.
-        public internal(set) var errorCode: Swift.String? = nil
-        /// A human-readable description of the conflict.
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The identifier of the resource that is in conflict. Not always present.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The type of the resource that is in conflict. Not always present.
-        public internal(set) var resourceType: Swift.String? = nil
-    }
+    /// Progress of the AgentCore batch evaluation for a hosted run.
+    public struct BatchEvaluationProgress: Swift.Sendable {
+        /// The ARN of the AgentCore batch evaluation that runs the hosted run. Absent until AgentCore accepts the start of the hosted run.
+        public var batchEvaluationArn: Swift.String?
+        /// The number of sessions that have completed.
+        public var sessionsCompleted: Swift.Int?
+        /// The number of sessions that failed.
+        public var sessionsFailed: Swift.Int?
+        /// The number of sessions the batch evaluation ignored.
+        public var sessionsIgnored: Swift.Int?
+        /// The number of sessions in progress.
+        public var sessionsInProgress: Swift.Int?
+        /// The total number of sessions in the batch evaluation.
+        public var totalSessions: Swift.Int?
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        conflictType: Swift.String? = nil,
-        errorCode: Swift.String? = nil,
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    ) {
-        self.properties.conflictType = conflictType
-        self.properties.errorCode = errorCode
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
+        public init(
+            batchEvaluationArn: Swift.String? = nil,
+            sessionsCompleted: Swift.Int? = nil,
+            sessionsFailed: Swift.Int? = nil,
+            sessionsIgnored: Swift.Int? = nil,
+            sessionsInProgress: Swift.Int? = nil,
+            totalSessions: Swift.Int? = nil
+        ) {
+            self.batchEvaluationArn = batchEvaluationArn
+            self.sessionsCompleted = sessionsCompleted
+            self.sessionsFailed = sessionsFailed
+            self.sessionsIgnored = sessionsIgnored
+            self.sessionsInProgress = sessionsInProgress
+            self.totalSessions = totalSessions
+        }
     }
 }
 
@@ -1492,30 +2192,6 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, ClientRunti
     }
 }
 
-/// A service quota was exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 /// The request was throttled due to exceeding the allowed request rate.
 public struct ThrottlingException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1568,6 +2244,673 @@ public struct ValidationException: ClientRuntime.ModeledError, ClientRuntime.Ser
         message: Swift.String? = nil
     ) {
         self.properties.errorCode = errorCode
+        self.properties.message = message
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The burn-rate window a BatchGetOmniSloReport request asks for.
+    public struct SloReportBurnRateInput: Swift.Sendable {
+        /// The window in minutes: 10 to 10080 (7 days), a multiple of 5. Defaults to 60.
+        public var windowMinutes: Swift.Int?
+
+        public init(
+            windowMinutes: Swift.Int? = 60
+        ) {
+            self.windowMinutes = windowMinutes
+        }
+    }
+}
+
+public struct BatchGetOmniSloReportInput: Swift.Sendable {
+    /// The burn-rate window. Omitted means a 60-minute window.
+    public var burnRate: CloudWatchOmniClientTypes.SloReportBurnRateInput?
+    /// The SLOs to report on: 1 to 50 identifiers, each at most once.
+    /// This member is required.
+    public var sloIds: [Swift.String]?
+    /// The unique ID of the space that owns the SLOs.
+    /// This member is required.
+    public var spaceId: Swift.String?
+
+    public init(
+        burnRate: CloudWatchOmniClientTypes.SloReportBurnRateInput? = nil,
+        sloIds: [Swift.String]? = nil,
+        spaceId: Swift.String? = nil
+    ) {
+        self.burnRate = burnRate
+        self.sloIds = sloIds
+        self.spaceId = spaceId
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Why BatchGetOmniSloReport could not report on an SLO.
+    public enum SloReportErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The SLO does not exist in the space: it never existed, was deleted, or belongs to another space.
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloReportErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An SLO a BatchGetOmniSloReport request could not report on.
+    public struct SloReportError: Swift.Sendable {
+        /// Why the SLO could not be reported on.
+        /// This member is required.
+        public var errorCode: CloudWatchOmniClientTypes.SloReportErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The identifier of the SLO, as requested.
+        /// This member is required.
+        public var sloId: Swift.String?
+
+        public init(
+            errorCode: CloudWatchOmniClientTypes.SloReportErrorCode? = nil,
+            message: Swift.String? = nil,
+            sloId: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+            self.sloId = sloId
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The rate at which an SLO is spending its error budget over a recent window.
+    public struct SloReportBurnRate: Swift.Sendable {
+        /// When the error budget runs out if this burn rate continues. A projection, not a guarantee. Absent when the budget is used up or the rate does not exhaust it before the window ends.
+        public var estimatedExhaustionTime: Foundation.Date?
+        /// The rate of budget spend over the window. 1 means on pace to use exactly the budget over the SLO's window. Absent when there was no traffic in it.
+        public var value: Swift.Double?
+        /// The window actually used, in minutes: the requested window, shortened to the time the SLO's current SLI took effect when it reaches back before it.
+        /// This member is required.
+        public var windowMinutes: Swift.Int?
+
+        public init(
+            estimatedExhaustionTime: Foundation.Date? = nil,
+            value: Swift.Double? = nil,
+            windowMinutes: Swift.Int? = nil
+        ) {
+            self.estimatedExhaustionTime = estimatedExhaustionTime
+            self.value = value
+            self.windowMinutes = windowMinutes
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The state of an SLO.
+    public enum SloState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The error budget is exhausted, so the target is missed.
+        case critical
+        /// The SLO cannot be measured. The reason is reported separately.
+        case nodata
+        /// The target is met and the error budget consumed is below the warning ratio.
+        case ok
+        /// The target is met, but the error budget consumed has reached the warning ratio.
+        case warning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloState] {
+            return [
+                .critical,
+                .nodata,
+                .ok,
+                .warning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .nodata: return "NODATA"
+            case .ok: return "OK"
+            case .warning: return "WARNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The current state of an SLO, without the measurement at its last change.
+    public struct SloReportState: Swift.Sendable {
+        /// Why the SLO cannot be measured. Set only when the state is NODATA.
+        public var noDataReason: Swift.String?
+        /// When the state last changed. Absent when the SLO has not been evaluated yet.
+        public var transitionedAt: Foundation.Date?
+        /// The current state of the SLO.
+        /// This member is required.
+        public var value: CloudWatchOmniClientTypes.SloState?
+
+        public init(
+            noDataReason: Swift.String? = nil,
+            transitionedAt: Foundation.Date? = nil,
+            value: CloudWatchOmniClientTypes.SloState? = nil
+        ) {
+            self.noDataReason = noDataReason
+            self.transitionedAt = transitionedAt
+            self.value = value
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The current measurements of one SLO. The figures are absent when the SLO is in the NODATA state, when nothing was counted in its window, or when its figures are not fresh; the state and measuredAt are always present.
+    public struct SloReport: Swift.Sendable {
+        /// The percentage of good events or good periods over the SLO's own window, from 0 to 100.
+        public var attainment: Swift.Double?
+        /// The burn rate over the requested window.
+        public var burnRate: CloudWatchOmniClientTypes.SloReportBurnRate?
+        /// The share of the error budget consumed over the window: 0 means untouched, 1 means used up, and above 1 means overspent.
+        public var errorBudgetConsumedRatio: Swift.Double?
+        /// The time the report was computed. The same for every report in a response. The figures reflect readings published shortly before this time; a reading too old to use leaves the figures absent rather than reporting a stale value.
+        /// This member is required.
+        public var measuredAt: Foundation.Date?
+        /// The identifier of the SLO, as requested.
+        /// This member is required.
+        public var sloId: Swift.String?
+        /// The current state of the SLO.
+        /// This member is required.
+        public var state: CloudWatchOmniClientTypes.SloReportState?
+
+        public init(
+            attainment: Swift.Double? = nil,
+            burnRate: CloudWatchOmniClientTypes.SloReportBurnRate? = nil,
+            errorBudgetConsumedRatio: Swift.Double? = nil,
+            measuredAt: Foundation.Date? = nil,
+            sloId: Swift.String? = nil,
+            state: CloudWatchOmniClientTypes.SloReportState? = nil
+        ) {
+            self.attainment = attainment
+            self.burnRate = burnRate
+            self.errorBudgetConsumedRatio = errorBudgetConsumedRatio
+            self.measuredAt = measuredAt
+            self.sloId = sloId
+            self.state = state
+        }
+    }
+}
+
+public struct BatchGetOmniSloReportOutput: Swift.Sendable {
+    /// One entry for each requested SLO that could not be reported on.
+    /// This member is required.
+    public var errors: [CloudWatchOmniClientTypes.SloReportError]?
+    /// One report for each requested SLO that exists in the space.
+    /// This member is required.
+    public var reports: [CloudWatchOmniClientTypes.SloReport]?
+
+    public init(
+        errors: [CloudWatchOmniClientTypes.SloReportError]? = nil,
+        reports: [CloudWatchOmniClientTypes.SloReport]? = nil
+    ) {
+        self.errors = errors
+        self.reports = reports
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The pass threshold for an evaluator. Specify exactly one of minScore, for a numeric evaluator whose scoreDirection is HIGHER_IS_BETTER, maxScore, for a numeric evaluator whose scoreDirection is LOWER_IS_BETTER, or passLabels, for a categorical evaluator.
+    public enum RuleThreshold: Swift.Sendable {
+        /// The minimum passing score, for a numeric evaluator. A finite number from -1e9 to 1e9.
+        case minscore(Swift.Double)
+        /// The maximum passing score, for a numeric evaluator whose scoreDirection is LOWER_IS_BETTER. A finite number from -1e9 to 1e9.
+        case maxscore(Swift.Double)
+        /// The labels that pass, for a categorical evaluator. From 1 to 16 labels, each up to 256 characters.
+        case passlabels([Swift.String])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A condition that a case meets when its score for the evaluator is at least minScore, at most maxScore, or its label is one of passLabels.
+    public struct EvaluatorCriterion: Swift.Sendable {
+        /// The ID of the evaluator to check. Must be one of the run's evaluators.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+        /// The minimum score, the maximum score or the passing labels for the evaluator.
+        /// This member is required.
+        public var threshold: CloudWatchOmniClientTypes.RuleThreshold?
+
+        public init(
+            evaluatorId: Swift.String? = nil,
+            threshold: CloudWatchOmniClientTypes.RuleThreshold? = nil
+        ) {
+            self.evaluatorId = evaluatorId
+            self.threshold = threshold
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A condition a case must meet to pass.
+    public enum CaseCriterion: Swift.Sendable {
+        /// A condition on the case's result for one of the run's evaluators.
+        case evaluator(CloudWatchOmniClientTypes.EvaluatorCriterion)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Why an evaluator produced no result for a case.
+    public enum ScoringErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The evaluator returned an error.
+        case evaluatorError
+        /// Scoring failed.
+        case scoringError
+        /// Scoring was throttled.
+        case scoringThrottled
+        /// No spans were found for the case.
+        case spansMissing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoringErrorCode] {
+            return [
+                .evaluatorError,
+                .scoringError,
+                .scoringThrottled,
+                .spansMissing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .evaluatorError: return "EVALUATOR_ERROR"
+            case .scoringError: return "SCORING_ERROR"
+            case .scoringThrottled: return "SCORING_THROTTLED"
+            case .spansMissing: return "SPANS_MISSING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Why an evaluator produced no result for a case.
+    public struct ScoringError: Swift.Sendable {
+        /// The reason the evaluator produced no result.
+        /// This member is required.
+        public var code: CloudWatchOmniClientTypes.ScoringErrorCode?
+
+        public init(
+            code: CloudWatchOmniClientTypes.ScoringErrorCode? = nil
+        ) {
+            self.code = code
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// One evaluator's result for a case: a score or label, or an error.
+    public struct CaseEvaluatorResult: Swift.Sendable {
+        /// The error, when the evaluator produced no result for the case. Cannot be set together with score or label.
+        public var error: CloudWatchOmniClientTypes.ScoringError?
+        /// The ID of the evaluator that produced this result. Must be one of the run's evaluators.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+        /// The evaluator's explanation of the result. Truncated above 4 KB, in which case explanationTruncated is true.
+        public var explanation: Swift.String?
+        /// Whether explanation was truncated.
+        public var explanationTruncated: Swift.Bool?
+        /// The categorical label the evaluator assigned to the case.
+        public var label: Swift.String?
+        /// The numeric score, a finite number from -1e9 to 1e9. The service keeps up to 12 decimal places.
+        public var score: Swift.Double?
+
+        public init(
+            error: CloudWatchOmniClientTypes.ScoringError? = nil,
+            evaluatorId: Swift.String? = nil,
+            explanation: Swift.String? = nil,
+            explanationTruncated: Swift.Bool? = nil,
+            label: Swift.String? = nil,
+            score: Swift.Double? = nil
+        ) {
+            self.error = error
+            self.evaluatorId = evaluatorId
+            self.explanation = explanation
+            self.explanationTruncated = explanationTruncated
+            self.label = label
+            self.score = score
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The outcome of running a case or turn against the target, before scoring.
+    public enum CaseExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The case or turn ran to completion.
+        case completed
+        /// The case or turn was not run, for example because the run was stopped first.
+        case notRun
+        /// The target could not be invoked or returned an invalid response.
+        case targetError
+        /// The case or turn exceeded its time limit.
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CaseExecutionStatus] {
+            return [
+                .completed,
+                .notRun,
+                .targetError,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .notRun: return "NOT_RUN"
+            case .targetError: return "TARGET_ERROR"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The status of a case after the run's scores and rule are applied.
+    public enum CaseStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The case ran and was scored, and the run has no rule to pass or fail it against.
+        case completed
+        /// The case did not meet at least one case criterion of the run's rule.
+        case failed
+        /// The case was not run.
+        case notRun
+        /// The case ran but could not be scored. The status reason gives the cause.
+        case notScored
+        /// The case met every case criterion of the run's rule.
+        case passed
+        /// The target could not be invoked or returned an invalid response.
+        case targetError
+        /// The case exceeded its time limit.
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CaseStatus] {
+            return [
+                .completed,
+                .failed,
+                .notRun,
+                .notScored,
+                .passed,
+                .targetError,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .notRun: return "NOT_RUN"
+            case .notScored: return "NOT_SCORED"
+            case .passed: return "PASSED"
+            case .targetError: return "TARGET_ERROR"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The reason a case has its status. The caller reports TARGET_INVOKE_ERROR or TARGET_RESPONSE_INVALID with TARGET_ERROR, TURN_TIME_LIMIT with TIMED_OUT, and RUN_STOPPED with NOT_RUN, TARGET_ERROR, or TIMED_OUT. The service sets the other reasons with NOT_SCORED.
+    public enum CaseStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An evaluator returned an error for the case.
+        case evaluatorError
+        /// The run was stopped before the case finished.
+        case runStopped
+        /// Scoring the case failed.
+        case scoringError
+        /// Scoring the case was throttled.
+        case scoringThrottled
+        /// No spans were found for the case, so it could not be scored.
+        case spansMissing
+        /// The target could not be invoked, so no trace exists for the turn.
+        case targetInvokeError
+        /// The target responded, but its response could not be used.
+        case targetResponseInvalid
+        /// A turn took longer than the turn time limit.
+        case turnTimeLimit
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CaseStatusReason] {
+            return [
+                .evaluatorError,
+                .runStopped,
+                .scoringError,
+                .scoringThrottled,
+                .spansMissing,
+                .targetInvokeError,
+                .targetResponseInvalid,
+                .turnTimeLimit
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .evaluatorError: return "EVALUATOR_ERROR"
+            case .runStopped: return "RUN_STOPPED"
+            case .scoringError: return "SCORING_ERROR"
+            case .scoringThrottled: return "SCORING_THROTTLED"
+            case .spansMissing: return "SPANS_MISSING"
+            case .targetInvokeError: return "TARGET_INVOKE_ERROR"
+            case .targetResponseInvalid: return "TARGET_RESPONSE_INVALID"
+            case .turnTimeLimit: return "TURN_TIME_LIMIT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A turn field that was truncated.
+    public enum TruncatedField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The turn input.
+        case input
+        /// The target's output.
+        case output
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TruncatedField] {
+            return [
+                .input,
+                .output
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .input: return "input"
+            case .output: return "output"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// One turn of a case: an input sent to the target and the target's response. Turns are ordered by their position in the list.
+    public struct CaseTurn: Swift.Sendable {
+        /// The input sent to the target for the turn. Truncated above 16 KB (UTF-8) in the case record, and then listed in truncated.
+        public var input: Swift.String?
+        /// The target's response to the turn. Truncated above 16 KB (UTF-8) in the case record.
+        public var output: Swift.String?
+        /// The trace ID of the turn. Required on every turn of a COMPLETED case. A case that didn't complete may end in turns without a trace ID, such as turns that weren't run; every turn before them must have one.
+        public var traceId: Swift.String?
+        /// The fields that were truncated. List the fields shortened before sending; the service adds the fields it truncates.
+        public var truncated: [CloudWatchOmniClientTypes.TruncatedField]?
+
+        public init(
+            input: Swift.String? = nil,
+            output: Swift.String? = nil,
+            traceId: Swift.String? = nil,
+            truncated: [CloudWatchOmniClientTypes.TruncatedField]? = nil
+        ) {
+            self.input = input
+            self.output = output
+            self.traceId = traceId
+            self.truncated = truncated
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The result of writing one case with PutExperimentRunResults.
+    public struct CaseWriteResult: Swift.Sendable {
+        /// The ID of the case that was written.
+        /// This member is required.
+        public var caseId: Swift.String?
+        /// The status of the case, derived from its scores and the run's rule, if the run has one.
+        /// This member is required.
+        public var status: CloudWatchOmniClientTypes.CaseStatus?
+        /// The reason for the status. Present only for statuses that have a reason.
+        public var statusReason: CloudWatchOmniClientTypes.CaseStatusReason?
+
+        public init(
+            caseId: Swift.String? = nil,
+            status: CloudWatchOmniClientTypes.CaseStatus? = nil,
+            statusReason: CloudWatchOmniClientTypes.CaseStatusReason? = nil
+        ) {
+            self.caseId = caseId
+            self.status = status
+            self.statusReason = statusReason
+        }
+    }
+}
+
+/// The operation could not be completed because of a conflict with the current state of the resource.
+public struct ConflictException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The type of conflict that caused the request to fail. Not always present.
+        public internal(set) var conflictType: Swift.String? = nil
+        /// The error code associated with the conflict. Not always present.
+        public internal(set) var errorCode: Swift.String? = nil
+        /// A human-readable description of the conflict.
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource that is in conflict. Not always present.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that is in conflict. Not always present.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        conflictType: Swift.String? = nil,
+        errorCode: Swift.String? = nil,
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.conflictType = conflictType
+        self.properties.errorCode = errorCode
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+/// A service quota was exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
     }
 }
@@ -1734,14 +3077,34 @@ public struct CreateAlertOutput: Swift.Sendable {
 
 extension CloudWatchOmniClientTypes {
 
+    /// Cross-Region Identity Center settings for Spaces in a domain.
+    public struct IdentityCenterCrossRegionConfiguration: Swift.Sendable {
+        /// Whether Spaces in this domain may use Identity Center in a different Region.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
     /// Identity Center specific configuration.
     public struct IdentityCenterConfiguration: Swift.Sendable {
+        /// Cross-Region Identity Center access for Spaces in this domain.
+        public var crossRegionConfiguration: CloudWatchOmniClientTypes.IdentityCenterCrossRegionConfiguration?
         /// Identity Center instance ARN
         public var identityCenterInstanceArn: Swift.String?
 
         public init(
+            crossRegionConfiguration: CloudWatchOmniClientTypes.IdentityCenterCrossRegionConfiguration? = nil,
             identityCenterInstanceArn: Swift.String? = nil
         ) {
+            self.crossRegionConfiguration = crossRegionConfiguration
             self.identityCenterInstanceArn = identityCenterInstanceArn
         }
     }
@@ -2319,17 +3682,25 @@ extension CloudWatchOmniClientTypes {
 
     /// The type of external system that an integration connects to, such as a source of configuration data, a messaging destination, or a model provider.
     public enum IntegrationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsConfigAzureSlrec
         case awsConfigSlrec
         case awsIntegration
         case externalAgent
+        case github
+        case githubEnterprise
+        case pagerduty
         case slack
         case sdkUnknown(Swift.String)
 
         public static var allCases: [IntegrationType] {
             return [
+                .awsConfigAzureSlrec,
                 .awsConfigSlrec,
                 .awsIntegration,
                 .externalAgent,
+                .github,
+                .githubEnterprise,
+                .pagerduty,
                 .slack
             ]
         }
@@ -2341,9 +3712,13 @@ extension CloudWatchOmniClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .awsConfigAzureSlrec: return "AWS_CONFIG_AZURE_SLREC"
             case .awsConfigSlrec: return "AWS_CONFIG_SLREC"
             case .awsIntegration: return "AWS_INTEGRATION"
             case .externalAgent: return "EXTERNAL_AGENT"
+            case .github: return "GITHUB"
+            case .githubEnterprise: return "GITHUB_ENTERPRISE"
+            case .pagerduty: return "PAGERDUTY"
             case .slack: return "SLACK"
             case let .sdkUnknown(s): return s
             }
@@ -2545,6 +3920,59 @@ public struct CreateIntegrationOutput: Swift.Sendable {
     }
 }
 
+public struct CreateLookupInput: Swift.Sendable {
+    /// The CSV content of the lookup table. Exactly one of body and queryId must be specified.
+    public var body: Swift.String?
+    /// Idempotency token for safe retries. Retrying with the same token returns the original lookup table instead of creating a duplicate.
+    public var clientToken: Swift.String?
+    /// A description of the lookup table. An empty string is equivalent to omitting this field: the table is created with no description.
+    public var description: Swift.String?
+    /// The ARN of a customer managed KMS key used to encrypt the lookup table's content.
+    public var kmsKeyArn: Swift.String?
+    /// The name of the lookup table. Lookup table names must be unique within the account and Region.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The identifier of a query whose results become the lookup table's content.
+    public var queryId: Swift.String?
+    /// Resource tags.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        body: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        queryId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.body = body
+        self.clientToken = clientToken
+        self.description = description
+        self.kmsKeyArn = kmsKeyArn
+        self.name = name
+        self.queryId = queryId
+        self.tags = tags
+    }
+}
+
+public struct CreateLookupOutput: Swift.Sendable {
+    /// The ARN of the lookup table.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The timestamp when the lookup table was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+    }
+}
+
 public struct CreateOmniDashboardInput: Swift.Sendable {
     /// The dashboard definition, as a JSON document. Maximum 1 MiB.
     /// This member is required.
@@ -2645,6 +4073,519 @@ public struct CreateOmniDashboardOutput: Swift.Sendable {
     }
 }
 
+extension CloudWatchOmniClientTypes {
+
+    /// The calendar unit of an SLO window.
+    public enum SloCalendarUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A calendar month.
+        case month
+        /// A calendar week.
+        case week
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloCalendarUnit] {
+            return [
+                .month,
+                .week
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .month: return "MONTH"
+            case .week: return "WEEK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A day of the week.
+    public enum SloWeekDay: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Weeks start on Friday.
+        case friday
+        /// Weeks start on Monday.
+        case monday
+        /// Weeks start on Saturday.
+        case saturday
+        /// Weeks start on Sunday.
+        case sunday
+        /// Weeks start on Thursday.
+        case thursday
+        /// Weeks start on Tuesday.
+        case tuesday
+        /// Weeks start on Wednesday.
+        case wednesday
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloWeekDay] {
+            return [
+                .friday,
+                .monday,
+                .saturday,
+                .sunday,
+                .thursday,
+                .tuesday,
+                .wednesday
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .friday: return "FRIDAY"
+            case .monday: return "MONDAY"
+            case .saturday: return "SATURDAY"
+            case .sunday: return "SUNDAY"
+            case .thursday: return "THURSDAY"
+            case .tuesday: return "TUESDAY"
+            case .wednesday: return "WEDNESDAY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A calendar window that restarts at each week or month boundary.
+    public struct SloCalendarWindow: Swift.Sendable {
+        /// The IANA time zone that defines the period boundaries, such as Europe/London. Defaults to UTC.
+        public var timeZone: Swift.String?
+        /// The calendar unit of the window.
+        /// This member is required.
+        public var unit: CloudWatchOmniClientTypes.SloCalendarUnit?
+        /// The day a week starts on. Allowed only when the unit is WEEK. Defaults to MONDAY.
+        public var weekStartDay: CloudWatchOmniClientTypes.SloWeekDay?
+
+        public init(
+            timeZone: Swift.String? = nil,
+            unit: CloudWatchOmniClientTypes.SloCalendarUnit? = nil,
+            weekStartDay: CloudWatchOmniClientTypes.SloWeekDay? = nil
+        ) {
+            self.timeZone = timeZone
+            self.unit = unit
+            self.weekStartDay = weekStartDay
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A rolling window covering the most recent days.
+    public struct SloRollingWindow: Swift.Sendable {
+        /// The length of the window in days: 1, 7, 28 or 30.
+        /// This member is required.
+        public var days: Swift.Int?
+
+        public init(
+            days: Swift.Int? = nil
+        ) {
+            self.days = days
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The window an SLO's objective is measured over. Exactly one member is set.
+    public enum SloTimeWindow: Swift.Sendable {
+        /// A window covering the most recent days, moving with every evaluation.
+        case rolling(CloudWatchOmniClientTypes.SloRollingWindow)
+        /// A calendar week or month. The totals restart at each boundary.
+        case calendar(CloudWatchOmniClientTypes.SloCalendarWindow)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The reliability target of an SLO.
+    public struct SloObjective: Swift.Sendable {
+        /// The target attainment as a percentage, greater than 0 and less than 100, with at most three decimal places. For example, 99.9.
+        /// This member is required.
+        public var target: Swift.Double?
+        /// The window the target is measured over. Together with the target it defines the error budget.
+        /// This member is required.
+        public var timeWindow: CloudWatchOmniClientTypes.SloTimeWindow?
+        /// The share of the error budget consumed at which the SLO enters the WARNING state, greater than 0 and less than 1. There is no default: when absent, the SLO is never WARNING.
+        public var warningBudgetConsumedRatio: Swift.Double?
+
+        public init(
+            target: Swift.Double? = nil,
+            timeWindow: CloudWatchOmniClientTypes.SloTimeWindow? = nil,
+            warningBudgetConsumedRatio: Swift.Double? = nil
+        ) {
+            self.target = target
+            self.timeWindow = timeWindow
+            self.warningBudgetConsumedRatio = warningBudgetConsumedRatio
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The service an SLO is about, as OpenTelemetry resource attributes. Only serviceName is required; set the other members to tell apart services that share a name.
+    public struct SloServiceAttributes: Swift.Sendable {
+        /// The cloud account the service runs in, the OpenTelemetry cloud.account.id attribute.
+        public var cloudAccountId: Swift.String?
+        /// The cloud provider the service runs on, the OpenTelemetry cloud.provider attribute, such as aws.
+        public var cloudProvider: Swift.String?
+        /// The cloud region the service runs in, the OpenTelemetry cloud.region attribute, such as us-east-1.
+        public var cloudRegion: Swift.String?
+        /// The deployment environment of the service, the OpenTelemetry deployment.environment.name attribute, such as prod.
+        public var deploymentEnvironmentName: Swift.String?
+        /// The name of the service, the OpenTelemetry service.name attribute.
+        /// This member is required.
+        public var serviceName: Swift.String?
+        /// The namespace of the service, the OpenTelemetry service.namespace attribute.
+        public var serviceNamespace: Swift.String?
+
+        public init(
+            cloudAccountId: Swift.String? = nil,
+            cloudProvider: Swift.String? = nil,
+            cloudRegion: Swift.String? = nil,
+            deploymentEnvironmentName: Swift.String? = nil,
+            serviceName: Swift.String? = nil,
+            serviceNamespace: Swift.String? = nil
+        ) {
+            self.cloudAccountId = cloudAccountId
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
+            self.deploymentEnvironmentName = deploymentEnvironmentName
+            self.serviceName = serviceName
+            self.serviceNamespace = serviceNamespace
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A request-based SLI. Provide total and exactly one of bad or good. When good is provided, bad is derived as total minus good. Each query must aggregate to a single series and count events over whatever range it is given, because the service chooses the range it substitutes for the interval placeholder.
+    public struct SliEvents: Swift.Sendable {
+        /// Query counting bad events over the given range.
+        public var bad: CloudWatchOmniClientTypes.AlertRuleQuery?
+        /// Query counting good events over the given range.
+        public var good: CloudWatchOmniClientTypes.AlertRuleQuery?
+        /// Query counting all events over the given range.
+        /// This member is required.
+        public var total: CloudWatchOmniClientTypes.AlertRuleQuery?
+
+        public init(
+            bad: CloudWatchOmniClientTypes.AlertRuleQuery? = nil,
+            good: CloudWatchOmniClientTypes.AlertRuleQuery? = nil,
+            total: CloudWatchOmniClientTypes.AlertRuleQuery? = nil
+        ) {
+            self.bad = bad
+            self.good = good
+            self.total = total
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The comparison that judges one period of a time-slice SLI.
+    public struct SliPeriodCondition: Swift.Sendable {
+        /// The comparison applied to the period's value.
+        /// This member is required.
+        public var comparator: CloudWatchOmniClientTypes.Comparator?
+        /// The value the period's result is compared against.
+        /// This member is required.
+        public var threshold: Swift.Double?
+
+        public init(
+            comparator: CloudWatchOmniClientTypes.Comparator? = nil,
+            threshold: Swift.Double? = nil
+        ) {
+            self.comparator = comparator
+            self.threshold = threshold
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A time-slice SLI. The query produces one value per period, and each period is judged good or bad against a threshold. Provide exactly one of good or bad. A period whose query returns no data is held for up to an hour in case its data arrives late. If it is still empty after that, it counts as good and is added to the total. Periods that are never evaluated, because evaluation stopped for longer than the catch-up limit, count as neither good nor bad.
+    public struct SliPeriods: Swift.Sendable {
+        /// A period is bad when its value meets this condition.
+        public var bad: CloudWatchOmniClientTypes.SliPeriodCondition?
+        /// A period is good when its value meets this condition.
+        public var good: CloudWatchOmniClientTypes.SliPeriodCondition?
+        /// The length of each period in minutes, aligned to the clock: 1 or 5. Defaults to 1. The error budget is counted in periods.
+        public var periodMinutes: Swift.Int?
+        /// Query for the per-period value, such as a p99 latency or a success ratio, evaluated once per period over that period's data only.
+        /// This member is required.
+        public var query: CloudWatchOmniClientTypes.AlertRuleQuery?
+
+        public init(
+            bad: CloudWatchOmniClientTypes.SliPeriodCondition? = nil,
+            good: CloudWatchOmniClientTypes.SliPeriodCondition? = nil,
+            periodMinutes: Swift.Int? = nil,
+            query: CloudWatchOmniClientTypes.AlertRuleQuery? = nil
+        ) {
+            self.bad = bad
+            self.good = good
+            self.periodMinutes = periodMinutes
+            self.query = query
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// What an SLO measures. Exactly one member is set.
+    public enum Sli: Swift.Sendable {
+        /// Request-based: the share of events that were good, out of all events.
+        case events(CloudWatchOmniClientTypes.SliEvents)
+        /// Time-slice: the share of periods that were good.
+        case periods(CloudWatchOmniClientTypes.SliPeriods)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateOmniSloInput: Swift.Sendable {
+    /// Idempotency token for safe retries. Retrying with the same token returns the original SLO instead of creating a duplicate.
+    public var clientToken: Swift.String?
+    /// An optional description of the SLO.
+    public var description: Swift.String?
+    /// The display name of the SLO. Not unique within a space; the sloId returned in the response identifies the SLO.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The reliability target, the warning threshold and the window the target is measured over.
+    /// This member is required.
+    public var objective: CloudWatchOmniClientTypes.SloObjective?
+    /// The service the SLO is about. Descriptive only: it is not checked against the SLI and never used for authorization.
+    /// This member is required.
+    public var serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes?
+    /// What the SLO measures.
+    /// This member is required.
+    public var sli: CloudWatchOmniClientTypes.Sli?
+    /// The unique ID of the space to create the SLO in.
+    /// This member is required.
+    public var spaceId: Swift.String?
+    /// The tags to associate with the SLO.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        objective: CloudWatchOmniClientTypes.SloObjective? = nil,
+        serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes? = nil,
+        sli: CloudWatchOmniClientTypes.Sli? = nil,
+        spaceId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.name = name
+        self.objective = objective
+        self.serviceAttributes = serviceAttributes
+        self.sli = sli
+        self.spaceId = spaceId
+        self.tags = tags
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The unit an error budget is counted in.
+    public enum SloBudgetUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Counted in events, for request-based SLIs.
+        case events
+        /// Counted in periods, for time-slice SLIs.
+        case periods
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloBudgetUnit] {
+            return [
+                .events,
+                .periods
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .events: return "EVENTS"
+            case .periods: return "PERIODS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The error budget of an SLO over its window so far.
+    public struct SloErrorBudget: Swift.Sendable {
+        /// The budget spent in the window so far.
+        public var consumed: Swift.Double?
+        /// The budget allowed in the window so far.
+        public var total: Swift.Double?
+        /// Whether the budget is counted in events or in periods.
+        /// This member is required.
+        public var unit: CloudWatchOmniClientTypes.SloBudgetUnit?
+
+        public init(
+            consumed: Swift.Double? = nil,
+            total: Swift.Double? = nil,
+            unit: CloudWatchOmniClientTypes.SloBudgetUnit? = nil
+        ) {
+            self.consumed = consumed
+            self.total = total
+            self.unit = unit
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The attainment and error budget of an SLO at the time its state last changed.
+    public struct SloStateTransitionMeasurement: Swift.Sendable {
+        /// The percentage of good events or good periods over the window, from 0 to 100.
+        public var attainment: Swift.Double?
+        /// The error budget allowed and consumed over the window so far.
+        public var errorBudget: CloudWatchOmniClientTypes.SloErrorBudget?
+        /// The share of the error budget consumed. Greater than 1 when the state is CRITICAL.
+        public var errorBudgetConsumedRatio: Swift.Double?
+
+        public init(
+            attainment: Swift.Double? = nil,
+            errorBudget: CloudWatchOmniClientTypes.SloErrorBudget? = nil,
+            errorBudgetConsumedRatio: Swift.Double? = nil
+        ) {
+            self.attainment = attainment
+            self.errorBudget = errorBudget
+            self.errorBudgetConsumedRatio = errorBudgetConsumedRatio
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The current state of an SLO, with the measurement taken when the state last changed.
+    public struct SloStateInfo: Swift.Sendable {
+        /// Why the SLO cannot be measured. Set only when the state is NODATA.
+        public var noDataReason: Swift.String?
+        /// The measurement at the time the state last changed. Not a live figure.
+        public var stateTransitionMeasurement: CloudWatchOmniClientTypes.SloStateTransitionMeasurement?
+        /// When the state last changed.
+        public var transitionedAt: Foundation.Date?
+        /// The current state of the SLO.
+        /// This member is required.
+        public var value: CloudWatchOmniClientTypes.SloState?
+
+        public init(
+            noDataReason: Swift.String? = nil,
+            stateTransitionMeasurement: CloudWatchOmniClientTypes.SloStateTransitionMeasurement? = nil,
+            transitionedAt: Foundation.Date? = nil,
+            value: CloudWatchOmniClientTypes.SloState? = nil
+        ) {
+            self.noDataReason = noDataReason
+            self.stateTransitionMeasurement = stateTransitionMeasurement
+            self.transitionedAt = transitionedAt
+            self.value = value
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A service level objective: a reliability target for a service, measured over a time window, for example 99.9 percent of checkout requests succeed over a rolling 30 days.
+    public struct OmniSlo: Swift.Sendable {
+        /// The AWS account ID that owns the SLO.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// An optional description of the SLO.
+        public var description: Swift.String?
+        /// The display name of the SLO.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The reliability target, the warning threshold and the window the target is measured over.
+        /// This member is required.
+        public var objective: CloudWatchOmniClientTypes.SloObjective?
+        /// Increments when the SLI changes, including its period length. Marks the point at which the window totals restarted.
+        /// This member is required.
+        public var revision: Swift.Int?
+        /// The service the SLO is about. Absent when the SLO has none. Descriptive only: never used for authorization.
+        public var serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes?
+        /// What the SLO measures.
+        /// This member is required.
+        public var sli: CloudWatchOmniClientTypes.Sli?
+        /// The Amazon Resource Name (ARN) of the SLO.
+        /// This member is required.
+        public var sloArn: Swift.String?
+        /// The stable identifier of the SLO, used to address it in every operation.
+        /// This member is required.
+        public var sloId: Swift.String?
+        /// The ID of the space that owns the SLO.
+        /// This member is required.
+        public var spaceId: Swift.String?
+        /// The current state of the SLO. Read-only and system-managed. Absent when the SLO has not been evaluated yet.
+        public var state: CloudWatchOmniClientTypes.SloStateInfo?
+        /// The timestamp when the SLO was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            accountId: Swift.String? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            objective: CloudWatchOmniClientTypes.SloObjective? = nil,
+            revision: Swift.Int? = nil,
+            serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes? = nil,
+            sli: CloudWatchOmniClientTypes.Sli? = nil,
+            sloArn: Swift.String? = nil,
+            sloId: Swift.String? = nil,
+            spaceId: Swift.String? = nil,
+            state: CloudWatchOmniClientTypes.SloStateInfo? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.accountId = accountId
+            self.description = description
+            self.name = name
+            self.objective = objective
+            self.revision = revision
+            self.serviceAttributes = serviceAttributes
+            self.sli = sli
+            self.sloArn = sloArn
+            self.sloId = sloId
+            self.spaceId = spaceId
+            self.state = state
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateOmniSloOutput: Swift.Sendable {
+    /// The SLO that was created, in the same shape GetOmniSlo returns. The state is absent, because a new SLO has not been evaluated yet.
+    /// This member is required.
+    public var slo: CloudWatchOmniClientTypes.OmniSlo?
+
+    public init(
+        slo: CloudWatchOmniClientTypes.OmniSlo? = nil
+    ) {
+        self.slo = slo
+    }
+}
+
 public struct CreateOneTimeDeepLinkCodeInput: Swift.Sendable {
     /// The ID of the domain to generate the code for.
     /// This member is required.
@@ -2684,6 +4625,160 @@ public struct CreateOneTimeDeepLinkCodeOutput: Swift.Sendable {
         self.code = code
         self.deepLinkUrl = deepLinkUrl
         self.expiresAt = expiresAt
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An optional AWS managed policy to attach to the space data access role.
+    public enum SpaceDataAccessRoleManagedPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Attaches CloudWatchOmniAWSIntegrationPolicy.
+        case awsIntegration
+        /// Attaches AIDevOpsAgentFullAccess.
+        case devopsAgent
+        /// Attaches CloudWatchOmniModelInferencePolicy.
+        case modelInference
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SpaceDataAccessRoleManagedPolicy] {
+            return [
+                .awsIntegration,
+                .devopsAgent,
+                .modelInference
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsIntegration: return "AWS_INTEGRATION"
+            case .devopsAgent: return "DEVOPS_AGENT"
+            case .modelInference: return "MODEL_INFERENCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Settings for the space data access role created by CreateProvisioningRolesForOrganization.
+    public struct SpaceDataAccessRoleConfiguration: Swift.Sendable {
+        /// Optional AWS managed policies to attach to the space data access role. Omit or leave empty for none.
+        public var includePolicies: [CloudWatchOmniClientTypes.SpaceDataAccessRoleManagedPolicy]?
+
+        public init(
+            includePolicies: [CloudWatchOmniClientTypes.SpaceDataAccessRoleManagedPolicy]? = nil
+        ) {
+            self.includePolicies = includePolicies
+        }
+    }
+}
+
+public struct CreateProvisioningRolesForOrganizationInput: Swift.Sendable {
+    /// Settings for the AgentCore evaluation role. Omit this to create none.
+    public var agentCoreEvaluationRoleConfiguration: CloudWatchOmniClientTypes.AgentCoreEvaluationRoleConfiguration?
+    /// A unique token that makes retries create a single set of roles. Reusing a token with different input is an error. A concurrent request with the same token returns a ConflictException and can be retried.
+    public var clientToken: Swift.String?
+    /// The ID of the organization domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// Settings for the space data access role, which is always created. Omit for the default: only CloudWatchOmniSpaceAccessPolicy is attached.
+    public var spaceDataAccessRoleConfiguration: CloudWatchOmniClientTypes.SpaceDataAccessRoleConfiguration?
+    /// The ID of the member account to create the roles in.
+    /// This member is required.
+    public var targetAccountId: Swift.String?
+
+    public init(
+        agentCoreEvaluationRoleConfiguration: CloudWatchOmniClientTypes.AgentCoreEvaluationRoleConfiguration? = nil,
+        clientToken: Swift.String? = nil,
+        domainId: Swift.String? = nil,
+        spaceDataAccessRoleConfiguration: CloudWatchOmniClientTypes.SpaceDataAccessRoleConfiguration? = nil,
+        targetAccountId: Swift.String? = nil
+    ) {
+        self.agentCoreEvaluationRoleConfiguration = agentCoreEvaluationRoleConfiguration
+        self.clientToken = clientToken
+        self.domainId = domainId
+        self.spaceDataAccessRoleConfiguration = spaceDataAccessRoleConfiguration
+        self.targetAccountId = targetAccountId
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The dataset integration role in an organization member account.
+    public struct DatasetIntegrationRole: Swift.Sendable {
+        /// The ARN of the dataset integration role in the target account.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The provisioning role in an organization member account.
+    public struct ProvisioningRole: Swift.Sendable {
+        /// The ARN of the provisioning role in the target account.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The space data access role in an organization member account.
+    public struct SpaceDataAccessRole: Swift.Sendable {
+        /// The ARN of the space data access role in the target account.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+public struct CreateProvisioningRolesForOrganizationOutput: Swift.Sendable {
+    /// The AgentCore evaluation role in the target account, for the service's Region. Present only when agentCoreEvaluationRoleConfiguration is set.
+    public var agentCoreEvaluationRole: CloudWatchOmniClientTypes.AgentCoreEvaluationRole?
+    /// The dataset integration role in the target account.
+    /// This member is required.
+    public var datasetIntegrationRole: CloudWatchOmniClientTypes.DatasetIntegrationRole?
+    /// The provisioning role in the target account.
+    /// This member is required.
+    public var provisioningRole: CloudWatchOmniClientTypes.ProvisioningRole?
+    /// The space data access role in the target account.
+    /// This member is required.
+    public var spaceDataAccessRole: CloudWatchOmniClientTypes.SpaceDataAccessRole?
+
+    public init(
+        agentCoreEvaluationRole: CloudWatchOmniClientTypes.AgentCoreEvaluationRole? = nil,
+        datasetIntegrationRole: CloudWatchOmniClientTypes.DatasetIntegrationRole? = nil,
+        provisioningRole: CloudWatchOmniClientTypes.ProvisioningRole? = nil,
+        spaceDataAccessRole: CloudWatchOmniClientTypes.SpaceDataAccessRole? = nil
+    ) {
+        self.agentCoreEvaluationRole = agentCoreEvaluationRole
+        self.datasetIntegrationRole = datasetIntegrationRole
+        self.provisioningRole = provisioningRole
+        self.spaceDataAccessRole = spaceDataAccessRole
     }
 }
 
@@ -2739,6 +4834,22 @@ extension CloudWatchOmniClientTypes {
     }
 }
 
+extension CloudWatchOmniClientTypes {
+
+    /// Identity Center settings for a space.
+    public struct SpaceIdentityCenterConfiguration: Swift.Sendable {
+        /// The Region where this space sends Identity Center requests.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            region: Swift.String? = nil
+        ) {
+            self.region = region
+        }
+    }
+}
+
 public struct CreateSpaceInput: Swift.Sendable {
     /// The ARN of the IAM role used by AgentCore online evaluation. Must be in the caller's account. Omit if the space does not use AgentCore online evaluation.
     public var agentCoreEvaluationRoleArn: Swift.String?
@@ -2752,6 +4863,8 @@ public struct CreateSpaceInput: Swift.Sendable {
     public var domainId: Swift.String?
     /// How to encrypt the space's data at rest. Omit for service owned encryption, which is equivalent to passing encryptionStrategy AWS_OWNED.
     public var encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration?
+    /// Identity Center settings for this space. Omit to use the space's Region.
+    public var identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration?
     /// A name that identifies the space. Must be 3-64 characters: lowercase letters, numbers, and hyphens. It must begin and end with a letter or number and cannot contain consecutive hyphens.
     /// This member is required.
     public var name: Swift.String?
@@ -2764,6 +4877,7 @@ public struct CreateSpaceInput: Swift.Sendable {
         dataAccessRoleArn: Swift.String? = nil,
         domainId: Swift.String? = nil,
         encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration? = nil,
+        identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
@@ -2772,6 +4886,7 @@ public struct CreateSpaceInput: Swift.Sendable {
         self.dataAccessRoleArn = dataAccessRoleArn
         self.domainId = domainId
         self.encryptionConfiguration = encryptionConfiguration
+        self.identityCenterConfiguration = identityCenterConfiguration
         self.name = name
         self.tags = tags
     }
@@ -2829,6 +4944,8 @@ extension CloudWatchOmniClientTypes {
         public var domainArn: Swift.String?
         /// How the space's data at rest is encrypted. Always populated: a space with no customer managed key reports encryptionStrategy AWS_OWNED and no kmsKeyArn.
         public var encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration?
+        /// Identity Center settings for this space. Absent for IAM-only spaces.
+        public var identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration?
         /// A name that identifies the space.
         /// This member is required.
         public var name: Swift.String?
@@ -2859,6 +4976,7 @@ extension CloudWatchOmniClientTypes {
             dataAccessRoleArn: Swift.String? = nil,
             domainArn: Swift.String? = nil,
             encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration? = nil,
+            identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration? = nil,
             name: Swift.String? = nil,
             ownerAccountId: Swift.String? = nil,
             region: Swift.String? = nil,
@@ -2873,6 +4991,7 @@ extension CloudWatchOmniClientTypes {
             self.dataAccessRoleArn = dataAccessRoleArn
             self.domainArn = domainArn
             self.encryptionConfiguration = encryptionConfiguration
+            self.identityCenterConfiguration = identityCenterConfiguration
             self.name = name
             self.ownerAccountId = ownerAccountId
             self.region = region
@@ -3144,6 +5263,23 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteLookupInput: Swift.Sendable {
+    /// The id of the lookup table to delete.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+public struct DeleteLookupOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteOmniDashboardInput: Swift.Sendable {
     /// The unique ID of the dashboard.
     /// This member is required.
@@ -3162,6 +5298,32 @@ public struct DeleteOmniDashboardInput: Swift.Sendable {
 }
 
 public struct DeleteOmniDashboardOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteOmniSloInput: Swift.Sendable {
+    /// Delete the SLO even when alerts reference it. Those alerts go to their noData state. Defaults to false.
+    public var force: Swift.Bool?
+    /// The SLO to delete.
+    /// This member is required.
+    public var sloId: Swift.String?
+    /// The unique ID of the space that owns the SLO.
+    /// This member is required.
+    public var spaceId: Swift.String?
+
+    public init(
+        force: Swift.Bool? = nil,
+        sloId: Swift.String? = nil,
+        spaceId: Swift.String? = nil
+    ) {
+        self.force = force
+        self.sloId = sloId
+        self.spaceId = spaceId
+    }
+}
+
+public struct DeleteOmniSloOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -3198,6 +5360,2306 @@ public struct DeleteViewInput: Swift.Sendable {
 public struct DeleteViewOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct CompleteExperimentRunInput: Swift.Sendable {
+    /// The ID of the experiment the run belongs to.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The ID of the run to complete.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+        self.runId = runId
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// How the change in a ControlBound is measured.
+    public enum DeltaMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A change in the metric's own units. A pass rate change of 0.02 is 2 points.
+        case absolute
+        /// A change relative to the control's value. 0.10 is 10%.
+        case ratio
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeltaMode] {
+            return [
+                .absolute,
+                .ratio
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .absolute: return "ABSOLUTE"
+            case .ratio: return "RATIO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// How much worse than the control a metric may be, or how much better it must be.
+    public struct ControlBound: Swift.Sendable {
+        /// The least acceptable change, where positive is always better. For example, -0.02 allows at most 0.02 worse, 0 requires no worse, and 0.01 requires at least 0.01 better.
+        /// This member is required.
+        public var minDelta: Swift.Double?
+        /// Whether minDelta is an absolute change or a change relative to the control's value.
+        /// This member is required.
+        public var mode: CloudWatchOmniClientTypes.DeltaMode?
+
+        public init(
+            minDelta: Swift.Double? = nil,
+            mode: CloudWatchOmniClientTypes.DeltaMode? = nil
+        ) {
+            self.minDelta = minDelta
+            self.mode = mode
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The bound a gate's metric must meet. Specify exactly one.
+    public enum GateBound: Swift.Sendable {
+        /// The minimum value of the metric. A finite number from 0 to 1 for a rate, or from -1e9 to 1e9 for an evaluator average.
+        case min(Swift.Double)
+        /// The maximum value of the metric. A finite number from 0 to 1.
+        case max(Swift.Double)
+        /// A bound relative to the control's value of the same metric, both over the cases both runs have: passRate and notScoredRate judged by the rule's criteria on the evaluators both runs have, evaluatorAverage over the cases both runs scored on it. A check with nothing to compare (an evaluator the control doesn't have, or no such cases) is skipped and left out of the checks. Not valid on regressedCases, fixedCases, regressedScores or unpairedCaseRate, which already compare with the control (RULE_BOUND_INVALID). Requires a control (RULE_CONTROL_REQUIRED).
+        case vscontrol(CloudWatchOmniClientTypes.ControlBound)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A reference to one of the run's evaluators.
+    public struct EvaluatorRef: Swift.Sendable {
+        /// The ID of the evaluator. Must be one of the run's evaluators.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+
+        public init(
+            evaluatorId: Swift.String? = nil
+        ) {
+            self.evaluatorId = evaluatorId
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    public struct Unit: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A metric that a gate measures over the run's cases.
+    public enum RunMetric: Swift.Sendable {
+        /// The share of cases that pass. Higher is better.
+        case passrate(CloudWatchOmniClientTypes.Unit)
+        /// The share of cases with no score. Lower is better. When no min or max gate names this metric, a max of 0.05 applies; a vsControl gate on it does not replace that default.
+        case notscoredrate(CloudWatchOmniClientTypes.Unit)
+        /// The average score of a numeric evaluator. Higher is better, so the gate takes min, unless the evaluator's scoreDirection is LOWER_IS_BETTER, when it takes max.
+        case evaluatoraverage(CloudWatchOmniClientTypes.EvaluatorRef)
+        /// The cases that pass on the control and fail on the target, of the cases both runs have, each judged on both sides by the rule's criteria on the evaluators both runs have. Lower is better. Requires a control (RULE_CONTROL_REQUIRED).
+        case regressedcases(CloudWatchOmniClientTypes.Unit)
+        /// The cases that fail on the control and pass on the target, of the cases both runs have, each judged on both sides by the rule's criteria on the evaluators both runs have. Higher is better. Requires a control (RULE_CONTROL_REQUIRED).
+        case fixedcases(CloudWatchOmniClientTypes.Unit)
+        /// Fails the run when, for any case that both runs scored, on any evaluator that both runs have, the target scored worse than the control: lower, or higher for an evaluator whose scoreDirection is LOWER_IS_BETTER on the target run. Requires a control (RULE_CONTROL_REQUIRED). Takes no bound.
+        case regressedscores(CloudWatchOmniClientTypes.Unit)
+        /// The share of cases that are not judged on both the target and the control. Lower is better. Requires a control (RULE_CONTROL_REQUIRED). Checked only when the rule has a gate on it: comparing with a control adds no gate.
+        case unpairedcaserate(CloudWatchOmniClientTypes.Unit)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A check's count for one evaluator.
+    public struct EvaluatorCount: Swift.Sendable {
+        /// For regressedScores, the number of cases the target scored worse than the control on this evaluator.
+        /// This member is required.
+        public var count: Swift.Int?
+        /// The ID of the evaluator.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+
+        public init(
+            count: Swift.Int? = nil,
+            evaluatorId: Swift.String? = nil
+        ) {
+            self.count = count
+            self.evaluatorId = evaluatorId
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The result of checking one of the rule's gates when the run ended.
+    public struct VerdictCheck: Swift.Sendable {
+        /// The gate's bound. Absent for regressedScores, which takes none.
+        public var bound: CloudWatchOmniClientTypes.GateBound?
+        /// The control's value of the metric. Present for vsControl checks.
+        public var controlObserved: Swift.Double?
+        /// Whether this check decided a FAILED verdict.
+        /// This member is required.
+        public var decisive: Swift.Bool?
+        /// The change from the control, in the bound's mode, signed so that positive is better. Absent when the change is not finite, such as in RATIO mode against a control value of 0.
+        public var delta: Swift.Double?
+        /// The gate's metric.
+        /// This member is required.
+        public var metric: CloudWatchOmniClientTypes.RunMetric?
+        /// The metric's value for this run.
+        public var observed: Swift.Double?
+        /// The regressed scores for each evaluator: one entry for each evaluator both runs have on which the target scored at least one case worse than the control. Present only on a regressedScores check, where it's empty when nothing regressed.
+        public var observedByEvaluator: [CloudWatchOmniClientTypes.EvaluatorCount]?
+        /// Whether the gate held.
+        /// This member is required.
+        public var passed: Swift.Bool?
+
+        public init(
+            bound: CloudWatchOmniClientTypes.GateBound? = nil,
+            controlObserved: Swift.Double? = nil,
+            decisive: Swift.Bool? = nil,
+            delta: Swift.Double? = nil,
+            metric: CloudWatchOmniClientTypes.RunMetric? = nil,
+            observed: Swift.Double? = nil,
+            observedByEvaluator: [CloudWatchOmniClientTypes.EvaluatorCount]? = nil,
+            passed: Swift.Bool? = nil
+        ) {
+            self.bound = bound
+            self.controlObserved = controlObserved
+            self.decisive = decisive
+            self.delta = delta
+            self.metric = metric
+            self.observed = observed
+            self.observedByEvaluator = observedByEvaluator
+            self.passed = passed
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A filter for the run that latestPassed selects. When empty, selects the newest PASSED target run of the experiment on any endpoint.
+    public struct LatestPassedFilter: Swift.Sendable {
+        /// The ARN of an endpoint of the experiment's AgentCore runtime. Selects only runs whose target is this endpoint (TARGET_MISMATCH otherwise).
+        public var endpointArn: Swift.String?
+
+        public init(
+            endpointArn: Swift.String? = nil
+        ) {
+            self.endpointArn = endpointArn
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A label for what was tried, for a custom target.
+    public struct CustomTarget: Swift.Sendable {
+        /// A free-form description of where or how the custom target was invoked, for example a URL or a prompt name.
+        public var endpoint: Swift.String?
+        /// A label for the version that was tried, for example "sonnet-5.5 + prompt-v3".
+        public var version: Swift.String?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.endpoint = endpoint
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A URL of the experiment's HTTPS service.
+    public struct HttpsEndpointTarget: Swift.Sendable {
+        /// The URL of the service that the run tests. Userinfo and the query string are removed when it is stored.
+        public var url: Swift.String?
+        /// The build or release deployed at url.
+        public var version: Swift.String?
+
+        public init(
+            url: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.url = url
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The version of the experiment's target that a run tests. The member must match the experiment's target definition.
+    public enum TargetConfig: Swift.Sendable {
+        /// An endpoint of the experiment's AgentCore Runtime.
+        case agentcoreruntime(CloudWatchOmniClientTypes.AgentCoreRuntimeTarget)
+        /// A URL of the experiment's HTTPS service.
+        case httpsendpoint(CloudWatchOmniClientTypes.HttpsEndpointTarget)
+        /// A label for what was tried, for a custom target.
+        case custom(CloudWatchOmniClientTypes.CustomTarget)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// What a run is compared against. Specify exactly one.
+    public enum ControlSource: Swift.Sendable {
+        /// A version of the experiment's target to run alongside the run as a live control. Hosted runs only. Must be the same kind as the experiment's target (TARGET_MISMATCH); not supported on reported runs (CONTROL_TARGET_UNSUPPORTED).
+        case target(CloudWatchOmniClientTypes.TargetConfig)
+        /// The ID of an earlier run of this experiment. The run must be COMPLETED, must not be a CONTROL run, and must match this run: the same dataset at the same dataset version (a run with no version matches only a run with no version), and the same set of evaluator IDs, in any order. Fails with CONTROL_RUN_INVALID otherwise, naming what differs: the dataset version expected and found, or the evaluators the control is missing or has in extra.
+        case runid(Swift.String)
+        /// Uses the newest earlier run of this experiment with verdict PASSED that matches this run: the same dataset at the same dataset version (a run with no version matches only a run with no version), and the same set of evaluator IDs, in any order. Resolved when the run starts, with the endpointArn filter when given. Fails with CONTROL_RUN_NOT_FOUND if there is none.
+        case latestpassed(CloudWatchOmniClientTypes.LatestPassedFilter)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Where a run's dataset comes from.
+    public enum DatasetSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An AgentCore dataset, identified by its ID.
+        case agentcore
+        /// A dataset file, identified by an ID or a name.
+        case file
+        /// Any other source, identified by an ID or a name.
+        case other
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DatasetSourceType] {
+            return [
+                .agentcore,
+                .file,
+                .other
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .agentcore: return "AGENTCORE"
+            case .file: return "FILE"
+            case .other: return "OTHER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The dataset a run tested. Runs of one experiment can test different datasets.
+    public struct ExperimentRunDataset: Swift.Sendable {
+        /// The number of cases the run will report. Cases that are never reported count as not run. Output only for hosted runs.
+        public var caseCount: Swift.Int?
+        /// A SHA-256 hash of the dataset's content, in the form sha256:<64 hex digits>. Output only for hosted runs.
+        public var contentHash: Swift.String?
+        /// The ID of the dataset, from 1 to 256 characters. Required for AGENTCORE datasets. FILE and OTHER datasets require an id or a name (DATASET_ID_REQUIRED).
+        public var id: Swift.String?
+        /// The name of the dataset, from 1 to 256 characters. FILE and OTHER datasets require an id or a name.
+        public var name: Swift.String?
+        /// Where the dataset comes from.
+        /// This member is required.
+        public var source: CloudWatchOmniClientTypes.DatasetSourceType?
+        /// The version of the dataset. For AGENTCORE datasets, a published version number. Required for hosted runs (FIELD_REQUIRED without it), and DRAFT is rejected. Optional and informational for reported runs.
+        public var version: Swift.String?
+
+        public init(
+            caseCount: Swift.Int? = nil,
+            contentHash: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            source: CloudWatchOmniClientTypes.DatasetSourceType? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.caseCount = caseCount
+            self.contentHash = contentHash
+            self.id = id
+            self.name = name
+            self.source = source
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The kind of result an evaluator produces.
+    public enum RatingScale: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The evaluator produces a label.
+        case categorical
+        /// The evaluator produces a numeric score.
+        case numeric
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RatingScale] {
+            return [
+                .categorical,
+                .numeric
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .categorical: return "CATEGORICAL"
+            case .numeric: return "NUMERIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Whether a higher or a lower score is better for an evaluator.
+    public enum ScoreDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A higher score is a better result.
+        case higherIsBetter
+        /// A lower score is a better result.
+        case lowerIsBetter
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoreDirection] {
+            return [
+                .higherIsBetter,
+                .lowerIsBetter
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .higherIsBetter: return "HIGHER_IS_BETTER"
+            case .lowerIsBetter: return "LOWER_IS_BETTER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// An evaluator that a run is scored with.
+    public struct ExperimentEvaluator: Swift.Sendable {
+        /// The ID of the evaluator, unique among the run's evaluators. The run's rule and case results refer to the evaluator by this ID.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+        /// The kind of result the evaluator produces. Must be NUMERIC when the run's rule has an evaluatorAverage gate on this evaluator. When set, a case criterion's threshold must match it: minScore or maxScore for NUMERIC, passLabels for CATEGORICAL.
+        public var ratingScale: CloudWatchOmniClientTypes.RatingScale?
+        /// Whether a higher or a lower score is better for the evaluator. The default is HIGHER_IS_BETTER. A case criterion and an evaluatorAverage gate on this evaluator must follow it: minScore and min for HIGHER_IS_BETTER, maxScore and max for LOWER_IS_BETTER. When the run is compared with a control, a score that moves the other way counts as a regression. Not valid when ratingScale is CATEGORICAL.
+        public var scoreDirection: CloudWatchOmniClientTypes.ScoreDirection?
+
+        public init(
+            evaluatorId: Swift.String? = nil,
+            ratingScale: CloudWatchOmniClientTypes.RatingScale? = nil,
+            scoreDirection: CloudWatchOmniClientTypes.ScoreDirection? = nil
+        ) {
+            self.evaluatorId = evaluatorId
+            self.ratingScale = ratingScale
+            self.scoreDirection = scoreDirection
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Statistics for one of the run's evaluators across the run's cases.
+    public struct EvaluatorMetric: Swift.Sendable {
+        /// The average score across the scored cases, for a numeric evaluator.
+        public var average: Swift.Double?
+        /// The ID of the evaluator.
+        /// This member is required.
+        public var evaluatorId: Swift.String?
+        /// The number of cases with each label, for a categorical evaluator.
+        public var labelCounts: [Swift.String: Swift.Int]?
+        /// The highest score across the scored cases, for a numeric evaluator.
+        public var max: Swift.Double?
+        /// The lowest score across the scored cases, for a numeric evaluator.
+        public var min: Swift.Double?
+        /// The number of cases that met the rule's criterion for this evaluator. Runs with a rule only.
+        public var passedCount: Swift.Int?
+        /// The number of cases the evaluator scored.
+        public var scoredCount: Swift.Int?
+
+        public init(
+            average: Swift.Double? = nil,
+            evaluatorId: Swift.String? = nil,
+            labelCounts: [Swift.String: Swift.Int]? = nil,
+            max: Swift.Double? = nil,
+            min: Swift.Double? = nil,
+            passedCount: Swift.Int? = nil,
+            scoredCount: Swift.Int? = nil
+        ) {
+            self.average = average
+            self.evaluatorId = evaluatorId
+            self.labelCounts = labelCounts
+            self.max = max
+            self.min = min
+            self.passedCount = passedCount
+            self.scoredCount = scoredCount
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The kind of producer that reported a run. Reported runs only.
+    public enum ProducerKind: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The run's results are reported by a custom producer, such as the caller's own tool or script.
+        case custom
+        /// The run's results are reported through an SDK.
+        case sdk
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProducerKind] {
+            return [
+                .custom,
+                .sdk
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .sdk: return "SDK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The tool or system that runs a reported run's cases and reports their results.
+    public struct ExperimentProducer: Swift.Sendable {
+        /// The ID of the job in the producing system, such as a CI run ID.
+        public var externalId: Swift.String?
+        /// The kind of producer.
+        /// This member is required.
+        public var kind: CloudWatchOmniClientTypes.ProducerKind?
+        /// The name of the producer, from 1 to 128 characters.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The version of the producer, from 1 to 64 characters.
+        public var version: Swift.String?
+
+        public init(
+            externalId: Swift.String? = nil,
+            kind: CloudWatchOmniClientTypes.ProducerKind? = nil,
+            name: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.externalId = externalId
+            self.kind = kind
+            self.name = name
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Whether a run is the run under test or a live control run started for it.
+    public enum RunRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A live control run. It keeps the target's full rule but never has a verdict or checks.
+        case control
+        /// The run under test.
+        case target
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RunRole] {
+            return [
+                .control,
+                .target
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .control: return "CONTROL"
+            case .target: return "TARGET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A run-level check, made of a metric and the bound it must meet.
+    public struct RunGate: Swift.Sendable {
+        /// The bound the metric must meet for the gate to hold. Required for every metric except regressedScores, which takes no bound (RULE_BOUND_INVALID if it has one, FIELD_REQUIRED if another metric has none).
+        public var bound: CloudWatchOmniClientTypes.GateBound?
+        /// The metric the gate measures over the run's cases.
+        /// This member is required.
+        public var metric: CloudWatchOmniClientTypes.RunMetric?
+
+        public init(
+            bound: CloudWatchOmniClientTypes.GateBound? = nil,
+            metric: CloudWatchOmniClientTypes.RunMetric? = nil
+        ) {
+            self.bound = bound
+            self.metric = metric
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The origin of a rule. Informational only; the rule's caseCriteria and gates apply regardless of source.
+    public enum RuleSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The rule was read from a rule file in the code repository.
+        case file
+        /// The rule was defined in the request or in the console.
+        case inline
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleSource] {
+            return [
+                .file,
+                .inline
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .file: return "FILE"
+            case .inline: return "INLINE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The pass criteria for a run, set on StartExperimentRun or on the PutExperimentRunResults call that creates the run. A case passes when every case criterion holds; the run passes when every gate holds.
+    public struct ExperimentRule: Swift.Sendable {
+        /// The conditions each case must meet to pass, up to 20. May be empty when the rule gates only on run-level metrics.
+        public var caseCriteria: [CloudWatchOmniClientTypes.CaseCriterion]?
+        /// A SHA-256 hash of the rule's caseCriteria and gates, in the form sha256:<64 hex digits>. Output only; ignored on input. Member order and explicit default values do not affect the hash; list order does.
+        public var contentHash: Swift.String?
+        /// The run-level checks the run must meet to pass, from 1 to 20.
+        /// This member is required.
+        public var gates: [CloudWatchOmniClientTypes.RunGate]?
+        /// The name of the rule, from 1 to 256 characters.
+        public var name: Swift.String?
+        /// The origin of the rule. Informational only; it does not change how the rule is applied.
+        /// This member is required.
+        public var source: CloudWatchOmniClientTypes.RuleSource?
+
+        public init(
+            caseCriteria: [CloudWatchOmniClientTypes.CaseCriterion]? = nil,
+            contentHash: Swift.String? = nil,
+            gates: [CloudWatchOmniClientTypes.RunGate]? = nil,
+            name: Swift.String? = nil,
+            source: CloudWatchOmniClientTypes.RuleSource? = nil
+        ) {
+            self.caseCriteria = caseCriteria
+            self.contentHash = contentHash
+            self.gates = gates
+            self.name = name
+            self.source = source
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// How a run's cases are executed.
+    public enum ExperimentRunSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The service runs the dataset against the target with AgentCore batch evaluation. Started with StartExperimentRun.
+        case hosted
+        /// The caller's code runs the cases and reports them with PutExperimentRunResults. The first PutExperimentRunResults call with a new runId creates the run.
+        case reported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentRunSource] {
+            return [
+                .hosted,
+                .reported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hosted: return "HOSTED"
+            case .reported: return "REPORTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The status of a run. COMPLETED and DID_NOT_FINISH are terminal; STOPPING occurs only for hosted runs.
+    public enum ExperimentRunStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The run ended normally.
+        case completed
+        /// The run ended without finishing. See statusReason.
+        case didNotFinish
+        /// The run has started and has not ended.
+        case running
+        /// A stop was requested and the hosted run is ending.
+        case stopping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentRunStatus] {
+            return [
+                .completed,
+                .didNotFinish,
+                .running,
+                .stopping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .didNotFinish: return "DID_NOT_FINISH"
+            case .running: return "RUNNING"
+            case .stopping: return "STOPPING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The reason a run ended as DID_NOT_FINISH. Present on every such run.
+    public enum ExperimentRunStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The run ended because of an internal error.
+        case internalError
+        /// Access was denied when writing the run's records to the results log group.
+        case resultsWriteDenied
+        /// Writing to the results log group failed for a reason other than access and could not be retried. No run record is written.
+        case resultsWriteFailed
+        /// The AgentCore batch evaluation for the hosted run failed. statusDetail contains its error details.
+        case runnerFailed
+        /// The run was stopped with StopExperimentRun.
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentRunStatusReason] {
+            return [
+                .internalError,
+                .resultsWriteDenied,
+                .resultsWriteFailed,
+                .runnerFailed,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalError: return "INTERNAL_ERROR"
+            case .resultsWriteDenied: return "RESULTS_WRITE_DENIED"
+            case .resultsWriteFailed: return "RESULTS_WRITE_FAILED"
+            case .runnerFailed: return "RUNNER_FAILED"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Case counts and rates for a run. Rates use casesTotal as the denominator once the run is COMPLETED, and casesDone while it is RUNNING or STOPPING or when it is DID_NOT_FINISH. A rate is absent when its denominator is 0.
+    public struct ExperimentCaseSummary: Swift.Sendable {
+        /// The number of cases that have reached a final status.
+        public var casesDone: Swift.Int?
+        /// The number of cases reported so far.
+        public var casesReported: Swift.Int?
+        /// The total number of cases in the run.
+        public var casesTotal: Swift.Int?
+        /// The number of cases with status COMPLETED.
+        public var completed: Swift.Int?
+        /// The number of cases with status FAILED.
+        public var failed: Swift.Int?
+        /// The number of cases with status NOT_RUN, including cases that were never reported.
+        public var notRun: Swift.Int?
+        /// The number of cases with status NOT_SCORED.
+        public var notScored: Swift.Int?
+        /// The share of cases with no score, from 0 to 1.
+        public var notScoredRate: Swift.Double?
+        /// The share of cases that passed, from 0 to 1. Present only for runs with a rule.
+        public var passRate: Swift.Double?
+        /// The number of cases with status PASSED.
+        public var passed: Swift.Int?
+        /// The number of cases with status TARGET_ERROR.
+        public var targetError: Swift.Int?
+        /// The number of cases with status TIMED_OUT.
+        public var timedOut: Swift.Int?
+
+        public init(
+            casesDone: Swift.Int? = nil,
+            casesReported: Swift.Int? = nil,
+            casesTotal: Swift.Int? = nil,
+            completed: Swift.Int? = nil,
+            failed: Swift.Int? = nil,
+            notRun: Swift.Int? = nil,
+            notScored: Swift.Int? = nil,
+            notScoredRate: Swift.Double? = nil,
+            passRate: Swift.Double? = nil,
+            passed: Swift.Int? = nil,
+            targetError: Swift.Int? = nil,
+            timedOut: Swift.Int? = nil
+        ) {
+            self.casesDone = casesDone
+            self.casesReported = casesReported
+            self.casesTotal = casesTotal
+            self.completed = completed
+            self.failed = failed
+            self.notRun = notRun
+            self.notScored = notScored
+            self.notScoredRate = notScoredRate
+            self.passRate = passRate
+            self.passed = passed
+            self.targetError = targetError
+            self.timedOut = timedOut
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A span attribute that trace stats report.
+    public enum TraceAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The model of each model call.
+        case model
+        /// The system instructions, as SHA-256 hashes of their text rather than the text itself. Present only when the instrumentation records them.
+        case systemInstructions
+        /// The names of the tools the agent called.
+        case toolName
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceAttributeName] {
+            return [
+                .model,
+                .systemInstructions,
+                .toolName
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .model: return "MODEL"
+            case .systemInstructions: return "SYSTEM_INSTRUCTIONS"
+            case .toolName: return "TOOL_NAME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// One value of a span attribute and the number of cases it appeared in.
+    public struct TraceAttributeValue: Swift.Sendable {
+        /// The number of cases with spans that had this value.
+        /// This member is required.
+        public var cases: Swift.Int?
+        /// The value, as the spans carry it.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            cases: Swift.Int? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.cases = cases
+            self.value = value
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The values one span attribute took across the cases with spans.
+    public struct TraceAttributeStats: Swift.Sendable {
+        /// The number of distinct values across the cases.
+        /// This member is required.
+        public var distinct: Swift.Int?
+        /// The span attribute these values are for.
+        /// This member is required.
+        public var name: CloudWatchOmniClientTypes.TraceAttributeName?
+        /// The most common values, up to 10, ordered by number of cases (most first) and then by value.
+        /// This member is required.
+        public var values: [CloudWatchOmniClientTypes.TraceAttributeValue]?
+        /// A SHA-256 hash of the sorted distinct values, one per line, in the form sha256:<64 hex digits>. Equal sets of values have equal hashes, even when values is truncated.
+        /// This member is required.
+        public var valuesHash: Swift.String?
+        /// The version of the attribute's definition. Two runs' stats are comparable only at equal versions.
+        /// This member is required.
+        public var version: Swift.Int?
+
+        public init(
+            distinct: Swift.Int? = nil,
+            name: CloudWatchOmniClientTypes.TraceAttributeName? = nil,
+            values: [CloudWatchOmniClientTypes.TraceAttributeValue]? = nil,
+            valuesHash: Swift.String? = nil,
+            version: Swift.Int? = nil
+        ) {
+            self.distinct = distinct
+            self.name = name
+            self.values = values
+            self.valuesHash = valuesHash
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A per-case metric that trace stats report.
+    public enum TraceMetricName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// 1 for a case with a failed span, otherwise 0. The mean is the share of cases that failed.
+        case failed
+        /// The number of input tokens per case.
+        case inputTokens
+        /// The number of model calls per case, with each call counted once.
+        case modelCalls
+        /// The number of output tokens per case.
+        case outputTokens
+        /// The number of tool calls per case.
+        case toolCalls
+        /// The mean latency of a case's turns, in milliseconds.
+        case turnLatencyMs
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceMetricName] {
+            return [
+                .failed,
+                .inputTokens,
+                .modelCalls,
+                .outputTokens,
+                .toolCalls,
+                .turnLatencyMs
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inputTokens: return "INPUT_TOKENS"
+            case .modelCalls: return "MODEL_CALLS"
+            case .outputTokens: return "OUTPUT_TOKENS"
+            case .toolCalls: return "TOOL_CALLS"
+            case .turnLatencyMs: return "TURN_LATENCY_MS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A per-case metric, with its statistics across the cases with spans.
+    public struct TraceMetricStats: Swift.Sendable {
+        /// The number of cases with spans that had a value. The statistics are computed over these cases.
+        /// This member is required.
+        public var count: Swift.Int?
+        /// The mean across the cases. Absent when count is 0.
+        public var mean: Swift.Double?
+        /// The metric these statistics are for.
+        /// This member is required.
+        public var name: CloudWatchOmniClientTypes.TraceMetricName?
+        /// The median across the cases. Absent when count is 0.
+        public var p50: Swift.Double?
+        /// The 90th percentile across the cases. Absent when count is 0.
+        public var p90: Swift.Double?
+        /// The version of the metric's definition. Two runs' stats are comparable only at equal versions.
+        /// This member is required.
+        public var version: Swift.Int?
+
+        public init(
+            count: Swift.Int? = nil,
+            mean: Swift.Double? = nil,
+            name: CloudWatchOmniClientTypes.TraceMetricName? = nil,
+            p50: Swift.Double? = nil,
+            p90: Swift.Double? = nil,
+            version: Swift.Int? = nil
+        ) {
+            self.count = count
+            self.mean = mean
+            self.name = name
+            self.p50 = p50
+            self.p90 = p90
+            self.version = version
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The status of a run's trace stats.
+    public enum TraceStatsStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The stats are computed.
+        case available
+        /// The run ended and the stats are being computed.
+        case pending
+        /// No stats could be computed. See statusReason.
+        case unavailable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceStatsStatus] {
+            return [
+                .available,
+                .pending,
+                .unavailable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .pending: return "PENDING"
+            case .unavailable: return "UNAVAILABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The reason a run's trace stats are UNAVAILABLE.
+    public enum TraceStatsStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The execution role was denied a telemetry query.
+        case accessDenied
+        /// The stats could not be computed because of an internal error.
+        case internalError
+        /// No case of the run has a traced turn.
+        case noTraces
+        /// Telemetry queries kept failing or returned partial results.
+        case queryFailed
+        /// Reading the spans would scan more than the run's scan budget.
+        case scanLimit
+        /// No spans of the agent were found for the cases read.
+        case spansNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceStatsStatusReason] {
+            return [
+                .accessDenied,
+                .internalError,
+                .noTraces,
+                .queryFailed,
+                .scanLimit,
+                .spansNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "ACCESS_DENIED"
+            case .internalError: return "INTERNAL_ERROR"
+            case .noTraces: return "NO_TRACES"
+            case .queryFailed: return "QUERY_FAILED"
+            case .scanLimit: return "SCAN_LIMIT"
+            case .spansNotFound: return "SPANS_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Statistics from the agent's spans for a run's cases, read after the run ended. Informational only; it is never used for the verdict or for access control. Only spans from the service of the experiment's target are read, and for reported runs, only from its environment.
+    public struct RunTraceStats: Swift.Sendable {
+        /// The values each span attribute took across the cases with spans, up to 20 attributes.
+        public var attributes: [CloudWatchOmniClientTypes.TraceAttributeStats]?
+        /// The number of cases with a traced turn that were read. All such cases, up to 1,000; beyond that, the 1,000 whose caseId has the smallest SHA-256 hash, or fewer when their turns exceed 10,000 traces.
+        public var casesRead: Swift.Int?
+        /// The number of cases read that had at least one of the agent's spans. Every value in attributes and metrics is computed over these cases.
+        public var casesWithSpans: Swift.Int?
+        /// The time when the stats were computed.
+        public var computedAt: Foundation.Date?
+        /// Per-case metrics, with their statistics across the cases with spans, up to 20 metrics.
+        public var metrics: [CloudWatchOmniClientTypes.TraceMetricStats]?
+        /// Whether the run had more cases with a traced turn than casesRead.
+        public var sampled: Swift.Bool?
+        /// The status of the stats. PENDING from the end of the run until they are computed, usually a minute or two and up to about 15 minutes while the run's spans are still arriving.
+        /// This member is required.
+        public var status: CloudWatchOmniClientTypes.TraceStatsStatus?
+        /// Why the stats are UNAVAILABLE. Absent otherwise.
+        public var statusReason: CloudWatchOmniClientTypes.TraceStatsStatusReason?
+
+        public init(
+            attributes: [CloudWatchOmniClientTypes.TraceAttributeStats]? = nil,
+            casesRead: Swift.Int? = nil,
+            casesWithSpans: Swift.Int? = nil,
+            computedAt: Foundation.Date? = nil,
+            metrics: [CloudWatchOmniClientTypes.TraceMetricStats]? = nil,
+            sampled: Swift.Bool? = nil,
+            status: CloudWatchOmniClientTypes.TraceStatsStatus? = nil,
+            statusReason: CloudWatchOmniClientTypes.TraceStatsStatusReason? = nil
+        ) {
+            self.attributes = attributes
+            self.casesRead = casesRead
+            self.casesWithSpans = casesWithSpans
+            self.computedAt = computedAt
+            self.metrics = metrics
+            self.sampled = sampled
+            self.status = status
+            self.statusReason = statusReason
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The outcome of checking a run against its rule. Runs with a rule only.
+    public enum Verdict: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// No pass or fail was decided because the run did not finish. See verdictReasonCode.
+        case didNotFinish
+        /// At least one gate of the rule did not hold.
+        case failed
+        /// Every gate of the rule held.
+        case passed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Verdict] {
+            return [
+                .didNotFinish,
+                .failed,
+                .passed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .didNotFinish: return "DID_NOT_FINISH"
+            case .failed: return "FAILED"
+            case .passed: return "PASSED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The reason for a run's verdict.
+    public enum VerdictReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The average score of an evaluator whose scoreDirection is LOWER_IS_BETTER was above the gate's maximum.
+        case averageAboveMax
+        /// An evaluator's average score was below the gate's minimum.
+        case averageBelowMin
+        /// A vsControl check failed.
+        case belowControl
+        /// The control run ended as DID_NOT_FINISH, so there is nothing to compare with.
+        case controlDidNotFinish
+        /// The number of fixed cases was below the gate's minimum.
+        case fixedCasesBelowMin
+        /// The run ended because of an internal error.
+        case internalError
+        /// The share of cases with no score was above the gate's maximum.
+        case notScoredRateAboveMax
+        /// Every gate of the rule held.
+        case passed
+        /// The share of cases that passed was below the gate's minimum.
+        case passRateBelowMin
+        /// The number of regressed cases was above the gate's maximum.
+        case regressedCasesAboveMax
+        /// Access was denied when writing the run's records. Returned by the API only, because no run record can be written.
+        case resultsWriteDenied
+        /// Writing the run's records failed for a reason other than access and could not be retried. Returned by the API only, because no run record can be written.
+        case resultsWriteFailed
+        /// The AgentCore batch evaluation for the hosted run failed.
+        case runnerFailed
+        /// A regressedScores check failed: the target scored worse than the control on at least one case and evaluator.
+        case scoreRegressed
+        /// The run was stopped before it finished.
+        case stopped
+        /// The share of unpaired cases was above the gate's maximum.
+        case unpairedCaseRateAboveMax
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VerdictReasonCode] {
+            return [
+                .averageAboveMax,
+                .averageBelowMin,
+                .belowControl,
+                .controlDidNotFinish,
+                .fixedCasesBelowMin,
+                .internalError,
+                .notScoredRateAboveMax,
+                .passed,
+                .passRateBelowMin,
+                .regressedCasesAboveMax,
+                .resultsWriteDenied,
+                .resultsWriteFailed,
+                .runnerFailed,
+                .scoreRegressed,
+                .stopped,
+                .unpairedCaseRateAboveMax
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .averageAboveMax: return "AVERAGE_ABOVE_MAX"
+            case .averageBelowMin: return "AVERAGE_BELOW_MIN"
+            case .belowControl: return "BELOW_CONTROL"
+            case .controlDidNotFinish: return "CONTROL_DID_NOT_FINISH"
+            case .fixedCasesBelowMin: return "FIXED_CASES_BELOW_MIN"
+            case .internalError: return "INTERNAL_ERROR"
+            case .notScoredRateAboveMax: return "NOT_SCORED_RATE_ABOVE_MAX"
+            case .passed: return "PASSED"
+            case .passRateBelowMin: return "PASS_RATE_BELOW_MIN"
+            case .regressedCasesAboveMax: return "REGRESSED_CASES_ABOVE_MAX"
+            case .resultsWriteDenied: return "RESULTS_WRITE_DENIED"
+            case .resultsWriteFailed: return "RESULTS_WRITE_FAILED"
+            case .runnerFailed: return "RUNNER_FAILED"
+            case .scoreRegressed: return "SCORE_REGRESSED"
+            case .stopped: return "STOPPED"
+            case .unpairedCaseRateAboveMax: return "UNPAIRED_CASE_RATE_ABOVE_MAX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Detailed information about a run of an experiment.
+    public struct ExperimentRunDetails: Swift.Sendable {
+        /// The progress of the hosted run's batch evaluation. Hosted runs only.
+        public var batchEvaluation: CloudWatchOmniClientTypes.BatchEvaluationProgress?
+        /// The number of case records written, across every attempt and revision.
+        public var caseRecordsWritten: Swift.Int?
+        /// The result of checking each of the rule's gates.
+        public var checks: [CloudWatchOmniClientTypes.VerdictCheck]?
+        /// The time when the run ended.
+        public var completedAt: Foundation.Date?
+        /// What the run is compared against, as given.
+        public var control: CloudWatchOmniClientTypes.ControlSource?
+        /// The ID of the run this run is compared with, resolved when the run starts: either the live control run or the earlier run.
+        public var controlRunId: Swift.String?
+        /// The time when the run was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The dataset the run tested.
+        public var dataset: CloudWatchOmniClientTypes.ExperimentRunDataset?
+        /// The description of the run, as given to StartExperimentRun for hosted runs or to the creating PutExperimentRunResults call for reported runs. Absent when none was given.
+        public var description: Swift.String?
+        /// The evaluators the run is scored with, as given to StartExperimentRun for hosted runs or to the creating PutExperimentRunResults call for reported runs.
+        public var evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]?
+        /// The ID of the experiment the run belongs to.
+        /// This member is required.
+        public var experimentId: Swift.String?
+        /// Key-value facts about what the run tested, as given when the run was created.
+        public var metadata: [Swift.String: Swift.String]?
+        /// Statistics for each of the run's evaluators.
+        public var metrics: [CloudWatchOmniClientTypes.EvaluatorMetric]?
+        /// The producer that reports the run. Reported runs only.
+        public var producer: CloudWatchOmniClientTypes.ExperimentProducer?
+        /// The IAM principal that started the run, without the session name.
+        /// This member is required.
+        public var producerPrincipal: Swift.String?
+        /// The role of the run: TARGET, or CONTROL for a live control run.
+        /// This member is required.
+        public var role: CloudWatchOmniClientTypes.RunRole?
+        /// The rule the run is checked against, as given to StartExperimentRun for hosted runs or to the creating PutExperimentRunResults call for reported runs. Absent when the run has no rule, in which case the run has no verdict.
+        public var rule: CloudWatchOmniClientTypes.ExperimentRule?
+        /// The ID of the run.
+        /// This member is required.
+        public var runId: Swift.String?
+        /// Whether the run is reported by the caller's code or hosted by the service.
+        /// This member is required.
+        public var source: CloudWatchOmniClientTypes.ExperimentRunSource?
+        /// The time when the run started. For reported runs, the declared run.startedAt, or createdAt if none was declared. For hosted runs, the time when the batch evaluation was created.
+        public var startedAt: Foundation.Date?
+        /// The status of the run.
+        /// This member is required.
+        public var status: CloudWatchOmniClientTypes.ExperimentRunStatus?
+        /// Additional detail about the status: the StopExperimentRun detail, or for RUNNER_FAILED, the AgentCore error details as one string of up to 1,000 characters.
+        public var statusDetail: Swift.String?
+        /// Why the run did not finish. Present when status is DID_NOT_FINISH.
+        public var statusReason: CloudWatchOmniClientTypes.ExperimentRunStatusReason?
+        /// Case counts and rates for the run. Updated live for reported runs; for hosted runs, filled in when the AgentCore batch evaluation finishes.
+        public var summary: CloudWatchOmniClientTypes.ExperimentCaseSummary?
+        /// The version of the experiment's target that the run tested, as given when the run was started or created.
+        /// This member is required.
+        public var target: CloudWatchOmniClientTypes.TargetConfig?
+        /// For a CONTROL run, the ID of the run it is the control for.
+        public var targetRunId: Swift.String?
+        /// Statistics from the agent's spans for the run, read after the run ended. Present once collection has started, which happens for a run that ends while its experiment has collectTraceStats enabled. Absent otherwise, including while the run is open.
+        public var traceStats: CloudWatchOmniClientTypes.RunTraceStats?
+        /// The time when the run was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+        /// The verdict of the run. Present only for runs with a rule, once the run has ended.
+        public var verdict: CloudWatchOmniClientTypes.Verdict?
+        /// A readable explanation of verdictReasonCode, such as "pass rate 82% (required 90%)".
+        public var verdictReason: Swift.String?
+        /// The reason for the run's verdict.
+        public var verdictReasonCode: CloudWatchOmniClientTypes.VerdictReasonCode?
+
+        public init(
+            batchEvaluation: CloudWatchOmniClientTypes.BatchEvaluationProgress? = nil,
+            caseRecordsWritten: Swift.Int? = nil,
+            checks: [CloudWatchOmniClientTypes.VerdictCheck]? = nil,
+            completedAt: Foundation.Date? = nil,
+            control: CloudWatchOmniClientTypes.ControlSource? = nil,
+            controlRunId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            dataset: CloudWatchOmniClientTypes.ExperimentRunDataset? = nil,
+            description: Swift.String? = nil,
+            evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]? = nil,
+            experimentId: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            metrics: [CloudWatchOmniClientTypes.EvaluatorMetric]? = nil,
+            producer: CloudWatchOmniClientTypes.ExperimentProducer? = nil,
+            producerPrincipal: Swift.String? = nil,
+            role: CloudWatchOmniClientTypes.RunRole? = nil,
+            rule: CloudWatchOmniClientTypes.ExperimentRule? = nil,
+            runId: Swift.String? = nil,
+            source: CloudWatchOmniClientTypes.ExperimentRunSource? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: CloudWatchOmniClientTypes.ExperimentRunStatus? = nil,
+            statusDetail: Swift.String? = nil,
+            statusReason: CloudWatchOmniClientTypes.ExperimentRunStatusReason? = nil,
+            summary: CloudWatchOmniClientTypes.ExperimentCaseSummary? = nil,
+            target: CloudWatchOmniClientTypes.TargetConfig? = nil,
+            targetRunId: Swift.String? = nil,
+            traceStats: CloudWatchOmniClientTypes.RunTraceStats? = nil,
+            updatedAt: Foundation.Date? = nil,
+            verdict: CloudWatchOmniClientTypes.Verdict? = nil,
+            verdictReason: Swift.String? = nil,
+            verdictReasonCode: CloudWatchOmniClientTypes.VerdictReasonCode? = nil
+        ) {
+            self.batchEvaluation = batchEvaluation
+            self.caseRecordsWritten = caseRecordsWritten
+            self.checks = checks
+            self.completedAt = completedAt
+            self.control = control
+            self.controlRunId = controlRunId
+            self.createdAt = createdAt
+            self.dataset = dataset
+            self.description = description
+            self.evaluators = evaluators
+            self.experimentId = experimentId
+            self.metadata = metadata
+            self.metrics = metrics
+            self.producer = producer
+            self.producerPrincipal = producerPrincipal
+            self.role = role
+            self.rule = rule
+            self.runId = runId
+            self.source = source
+            self.startedAt = startedAt
+            self.status = status
+            self.statusDetail = statusDetail
+            self.statusReason = statusReason
+            self.summary = summary
+            self.target = target
+            self.targetRunId = targetRunId
+            self.traceStats = traceStats
+            self.updatedAt = updatedAt
+            self.verdict = verdict
+            self.verdictReason = verdictReason
+            self.verdictReasonCode = verdictReasonCode
+        }
+    }
+}
+
+public struct CompleteExperimentRunOutput: Swift.Sendable {
+    /// The details of the completed run, with its summary, evaluator metrics, and its verdict when it has a rule.
+    /// This member is required.
+    public var run: CloudWatchOmniClientTypes.ExperimentRunDetails?
+
+    public init(
+        run: CloudWatchOmniClientTypes.ExperimentRunDetails? = nil
+    ) {
+        self.run = run
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Configuration for a DATASET experiment, whose runs test the target against a dataset's cases. Each run specifies the dataset it tests.
+    public struct DatasetExperimentConfig: Swift.Sendable {
+        /// Whether to collect statistics from the agent's spans after each run ends. When true, the service collects them for the run's cases (models, tools, calls, tokens, latency, and failures) and includes them on the run as traceStats. When absent or false, runs have no trace stats. When true, the execution role needs telemetry query permissions, and the queries are billed to the caller's account. The service verifies the role's access when this is set: the call fails with TRACE_STATS_ACCESS_DENIED if access is denied, with TRACE_STATS_CHECK_FAILED if the check fails for another reason, and with TRACE_STATS_UNAVAILABLE where trace stats are not yet available.
+        public var collectTraceStats: Swift.Bool?
+        /// The ARN of the IAM role that the service assumes to perform hosted runs and write run records.
+        /// This member is required.
+        public var executionRoleArn: Swift.String?
+        /// The name of a Standard-class log group in the caller's account for run results. Each run writes to its own log stream in it.
+        /// This member is required.
+        public var resultsLogGroup: Swift.String?
+        /// The log groups that contain the target's spans, if they are not in aws/spans. 1 to 10 log groups.
+        public var traceLogGroups: [Swift.String]?
+
+        public init(
+            collectTraceStats: Swift.Bool? = nil,
+            executionRoleArn: Swift.String? = nil,
+            resultsLogGroup: Swift.String? = nil,
+            traceLogGroups: [Swift.String]? = nil
+        ) {
+            self.collectTraceStats = collectTraceStats
+            self.executionRoleArn = executionRoleArn
+            self.resultsLogGroup = resultsLogGroup
+            self.traceLogGroups = traceLogGroups
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The configuration for an experiment's type. Set exactly one member, matching experimentType.
+    public enum ExperimentConfig: Swift.Sendable {
+        /// The configuration of a DATASET experiment.
+        case dataset(CloudWatchOmniClientTypes.DatasetExperimentConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The type of an experiment, which determines what its runs test the target against. More types may be added in the future.
+    public enum ExperimentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Runs test the target against the cases of a dataset.
+        case dataset
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentType] {
+            return [
+                .dataset
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dataset: return "DATASET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A service target reached over HTTPS.
+    public struct HttpsEndpointDefinition: Swift.Sendable {
+        /// The base URL of the service. Must use https:// and cannot include userinfo, a query, or a fragment.
+        /// This member is required.
+        public var baseUrl: Swift.String?
+
+        public init(
+            baseUrl: Swift.String? = nil
+        ) {
+            self.baseUrl = baseUrl
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The kind of target, with its identity.
+    public enum TargetDefinition: Swift.Sendable {
+        /// An AgentCore Runtime, identified by its ARN.
+        case agentcoreruntime(CloudWatchOmniClientTypes.AgentCoreRuntimeDefinition)
+        /// A service reached over HTTPS, identified by its base URL.
+        case httpsendpoint(CloudWatchOmniClientTypes.HttpsEndpointDefinition)
+        /// Any other target, such as a prompt, a model, or a script. Reported runs only.
+        case custom(CloudWatchOmniClientTypes.Unit)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The target that an experiment tests. Each run specifies the version of the target it tests.
+    public struct ExperimentTarget: Swift.Sendable {
+        /// The kind of target and its identity. Cannot be changed after the experiment is created.
+        /// This member is required.
+        public var definition: CloudWatchOmniClientTypes.TargetDefinition?
+        /// The environment the target runs in, for example beta or prod. Copied, with serviceName, into every case and run record.
+        /// This member is required.
+        public var environment: Swift.String?
+        /// A display name for the target.
+        public var name: Swift.String?
+        /// The service.name of the target's spans. Copied, with environment, into every case and run record. Control characters, apostrophes and backslashes are not allowed, because this value and environment are matched against span attributes and interpolated into telemetry query filters.
+        /// This member is required.
+        public var serviceName: Swift.String?
+
+        public init(
+            definition: CloudWatchOmniClientTypes.TargetDefinition? = nil,
+            environment: Swift.String? = nil,
+            name: Swift.String? = nil,
+            serviceName: Swift.String? = nil
+        ) {
+            self.definition = definition
+            self.environment = environment
+            self.name = name
+            self.serviceName = serviceName
+        }
+    }
+}
+
+public struct CreateExperimentInput: Swift.Sendable {
+    /// Idempotency token for safe retries. Repeated requests with the same token return the original result instead of creating a second experiment.
+    public var clientToken: Swift.String?
+    /// An optional description of the experiment. Up to 1,024 characters, with no control characters.
+    public var description: Swift.String?
+    /// The configuration for the experiment's type. Its member must match experimentType: a DATASET experiment takes experimentConfig.dataset. The caller must have iam:PassRole on the execution role, the role must be assumable, and the results log group must exist and use the Standard log class.
+    /// This member is required.
+    public var experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig?
+    /// The type of the experiment. Cannot be changed after the experiment is created.
+    /// This member is required.
+    public var experimentType: CloudWatchOmniClientTypes.ExperimentType?
+    /// The name of the experiment.
+    public var name: Swift.String?
+    /// The tags to associate with the experiment. Tag keys that begin with the reserved aws: prefix are rejected with a ValidationException.
+    public var tags: [Swift.String: Swift.String]?
+    /// The target that the experiment tests, including its service name, environment, and definition. Cannot be changed after the experiment is created.
+    /// This member is required.
+    public var target: CloudWatchOmniClientTypes.ExperimentTarget?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig? = nil,
+        experimentType: CloudWatchOmniClientTypes.ExperimentType? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        target: CloudWatchOmniClientTypes.ExperimentTarget? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.experimentConfig = experimentConfig
+        self.experimentType = experimentType
+        self.name = name
+        self.tags = tags
+        self.target = target
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Summary of a run, as returned by ListExperimentRuns. Call GetExperimentRun for the full run.
+    public struct ExperimentRunSummary: Swift.Sendable {
+        /// The total number of cases in the run.
+        public var casesTotal: Swift.Int?
+        /// The time when the run ended.
+        public var completedAt: Foundation.Date?
+        /// The control's pass rate under this run's caseCriteria, set when the run ends.
+        public var controlPassRate: Swift.Double?
+        /// The ID of the run this run is compared with.
+        public var controlRunId: Swift.String?
+        /// The time when the run was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The ID of the run's dataset.
+        public var datasetId: Swift.String?
+        /// The name of the run's dataset.
+        public var datasetName: Swift.String?
+        /// The source of the run's dataset. FILE and OTHER datasets might have only a name, without an ID.
+        public var datasetSource: CloudWatchOmniClientTypes.DatasetSourceType?
+        /// The version of the run's dataset.
+        public var datasetVersion: Swift.String?
+        /// The description of the run.
+        public var description: Swift.String?
+        /// Key-value facts about what the run tested.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The share of the run's cases that passed, from 0 to 1. Runs with a rule only.
+        public var passRate: Swift.Double?
+        /// The number of cases that passed.
+        public var passed: Swift.Int?
+        /// The kind of producer that reports the run. Reported runs only.
+        public var producerKind: CloudWatchOmniClientTypes.ProducerKind?
+        /// The role of the run: TARGET, or CONTROL for a live control run.
+        /// This member is required.
+        public var role: CloudWatchOmniClientTypes.RunRole?
+        /// The contentHash of the run's rule. Runs with equal hashes have the same case criteria and gates.
+        public var ruleContentHash: Swift.String?
+        /// The name of the run's rule.
+        public var ruleName: Swift.String?
+        /// The ID of the run.
+        /// This member is required.
+        public var runId: Swift.String?
+        /// Whether the run is reported by the caller's code or hosted by the service.
+        /// This member is required.
+        public var source: CloudWatchOmniClientTypes.ExperimentRunSource?
+        /// The status of the run.
+        /// This member is required.
+        public var status: CloudWatchOmniClientTypes.ExperimentRunStatus?
+        /// Why the run did not finish. Present when status is DID_NOT_FINISH.
+        public var statusReason: CloudWatchOmniClientTypes.ExperimentRunStatusReason?
+        /// The version of the run's target.
+        public var targetVersion: Swift.String?
+        /// The trace stats of the run. Absent on an experiment's latestRun.
+        public var traceStats: CloudWatchOmniClientTypes.RunTraceStats?
+        /// The verdict of the run. Present only for runs with a rule, once the run has ended.
+        public var verdict: CloudWatchOmniClientTypes.Verdict?
+        /// A readable explanation of verdictReasonCode, such as "pass rate 82% (required 90%)".
+        public var verdictReason: Swift.String?
+        /// The reason for the run's verdict.
+        public var verdictReasonCode: CloudWatchOmniClientTypes.VerdictReasonCode?
+
+        public init(
+            casesTotal: Swift.Int? = nil,
+            completedAt: Foundation.Date? = nil,
+            controlPassRate: Swift.Double? = nil,
+            controlRunId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            datasetId: Swift.String? = nil,
+            datasetName: Swift.String? = nil,
+            datasetSource: CloudWatchOmniClientTypes.DatasetSourceType? = nil,
+            datasetVersion: Swift.String? = nil,
+            description: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            passRate: Swift.Double? = nil,
+            passed: Swift.Int? = nil,
+            producerKind: CloudWatchOmniClientTypes.ProducerKind? = nil,
+            role: CloudWatchOmniClientTypes.RunRole? = nil,
+            ruleContentHash: Swift.String? = nil,
+            ruleName: Swift.String? = nil,
+            runId: Swift.String? = nil,
+            source: CloudWatchOmniClientTypes.ExperimentRunSource? = nil,
+            status: CloudWatchOmniClientTypes.ExperimentRunStatus? = nil,
+            statusReason: CloudWatchOmniClientTypes.ExperimentRunStatusReason? = nil,
+            targetVersion: Swift.String? = nil,
+            traceStats: CloudWatchOmniClientTypes.RunTraceStats? = nil,
+            verdict: CloudWatchOmniClientTypes.Verdict? = nil,
+            verdictReason: Swift.String? = nil,
+            verdictReasonCode: CloudWatchOmniClientTypes.VerdictReasonCode? = nil
+        ) {
+            self.casesTotal = casesTotal
+            self.completedAt = completedAt
+            self.controlPassRate = controlPassRate
+            self.controlRunId = controlRunId
+            self.createdAt = createdAt
+            self.datasetId = datasetId
+            self.datasetName = datasetName
+            self.datasetSource = datasetSource
+            self.datasetVersion = datasetVersion
+            self.description = description
+            self.metadata = metadata
+            self.passRate = passRate
+            self.passed = passed
+            self.producerKind = producerKind
+            self.role = role
+            self.ruleContentHash = ruleContentHash
+            self.ruleName = ruleName
+            self.runId = runId
+            self.source = source
+            self.status = status
+            self.statusReason = statusReason
+            self.targetVersion = targetVersion
+            self.traceStats = traceStats
+            self.verdict = verdict
+            self.verdictReason = verdictReason
+            self.verdictReasonCode = verdictReasonCode
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Detailed information about an experiment.
+    public struct ExperimentDetails: Swift.Sendable {
+        /// The ID of the run chosen as the experiment's baseline with UpdateExperiment. Always a COMPLETED target run, never a live control run. Absent when no baseline is set; deleting that run clears it.
+        public var baselineRunId: Swift.String?
+        /// The time when the experiment was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the experiment.
+        public var description: Swift.String?
+        /// The ARN of the experiment.
+        /// This member is required.
+        public var experimentArn: Swift.String?
+        /// The configuration for the experiment's type.
+        /// This member is required.
+        public var experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig?
+        /// The ID of the experiment.
+        /// This member is required.
+        public var experimentId: Swift.String?
+        /// The type of the experiment.
+        /// This member is required.
+        public var experimentType: CloudWatchOmniClientTypes.ExperimentType?
+        /// The most recently started run, including its verdict when it has a rule.
+        public var latestRun: CloudWatchOmniClientTypes.ExperimentRunSummary?
+        /// The name of the experiment.
+        public var name: Swift.String?
+        /// The number of runs of the experiment, including live control runs.
+        /// This member is required.
+        public var runCount: Swift.Int?
+        /// What the experiment tests.
+        /// This member is required.
+        public var target: CloudWatchOmniClientTypes.ExperimentTarget?
+        /// The number of runs of the experiment, excluding live control runs, which share the number of their target run.
+        /// This member is required.
+        public var targetRunCount: Swift.Int?
+        /// The time when the experiment was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            baselineRunId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            experimentArn: Swift.String? = nil,
+            experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig? = nil,
+            experimentId: Swift.String? = nil,
+            experimentType: CloudWatchOmniClientTypes.ExperimentType? = nil,
+            latestRun: CloudWatchOmniClientTypes.ExperimentRunSummary? = nil,
+            name: Swift.String? = nil,
+            runCount: Swift.Int? = nil,
+            target: CloudWatchOmniClientTypes.ExperimentTarget? = nil,
+            targetRunCount: Swift.Int? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.baselineRunId = baselineRunId
+            self.createdAt = createdAt
+            self.description = description
+            self.experimentArn = experimentArn
+            self.experimentConfig = experimentConfig
+            self.experimentId = experimentId
+            self.experimentType = experimentType
+            self.latestRun = latestRun
+            self.name = name
+            self.runCount = runCount
+            self.target = target
+            self.targetRunCount = targetRunCount
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateExperimentOutput: Swift.Sendable {
+    /// The details of the created experiment.
+    /// This member is required.
+    public var experiment: CloudWatchOmniClientTypes.ExperimentDetails?
+
+    public init(
+        experiment: CloudWatchOmniClientTypes.ExperimentDetails? = nil
+    ) {
+        self.experiment = experiment
+    }
+}
+
+public struct DeleteExperimentInput: Swift.Sendable {
+    /// The ID of the experiment to delete.
+    /// This member is required.
+    public var experimentId: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+    }
+}
+
+public struct DeleteExperimentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteExperimentRunInput: Swift.Sendable {
+    /// The ID of the experiment the run belongs to. The experiment must exist.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The ID of the run to delete.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+        self.runId = runId
+    }
+}
+
+public struct DeleteExperimentRunOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetExperimentInput: Swift.Sendable {
+    /// The ID of the experiment.
+    /// This member is required.
+    public var experimentId: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+    }
+}
+
+public struct GetExperimentOutput: Swift.Sendable {
+    /// The details of the experiment, including its run count and latest run.
+    /// This member is required.
+    public var experiment: CloudWatchOmniClientTypes.ExperimentDetails?
+
+    public init(
+        experiment: CloudWatchOmniClientTypes.ExperimentDetails? = nil
+    ) {
+        self.experiment = experiment
+    }
+}
+
+public struct GetExperimentRunInput: Swift.Sendable {
+    /// The ID of the experiment the run belongs to.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The ID of the run to retrieve.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+        self.runId = runId
+    }
+}
+
+public struct GetExperimentRunOutput: Swift.Sendable {
+    /// The details of the run in its current state.
+    /// This member is required.
+    public var run: CloudWatchOmniClientTypes.ExperimentRunDetails?
+
+    public init(
+        run: CloudWatchOmniClientTypes.ExperimentRunDetails? = nil
+    ) {
+        self.run = run
+    }
+}
+
+public struct ListExperimentRunsInput: Swift.Sendable {
+    /// The ID of the experiment to list runs for.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The maximum number of runs to return in one page, from 1 to 100. Defaults to 50.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        experimentId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.experimentId = experimentId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListExperimentRunsOutput: Swift.Sendable {
+    /// The summaries of the experiment's runs on this page, newest first.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.ExperimentRunSummary]?
+    /// A token to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.ExperimentRunSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListExperimentsInput: Swift.Sendable {
+    /// Returns only experiments created after this time.
+    public var createdAfter: Foundation.Date?
+    /// Returns only experiments created before this time.
+    public var createdBefore: Foundation.Date?
+    /// Filter by experiment type.
+    public var experimentType: CloudWatchOmniClientTypes.ExperimentType?
+    /// The maximum number of experiments to return in one page, from 1 to 100. Defaults to 50.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// Filter by target service name.
+    public var targetServiceName: Swift.String?
+
+    public init(
+        createdAfter: Foundation.Date? = nil,
+        createdBefore: Foundation.Date? = nil,
+        experimentType: CloudWatchOmniClientTypes.ExperimentType? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        targetServiceName: Swift.String? = nil
+    ) {
+        self.createdAfter = createdAfter
+        self.createdBefore = createdBefore
+        self.experimentType = experimentType
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.targetServiceName = targetServiceName
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Summary of an experiment, as returned by ListExperiments. Call GetExperiment for the full experiment.
+    public struct ExperimentSummary: Swift.Sendable {
+        /// The ID of the run chosen as the experiment's baseline with UpdateExperiment. Always a COMPLETED target run, never a live control run. Absent when no baseline is set; deleting that run clears it.
+        public var baselineRunId: Swift.String?
+        /// The time when the experiment was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The ARN of the experiment.
+        /// This member is required.
+        public var experimentArn: Swift.String?
+        /// The configuration for the experiment's type.
+        /// This member is required.
+        public var experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig?
+        /// The ID of the experiment.
+        /// This member is required.
+        public var experimentId: Swift.String?
+        /// The type of the experiment.
+        /// This member is required.
+        public var experimentType: CloudWatchOmniClientTypes.ExperimentType?
+        /// The most recently started run, including its verdict when it has a rule.
+        public var latestRun: CloudWatchOmniClientTypes.ExperimentRunSummary?
+        /// The name of the experiment.
+        public var name: Swift.String?
+        /// The number of runs of the experiment, including live control runs.
+        /// This member is required.
+        public var runCount: Swift.Int?
+        /// What the experiment tests.
+        /// This member is required.
+        public var target: CloudWatchOmniClientTypes.ExperimentTarget?
+        /// The number of runs of the experiment, excluding live control runs, which share the number of their target run.
+        /// This member is required.
+        public var targetRunCount: Swift.Int?
+
+        public init(
+            baselineRunId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            experimentArn: Swift.String? = nil,
+            experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig? = nil,
+            experimentId: Swift.String? = nil,
+            experimentType: CloudWatchOmniClientTypes.ExperimentType? = nil,
+            latestRun: CloudWatchOmniClientTypes.ExperimentRunSummary? = nil,
+            name: Swift.String? = nil,
+            runCount: Swift.Int? = nil,
+            target: CloudWatchOmniClientTypes.ExperimentTarget? = nil,
+            targetRunCount: Swift.Int? = nil
+        ) {
+            self.baselineRunId = baselineRunId
+            self.createdAt = createdAt
+            self.experimentArn = experimentArn
+            self.experimentConfig = experimentConfig
+            self.experimentId = experimentId
+            self.experimentType = experimentType
+            self.latestRun = latestRun
+            self.name = name
+            self.runCount = runCount
+            self.target = target
+            self.targetRunCount = targetRunCount
+        }
+    }
+}
+
+public struct ListExperimentsOutput: Swift.Sendable {
+    /// The list of experiment summaries on this page, newest first.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.ExperimentSummary]?
+    /// A token to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.ExperimentSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The result of running and scoring one dataset case in a run, as reported with PutExperimentRunResults.
+    public struct ExperimentCaseResult: Swift.Sendable {
+        /// The ID of the dataset case. Each case can appear at most once in a request.
+        /// This member is required.
+        public var caseId: Swift.String?
+        /// The evaluator results for the case, up to 20. Each entry refers to one of the run's evaluators.
+        public var evaluators: [CloudWatchOmniClientTypes.CaseEvaluatorResult]?
+        /// The outcome of running the case against the target, before scoring.
+        /// This member is required.
+        public var executionStatus: CloudWatchOmniClientTypes.CaseExecutionStatus?
+        /// The ID of the session in which the target ran the case.
+        public var sessionId: Swift.String?
+        /// The reason for the execution status. Required when executionStatus is TARGET_ERROR or TIMED_OUT, optional for NOT_RUN, and absent for COMPLETED.
+        public var statusReason: CloudWatchOmniClientTypes.CaseStatusReason?
+        /// The turns of the case, up to 50, in the order they ran.
+        public var turns: [CloudWatchOmniClientTypes.CaseTurn]?
+
+        public init(
+            caseId: Swift.String? = nil,
+            evaluators: [CloudWatchOmniClientTypes.CaseEvaluatorResult]? = nil,
+            executionStatus: CloudWatchOmniClientTypes.CaseExecutionStatus? = nil,
+            sessionId: Swift.String? = nil,
+            statusReason: CloudWatchOmniClientTypes.CaseStatusReason? = nil,
+            turns: [CloudWatchOmniClientTypes.CaseTurn]? = nil
+        ) {
+            self.caseId = caseId
+            self.evaluators = evaluators
+            self.executionStatus = executionStatus
+            self.sessionId = sessionId
+            self.statusReason = statusReason
+            self.turns = turns
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The definition of a reported run. Required on the PutExperimentRunResults call that creates the run; optional on later calls, where it must match (RUN_DEFINITION_MISMATCH).
+    public struct ReportedRunInfo: Swift.Sendable {
+        /// An earlier run to compare this run with. Only runId or latestPassed is supported (CONTROL_TARGET_UNSUPPORTED for target). Required by rules that use vsControl bounds or paired metrics.
+        public var control: CloudWatchOmniClientTypes.ControlSource?
+        /// The dataset the run tested. Required on the creating call, with its identity and caseCount. Later calls must repeat it exactly or omit the run block (RUN_DEFINITION_MISMATCH).
+        /// This member is required.
+        public var dataset: CloudWatchOmniClientTypes.ExperimentRunDataset?
+        /// A description of what the run is for, up to 1024 characters with no control characters. Later calls must repeat it exactly or omit the run block (RUN_DEFINITION_MISMATCH).
+        public var description: Swift.String?
+        /// The evaluators the run is scored with, from 1 to 20. Required on the creating call. The rule and every reported case can name only these evaluators. Later calls must repeat it exactly or omit the run block (RUN_DEFINITION_MISMATCH).
+        public var evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]?
+        /// Key-value facts about what the run tested, beyond the target and dataset versions.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The tool or system that runs the cases and reports their results.
+        /// This member is required.
+        public var producer: CloudWatchOmniClientTypes.ExperimentProducer?
+        /// The rule to check the run against. Optional; with a rule, the run gets a verdict when it completes.
+        public var rule: CloudWatchOmniClientTypes.ExperimentRule?
+        /// The time when the producer started the run, if it began before the first PutExperimentRunResults call.
+        public var startedAt: Foundation.Date?
+        /// The version of the experiment's target that the run tested. Must be the same kind as the experiment's target.
+        public var target: CloudWatchOmniClientTypes.TargetConfig?
+
+        public init(
+            control: CloudWatchOmniClientTypes.ControlSource? = nil,
+            dataset: CloudWatchOmniClientTypes.ExperimentRunDataset? = nil,
+            description: Swift.String? = nil,
+            evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            producer: CloudWatchOmniClientTypes.ExperimentProducer? = nil,
+            rule: CloudWatchOmniClientTypes.ExperimentRule? = nil,
+            startedAt: Foundation.Date? = nil,
+            target: CloudWatchOmniClientTypes.TargetConfig? = nil
+        ) {
+            self.control = control
+            self.dataset = dataset
+            self.description = description
+            self.evaluators = evaluators
+            self.metadata = metadata
+            self.producer = producer
+            self.rule = rule
+            self.startedAt = startedAt
+            self.target = target
+        }
+    }
+}
+
+public struct PutExperimentRunResultsInput: Swift.Sendable {
+    /// Idempotency token for safe retries. Repeated requests with the same token and identical input return the recorded response. A call that fails validation frees the token, so the corrected batch can be resent with the same token.
+    public var clientToken: Swift.String?
+    /// The ID of the experiment the run belongs to.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The cases to report: up to 25 distinct cases, written atomically so that all are accepted or none are. Each item is at most 256 KB as canonical JSON.
+    /// This member is required.
+    public var results: [CloudWatchOmniClientTypes.ExperimentCaseResult]?
+    /// The details of the run. Required on the call that creates the run; optional afterwards, and must match the run when present.
+    public var run: CloudWatchOmniClientTypes.ReportedRunInfo?
+    /// The ID of the run, chosen by the caller. A runId that is new to the experiment creates a run. A call that fails validation does not create the run.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        experimentId: Swift.String? = nil,
+        results: [CloudWatchOmniClientTypes.ExperimentCaseResult]? = nil,
+        run: CloudWatchOmniClientTypes.ReportedRunInfo? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.experimentId = experimentId
+        self.results = results
+        self.run = run
+        self.runId = runId
+    }
+}
+
+public struct PutExperimentRunResultsOutput: Swift.Sendable {
+    /// One entry for each reported case, with the status the service derived from its scores and the run's rule.
+    /// This member is required.
+    public var caseWrites: [CloudWatchOmniClientTypes.CaseWriteResult]?
+    /// The ID of the experiment the run belongs to.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// Whether this call created the run.
+    /// This member is required.
+    public var runCreated: Swift.Bool?
+    /// The ID of the run the cases were reported for.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        caseWrites: [CloudWatchOmniClientTypes.CaseWriteResult]? = nil,
+        experimentId: Swift.String? = nil,
+        runCreated: Swift.Bool? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.caseWrites = caseWrites
+        self.experimentId = experimentId
+        self.runCreated = runCreated
+        self.runId = runId
+    }
+}
+
+public struct StartExperimentRunInput: Swift.Sendable {
+    /// Idempotency token for safe retries. Repeated requests with the same token return the original run instead of starting another.
+    public var clientToken: Swift.String?
+    /// An optional control to compare the run with. A target control starts a second run on the same dataset alongside this one, which uses a second AgentCore batch evaluation and counts toward the experiment's run quota. Required by rules that use vsControl or paired metrics (RULE_CONTROL_REQUIRED).
+    public var control: CloudWatchOmniClientTypes.ControlSource?
+    /// The dataset to run, with source AGENTCORE, an id and a published version. Fails with FIELD_REQUIRED without a version, and the version cannot be DRAFT. Omit caseCount and contentHash.
+    /// This member is required.
+    public var dataset: CloudWatchOmniClientTypes.ExperimentRunDataset?
+    /// An optional description of the run, up to 1024 characters with no control characters. Cannot be changed after the run starts.
+    public var description: Swift.String?
+    /// The evaluators to score the run with, from 1 to 10 for a hosted run. The run's rule can reference only these evaluators.
+    /// This member is required.
+    public var evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]?
+    /// The ID of the experiment to start the run in.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// Additional details about what the run tested, beyond the target and dataset versions.
+    public var metadata: [Swift.String: Swift.String]?
+    /// An optional rule. When present, the run gets a verdict when it ends.
+    public var rule: CloudWatchOmniClientTypes.ExperimentRule?
+    /// The version of the experiment's target to run. Hosted runs support only agentCoreRuntime.
+    /// This member is required.
+    public var target: CloudWatchOmniClientTypes.TargetConfig?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        control: CloudWatchOmniClientTypes.ControlSource? = nil,
+        dataset: CloudWatchOmniClientTypes.ExperimentRunDataset? = nil,
+        description: Swift.String? = nil,
+        evaluators: [CloudWatchOmniClientTypes.ExperimentEvaluator]? = nil,
+        experimentId: Swift.String? = nil,
+        metadata: [Swift.String: Swift.String]? = nil,
+        rule: CloudWatchOmniClientTypes.ExperimentRule? = nil,
+        target: CloudWatchOmniClientTypes.TargetConfig? = nil
+    ) {
+        self.clientToken = clientToken
+        self.control = control
+        self.dataset = dataset
+        self.description = description
+        self.evaluators = evaluators
+        self.experimentId = experimentId
+        self.metadata = metadata
+        self.rule = rule
+        self.target = target
+    }
+}
+
+public struct StartExperimentRunOutput: Swift.Sendable {
+    /// The details of the started run, including its service-generated runId.
+    /// This member is required.
+    public var run: CloudWatchOmniClientTypes.ExperimentRunDetails?
+
+    public init(
+        run: CloudWatchOmniClientTypes.ExperimentRunDetails? = nil
+    ) {
+        self.run = run
+    }
+}
+
+public struct StopExperimentRunInput: Swift.Sendable {
+    /// An optional reason for stopping the run, stored as the run's statusDetail. For example, "agent unreachable after 5 consecutive errors".
+    public var detail: Swift.String?
+    /// The ID of the experiment the run belongs to.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// The ID of the run to stop.
+    /// This member is required.
+    public var runId: Swift.String?
+
+    public init(
+        detail: Swift.String? = nil,
+        experimentId: Swift.String? = nil,
+        runId: Swift.String? = nil
+    ) {
+        self.detail = detail
+        self.experimentId = experimentId
+        self.runId = runId
+    }
+}
+
+public struct StopExperimentRunOutput: Swift.Sendable {
+    /// The details of the run after the stop request.
+    /// This member is required.
+    public var run: CloudWatchOmniClientTypes.ExperimentRunDetails?
+
+    public init(
+        run: CloudWatchOmniClientTypes.ExperimentRunDetails? = nil
+    ) {
+        self.run = run
+    }
+}
+
+public struct UpdateExperimentInput: Swift.Sendable {
+    /// The ID of the run to make the experiment's baseline. Omit to leave unchanged; an empty string clears it. The run must be a COMPLETED target run of this experiment. A live control's run is rejected whether or not it has ended, but a run used as another run's historical control is a target run and is accepted. Otherwise fails with a ValidationException. Deleting the baseline run clears the baseline.
+    public var baselineRunId: Swift.String?
+    /// A new description of the experiment. Omit to leave unchanged; an empty string clears it.
+    public var description: Swift.String?
+    /// A new configuration for the experiment. Omit to leave unchanged. Replaces the configuration in full, and its member must match the experiment's type: a DATASET experiment takes only experimentConfig.dataset. The configuration is validated as in CreateExperiment: a new execution role requires iam:PassRole, the role must be assumable, and the results log group must exist and use the Standard log class. Applies to runs started after the update.
+    public var experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig?
+    /// The ID of the experiment to update.
+    /// This member is required.
+    public var experimentId: Swift.String?
+    /// A new name for the experiment. Omit to leave unchanged.
+    public var name: Swift.String?
+
+    public init(
+        baselineRunId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        experimentConfig: CloudWatchOmniClientTypes.ExperimentConfig? = nil,
+        experimentId: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.baselineRunId = baselineRunId
+        self.description = description
+        self.experimentConfig = experimentConfig
+        self.experimentId = experimentId
+        self.name = name
+    }
+}
+
+public struct UpdateExperimentOutput: Swift.Sendable {
+    /// The updated details of the experiment.
+    /// This member is required.
+    public var experiment: CloudWatchOmniClientTypes.ExperimentDetails?
+
+    public init(
+        experiment: CloudWatchOmniClientTypes.ExperimentDetails? = nil
+    ) {
+        self.experiment = experiment
+    }
 }
 
 public struct GetAccessGrantInput: Swift.Sendable {
@@ -3473,39 +7935,6 @@ extension CloudWatchOmniClientTypes {
             case .messagingQueue: return "MESSAGING_QUEUE"
             case .network: return "NETWORK"
             case .storage: return "STORAGE"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension CloudWatchOmniClientTypes {
-
-    /// Context graph node types.
-    public enum NodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case remoteService
-        case resource
-        case service
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [NodeType] {
-            return [
-                .remoteService,
-                .resource,
-                .service
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .remoteService: return "REMOTE_SERVICE"
-            case .resource: return "RESOURCE"
-            case .service: return "SERVICE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -3807,6 +8236,8 @@ extension CloudWatchOmniClientTypes {
         public var monotonicity: CloudWatchOmniClientTypes.MetricMonotonicity?
         /// The metric name as emitted, such as "Duration".
         public var name: Swift.String?
+        /// Names of the operations this metric measures. Each is a key in the node's operationDetails, whose identifier sets select that operation on this metric. Absent when the metric measures no operation or when the association is unknown.
+        public var operations: [Swift.String]?
         /// The statistic to chart or alarm on, such as "p99" or "Sum". Free-form and frequently absent.
         public var preferredStat: Swift.String?
         /// What the metric means and the unit it is reported in.
@@ -3818,6 +8249,7 @@ extension CloudWatchOmniClientTypes {
             metricType: Swift.String? = nil,
             monotonicity: CloudWatchOmniClientTypes.MetricMonotonicity? = nil,
             name: Swift.String? = nil,
+            operations: [Swift.String]? = nil,
             preferredStat: Swift.String? = nil,
             semantics: CloudWatchOmniClientTypes.MetricSemantics? = nil
         ) {
@@ -3826,8 +8258,24 @@ extension CloudWatchOmniClientTypes {
             self.metricType = metricType
             self.monotonicity = monotonicity
             self.name = name
+            self.operations = operations
             self.preferredStat = preferredStat
             self.semantics = semantics
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// One exact Profile query selector on a context graph node.
+    public struct ProfileMetadata: Swift.Sendable {
+        /// One Profile query selector block. The Profile query API ANDs all attributes in the block.
+        public var attributes: [Swift.String: Swift.String]?
+
+        public init(
+            attributes: [Swift.String: Swift.String]? = nil
+        ) {
+            self.attributes = attributes
         }
     }
 }
@@ -3886,6 +8334,8 @@ extension CloudWatchOmniClientTypes {
         public var logs: [CloudWatchOmniClientTypes.LogMetadata]?
         /// The metrics observed on the element.
         public var metrics: [CloudWatchOmniClientTypes.MetricMetadata]?
+        /// Profile query selectors. Attributes within one block are ANDed, and blocks are ORed. Present on nodes only. Label names and values match the Profile query API exactly. Returned when the request sets includeMetadata.
+        public var profiles: [CloudWatchOmniClientTypes.ProfileMetadata]?
         /// Semantic description of the node. Absent on an edge, because semantics describe a service rather than a relationship.
         public var semantics: CloudWatchOmniClientTypes.NodeSemantics?
         /// TRACES query selectors, same block shape as the logs selectors. Present on both node and edge metadata. Returned when the request sets includeMetadata.
@@ -3894,11 +8344,13 @@ extension CloudWatchOmniClientTypes {
         public init(
             logs: [CloudWatchOmniClientTypes.LogMetadata]? = nil,
             metrics: [CloudWatchOmniClientTypes.MetricMetadata]? = nil,
+            profiles: [CloudWatchOmniClientTypes.ProfileMetadata]? = nil,
             semantics: CloudWatchOmniClientTypes.NodeSemantics? = nil,
             traces: [CloudWatchOmniClientTypes.TraceMetadata]? = nil
         ) {
             self.logs = logs
             self.metrics = metrics
+            self.profiles = profiles
             self.semantics = semantics
             self.traces = traces
         }
@@ -3912,6 +8364,8 @@ extension CloudWatchOmniClientTypes {
         case config
         case logs
         case metrics
+        /// The element has observed profiling data. Recently ingested profiles may not be queryable yet.
+        case profiles
         case traces
         case unknown
         case sdkUnknown(Swift.String)
@@ -3921,6 +8375,7 @@ extension CloudWatchOmniClientTypes {
                 .config,
                 .logs,
                 .metrics,
+                .profiles,
                 .traces,
                 .unknown
             ]
@@ -3936,6 +8391,7 @@ extension CloudWatchOmniClientTypes {
             case .config: return "CONFIG"
             case .logs: return "LOGS"
             case .metrics: return "METRICS"
+            case .profiles: return "PROFILES"
             case .traces: return "TRACES"
             case .unknown: return "UNKNOWN"
             case let .sdkUnknown(s): return s
@@ -4226,30 +8682,238 @@ public struct GetIntelligenceConfigurationInput: Swift.Sendable {
     public init() { }
 }
 
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. The routing filter of a notification target, a list of services and a minimum severity. An observation reaches the target only when the service list is empty or absent or the observation names a listed service, and the minimum is absent or the observation's severity is at or above it. An absent filter, or a filter with neither member set, places no restriction on the target. Any other member is rejected.
+    public struct IntelligenceNotificationFilter: Swift.Sendable {
+        /// The lowest severity that reaches this target. The observation reaches the target when its severity, ranked LOW below MEDIUM below HIGH, is at or above this value. Absent means all severities. LOW has the same effect as absent.
+        public var minimumSeverity: CloudWatchOmniClientTypes.ObservationSeverity?
+        /// The services whose observations reach this target. The observation reaches the target when any of its affected service names equals a listed name, ignoring case. An observation can name several services, and one match is enough. An observation with no affected services matches no list. Empty or absent means all services. Each name is 1 to 256 characters with no leading or trailing whitespace, and two names that differ only in case are rejected as duplicates. Names are stored as given and are not checked against the account's services.
+        public var services: [Swift.String]?
+
+        public init(
+            minimumSeverity: CloudWatchOmniClientTypes.ObservationSeverity? = nil,
+            services: [Swift.String]? = nil
+        ) {
+            self.minimumSeverity = minimumSeverity
+            self.services = services
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The kind of destination an Intelligence notification target sends to.
+    public enum IntelligenceNotificationTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// PagerDuty target.
+        case pagerduty
+        /// Slack target.
+        case slack
+        /// Amazon SNS topic target: a standard (not FIFO) topic in the partition and Region of the configuration, in any account. arn is the topic ARN. It has no integration and no metadata. When the target is added, the caller needs sns:GetTopicAttributes on the topic, and the topic's access policy must allow the CloudWatch service principal (cloudwatch.amazonaws.com) to call sns:Publish with an aws:SourceAccount condition set to the caller's account. An aws:SourceArn condition is optional, and when the policy sets one it must admit every intelligence-notification-target ARN of the account, because the service assigns the target identifier at save time. A topic encrypted with the AWS managed key alias/aws/sns is rejected; a customer managed key must allow CloudWatch to use it.
+        case sns
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntelligenceNotificationTargetType] {
+            return [
+                .pagerduty,
+                .slack,
+                .sns
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .pagerduty: return "pagerduty"
+            case .slack: return "slack"
+            case .sns: return "sns"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A destination for Intelligence notifications.
+    public struct IntelligenceNotificationTarget: Swift.Sendable {
+        /// For slack and pagerduty, the ARN of the connected integration, as returned by ListIntegrations, in the account and Region of the configuration. This is the integration ARN, not a channel or service ARN. For sns, the ARN of a standard SNS topic in the same partition and Region, in any account. At most 1011 characters, the AWS-wide ARN limit.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// Target-specific metadata. The accepted keys depend on type, and any other key is rejected with ValidationException.
+        ///
+        /// * slack: channel (required), the Slack channel name, and channelId (optional), the Slack channel identifier. When a target is added, the service resolves the channel name to its identifier and stores it as channelId, and notifications are posted to that identifier, so renaming the channel does not break the target. A channel the integration's app cannot see is rejected. A channelId sent with a new target must identify the named channel. No other key is accepted.
+        ///
+        /// * pagerduty: service_name (required), the exact, case-sensitive name of the PagerDuty service or event orchestration to page, and the optional keys serviceId (the PagerDuty service identifier), class, group, and component. No other key is accepted.
+        ///
+        /// * sns: absent or empty. No key is accepted.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The kind of destination.
+        /// This member is required.
+        public var type: CloudWatchOmniClientTypes.IntelligenceNotificationTargetType?
+
+        public init(
+            arn: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            type: CloudWatchOmniClientTypes.IntelligenceNotificationTargetType? = nil
+        ) {
+            self.arn = arn
+            self.metadata = metadata
+            self.type = type
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. One notification target stored on the Intelligence configuration, with its service-assigned identifier.
+    public struct IntelligenceNotificationTargetEntry: Swift.Sendable {
+        /// The routing filter that selects which notifications reach this target. Optional. The filter sent with an entry replaces the stored one, and an entry sent without filter has no filter, so to keep an existing entry's filter, send it back with the entry. Unlike target, the filter of an existing entry may change, and a change to it is a change to notificationTargets.
+        public var filter: CloudWatchOmniClientTypes.IntelligenceNotificationFilter?
+        /// The destination.
+        /// This member is required.
+        public var target: CloudWatchOmniClientTypes.IntelligenceNotificationTarget?
+        /// The identifier the service assigns to the entry when it is first saved. Omit it on a new entry. To keep an existing entry, echo its targetId and its target unchanged; its filter may change. An entry whose targetId is not stored on the configuration, or whose target differs from the stored target for that targetId, is rejected.
+        public var targetId: Swift.String?
+
+        public init(
+            filter: CloudWatchOmniClientTypes.IntelligenceNotificationFilter? = nil,
+            target: CloudWatchOmniClientTypes.IntelligenceNotificationTarget? = nil,
+            targetId: Swift.String? = nil
+        ) {
+            self.filter = filter
+            self.target = target
+            self.targetId = targetId
+        }
+    }
+}
+
 /// The intelligence configuration for the calling account.
 public struct GetIntelligenceConfigurationOutput: Swift.Sendable {
     /// The AWS account ID this configuration applies to.
     /// This member is required.
     public var accountId: Swift.String?
+    /// The automatic-investigation entries for the account in this Region. Absent or empty means automatic investigations are off. Observations is in preview release and is subject to change.
+    public var autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]?
     /// ISO-8601 timestamp of initial creation.
     /// This member is required.
     public var createdAt: Foundation.Date?
+    /// Whether Observations, which detects anomalies and correlates them into observations, is enabled for the account. It is false when the account has not enabled it. Observations is in preview release and is subject to change.
+    public var intelligenceEnabled: Swift.Bool?
     /// The currently active KMS key ARN for customer-managed encryption, if configured.
     public var kmsKeyArn: Swift.String?
+    /// The destinations Intelligence notifications are sent to. Every entry carries its service-assigned targetId. Observations is in preview release and is subject to change.
+    public var notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]?
     /// ISO-8601 timestamp of the last update.
     /// This member is required.
     public var updatedAt: Foundation.Date?
 
     public init(
         accountId: Swift.String? = nil,
+        autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]? = nil,
         createdAt: Foundation.Date? = nil,
+        intelligenceEnabled: Swift.Bool? = nil,
         kmsKeyArn: Swift.String? = nil,
+        notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.accountId = accountId
+        self.autoInvestigations = autoInvestigations
         self.createdAt = createdAt
+        self.intelligenceEnabled = intelligenceEnabled
         self.kmsKeyArn = kmsKeyArn
+        self.notificationTargets = notificationTargets
         self.updatedAt = updatedAt
+    }
+}
+
+public struct GetLookupInput: Swift.Sendable {
+    /// The id of the lookup table to return.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+public struct GetLookupOutput: Swift.Sendable {
+    /// The ARN of the lookup table.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The column names, in header order.
+    /// This member is required.
+    public var columns: [Swift.String]?
+    /// The timestamp when the lookup table was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The description of the lookup table.
+    public var description: Swift.String?
+    /// The ARN of the customer managed KMS key the lookup table's content is encrypted with, if one was supplied when the table was created.
+    public var kmsKeyArn: Swift.String?
+    /// The name of the lookup table.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The number of data rows, excluding the CSV header record.
+    /// This member is required.
+    public var rowCount: Swift.Int?
+    /// The size in bytes of the CSV content the table was last written from.
+    /// This member is required.
+    public var sizeBytes: Swift.Int?
+    /// The timestamp when the lookup table's content was last written.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        columns: [Swift.String]? = nil,
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        rowCount: Swift.Int? = nil,
+        sizeBytes: Swift.Int? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.columns = columns
+        self.createdAt = createdAt
+        self.description = description
+        self.kmsKeyArn = kmsKeyArn
+        self.name = name
+        self.rowCount = rowCount
+        self.sizeBytes = sizeBytes
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetLookupDataInput: Swift.Sendable {
+    /// The id of the lookup table whose content to return.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+public struct GetLookupDataOutput: Swift.Sendable {
+    /// The content of the lookup table in CSV: a header record of the column names, then one record per row.
+    /// This member is required.
+    public var rows: Swift.String?
+
+    public init(
+        rows: Swift.String? = nil
+    ) {
+        self.rows = rows
     }
 }
 
@@ -4279,6 +8943,35 @@ public struct GetOmniDashboardOutput: Swift.Sendable {
         omniDashboard: CloudWatchOmniClientTypes.OmniDashboard? = nil
     ) {
         self.omniDashboard = omniDashboard
+    }
+}
+
+public struct GetOmniSloInput: Swift.Sendable {
+    /// The identifier of the SLO to retrieve.
+    /// This member is required.
+    public var sloId: Swift.String?
+    /// The unique ID of the space that owns the SLO.
+    /// This member is required.
+    public var spaceId: Swift.String?
+
+    public init(
+        sloId: Swift.String? = nil,
+        spaceId: Swift.String? = nil
+    ) {
+        self.sloId = sloId
+        self.spaceId = spaceId
+    }
+}
+
+public struct GetOmniSloOutput: Swift.Sendable {
+    /// The full SLO entity, including its current state.
+    /// This member is required.
+    public var slo: CloudWatchOmniClientTypes.OmniSlo?
+
+    public init(
+        slo: CloudWatchOmniClientTypes.OmniSlo? = nil
+    ) {
+        self.slo = slo
     }
 }
 
@@ -4333,12 +9026,15 @@ extension CloudWatchOmniClientTypes {
 
     /// Selects which member-account credential GetSpaceCredentialsForOrganization returns.
     public enum OrganizationCredentialType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Credentials for setting up the service in the target member account.
+        case provisioning
         /// Credentials for operating on the space.
         case spaceOperation
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OrganizationCredentialType] {
             return [
+                .provisioning,
                 .spaceOperation
             ]
         }
@@ -4350,6 +9046,7 @@ extension CloudWatchOmniClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .provisioning: return "PROVISIONING"
             case .spaceOperation: return "SPACE_OPERATION"
             case let .sdkUnknown(s): return s
             }
@@ -4361,7 +9058,7 @@ public struct GetSpaceCredentialsForOrganizationInput: Swift.Sendable {
     /// Context for credential resolution.
     /// This member is required.
     public var context: CloudWatchOmniClientTypes.SpaceCredentialRequestContext?
-    /// Selects which member-account credential to return. Set this to SPACE_OPERATION.
+    /// Selects which member-account credential to return.
     /// This member is required.
     public var credentialType: CloudWatchOmniClientTypes.OrganizationCredentialType?
 
@@ -4778,6 +9475,82 @@ public struct ListAlertsOutput: Swift.Sendable {
     }
 }
 
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Time range used to scope anomaly and observation queries. The server validates that end is not before start; a ValidationException is returned if both are provided and end < start.
+    public struct IntelligenceTimeRange: Swift.Sendable {
+        /// The inclusive end of the range.
+        public var end: Foundation.Date?
+        /// The inclusive start of the range.
+        public var start: Foundation.Date?
+
+        public init(
+            end: Foundation.Date? = nil,
+            start: Foundation.Date? = nil
+        ) {
+            self.end = end
+            self.start = start
+        }
+    }
+}
+
+/// Input filters for the ListAnomalies operation.
+public struct ListAnomaliesInput: Swift.Sendable {
+    /// Optional batch-get filter. When set, anomalies are fetched by ID under the caller's account. Pagination still applies: maxResults bounds the returned anomalies per page; nextToken cursors through the input ID list. An ID that does not exist, or that the caller is not permitted to read, is omitted from items; compare the IDs you requested against the IDs returned across all pages to find them. anomalyIds is mutually exclusive with the other filters (timeRange, services, signalTypes, severity, sourceAccountId) — passing any of them alongside anomalyIds returns a ValidationException. Use a follow-up ListAnomalies call without anomalyIds for filtered queries.
+    public var anomalyIds: [Swift.String]?
+    /// Maximum number of anomalies to return per page.
+    public var maxResults: Swift.Int?
+    /// Pagination token from a previous response.
+    public var nextToken: Swift.String?
+    /// Filter by service names.
+    public var services: [Swift.String]?
+    /// Filter by severity level. Anomaly severities are lowercase, so send "high", not "HIGH". One level only; there is no severity list and no minimum-severity filter.
+    public var severity: CloudWatchOmniClientTypes.Severity?
+    /// Filter by signal types (e.g. logs, metrics, traces).
+    public var signalTypes: [CloudWatchOmniClientTypes.AnomalySignalType]?
+    /// Filter by the accounts that produced the signal.
+    public var sourceAccountId: [Swift.String]?
+    /// Time window to scope the anomaly search.
+    public var timeRange: CloudWatchOmniClientTypes.IntelligenceTimeRange?
+
+    public init(
+        anomalyIds: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        services: [Swift.String]? = nil,
+        severity: CloudWatchOmniClientTypes.Severity? = nil,
+        signalTypes: [CloudWatchOmniClientTypes.AnomalySignalType]? = nil,
+        sourceAccountId: [Swift.String]? = nil,
+        timeRange: CloudWatchOmniClientTypes.IntelligenceTimeRange? = nil
+    ) {
+        self.anomalyIds = anomalyIds
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.services = services
+        self.severity = severity
+        self.signalTypes = signalTypes
+        self.sourceAccountId = sourceAccountId
+        self.timeRange = timeRange
+    }
+}
+
+/// Output of the ListAnomalies operation.
+public struct ListAnomaliesOutput: Swift.Sendable {
+    /// The anomalies matching the request, up to maxResults.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.Anomaly]?
+    /// Opaque cursor for fetching the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.Anomaly]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListDomainAccessGrantsForOrganizationInput: Swift.Sendable {
     /// Filter by domain ID.
     public var domainId: Swift.String?
@@ -5003,6 +9776,369 @@ public struct ListIntegrationsOutput: Swift.Sendable {
     }
 }
 
+public struct ListLookupsInput: Swift.Sendable {
+    /// The maximum number of lookup tables to return per page.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Summary information about a lookup table. Does not include the table's content.
+    public struct LookupSummary: Swift.Sendable {
+        /// The ARN of the lookup table.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The column names, in header order.
+        /// This member is required.
+        public var columns: [Swift.String]?
+        /// The timestamp when the lookup table was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the lookup table.
+        public var description: Swift.String?
+        /// The name of the lookup table.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The number of data rows, excluding the CSV header record.
+        /// This member is required.
+        public var rowCount: Swift.Int?
+        /// The size in bytes of the CSV content the table was last written from.
+        /// This member is required.
+        public var sizeBytes: Swift.Int?
+        /// The timestamp when the lookup table's content was last written.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            columns: [Swift.String]? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            rowCount: Swift.Int? = nil,
+            sizeBytes: Swift.Int? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.columns = columns
+            self.createdAt = createdAt
+            self.description = description
+            self.name = name
+            self.rowCount = rowCount
+            self.sizeBytes = sizeBytes
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListLookupsOutput: Swift.Sendable {
+    /// The list of lookup table summaries.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.LookupSummary]?
+    /// A token to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.LookupSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The lifecycle status of an observation. ACTIVE and INACTIVE are reversible — an observation transitions between the two states in both directions.
+    public enum ObservationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ObservationStatus] {
+            return [
+                .active,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Filters for listing observations.
+    public struct ObservationFilters: Swift.Sendable {
+        /// Match observations affecting any of these services.
+        public var services: [Swift.String]?
+        /// Match observations at any of these severities.
+        public var severity: [CloudWatchOmniClientTypes.ObservationSeverity]?
+        /// Match observations in any of these statuses.
+        public var status: [CloudWatchOmniClientTypes.ObservationStatus]?
+        /// Match observations whose lifetime overlaps this range — those created at or before end and last updated at or after start.
+        public var timeRange: CloudWatchOmniClientTypes.IntelligenceTimeRange?
+
+        public init(
+            services: [Swift.String]? = nil,
+            severity: [CloudWatchOmniClientTypes.ObservationSeverity]? = nil,
+            status: [CloudWatchOmniClientTypes.ObservationStatus]? = nil,
+            timeRange: CloudWatchOmniClientTypes.IntelligenceTimeRange? = nil
+        ) {
+            self.services = services
+            self.severity = severity
+            self.status = status
+            self.timeRange = timeRange
+        }
+    }
+}
+
+/// The request for listing observations.
+public struct ListObservationsInput: Swift.Sendable {
+    /// Criteria restricting which observations are returned.
+    public var filters: CloudWatchOmniClientTypes.ObservationFilters?
+    /// The maximum number of observations to return in a single page. Valid range is 1 to 100. When omitted, the service defaults to 50.
+    public var maxResults: Swift.Int?
+    /// Pagination token from a previous response, to retrieve the next page.
+    public var nextToken: Swift.String?
+    /// Optional batch-get filter. When set, observations are fetched by ID under the caller's account. Pagination still applies: maxResults bounds the returned observations per page; nextToken cursors through the input ID list. An ID that does not exist, or that the caller is not permitted to read, is omitted from items; compare the IDs you requested against the IDs returned across all pages to find them. observationIds is mutually exclusive with filters: passing filters alongside observationIds returns a ValidationException. Use a follow-up ListObservations call without observationIds for filtered queries.
+    public var observationIds: [Swift.String]?
+
+    public init(
+        filters: CloudWatchOmniClientTypes.ObservationFilters? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        observationIds: [Swift.String]? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.observationIds = observationIds
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A node affected by an observation.
+    public struct ObservationNode: Swift.Sendable {
+        /// The account that owns the affected node.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The cloud provider hosting the affected node.
+        /// This member is required.
+        public var cloudProvider: Swift.String?
+        /// The display name of the affected node.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The context graph identifier of the affected node, when the observation resolved to a node already in the graph.
+        public var nodeId: Swift.String?
+        /// Whether the affected node is a service, a resource, or a remote service.
+        /// This member is required.
+        public var nodeType: CloudWatchOmniClientTypes.NodeType?
+        /// The region the affected node is in.
+        /// This member is required.
+        public var region: Swift.String?
+        /// Account where the signal was detected (may differ for centralized monitoring).
+        public var sourceAccountId: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            cloudProvider: Swift.String? = nil,
+            name: Swift.String? = nil,
+            nodeId: Swift.String? = nil,
+            nodeType: CloudWatchOmniClientTypes.NodeType? = nil,
+            region: Swift.String? = nil,
+            sourceAccountId: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.cloudProvider = cloudProvider
+            self.name = name
+            self.nodeId = nodeId
+            self.nodeType = nodeType
+            self.region = region
+            self.sourceAccountId = sourceAccountId
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The kind of a related change.
+    public enum RelatedChangeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case configChange
+        case deploy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RelatedChangeType] {
+            return [
+                .configChange,
+                .deploy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .configChange: return "CONFIG_CHANGE"
+            case .deploy: return "DEPLOY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. A change that an observation cites as related.
+    public struct RelatedChange: Swift.Sendable {
+        /// The identifier of the change.
+        /// This member is required.
+        public var changeId: Swift.String?
+        /// When the change happened at its source.
+        /// This member is required.
+        public var changedAt: Foundation.Date?
+        /// The node where the change happened, in the same shape as an affected node.
+        /// This member is required.
+        public var node: CloudWatchOmniClientTypes.ObservationNode?
+        /// The system that reported the change.
+        /// This member is required.
+        public var source: Swift.String?
+        /// One line on what the change did.
+        /// This member is required.
+        public var summary: Swift.String?
+        /// The kind of change.
+        /// This member is required.
+        public var type: CloudWatchOmniClientTypes.RelatedChangeType?
+
+        public init(
+            changeId: Swift.String? = nil,
+            changedAt: Foundation.Date? = nil,
+            node: CloudWatchOmniClientTypes.ObservationNode? = nil,
+            source: Swift.String? = nil,
+            summary: Swift.String? = nil,
+            type: CloudWatchOmniClientTypes.RelatedChangeType? = nil
+        ) {
+            self.changeId = changeId
+            self.changedAt = changedAt
+            self.node = node
+            self.source = source
+            self.summary = summary
+            self.type = type
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// This data type is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. An issue that Observations raises from correlated anomalies.
+    public struct Observation: Swift.Sendable {
+        /// The account the observation belongs to.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The nodes this observation affects.
+        public var affectedNodes: [CloudWatchOmniClientTypes.ObservationNode]?
+        /// The identifiers of the anomalies this observation correlates. At most 100 are listed: when it correlates more, the 100 most recent.
+        /// This member is required.
+        public var anomalies: [Swift.String]?
+        /// When the observation was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The unique identifier of the observation.
+        /// This member is required.
+        public var observationId: Swift.String?
+        /// The explanation of how the correlated anomalies led to this observation. It is either plain text, or a JSON array written as a string, where each element is an object with a statement and the anomalyIds that statement is based on, in the order of the explanation. It is the array form only if it parses as a JSON array of objects, each with a statement; any other value is plain text. The value can be empty.
+        /// This member is required.
+        public var reasoning: Swift.String?
+        /// The changes that the observation cites as related, oldest first. A change tied to more than one node appears once for each node, with the same changeId. At most 50 are listed: when the observation cites more, the 50 oldest. Absent when it cites none.
+        public var relatedChanges: [CloudWatchOmniClientTypes.RelatedChange]?
+        /// The severity assigned to the observation.
+        /// This member is required.
+        public var severity: CloudWatchOmniClientTypes.ObservationSeverity?
+        /// The current status of the observation.
+        /// This member is required.
+        public var status: CloudWatchOmniClientTypes.ObservationStatus?
+        /// A human-readable summary of what was found.
+        /// This member is required.
+        public var summary: Swift.String?
+        /// A short human-readable headline for the observation.
+        /// This member is required.
+        public var title: Swift.String?
+        /// When the observation was last modified.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            accountId: Swift.String? = nil,
+            affectedNodes: [CloudWatchOmniClientTypes.ObservationNode]? = nil,
+            anomalies: [Swift.String]? = nil,
+            createdAt: Foundation.Date? = nil,
+            observationId: Swift.String? = nil,
+            reasoning: Swift.String? = nil,
+            relatedChanges: [CloudWatchOmniClientTypes.RelatedChange]? = nil,
+            severity: CloudWatchOmniClientTypes.ObservationSeverity? = nil,
+            status: CloudWatchOmniClientTypes.ObservationStatus? = nil,
+            summary: Swift.String? = nil,
+            title: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.accountId = accountId
+            self.affectedNodes = affectedNodes
+            self.anomalies = anomalies
+            self.createdAt = createdAt
+            self.observationId = observationId
+            self.reasoning = reasoning
+            self.relatedChanges = relatedChanges
+            self.severity = severity
+            self.status = status
+            self.summary = summary
+            self.title = title
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+/// The response containing the matching observations.
+public struct ListObservationsOutput: Swift.Sendable {
+    /// The observations matching the request, most recently updated first.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.Observation]?
+    /// Pagination token for the next page; absent when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.Observation]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListOmniDashboardsInput: Swift.Sendable {
     /// The maximum number of dashboards to return per page. Defaults to 100. A page can contain fewer results than this value even when more results remain; continue while nextToken is present.
     public var maxResults: Swift.Int?
@@ -5085,6 +10221,193 @@ public struct ListOmniDashboardsOutput: Swift.Sendable {
 
     public init(
         items: [CloudWatchOmniClientTypes.OmniDashboardSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// Filters for ListOmniSlos. All members are optional, and each omitted member is unconstrained. At most one of names, namePrefix and ids may be provided. The remaining members combine with AND.
+    public struct SloFilterCriteria: Swift.Sendable {
+        /// SLOs whose sloId exactly matches any entry. Mutually exclusive with names and namePrefix.
+        public var ids: [Swift.String]?
+        /// SLOs whose name starts with this prefix. Mutually exclusive with names and ids.
+        public var namePrefix: Swift.String?
+        /// SLOs whose name exactly matches any entry. Mutually exclusive with namePrefix and ids.
+        public var names: [Swift.String]?
+        /// SLOs currently in any of these states.
+        public var stateValue: [CloudWatchOmniClientTypes.SloState]?
+
+        public init(
+            ids: [Swift.String]? = nil,
+            namePrefix: Swift.String? = nil,
+            names: [Swift.String]? = nil,
+            stateValue: [CloudWatchOmniClientTypes.SloState]? = nil
+        ) {
+            self.ids = ids
+            self.namePrefix = namePrefix
+            self.names = names
+            self.stateValue = stateValue
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The field ListOmniSlos sorts by.
+    public enum SloSortField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Sort by SLO name.
+        case name
+        /// Sort by state. Descending order is CRITICAL, WARNING, NODATA, OK.
+        case state
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloSortField] {
+            return [
+                .name,
+                .state
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .name: return "NAME"
+            case .state: return "STATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// The order ListOmniSlos sorts in.
+    public enum SloSortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Ascending order.
+        case asc
+        /// Descending order.
+        case desc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SloSortOrder] {
+            return [
+                .asc,
+                .desc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .asc: return "ASC"
+            case .desc: return "DESC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListOmniSlosInput: Swift.Sendable {
+    /// Filters that narrow which SLOs are returned. All members are optional; the names, namePrefix and ids filters are mutually exclusive.
+    public var filterCriteria: CloudWatchOmniClientTypes.SloFilterCriteria?
+    /// The maximum number of SLOs to return per page. Defaults to 50.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// The field to sort results by. Defaults to NAME.
+    public var sortBy: CloudWatchOmniClientTypes.SloSortField?
+    /// The order in which to sort results.
+    public var sortOrder: CloudWatchOmniClientTypes.SloSortOrder?
+    /// The unique ID of the space.
+    /// This member is required.
+    public var spaceId: Swift.String?
+
+    public init(
+        filterCriteria: CloudWatchOmniClientTypes.SloFilterCriteria? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortBy: CloudWatchOmniClientTypes.SloSortField? = nil,
+        sortOrder: CloudWatchOmniClientTypes.SloSortOrder? = nil,
+        spaceId: Swift.String? = nil
+    ) {
+        self.filterCriteria = filterCriteria
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortBy = sortBy
+        self.sortOrder = sortOrder
+        self.spaceId = spaceId
+    }
+}
+
+extension CloudWatchOmniClientTypes {
+
+    /// A summary of an SLO, returned by ListOmniSlos. It omits the definition; use GetOmniSlo for it.
+    public struct OmniSloSummary: Swift.Sendable {
+        /// The display name of the SLO.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The target, warning ratio and time window of the SLO, so a list page can show them without a GetOmniSlo per item.
+        public var objective: CloudWatchOmniClientTypes.SloObjective?
+        /// The service the SLO is about. Absent when the SLO has none.
+        public var serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes?
+        /// The Amazon Resource Name (ARN) of the SLO.
+        /// This member is required.
+        public var sloArn: Swift.String?
+        /// The stable identifier of the SLO.
+        /// This member is required.
+        public var sloId: Swift.String?
+        /// The ID of the space that owns the SLO.
+        /// This member is required.
+        public var spaceId: Swift.String?
+        /// The current state of the SLO. Absent when the SLO has not been evaluated yet.
+        public var state: CloudWatchOmniClientTypes.SloStateInfo?
+        /// The timestamp when the SLO was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            name: Swift.String? = nil,
+            objective: CloudWatchOmniClientTypes.SloObjective? = nil,
+            serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes? = nil,
+            sloArn: Swift.String? = nil,
+            sloId: Swift.String? = nil,
+            spaceId: Swift.String? = nil,
+            state: CloudWatchOmniClientTypes.SloStateInfo? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.name = name
+            self.objective = objective
+            self.serviceAttributes = serviceAttributes
+            self.sloArn = sloArn
+            self.sloId = sloId
+            self.spaceId = spaceId
+            self.state = state
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListOmniSlosOutput: Swift.Sendable {
+    /// The SLO summaries on this page.
+    /// This member is required.
+    public var items: [CloudWatchOmniClientTypes.OmniSloSummary]?
+    /// A token to retrieve the next page of results, or absent if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CloudWatchOmniClientTypes.OmniSloSummary]? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.items = items
@@ -5408,20 +10731,32 @@ public struct ListViewsOutput: Swift.Sendable {
 
 /// The request for updating the intelligence configuration of the calling account.
 public struct PutIntelligenceConfigurationInput: Swift.Sendable {
-    /// Idempotency token for safe retries. Repeating a request with the same token applies the update at most once instead of reprocessing it.
+    /// The automatic-investigation entries for the account in this Region. Omit it to leave the stored entries unchanged, send an empty list to turn automatic investigations off, and send any other list to replace the stored entries in full. An entry for the stored integration sent without minimumSeverity keeps the stored minimumSeverity. Each entry names the ARN of an active AWS DevOps Agent integration in the account and Region. For each entry that the request adds, or whose integration or effective minimumSeverity it changes, the caller needs permission to view and to invoke that integration. At most one entry is accepted, and it covers the entire account. If any check fails, the request fails and nothing is stored. If the stored entries change while the request is being saved, the request fails with ConflictException and nothing is stored, so the caller reads the configuration again and retries. There is no version member to send for these entries: the service compares against the entries it read for this request. Observations is in preview release and is subject to change.
+    public var autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]?
+    /// A token that identifies the request: 1 to 64 printable ASCII characters, with no spaces. For this operation, the token does not make a retry safe: the service checks only its format, and does not store the token or compare it with earlier requests, so a request sent again with the same token is processed again as a new request, not answered with the first result. Sending the same settings again saves them again, and a notification target sent without a targetId is added again with a new targetId. A retry fails with ConflictException only if another update of the configuration is saved while the retry is being processed. To find out whether an earlier attempt was saved, call GetIntelligenceConfiguration.
     public var clientToken: Swift.String?
-    /// Optional KMS key ARN to configure customer-managed encryption for anomaly data.
+    /// Whether to enable Observations, which detects anomalies and correlates them into observations, for the calling account. Set it to true to enable and to false to disable. Observations is in preview release and is subject to change.
+    public var intelligenceEnabled: Swift.Bool?
+    /// Optional KMS key ARN to configure customer-managed encryption for anomaly data. The key must be in the calling account and in the current Region. A key in another account or another Region fails with ValidationException and nothing is saved.
     public var kmsKeyArn: Swift.String?
+    /// The destinations Intelligence notifications are sent to. Omit it to leave the stored targets unchanged, send an empty list to remove all targets, and send any other list to replace the stored list in full. Send a new entry without a targetId; the service assigns one. For an existing entry, echo its targetId and its target, including metadata, unchanged; its filter may change. Every write that changes the list re-validates all of its targets, and if any target fails, the request fails with ValidationException and nothing is stored. A save that adds a target, or changes the filter of a stored target, needs Intelligence already enabled on the account and not turned off by the same request, permission to view observations (cloudwatch:ListObservations), and kms:Decrypt on the configuration's customer managed key when one is set. A save that adds a slack or pagerduty target, or changes its filter, also needs cloudwatch:InvokeIntegration on its integration. A save that adds an sns target also needs sns:GetTopicAttributes on its topic. Removing targets and sending an empty list need none of these. The list replaces the targets stored when the service reads the configuration for this request, so of two requests that change the targets one after the other, the later one replaces the list the earlier one saved. If the stored targets change while the request is being saved, the request fails with ConflictException and nothing is stored, so the caller reads the configuration again and retries. There is no version member to send for the targets: the service compares against the targets it read for this request. Observations is in preview release and is subject to change.
+    public var notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]?
     /// Set to true to disassociate the configured KMS key. Mutually exclusive with kmsKeyArn; the service returns ValidationException if both are provided.
     public var removeKmsKey: Swift.Bool?
 
     public init(
+        autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]? = nil,
         clientToken: Swift.String? = nil,
+        intelligenceEnabled: Swift.Bool? = nil,
         kmsKeyArn: Swift.String? = nil,
+        notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]? = nil,
         removeKmsKey: Swift.Bool? = nil
     ) {
+        self.autoInvestigations = autoInvestigations
         self.clientToken = clientToken
+        self.intelligenceEnabled = intelligenceEnabled
         self.kmsKeyArn = kmsKeyArn
+        self.notificationTargets = notificationTargets
         self.removeKmsKey = removeKmsKey
     }
 }
@@ -5431,24 +10766,36 @@ public struct PutIntelligenceConfigurationOutput: Swift.Sendable {
     /// The AWS account ID this configuration applies to.
     /// This member is required.
     public var accountId: Swift.String?
+    /// The automatic-investigation entries for the account in this Region. Absent or empty means automatic investigations are off. Observations is in preview release and is subject to change.
+    public var autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]?
     /// ISO-8601 timestamp of initial creation.
     /// This member is required.
     public var createdAt: Foundation.Date?
+    /// Whether Observations, which detects anomalies and correlates them into observations, is enabled for the account. It is false when the account has not enabled it. Observations is in preview release and is subject to change.
+    public var intelligenceEnabled: Swift.Bool?
     /// The currently active KMS key ARN for customer-managed encryption, if configured.
     public var kmsKeyArn: Swift.String?
+    /// The destinations Intelligence notifications are sent to. Every entry carries its service-assigned targetId. Observations is in preview release and is subject to change.
+    public var notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]?
     /// ISO-8601 timestamp of the last update.
     /// This member is required.
     public var updatedAt: Foundation.Date?
 
     public init(
         accountId: Swift.String? = nil,
+        autoInvestigations: [CloudWatchOmniClientTypes.AutoInvestigationEntry]? = nil,
         createdAt: Foundation.Date? = nil,
+        intelligenceEnabled: Swift.Bool? = nil,
         kmsKeyArn: Swift.String? = nil,
+        notificationTargets: [CloudWatchOmniClientTypes.IntelligenceNotificationTargetEntry]? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.accountId = accountId
+        self.autoInvestigations = autoInvestigations
         self.createdAt = createdAt
+        self.intelligenceEnabled = intelligenceEnabled
         self.kmsKeyArn = kmsKeyArn
+        self.notificationTargets = notificationTargets
         self.updatedAt = updatedAt
     }
 }
@@ -5651,6 +10998,24 @@ public struct StopTelemetryQuerySessionOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct SubmitFeedbackInput: Swift.Sendable {
+    /// The feedback to record, as free text — what was helpful, wrong, or missing. A request that omits it, or whose value is only whitespace, returns a ValidationException.
+    /// This member is required.
+    public var text: Swift.String?
+
+    public init(
+        text: Swift.String? = nil
+    ) {
+        self.text = text
+    }
+}
+
+/// SubmitFeedback returns no body: feedback is opaque to the caller once sent (there is no retrieval path), so the server-minted id is not surfaced.
+public struct SubmitFeedbackOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateAccessProfileInput: Swift.Sendable {
     /// A new description of the access profile. Omit to leave unchanged.
     public var description: Swift.String?
@@ -5702,7 +11067,7 @@ public struct UpdateAlertInput: Swift.Sendable {
     public var notificationsEnabled: Swift.Bool?
     /// The ID of the access profile associated with the alert.
     public var profileId: Swift.String?
-    /// The rule that defines how the alert is evaluated. Omit to leave unchanged. Each sub-block is replaced whole when present: {@code query}, {@code condition}, {@code evaluation} and {@code noData} are applied only when supplied, and within a supplied block an omitted optional member is cleared to unset (null/absent) rather than preserved from the stored alert or defaulted. See {@link AlertCondition} and {@link AlertEvaluation}.
+    /// The rule that defines how the alert is evaluated. Omit to leave unchanged. For a telemetryRule, each of {@code query}, {@code condition}, {@code evaluation} and {@code noData} is replaced whole when present. For an sloRule, each of {@code sloId}, {@code condition}, {@code evaluation} and {@code noData} is applied only when supplied; omitted members keep their stored value, and a supplied block is replaced whole. Within any supplied block, an omitted optional member is cleared to unset (null/absent), not preserved from the stored alert or defaulted. The rule kind cannot change: supplying a sloRule for a telemetry alert, or a telemetryRule for an SLO alert, is a validation error.
     public var rule: CloudWatchOmniClientTypes.Rule?
     /// The unique ID of the space.
     /// This member is required.
@@ -5843,6 +11208,51 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
     }
 }
 
+public struct UpdateLookupInput: Swift.Sendable {
+    /// The replacement CSV content of the lookup table. Omit to leave the content unchanged. At most one of body and queryId may be specified.
+    public var body: Swift.String?
+    /// The new description of the lookup table. Omit to leave the description unchanged, or supply an empty string to remove it, leaving the table with no description.
+    public var description: Swift.String?
+    /// The id of the lookup table to update.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The ARN of a customer managed KMS key used to encrypt the lookup table's content.
+    public var kmsKeyArn: Swift.String?
+    /// The identifier of a query whose results become the lookup table's content.
+    public var queryId: Swift.String?
+
+    public init(
+        body: Swift.String? = nil,
+        description: Swift.String? = nil,
+        identifier: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        queryId: Swift.String? = nil
+    ) {
+        self.body = body
+        self.description = description
+        self.identifier = identifier
+        self.kmsKeyArn = kmsKeyArn
+        self.queryId = queryId
+    }
+}
+
+public struct UpdateLookupOutput: Swift.Sendable {
+    /// The ARN of the lookup table.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The timestamp when the lookup table's content was last written.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct UpdateOmniDashboardInput: Swift.Sendable {
     /// The new dashboard definition, as a JSON document. Maximum 1 MiB. Omit to leave unchanged.
     public var body: Swift.String?
@@ -5884,11 +11294,55 @@ public struct UpdateOmniDashboardOutput: Swift.Sendable {
     }
 }
 
+public struct UpdateOmniSloInput: Swift.Sendable {
+    /// A new description.
+    public var description: Swift.String?
+    /// A new display name. Renaming never changes the sloId or the ARN.
+    public var name: Swift.String?
+    /// Replaces the whole objective, including the time window, so resend every member to keep. The error budget is recomputed from the stored window totals; no new revision starts.
+    public var objective: CloudWatchOmniClientTypes.SloObjective?
+    /// Replaces the whole service attributes block, so resend every member to keep. Omit it to leave the stored attributes unchanged.
+    public var serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes?
+    /// Replaces the whole SLI. Starts a new revision.
+    public var sli: CloudWatchOmniClientTypes.Sli?
+    /// The SLO to update.
+    /// This member is required.
+    public var sloId: Swift.String?
+    /// The unique ID of the space that owns the SLO.
+    /// This member is required.
+    public var spaceId: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        objective: CloudWatchOmniClientTypes.SloObjective? = nil,
+        serviceAttributes: CloudWatchOmniClientTypes.SloServiceAttributes? = nil,
+        sli: CloudWatchOmniClientTypes.Sli? = nil,
+        sloId: Swift.String? = nil,
+        spaceId: Swift.String? = nil
+    ) {
+        self.description = description
+        self.name = name
+        self.objective = objective
+        self.serviceAttributes = serviceAttributes
+        self.sli = sli
+        self.sloId = sloId
+        self.spaceId = spaceId
+    }
+}
+
+public struct UpdateOmniSloOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateSpaceInput: Swift.Sendable {
     /// The ARN of the IAM role used by AgentCore online evaluation. Must be in the caller's account. Omit if the space does not use AgentCore online evaluation.
     public var agentCoreEvaluationRoleArn: Swift.String?
     /// How to encrypt the space's data at rest. Omit to leave encryption unchanged. Pass encryptionStrategy AWS_OWNED to stop using a customer managed key and revert to service owned encryption.
     public var encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration?
+    /// Identity Center settings for this space. Omit to leave the configuration unchanged.
+    public var identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration?
     /// A new name for the space. Omit to leave unchanged. Must be 3-64 characters: lowercase letters, numbers, and hyphens. It must begin and end with a letter or number and cannot contain consecutive hyphens.
     public var name: Swift.String?
     /// The unique ID of the space to update.
@@ -5898,11 +11352,13 @@ public struct UpdateSpaceInput: Swift.Sendable {
     public init(
         agentCoreEvaluationRoleArn: Swift.String? = nil,
         encryptionConfiguration: CloudWatchOmniClientTypes.EncryptionConfiguration? = nil,
+        identityCenterConfiguration: CloudWatchOmniClientTypes.SpaceIdentityCenterConfiguration? = nil,
         name: Swift.String? = nil,
         spaceId: Swift.String? = nil
     ) {
         self.agentCoreEvaluationRoleArn = agentCoreEvaluationRoleArn
         self.encryptionConfiguration = encryptionConfiguration
+        self.identityCenterConfiguration = identityCenterConfiguration
         self.name = name
         self.spaceId = spaceId
     }

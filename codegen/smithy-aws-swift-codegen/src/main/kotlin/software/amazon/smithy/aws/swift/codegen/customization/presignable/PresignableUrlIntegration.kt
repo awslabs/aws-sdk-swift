@@ -45,6 +45,7 @@ internal val PRESIGNABLE_URL_OPERATIONS: Map<String, Set<String>> =
                 "com.amazonaws.s3#GetObject",
                 "com.amazonaws.s3#PutObject",
                 "com.amazonaws.s3#UploadPart",
+                "com.amazonaws.s3#GetPart",
             ),
     )
 
@@ -255,7 +256,7 @@ class PresignableUrlIntegration(
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
                 operationMiddlewareCopy.appendMiddleware(op, PutObjectPresignedURLMiddlewareRenderable())
             }
-            "com.amazonaws.s3#UploadPart" -> {
+            "com.amazonaws.s3#UploadPart", "com.amazonaws.s3#GetPart" -> {
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
                 operationMiddlewareCopy.appendMiddleware(op, OperationInputQueryItemMiddleware(context.model, context.symbolProvider))
             }

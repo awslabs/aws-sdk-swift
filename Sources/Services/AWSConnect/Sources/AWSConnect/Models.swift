@@ -6286,6 +6286,8 @@ extension ConnectClientTypes {
 extension ConnectClientTypes {
 
     public enum EvaluationFormAiMetricsField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiAgentGoalSuccess
+        case aiAgentInvocationSuccess
         case aiAgentMaxPromptLatency
         case aiSessionCompletenessScore
         case aiSessionFaithfulnessScore
@@ -6300,6 +6302,8 @@ extension ConnectClientTypes {
 
         public static var allCases: [EvaluationFormAiMetricsField] {
             return [
+                .aiAgentGoalSuccess,
+                .aiAgentInvocationSuccess,
                 .aiAgentMaxPromptLatency,
                 .aiSessionCompletenessScore,
                 .aiSessionFaithfulnessScore,
@@ -6320,6 +6324,8 @@ extension ConnectClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiAgentGoalSuccess: return "AI_AGENT_GOAL_SUCCESS"
+            case .aiAgentInvocationSuccess: return "AI_AGENT_INVOCATION_SUCCESS"
             case .aiAgentMaxPromptLatency: return "AI_AGENT_MAX_PROMPT_LATENCY"
             case .aiSessionCompletenessScore: return "AI_SESSION_COMPLETENESS_SCORE"
             case .aiSessionFaithfulnessScore: return "AI_SESSION_FAITHFULNESS_SCORE"
@@ -7030,6 +7036,8 @@ extension ConnectClientTypes {
     public enum NumericQuestionPropertyAutomationLabel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agentInteractionAndHoldDuration
         case agentInteractionDuration
+        case aiAgentContextFidelityScore
+        case aiAgentConversationTurns
         case aiAgentMaxPromptLatency
         case aiSessionCompletenessScore
         case aiSessionFaithfulnessScore
@@ -7043,6 +7051,7 @@ extension ConnectClientTypes {
         case customerHoldTime
         case customerSentimentScoreWithoutAgent
         case customerSentimentScoreWithAgent
+        case lexBotIntentsSuccessRate
         case longestHoldDuration
         case nonTalkTime
         case nonTalkTimePercentage
@@ -7056,6 +7065,8 @@ extension ConnectClientTypes {
             return [
                 .agentInteractionAndHoldDuration,
                 .agentInteractionDuration,
+                .aiAgentContextFidelityScore,
+                .aiAgentConversationTurns,
                 .aiAgentMaxPromptLatency,
                 .aiSessionCompletenessScore,
                 .aiSessionFaithfulnessScore,
@@ -7069,6 +7080,7 @@ extension ConnectClientTypes {
                 .customerHoldTime,
                 .customerSentimentScoreWithoutAgent,
                 .customerSentimentScoreWithAgent,
+                .lexBotIntentsSuccessRate,
                 .longestHoldDuration,
                 .nonTalkTime,
                 .nonTalkTimePercentage,
@@ -7088,6 +7100,8 @@ extension ConnectClientTypes {
             switch self {
             case .agentInteractionAndHoldDuration: return "AGENT_INTERACTION_AND_HOLD_DURATION"
             case .agentInteractionDuration: return "AGENT_INTERACTION_DURATION"
+            case .aiAgentContextFidelityScore: return "AI_AGENT_CONTEXT_FIDELITY_SCORE"
+            case .aiAgentConversationTurns: return "AI_AGENT_CONVERSATION_TURNS"
             case .aiAgentMaxPromptLatency: return "AI_AGENT_MAX_PROMPT_LATENCY"
             case .aiSessionCompletenessScore: return "AI_SESSION_COMPLETENESS_SCORE"
             case .aiSessionFaithfulnessScore: return "AI_SESSION_FAITHFULNESS_SCORE"
@@ -7101,6 +7115,7 @@ extension ConnectClientTypes {
             case .customerHoldTime: return "CUSTOMER_HOLD_TIME"
             case .customerSentimentScoreWithoutAgent: return "CUSTOMER_SENTIMENT_SCORE_WITHOUT_AGENT"
             case .customerSentimentScoreWithAgent: return "CUSTOMER_SENTIMENT_SCORE_WITH_AGENT"
+            case .lexBotIntentsSuccessRate: return "LEX_BOT_INTENTS_SUCCESS_RATE"
             case .longestHoldDuration: return "LONGEST_HOLD_DURATION"
             case .nonTalkTime: return "NON_TALK_TIME"
             case .nonTalkTimePercentage: return "NON_TALK_TIME_PERCENTAGE"
@@ -7992,6 +8007,38 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    public enum EvaluationFormAutomatedParticipantRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiAgent
+        case lexBot
+        case system
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EvaluationFormAutomatedParticipantRole] {
+            return [
+                .aiAgent,
+                .lexBot,
+                .system
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aiAgent: return "AI_AGENT"
+            case .lexBot: return "LEX_BOT"
+            case .system: return "SYSTEM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     public enum ContactInteractionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agent
         case automated
@@ -8026,13 +8073,17 @@ extension ConnectClientTypes {
 
     /// Configuration that specifies the target for an evaluation form.
     public struct EvaluationFormTargetConfiguration: Swift.Sendable {
+        /// The role of the automated participant that this evaluation form targets. This applies when the ContactInteractionType is AUTOMATED, and identifies which automated participant the evaluation is for, such as an Amazon Lex bot (LEX_BOT), an AI agent (AI_AGENT), or the system (SYSTEM).
+        public var automatedParticipantRole: ConnectClientTypes.EvaluationFormAutomatedParticipantRole?
         /// The contact interaction type for this evaluation form.
         /// This member is required.
         public var contactInteractionType: ConnectClientTypes.ContactInteractionType?
 
         public init(
+            automatedParticipantRole: ConnectClientTypes.EvaluationFormAutomatedParticipantRole? = nil,
             contactInteractionType: ConnectClientTypes.ContactInteractionType? = nil
         ) {
+            self.automatedParticipantRole = automatedParticipantRole
             self.contactInteractionType = contactInteractionType
         }
     }
@@ -10719,16 +10770,103 @@ extension ConnectClientTypes {
 
 extension ConnectClientTypes {
 
+    public enum AutoEvaluationParticipantType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiAgent
+        case lexBot
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutoEvaluationParticipantType] {
+            return [
+                .aiAgent,
+                .lexBot
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aiAgent: return "AI_AGENT"
+            case .lexBot: return "LEX_BOT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    public enum AutoEvaluationParticipantSelectionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case specific
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutoEvaluationParticipantSelectionMode] {
+            return [
+                .all,
+                .specific
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .specific: return "SPECIFIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Specifies which automated participants in a contact to evaluate with an automated evaluation.
+    public struct AutoEvaluationParticipantSelection: Swift.Sendable {
+        /// The identifiers of the participants to evaluate. Each entry can be a resource ID or an ARN of an AI agent or an Amazon Lex bot alias; version qualifiers are ignored. This field is required when SelectionMode is SPECIFIC, and is not supported when SelectionMode is ALL.
+        public var participantIdentifiers: [Swift.String]?
+        /// The type of automated participant to evaluate. If the evaluation form specifies an automated participant role, this value must match it.
+        /// This member is required.
+        public var participantType: ConnectClientTypes.AutoEvaluationParticipantType?
+        /// Whether to evaluate all participants of the specified type in the contact (ALL) or only the participants listed in ParticipantIdentifiers (SPECIFIC).
+        /// This member is required.
+        public var selectionMode: ConnectClientTypes.AutoEvaluationParticipantSelectionMode?
+
+        public init(
+            participantIdentifiers: [Swift.String]? = nil,
+            participantType: ConnectClientTypes.AutoEvaluationParticipantType? = nil,
+            selectionMode: ConnectClientTypes.AutoEvaluationParticipantSelectionMode? = nil
+        ) {
+            self.participantIdentifiers = participantIdentifiers
+            self.participantType = participantType
+            self.selectionMode = selectionMode
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     /// Information about the submit automated evaluation action.
     public struct SubmitAutoEvaluationActionDefinition: Swift.Sendable {
         /// The identifier of the auto-evaluation enabled form.
         /// This member is required.
         public var evaluationFormId: Swift.String?
+        /// The automated participants in the contact to evaluate. Amazon Connect submits one evaluation for each selected participant. This field is required when TriggerEventSource is OnAIAgentLogAvailable, and is not supported for any other event source.
+        public var participantSelection: ConnectClientTypes.AutoEvaluationParticipantSelection?
 
         public init(
-            evaluationFormId: Swift.String? = nil
+            evaluationFormId: Swift.String? = nil,
+            participantSelection: ConnectClientTypes.AutoEvaluationParticipantSelection? = nil
         ) {
             self.evaluationFormId = evaluationFormId
+            self.participantSelection = participantSelection
         }
     }
 }
@@ -11010,6 +11148,7 @@ extension ConnectClientTypes {
 extension ConnectClientTypes {
 
     public enum EventSourceName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case onaiagentlogavailable
         case onaftercallworkavailable
         case onafterchatworkavailable
         case onalertupdate
@@ -11033,6 +11172,7 @@ extension ConnectClientTypes {
 
         public static var allCases: [EventSourceName] {
             return [
+                .onaiagentlogavailable,
                 .onaftercallworkavailable,
                 .onafterchatworkavailable,
                 .onalertupdate,
@@ -11062,6 +11202,7 @@ extension ConnectClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .onaiagentlogavailable: return "OnAIAgentLogAvailable"
             case .onaftercallworkavailable: return "OnAfterCallWorkAvailable"
             case .onafterchatworkavailable: return "OnAfterChatWorkAvailable"
             case .onalertupdate: return "OnAlertUpdate"
@@ -11869,15 +12010,19 @@ extension ConnectClientTypes {
         public var flowId: Swift.String?
         /// The source phone number for the test.
         public var sourcePhoneNumber: Swift.String?
+        /// The language codes that Amazon Connect uses to transcribe the voice call during the test, for example en-US. You can specify up to 5 unique codes. If you specify more than one code, Amazon Connect identifies the language automatically from those codes.
+        public var transcriptionLanguageCodes: [Swift.String]?
 
         public init(
             destinationPhoneNumber: Swift.String? = nil,
             flowId: Swift.String? = nil,
-            sourcePhoneNumber: Swift.String? = nil
+            sourcePhoneNumber: Swift.String? = nil,
+            transcriptionLanguageCodes: [Swift.String]? = nil
         ) {
             self.destinationPhoneNumber = destinationPhoneNumber
             self.flowId = flowId
             self.sourcePhoneNumber = sourcePhoneNumber
+            self.transcriptionLanguageCodes = transcriptionLanguageCodes
         }
     }
 }
@@ -11935,6 +12080,289 @@ extension ConnectClientTypes {
     }
 }
 
+extension ConnectClientTypes {
+
+    public enum PersonaCommunicationStyle: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case concise
+        case standard
+        case terse
+        case verbose
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PersonaCommunicationStyle] {
+            return [
+                .concise,
+                .standard,
+                .terse,
+                .verbose
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .concise: return "CONCISE"
+            case .standard: return "STANDARD"
+            case .terse: return "TERSE"
+            case .verbose: return "VERBOSE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    public enum PersonaCooperativeness: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cooperative
+        case neutral
+        case uncooperative
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PersonaCooperativeness] {
+            return [
+                .cooperative,
+                .neutral,
+                .uncooperative
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cooperative: return "COOPERATIVE"
+            case .neutral: return "NEUTRAL"
+            case .uncooperative: return "UNCOOPERATIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    public enum PersonaEmotionalState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case angry
+        case anxious
+        case confused
+        case frustrated
+        case happy
+        case neutral
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PersonaEmotionalState] {
+            return [
+                .angry,
+                .anxious,
+                .confused,
+                .frustrated,
+                .happy,
+                .neutral
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .angry: return "ANGRY"
+            case .anxious: return "ANXIOUS"
+            case .confused: return "CONFUSED"
+            case .frustrated: return "FRUSTRATED"
+            case .happy: return "HAPPY"
+            case .neutral: return "NEUTRAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    public enum PersonaVoiceEngine: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case generative
+        case neural
+        case standard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PersonaVoiceEngine] {
+            return [
+                .generative,
+                .neural,
+                .standard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .generative: return "GENERATIVE"
+            case .neural: return "NEURAL"
+            case .standard: return "STANDARD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Defines who the synthetic customer is, including how they communicate, what they know, and how they behave.
+    public struct SyntheticCustomerPersona: Swift.Sendable {
+        /// How the synthetic customer communicates.
+        public var communicationStyle: ConnectClientTypes.PersonaCommunicationStyle?
+        /// How cooperative the synthetic customer is.
+        public var cooperativeness: ConnectClientTypes.PersonaCooperativeness?
+        /// The background knowledge that the synthetic customer brings to the conversation.
+        public var domainKnowledge: Swift.String?
+        /// How the synthetic customer feels during the conversation.
+        public var emotionalState: ConnectClientTypes.PersonaEmotionalState?
+        /// The language that the synthetic customer uses, for example en-US.
+        public var language: Swift.String?
+        /// The name of the persona.
+        public var name: Swift.String?
+        /// The Amazon Polly voice for the synthetic customer, for example Joanna.
+        public var voice: Swift.String?
+        /// The Amazon Polly engine that synthesizes the speech of the synthetic customer. Choose an engine that the selected Voice supports. If you don't specify an engine, Amazon Polly uses the standard engine.
+        public var voiceEngine: ConnectClientTypes.PersonaVoiceEngine?
+
+        public init(
+            communicationStyle: ConnectClientTypes.PersonaCommunicationStyle? = nil,
+            cooperativeness: ConnectClientTypes.PersonaCooperativeness? = nil,
+            domainKnowledge: Swift.String? = nil,
+            emotionalState: ConnectClientTypes.PersonaEmotionalState? = nil,
+            language: Swift.String? = nil,
+            name: Swift.String? = nil,
+            voice: Swift.String? = nil,
+            voiceEngine: ConnectClientTypes.PersonaVoiceEngine? = nil
+        ) {
+            self.communicationStyle = communicationStyle
+            self.cooperativeness = cooperativeness
+            self.domainKnowledge = domainKnowledge
+            self.emotionalState = emotionalState
+            self.language = language
+            self.name = name
+            self.voice = voice
+            self.voiceEngine = voiceEngine
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains a named value that the synthetic customer provides when asked.
+    public struct ScenarioKnownInput: Swift.Sendable {
+        /// The name of the input, for example ReservationId.
+        /// This member is required.
+        public var inputName: Swift.String?
+        /// The value of the input.
+        /// This member is required.
+        public var inputValue: Swift.String?
+
+        public init(
+            inputName: Swift.String? = nil,
+            inputValue: Swift.String? = nil
+        ) {
+            self.inputName = inputName
+            self.inputValue = inputValue
+        }
+    }
+}
+
+extension ConnectClientTypes.ScenarioKnownInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ScenarioKnownInput(inputName: \"CONTENT_REDACTED\", inputValue: \"CONTENT_REDACTED\")"}
+}
+
+extension ConnectClientTypes {
+
+    /// Contains the limits that end a synthetic customer simulation.
+    public struct ScenarioStopConditions: Swift.Sendable {
+        /// The maximum number of exchanges between the synthetic customer and your flow. If you don't specify a value, the default is 50.
+        public var maxTurns: Swift.Int?
+
+        public init(
+            maxTurns: Swift.Int? = nil
+        ) {
+            self.maxTurns = maxTurns
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Defines the situation of the synthetic customer, what they're trying to accomplish, and the result that counts as success.
+    public struct SyntheticCustomerScenario: Swift.Sendable {
+        /// The result that counts as a successful test.
+        public var expectedOutcome: Swift.String?
+        /// What the synthetic customer is trying to accomplish.
+        public var goal: Swift.String?
+        /// The opening message of the synthetic customer.
+        public var initialQuery: Swift.String?
+        /// The information that the synthetic customer knows and provides when asked, such as a reservation number. You can specify up to 20 inputs.
+        public var knownInputs: [ConnectClientTypes.ScenarioKnownInput]?
+        /// The name of the scenario.
+        public var name: Swift.String?
+        /// The limits that end the simulation if the expected outcome isn't reached.
+        public var stopConditions: ConnectClientTypes.ScenarioStopConditions?
+
+        public init(
+            expectedOutcome: Swift.String? = nil,
+            goal: Swift.String? = nil,
+            initialQuery: Swift.String? = nil,
+            knownInputs: [ConnectClientTypes.ScenarioKnownInput]? = nil,
+            name: Swift.String? = nil,
+            stopConditions: ConnectClientTypes.ScenarioStopConditions? = nil
+        ) {
+            self.expectedOutcome = expectedOutcome
+            self.goal = goal
+            self.initialQuery = initialQuery
+            self.knownInputs = knownInputs
+            self.name = name
+            self.stopConditions = stopConditions
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
+    /// Contains the configuration of an AI-driven synthetic customer that you use to simulate the customer side of a test case.
+    public struct SyntheticCustomerConfiguration: Swift.Sendable {
+        /// Specifies whether the test case runs with the AI-driven synthetic customer. If you set this to true, the synthetic customer interacts with your flow, and you must include a Persona with a Name, and a Scenario with a Name, Goal, and ExpectedOutcome, before you publish the test case. If you set this to false, the test case runs from its observations. Your Persona and Scenario remain part of the test case, so you can turn the synthetic customer back on later, but they aren't used in the test.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// Who the synthetic customer is.
+        public var persona: ConnectClientTypes.SyntheticCustomerPersona?
+        /// The situation and goal of the synthetic customer.
+        public var scenario: ConnectClientTypes.SyntheticCustomerScenario?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            persona: ConnectClientTypes.SyntheticCustomerPersona? = nil,
+            scenario: ConnectClientTypes.SyntheticCustomerScenario? = nil
+        ) {
+            self.enabled = enabled
+            self.persona = persona
+            self.scenario = scenario
+        }
+    }
+}
+
 public struct CreateTestCaseInput: Swift.Sendable {
     /// The JSON string that represents the content of the test.
     /// This member is required.
@@ -11957,6 +12385,8 @@ public struct CreateTestCaseInput: Swift.Sendable {
     public var name: Swift.String?
     /// Indicates the test status as either SAVED or PUBLISHED. The PUBLISHED status will initiate validation on the content. The SAVED status does not initiate validation of the content.
     public var status: ConnectClientTypes.TestCaseStatus?
+    /// The configuration of an AI-driven synthetic customer that you use to simulate the customer side of the test. If you set Enabled to true and the test case status to PUBLISHED, you must provide a Persona with a Name, and a Scenario with a Name, Goal, and ExpectedOutcome. If the test case status is SAVED, you can provide a partial configuration.
+    public var syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// Id of the test case if you want to create it in a replica region using Amazon Connect Global Resiliency
@@ -11972,6 +12402,7 @@ public struct CreateTestCaseInput: Swift.Sendable {
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         status: ConnectClientTypes.TestCaseStatus? = nil,
+        syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         testCaseId: Swift.String? = nil
     ) {
@@ -11984,6 +12415,7 @@ public struct CreateTestCaseInput: Swift.Sendable {
         self.lastModifiedTime = lastModifiedTime
         self.name = name
         self.status = status
+        self.syntheticCustomerConfiguration = syntheticCustomerConfiguration
         self.tags = tags
         self.testCaseId = testCaseId
     }
@@ -16214,16 +16646,20 @@ extension ConnectClientTypes {
 
     public enum ContactParticipantRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agent
+        case aiAgent
         case customer
         case customBot
+        case lexBot
         case system
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ContactParticipantRole] {
             return [
                 .agent,
+                .aiAgent,
                 .customer,
                 .customBot,
+                .lexBot,
                 .system
             ]
         }
@@ -16236,8 +16672,10 @@ extension ConnectClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .agent: return "AGENT"
+            case .aiAgent: return "AI_AGENT"
             case .customer: return "CUSTOMER"
             case .customBot: return "CUSTOM_BOT"
+            case .lexBot: return "LEX_BOT"
             case .system: return "SYSTEM"
             case let .sdkUnknown(s): return s
             }
@@ -20088,6 +20526,8 @@ extension ConnectClientTypes {
         public var name: Swift.String?
         /// Indicates the test status as either SAVED or PUBLISHED.
         public var status: ConnectClientTypes.TestCaseStatus?
+        /// The configuration of the AI-driven synthetic customer that you use to simulate the customer side of the test.
+        public var syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
         /// The SHA256 hash of the test case content.
@@ -20104,6 +20544,7 @@ extension ConnectClientTypes {
             lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             status: ConnectClientTypes.TestCaseStatus? = nil,
+            syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             testCaseSha256: Swift.String? = nil
         ) {
@@ -20117,6 +20558,7 @@ extension ConnectClientTypes {
             self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.status = status
+            self.syntheticCustomerConfiguration = syntheticCustomerConfiguration
             self.tags = tags
             self.testCaseSha256 = testCaseSha256
         }
@@ -20711,13 +21153,15 @@ extension ConnectClientTypes {
         case all
         case assigned
         case `none`
+        case `public`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Visibility] {
             return [
                 .all,
                 .assigned,
-                .none
+                .none,
+                .public
             ]
         }
 
@@ -20731,6 +21175,7 @@ extension ConnectClientTypes {
             case .all: return "ALL"
             case .assigned: return "ASSIGNED"
             case .none: return "NONE"
+            case .public: return "PUBLIC"
             case let .sdkUnknown(s): return s
             }
         }
@@ -20763,7 +21208,7 @@ extension ConnectClientTypes {
         public var theme: ConnectClientTypes.WorkspaceTheme?
         /// The title displayed for the workspace.
         public var title: Swift.String?
-        /// Controls who can access the workspace. Valid values are: ALL (all users), ASSIGNED (only assigned users and routing profiles), and NONE (not visible).
+        /// Controls who can access the workspace. Valid values are: ALL (all users), ASSIGNED (only assigned users and routing profiles), PUBLIC (end customers who sign in with a customer profile), and NONE (not visible).
         public var visibility: ConnectClientTypes.Visibility?
 
         public init(
@@ -29214,6 +29659,44 @@ public struct ListTestCaseExecutionRecordsInput: Swift.Sendable {
 
 extension ConnectClientTypes {
 
+    public enum RecordType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completion
+        case executionStart
+        case initiation
+        case message
+        case observation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecordType] {
+            return [
+                .completion,
+                .executionStart,
+                .initiation,
+                .message,
+                .observation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completion: return "COMPLETION"
+            case .executionStart: return "EXECUTION_START"
+            case .initiation: return "INITIATION"
+            case .message: return "MESSAGE"
+            case .observation: return "OBSERVATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectClientTypes {
+
     public enum ExecutionRecordStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case failed
         case inProgress
@@ -29255,6 +29738,18 @@ extension ConnectClientTypes {
         public var observationId: Swift.String?
         /// The details of the executed record.
         public var record: Swift.String?
+        /// The type of the execution record. Valid values:
+        ///
+        /// * INITIATION - The test case execution was requested. If the execution couldn't start, the record includes an error message.
+        ///
+        /// * EXECUTION_START - The test case execution started.
+        ///
+        /// * OBSERVATION - An observation in the test case was evaluated.
+        ///
+        /// * MESSAGE - A message was exchanged during the test, such as a turn between the synthetic customer and your flow.
+        ///
+        /// * COMPLETION - The test case execution ended. This includes executions that passed, failed, timed out, or were stopped. The record includes the final status.
+        public var recordType: ConnectClientTypes.RecordType?
         /// The status of the action execution.
         public var status: ConnectClientTypes.ExecutionRecordStatus?
         /// The timestamp when the action was executed.
@@ -29263,11 +29758,13 @@ extension ConnectClientTypes {
         public init(
             observationId: Swift.String? = nil,
             record: Swift.String? = nil,
+            recordType: ConnectClientTypes.RecordType? = nil,
             status: ConnectClientTypes.ExecutionRecordStatus? = nil,
             timestamp: Foundation.Date? = nil
         ) {
             self.observationId = observationId
             self.record = record
+            self.recordType = recordType
             self.status = status
             self.timestamp = timestamp
         }
@@ -32205,6 +32702,8 @@ extension ConnectClientTypes {
         public var aiVersion: Swift.String?
         /// Whether automated evaluation is enabled.
         public var autoEvaluationEnabled: Swift.Bool
+        /// The role of the automated participant that this evaluation form targets. This applies when the ContactInteractionType is AUTOMATED, and identifies which automated participant the evaluation is for, such as an Amazon Lex bot (LEX_BOT), an AI agent (AI_AGENT), or the system (SYSTEM).
+        public var automatedParticipantRole: ConnectClientTypes.EvaluationFormAutomatedParticipantRole?
         /// The contact interaction type for this evaluation form.
         public var contactInteractionType: ConnectClientTypes.ContactInteractionType?
         /// Who created the evaluation form.
@@ -32249,6 +32748,7 @@ extension ConnectClientTypes {
             activeVersion: Swift.Int? = nil,
             aiVersion: Swift.String? = nil,
             autoEvaluationEnabled: Swift.Bool = false,
+            automatedParticipantRole: ConnectClientTypes.EvaluationFormAutomatedParticipantRole? = nil,
             contactInteractionType: ConnectClientTypes.ContactInteractionType? = nil,
             createdBy: Swift.String? = nil,
             createdTime: Foundation.Date? = nil,
@@ -32268,6 +32768,7 @@ extension ConnectClientTypes {
             self.activeVersion = activeVersion
             self.aiVersion = aiVersion
             self.autoEvaluationEnabled = autoEvaluationEnabled
+            self.automatedParticipantRole = automatedParticipantRole
             self.contactInteractionType = contactInteractionType
             self.createdBy = createdBy
             self.createdTime = createdTime
@@ -35117,6 +35618,8 @@ public struct StartContactEvaluationInput: Swift.Sendable {
     /// The identifier of the contact in this instance of Connect Customer.
     /// This member is required.
     public var contactId: Swift.String?
+    /// The target contact participant in this evaluation. Specify this when you need to evaluate a particular automated participant, such as an AI agent or an Amazon Lex bot.
+    public var contactParticipant: ConnectClientTypes.EvaluationContactParticipant?
     /// The unique identifier for the evaluation form.
     /// This member is required.
     public var evaluationFormId: Swift.String?
@@ -35130,6 +35633,7 @@ public struct StartContactEvaluationInput: Swift.Sendable {
         autoEvaluationConfiguration: ConnectClientTypes.AutoEvaluationConfiguration? = nil,
         clientToken: Swift.String? = nil,
         contactId: Swift.String? = nil,
+        contactParticipant: ConnectClientTypes.EvaluationContactParticipant? = nil,
         evaluationFormId: Swift.String? = nil,
         instanceId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
@@ -35137,6 +35641,7 @@ public struct StartContactEvaluationInput: Swift.Sendable {
         self.autoEvaluationConfiguration = autoEvaluationConfiguration
         self.clientToken = clientToken
         self.contactId = contactId
+        self.contactParticipant = contactParticipant
         self.evaluationFormId = evaluationFormId
         self.instanceId = instanceId
         self.tags = tags
@@ -38550,6 +39055,8 @@ public struct UpdateTestCaseInput: Swift.Sendable {
     public var name: Swift.String?
     /// Indicates the test status as either SAVED or PUBLISHED. The PUBLISHED status will initiate validation on the content. The SAVED status does not initiate validation of the content.
     public var status: ConnectClientTypes.TestCaseStatus?
+    /// The configuration of an AI-driven synthetic customer that you use to simulate the customer side of the test. If you specify this parameter, it replaces your entire existing configuration. If you omit it, Amazon Connect keeps your existing configuration. If you set Enabled to true and the test case status to PUBLISHED, you must provide a Persona with a Name, and a Scenario with a Name, Goal, and ExpectedOutcome.
+    public var syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration?
     /// The identifier of the test case to update.
     /// This member is required.
     public var testCaseId: Swift.String?
@@ -38564,6 +39071,7 @@ public struct UpdateTestCaseInput: Swift.Sendable {
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         status: ConnectClientTypes.TestCaseStatus? = nil,
+        syntheticCustomerConfiguration: ConnectClientTypes.SyntheticCustomerConfiguration? = nil,
         testCaseId: Swift.String? = nil
     ) {
         self.content = content
@@ -38575,6 +39083,7 @@ public struct UpdateTestCaseInput: Swift.Sendable {
         self.lastModifiedTime = lastModifiedTime
         self.name = name
         self.status = status
+        self.syntheticCustomerConfiguration = syntheticCustomerConfiguration
         self.testCaseId = testCaseId
     }
 }
@@ -39088,7 +39597,7 @@ public struct UpdateWorkspaceVisibilityInput: Swift.Sendable {
     /// The identifier of the Amazon Connect instance. You can [find the instance ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html) in the Amazon Resource Name (ARN) of the instance.
     /// This member is required.
     public var instanceId: Swift.String?
-    /// The visibility setting for the workspace. Valid values are: ALL (available to all users), ASSIGNED (available only to assigned users and routing profiles), and NONE (not visible to any users).
+    /// The visibility setting for the workspace. Valid values are: ALL (available to all users), ASSIGNED (available only to assigned users and routing profiles), PUBLIC (available to end customers who sign in with a customer profile), and NONE (not visible to any users).
     /// This member is required.
     public var visibility: ConnectClientTypes.Visibility?
     /// The identifier of the workspace.
@@ -49027,6 +49536,7 @@ extension CreateTestCaseInput {
         try writer["InitializationData"].write(value.initializationData)
         try writer["Name"].write(value.name)
         try writer["Status"].write(value.status)
+        try writer["SyntheticCustomerConfiguration"].write(value.syntheticCustomerConfiguration, with: ConnectClientTypes.SyntheticCustomerConfiguration.write(value:to:))
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -49936,6 +50446,7 @@ extension StartContactEvaluationInput {
         try writer["AutoEvaluationConfiguration"].write(value.autoEvaluationConfiguration, with: ConnectClientTypes.AutoEvaluationConfiguration.write(value:to:))
         try writer["ClientToken"].write(value.clientToken)
         try writer["ContactId"].write(value.contactId)
+        try writer["ContactParticipant"].write(value.contactParticipant, with: ConnectClientTypes.EvaluationContactParticipant.write(value:to:))
         try writer["EvaluationFormId"].write(value.evaluationFormId)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
@@ -50764,6 +51275,7 @@ extension UpdateTestCaseInput {
         try writer["InitializationData"].write(value.initializationData)
         try writer["Name"].write(value.name)
         try writer["Status"].write(value.status)
+        try writer["SyntheticCustomerConfiguration"].write(value.syntheticCustomerConfiguration, with: ConnectClientTypes.SyntheticCustomerConfiguration.write(value:to:))
     }
 }
 
@@ -64021,6 +64533,25 @@ extension ConnectClientTypes.AutoEvaluationDetails {
     }
 }
 
+extension ConnectClientTypes.AutoEvaluationParticipantSelection {
+
+    static func write(value: ConnectClientTypes.AutoEvaluationParticipantSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ParticipantIdentifiers"].writeList(value.participantIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ParticipantType"].write(value.participantType)
+        try writer["SelectionMode"].write(value.selectionMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.AutoEvaluationParticipantSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.AutoEvaluationParticipantSelection()
+        value.participantType = try reader["ParticipantType"].readIfPresent() ?? .sdkUnknown("")
+        value.selectionMode = try reader["SelectionMode"].readIfPresent() ?? .sdkUnknown("")
+        value.participantIdentifiers = try reader["ParticipantIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ConnectClientTypes.AutomaticFailConfiguration {
 
     static func write(value: ConnectClientTypes.AutomaticFailConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -65876,6 +66407,12 @@ extension ConnectClientTypes.EvaluationContactLensAnswerAnalysisDetails {
 
 extension ConnectClientTypes.EvaluationContactParticipant {
 
+    static func write(value: ConnectClientTypes.EvaluationContactParticipant?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContactParticipantId"].write(value.contactParticipantId)
+        try writer["ContactParticipantRole"].write(value.contactParticipantRole)
+    }
+
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.EvaluationContactParticipant {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ConnectClientTypes.EvaluationContactParticipant()
@@ -66513,6 +67050,7 @@ extension ConnectClientTypes.EvaluationFormSearchSummary {
         value.autoEvaluationEnabled = try reader["AutoEvaluationEnabled"].readIfPresent() ?? false
         value.evaluationFormLanguage = try reader["EvaluationFormLanguage"].readIfPresent()
         value.contactInteractionType = try reader["ContactInteractionType"].readIfPresent()
+        value.automatedParticipantRole = try reader["AutomatedParticipantRole"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.aiVersion = try reader["AIVersion"].readIfPresent()
         return value
@@ -66663,6 +67201,7 @@ extension ConnectClientTypes.EvaluationFormTargetConfiguration {
 
     static func write(value: ConnectClientTypes.EvaluationFormTargetConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AutomatedParticipantRole"].write(value.automatedParticipantRole)
         try writer["ContactInteractionType"].write(value.contactInteractionType)
     }
 
@@ -66670,6 +67209,7 @@ extension ConnectClientTypes.EvaluationFormTargetConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ConnectClientTypes.EvaluationFormTargetConfiguration()
         value.contactInteractionType = try reader["ContactInteractionType"].readIfPresent() ?? .sdkUnknown("")
+        value.automatedParticipantRole = try reader["AutomatedParticipantRole"].readIfPresent()
         return value
     }
 }
@@ -67089,6 +67629,7 @@ extension ConnectClientTypes.ExecutionRecord {
         value.status = try reader["Status"].readIfPresent()
         value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.record = try reader["Record"].readIfPresent()
+        value.recordType = try reader["RecordType"].readIfPresent()
         return value
     }
 }
@@ -70383,6 +70924,38 @@ extension ConnectClientTypes.S3Config {
     }
 }
 
+extension ConnectClientTypes.ScenarioKnownInput {
+
+    static func write(value: ConnectClientTypes.ScenarioKnownInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InputName"].write(value.inputName)
+        try writer["InputValue"].write(value.inputValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.ScenarioKnownInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.ScenarioKnownInput()
+        value.inputName = try reader["InputName"].readIfPresent() ?? ""
+        value.inputValue = try reader["InputValue"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectClientTypes.ScenarioStopConditions {
+
+    static func write(value: ConnectClientTypes.ScenarioStopConditions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxTurns"].write(value.maxTurns)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.ScenarioStopConditions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.ScenarioStopConditions()
+        value.maxTurns = try reader["MaxTurns"].readIfPresent()
+        return value
+    }
+}
+
 extension ConnectClientTypes.SearchableAgentCriteriaStep {
 
     static func write(value: ConnectClientTypes.SearchableAgentCriteriaStep?, to writer: SmithyJSON.Writer) throws {
@@ -70828,12 +71401,14 @@ extension ConnectClientTypes.SubmitAutoEvaluationActionDefinition {
     static func write(value: ConnectClientTypes.SubmitAutoEvaluationActionDefinition?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["EvaluationFormId"].write(value.evaluationFormId)
+        try writer["ParticipantSelection"].write(value.participantSelection, with: ConnectClientTypes.AutoEvaluationParticipantSelection.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.SubmitAutoEvaluationActionDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ConnectClientTypes.SubmitAutoEvaluationActionDefinition()
         value.evaluationFormId = try reader["EvaluationFormId"].readIfPresent() ?? ""
+        value.participantSelection = try reader["ParticipantSelection"].readIfPresent(with: ConnectClientTypes.AutoEvaluationParticipantSelection.read(from:))
         return value
     }
 }
@@ -70864,6 +71439,79 @@ extension ConnectClientTypes.SummaryConfiguration {
     static func write(value: ConnectClientTypes.SummaryConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["SummaryModes"].writeList(value.summaryModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ConnectClientTypes.SummaryMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ConnectClientTypes.SyntheticCustomerConfiguration {
+
+    static func write(value: ConnectClientTypes.SyntheticCustomerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["Persona"].write(value.persona, with: ConnectClientTypes.SyntheticCustomerPersona.write(value:to:))
+        try writer["Scenario"].write(value.scenario, with: ConnectClientTypes.SyntheticCustomerScenario.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.SyntheticCustomerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.SyntheticCustomerConfiguration()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.persona = try reader["Persona"].readIfPresent(with: ConnectClientTypes.SyntheticCustomerPersona.read(from:))
+        value.scenario = try reader["Scenario"].readIfPresent(with: ConnectClientTypes.SyntheticCustomerScenario.read(from:))
+        return value
+    }
+}
+
+extension ConnectClientTypes.SyntheticCustomerPersona {
+
+    static func write(value: ConnectClientTypes.SyntheticCustomerPersona?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CommunicationStyle"].write(value.communicationStyle)
+        try writer["Cooperativeness"].write(value.cooperativeness)
+        try writer["DomainKnowledge"].write(value.domainKnowledge)
+        try writer["EmotionalState"].write(value.emotionalState)
+        try writer["Language"].write(value.language)
+        try writer["Name"].write(value.name)
+        try writer["Voice"].write(value.voice)
+        try writer["VoiceEngine"].write(value.voiceEngine)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.SyntheticCustomerPersona {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.SyntheticCustomerPersona()
+        value.name = try reader["Name"].readIfPresent()
+        value.communicationStyle = try reader["CommunicationStyle"].readIfPresent()
+        value.language = try reader["Language"].readIfPresent()
+        value.voice = try reader["Voice"].readIfPresent()
+        value.voiceEngine = try reader["VoiceEngine"].readIfPresent()
+        value.domainKnowledge = try reader["DomainKnowledge"].readIfPresent()
+        value.emotionalState = try reader["EmotionalState"].readIfPresent()
+        value.cooperativeness = try reader["Cooperativeness"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectClientTypes.SyntheticCustomerScenario {
+
+    static func write(value: ConnectClientTypes.SyntheticCustomerScenario?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExpectedOutcome"].write(value.expectedOutcome)
+        try writer["Goal"].write(value.goal)
+        try writer["InitialQuery"].write(value.initialQuery)
+        try writer["KnownInputs"].writeList(value.knownInputs, memberWritingClosure: ConnectClientTypes.ScenarioKnownInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Name"].write(value.name)
+        try writer["StopConditions"].write(value.stopConditions, with: ConnectClientTypes.ScenarioStopConditions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.SyntheticCustomerScenario {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectClientTypes.SyntheticCustomerScenario()
+        value.name = try reader["Name"].readIfPresent()
+        value.goal = try reader["Goal"].readIfPresent()
+        value.expectedOutcome = try reader["ExpectedOutcome"].readIfPresent()
+        value.initialQuery = try reader["InitialQuery"].readIfPresent()
+        value.stopConditions = try reader["StopConditions"].readIfPresent(with: ConnectClientTypes.ScenarioStopConditions.read(from:))
+        value.knownInputs = try reader["KnownInputs"].readListIfPresent(memberReadingClosure: ConnectClientTypes.ScenarioKnownInput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
@@ -71102,6 +71750,7 @@ extension ConnectClientTypes.TestCase {
         value.content = try reader["Content"].readIfPresent()
         value.entryPoint = try reader["EntryPoint"].readIfPresent(with: ConnectClientTypes.TestCaseEntryPoint.read(from:))
         value.initializationData = try reader["InitializationData"].readIfPresent()
+        value.syntheticCustomerConfiguration = try reader["SyntheticCustomerConfiguration"].readIfPresent(with: ConnectClientTypes.SyntheticCustomerConfiguration.read(from:))
         value.description = try reader["Description"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -71815,6 +72464,7 @@ extension ConnectClientTypes.VoiceCallEntryPointParameters {
         try writer["DestinationPhoneNumber"].write(value.destinationPhoneNumber)
         try writer["FlowId"].write(value.flowId)
         try writer["SourcePhoneNumber"].write(value.sourcePhoneNumber)
+        try writer["TranscriptionLanguageCodes"].writeList(value.transcriptionLanguageCodes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectClientTypes.VoiceCallEntryPointParameters {
@@ -71823,6 +72473,7 @@ extension ConnectClientTypes.VoiceCallEntryPointParameters {
         value.sourcePhoneNumber = try reader["SourcePhoneNumber"].readIfPresent()
         value.destinationPhoneNumber = try reader["DestinationPhoneNumber"].readIfPresent()
         value.flowId = try reader["FlowId"].readIfPresent()
+        value.transcriptionLanguageCodes = try reader["TranscriptionLanguageCodes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
