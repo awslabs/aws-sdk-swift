@@ -86,6 +86,7 @@ private actor MockCredentialSource: AWSCredentialIdentityResolver {
     enum Outcome {
         case fresh(lifetime: TimeInterval?)
         case stale
+        case same
         case failure
         case nonRecoverable
     }
@@ -128,6 +129,14 @@ private actor MockCredentialSource: AWSCredentialIdentityResolver {
                 accessKey: "AKID-\(issued)",
                 secret: "secret-\(issued)",
                 expiration: clock.now().addingTimeInterval(-1)
+            )
+        case .same:
+            // Return the same (rejected) access key again, with a fresh expiration and a new session token.
+            return AWSCredentialIdentity(
+                accessKey: "AKID-\(issued)",
+                secret: "secret-\(issued)",
+                expiration: clock.now().addingTimeInterval(seedLifetime),
+                sessionToken: "token-AKID-\(issued)-\(callCount)"
             )
         case .failure:
             throw SourceFailure()
@@ -222,7 +231,7 @@ class CredentialRefreshSEPTests: XCTestCase {
     func testSEPModeledCases() async throws {
         let cases = try loadCases()
         // The case count is pinned so a decoding change or bad resource path fails instead of passing empty.
-        XCTAssertEqual(cases.count, 24, "unexpected number of SEP cases in the vendored suite")
+        XCTAssertEqual(cases.count, 26, "unexpected number of SEP cases in the vendored suite")
 
         var executed = 0
         var skipped = 0
@@ -236,7 +245,7 @@ class CredentialRefreshSEPTests: XCTestCase {
             executed += 1
         }
 
-        XCTAssertEqual(executed, 23, "not every applicable SEP case ran")
+        XCTAssertEqual(executed, 25, "not every applicable SEP case ran")
         XCTAssertEqual(skipped, 1, "only the configured-advisory-window case is expected to be skipped")
     }
 
@@ -346,6 +355,7 @@ class CredentialRefreshSEPTests: XCTestCase {
             case "freshCredentials":
                 await source.setOutcome(.fresh(lifetime: step.lifetimeSeconds ?? seedLifetime))
             case "staleCredentials": await source.setOutcome(.stale)
+            case "sameCredentials": await source.setOutcome(.same)
             case "error": await source.setOutcome(.failure)
             case "nonRecoverableError": await source.setOutcome(.nonRecoverable)
             default:
