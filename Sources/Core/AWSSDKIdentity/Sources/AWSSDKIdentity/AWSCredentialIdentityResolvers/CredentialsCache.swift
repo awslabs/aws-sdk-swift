@@ -12,8 +12,9 @@ import struct Smithy.SwiftLogger
 import protocol SmithyIdentity.AWSCredentialIdentityResolver
 
 // Refresh timing values for the credentials cache.
-private let refreshBackoffMin: TimeInterval = 300
-private let refreshBackoffMax: TimeInterval = 600
+private let refreshBackoffFloor: TimeInterval = 60
+private let refreshBackoffUpperFloor: TimeInterval = 90
+private let refreshBackoffCeiling: TimeInterval = 600
 private let nonRecoverableErrTTLMin: TimeInterval = 1
 private let nonRecoverableErrTTLMax: TimeInterval = 5
 private let mandatoryRefreshWindow: TimeInterval = 60
@@ -71,6 +72,8 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
     var entry: CacheEntry?
     private var status: RefreshStatus = .idle
     private var resetCount = 0
+    /// invalidatedAccessKeyIDs holds access key IDs a service rejected; a refresh that returns one is a failed refresh. Cleared on a successful refresh.
+    private var invalidatedAccessKeyIDs: Set<String> = []
 
     init(
         source: any AWSCredentialIdentityResolver,
@@ -150,6 +153,24 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
                 entry = next
             }
             throw error
+        } catch let error as NonRecoverableWhenNoValidCachedCredentialsError {
+            guard resetCount == startCount else { throw error }
+            // Recoverable while the cached credentials are still valid: keep serving them under a backoff.
+            if let entry, entry.credentials != nil,
+               entry.effectiveExpiration == nil || entry.effectiveExpiration! > self.now() {
+                return try failedRefresh(error)
+            }
+            // No valid cached credentials left: surface it as a non-recoverable error, cached 1-5s.
+            let nonRecoverable = NonRecoverableCredentialError(
+                underlying: error.underlying, actionableMessage: error.actionableMessage
+            )
+            var next = entry ?? CacheEntry()
+            next.error = nonRecoverable
+            next.errorExpiresAt = self.now().addingTimeInterval(
+                .random(in: nonRecoverableErrTTLMin...nonRecoverableErrTTLMax)
+            )
+            entry = next
+            throw nonRecoverable
         } catch {
             guard resetCount == startCount else { throw error }
             return try failedRefresh(error)
@@ -158,12 +179,30 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
         // A reset during the fetch means these credentials are for the old logins, so they aren't cached.
         guard resetCount == startCount else { return credentials }
 
-        if entry?.credentials != nil, let expiration = credentials.expiration, expiration <= self.now() {
+        // A refresh that returns a rejected access key is a failed refresh, never a success.
+        if invalidatedAccessKeyIDs.contains(credentials.accessKey) {
             return try failedRefresh(AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
-                "CredentialsCache: credential source returned credentials that have already expired."
+                "CredentialsCache: credential source returned the rejected access key."
             ))
         }
 
+        // On a refresh (credentials already cached), a result that is already expired, or that
+        // lacks an expiration the cached credentials had, is a failed refresh.
+        if let currentCreds = entry?.credentials {
+            if let expiration = credentials.expiration, expiration <= self.now() {
+                return try failedRefresh(AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                    "CredentialsCache: credential source returned credentials that have already expired."
+                ))
+            }
+            if currentCreds.expiration != nil, credentials.expiration == nil {
+                return try failedRefresh(AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                    "CredentialsCache: credential source returned credentials without an expiration."
+                ))
+            }
+        }
+
+        // Successful refresh: clear any recorded rejections and cache the new credentials.
+        invalidatedAccessKeyIDs.removeAll()
         store(credentials)
         return credentials
     }
@@ -172,13 +211,27 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
     private func failedRefresh(_ error: any Error) throws -> AWSCredentialIdentity {
         guard let currCreds = entry?.credentials else { throw error }
 
-        let backoff = fixedBackoff ?? TimeInterval.random(in: refreshBackoffMin...refreshBackoffMax)
+        // If the cached credentials were themselves rejected, treat them as having no remaining
+        // lifetime so the backoff is the 60-90s for expired credentials.
+        if invalidatedAccessKeyIDs.contains(currCreds.accessKey) {
+            entry?.effectiveExpiration = now()
+        }
+        let backoff = backoffInterval()
         entry?.nextRefreshAllowedAt = now().addingTimeInterval(backoff)
         logger.info(
             "Credential refresh failed: \(error). The SDK will continue using cached credentials. "
             + "A refresh of these credentials will be attempted again after \(Int(backoff)) seconds."
         )
         return currCreds
+    }
+
+    /// backoffInterval returns a jittered wait that scales with the cached credentials' remaining lifetime,
+    /// per the SEP: uniform(60s, max(90s, min(remaining/2, 600s))).
+    private func backoffInterval() -> TimeInterval {
+        if let fixedBackoff { return fixedBackoff }
+        let remaining = max(entry?.effectiveExpiration?.timeIntervalSince(now()) ?? 0, 0)
+        let upper = max(refreshBackoffUpperFloor, min(remaining / 2, refreshBackoffCeiling))
+        return TimeInterval.random(in: refreshBackoffFloor...upper)
     }
 
     /// store caches new credentials with an advisory window picked from their remaining lifetime.
@@ -191,10 +244,24 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
         )
     }
 
-    /// invalidate marks the cached credentials for refresh if they're the ones a service rejected, keeping them and any backoff in place.
+    /// invalidate marks the cached credentials for refresh if they're the ones a service rejected, keeping them and recording the rejected key so a refresh that returns it again is a failed refresh.
     func invalidate(_ identity: AWSCredentialIdentity) async {
+        // If a refresh is in flight, record the rejected key without waiting; that refresh checks it
+        // and treats a result with this key as a failure. Don't move expiration here.
+        if case .refreshing = status {
+            invalidatedAccessKeyIDs.insert(identity.accessKey)
+            return
+        }
+        // Otherwise only act if the cache still holds the rejected identity; a concurrent refresh may
+        // have already replaced it, making the rejection stale.
         guard entry?.credentials?.accessKey == identity.accessKey else { return }
+        invalidatedAccessKeyIDs.insert(identity.accessKey)
         entry?.effectiveExpiration = now()
+        // If a long backoff is still running, cut it to the 60-90s for credentials with no lifetime left.
+        if let nextRefreshAllowedAt = entry?.nextRefreshAllowedAt,
+           nextRefreshAllowedAt.timeIntervalSince(now()) > refreshBackoffUpperFloor {
+            entry?.nextRefreshAllowedAt = now().addingTimeInterval(backoffInterval())
+        }
     }
 
     /// reset drops the cached credentials and error, so the next call fetches from the source.
