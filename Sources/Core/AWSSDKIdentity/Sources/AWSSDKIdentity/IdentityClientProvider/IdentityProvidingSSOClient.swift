@@ -41,7 +41,8 @@ struct IdentityProvidingSSOClient {
             )
         }
         var expiration: Foundation.Date?
-        if let expiresAt = out.roleCredentials?.expiration {
+        // The SSO model defaults a missing expiration to 0 (epoch); treat that as no expiration.
+        if let expiresAt = out.roleCredentials?.expiration, expiresAt != 0 {
             expiration = Self.expirationDate(epochMilliseconds: expiresAt)
         }
         var properties = Smithy.Attributes()

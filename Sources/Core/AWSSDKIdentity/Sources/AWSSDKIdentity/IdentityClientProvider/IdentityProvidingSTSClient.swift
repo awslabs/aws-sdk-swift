@@ -20,7 +20,7 @@ private func nonRecoverableSTSError(_ error: any Error) -> NonRecoverableCredent
     case "InvalidIdentityToken": message = "The web identity token is invalid or malformed."
     case "MalformedPolicyDocument": message = "The session policy document is malformed."
     case "PackedPolicyTooLarge": message = "The session policy is too large once packed."
-    case "RegionDisabled": message = "STS is disabled in this region for the account."
+    case "RegionDisabled", "RegionDisabledException": message = "STS is disabled in this region for the account."
     default: return nil
     }
     return NonRecoverableCredentialError(underlying: error, actionableMessage: message)

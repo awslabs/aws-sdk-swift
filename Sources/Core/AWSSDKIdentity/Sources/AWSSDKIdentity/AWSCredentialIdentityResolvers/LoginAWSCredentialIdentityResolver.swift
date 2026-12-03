@@ -104,6 +104,11 @@ public struct LoginAWSCredentialIdentityResolver: AWSCredentialIdentityResolver 
                 actionableMessage: "The AWS Login session has insufficient permissions. "
                     + "You may be missing permissions for the CreateOAuth2Token action."
             )
+        } catch let error as ValidationException {
+            throw NonRecoverableCredentialError(
+                underlying: error,
+                actionableMessage: "The AWS Login token request was rejected as invalid. Sign in again to continue."
+            )
         }
     }
 
