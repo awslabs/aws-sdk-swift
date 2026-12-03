@@ -14,10 +14,6 @@ import struct Foundation.TimeZone
 import Smithy
 import SmithyHTTPAPI
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
-import struct SmithyIdentity.AWSCredentialIdentity
-import protocol SmithyIdentity.AWSCredentialIdentityResolver
-import protocol SmithyIdentityAPI.IdentityInvalidator
-import protocol SmithyIdentityAPI.IdentityResolver
 
 private let AMZ_SDK_REQUEST_HEADER = "amz-sdk-request"
 
@@ -105,25 +101,6 @@ extension AmzSdkRequestMiddleware: Interceptor {
         guard let dateHeader = context.getResponse().headers.value(for: "Date"),
               let serverDate = TimestampFormatter(format: .httpDate).date(from: dateHeader) else { return }
         await skewStore.record(host: context.getRequest().host, skew: serverDate.timeIntervalSince(receivedAt))
-
-    /// readAfterAttempt marks the signing credentials for refresh when the attempt failed with `ExpiredToken` or `InvalidToken`.
-    public func readAfterAttempt(
-        context: some AfterAttempt<InputType, OperationStackOutput, HTTPRequest, HTTPResponse>
-    ) async throws {
-        do {
-            _ = try context.getOutput()
-        } catch {
-            guard let code = (error as? ServiceError)?.errorCode,
-                  code == "ExpiredToken" || code == "InvalidToken" else { return }
-            let attributes = context.getAttributes()
-            guard let selected = attributes.selectedAuthScheme,
-                  let identity = selected.identity as? AWSCredentialIdentity,
-                  let resolver = attributes.getIdentityResolvers()?.get(
-                      key: AttributeKey<any IdentityResolver>(name: selected.schemeID)
-                  ) as? any AWSCredentialIdentityResolver & IdentityInvalidator
-            else { return }
-            await resolver.invalidate(identity)
-        }
     }
 }
 
