@@ -195,10 +195,13 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum AggregationResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case artifactregistryGoogleapisComDockerImage
         case awsEc2Instance
         case awsEcrContainerImage
         case awsLambdaFunction
+        case cloudfunctionsGoogleapisComFunction
         case codeRepository
+        case computeGoogleapisComInstance
         case microsoftComputeVirtualMachines
         case microsoftContainerRegistryRegistryContainerImage
         case microsoftWebSites
@@ -206,10 +209,13 @@ extension Inspector2ClientTypes {
 
         public static var allCases: [AggregationResourceType] {
             return [
+                .artifactregistryGoogleapisComDockerImage,
                 .awsEc2Instance,
                 .awsEcrContainerImage,
                 .awsLambdaFunction,
+                .cloudfunctionsGoogleapisComFunction,
                 .codeRepository,
+                .computeGoogleapisComInstance,
                 .microsoftComputeVirtualMachines,
                 .microsoftContainerRegistryRegistryContainerImage,
                 .microsoftWebSites
@@ -223,10 +229,13 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .artifactregistryGoogleapisComDockerImage: return "artifactregistry.googleapis.com/DockerImage"
             case .awsEc2Instance: return "AWS_EC2_INSTANCE"
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .cloudfunctionsGoogleapisComFunction: return "cloudfunctions.googleapis.com/Function"
             case .codeRepository: return "CODE_REPOSITORY"
+            case .computeGoogleapisComInstance: return "compute.googleapis.com/Instance"
             case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
             case .microsoftContainerRegistryRegistryContainerImage: return "Microsoft.ContainerRegistry/registry/containerImage"
             case .microsoftWebSites: return "Microsoft.Web/sites"
@@ -303,7 +312,7 @@ extension Inspector2ClientTypes {
     public struct AccountAggregation: Swift.Sendable {
         /// The type of finding.
         public var findingType: Inspector2ClientTypes.AggregationFindingType?
-        /// The type of resource.
+        /// The type of resource. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: Inspector2ClientTypes.AggregationResourceType?
         /// The value to sort by.
         public var sortBy: Inspector2ClientTypes.AccountSortBy?
@@ -987,12 +996,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
         /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
         /// The image digests to aggregate findings for.
         public var imageDigests: [Inspector2ClientTypes.StringFilter]?
@@ -1208,7 +1221,7 @@ extension Inspector2ClientTypes {
     public struct FindingTypeAggregation: Swift.Sendable {
         /// The finding type to aggregate.
         public var findingType: Inspector2ClientTypes.AggregationFindingType?
-        /// The resource type to aggregate.
+        /// The resource type to aggregate. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: Inspector2ClientTypes.AggregationResourceType?
         /// The value to sort results by.
         public var sortBy: Inspector2ClientTypes.FindingTypeSortBy?
@@ -1284,12 +1297,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
         /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
         /// The hashes associated with the layers.
         public var layerHashes: [Inspector2ClientTypes.StringFilter]?
@@ -1626,12 +1643,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
         /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
         /// The function names to aggregate findings for.
         public var functionNames: [Inspector2ClientTypes.StringFilter]?
@@ -1712,7 +1733,7 @@ extension Inspector2ClientTypes {
     public struct TitleAggregation: Swift.Sendable {
         /// The type of finding to aggregate on.
         public var findingType: Inspector2ClientTypes.AggregationFindingType?
-        /// The resource type to aggregate on.
+        /// The resource type to aggregate on. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: Inspector2ClientTypes.AggregationResourceType?
         /// The value to sort results by.
         public var sortBy: Inspector2ClientTypes.TitleSortBy?
@@ -1799,12 +1820,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
         /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
         /// The instance tags to aggregate findings for.
         public var instanceTags: [Inspector2ClientTypes.MapFilter]?
@@ -1890,12 +1915,14 @@ extension Inspector2ClientTypes {
     public enum Provider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case aws
         case azure
+        case gcp
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Provider] {
             return [
                 .aws,
-                .azure
+                .azure,
+                .gcp
             ]
         }
 
@@ -1908,6 +1935,7 @@ extension Inspector2ClientTypes {
             switch self {
             case .aws: return "AWS"
             case .azure: return "AZURE"
+            case .gcp: return "GCP"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1944,12 +1972,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.Provider?
         /// The cloud Region associated with this AMI aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The source of the scan that generated the findings for the Amazon Machine Image (AMI).
         public var scanSource: Inspector2ClientTypes.ScanSource?
@@ -2097,12 +2129,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.Provider?
         /// The cloud Region associated with this container image aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The number of active findings with an exploit available for the container image.
         public var exploitAvailableActiveFindingsCount: Swift.Int?
@@ -2231,12 +2267,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Swift.String?
         /// The cloud Region associated with this finding type aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The number of findings that have an exploit available.
         public var exploitAvailableCount: Swift.Int?
@@ -2295,12 +2335,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Swift.String?
         /// The cloud Region associated with this image layer aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The layer hash.
         /// This member is required.
@@ -2466,12 +2510,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.Provider?
         /// The cloud Region associated with this repository aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The name of the repository associated with the findings.
         /// This member is required.
@@ -2528,12 +2576,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.Provider?
         /// The cloud Region associated with this serverless function aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The number of active findings with an exploit available for the serverless function.
         public var exploitAvailableActiveFindingsCount: Swift.Int?
@@ -2640,12 +2692,16 @@ extension Inspector2ClientTypes {
         /// * AWS – Findings from Amazon Web Services resources.
         ///
         /// * AZURE – Findings from Microsoft Azure resources.
+        ///
+        /// * GCP – Findings from Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.Provider?
         /// The cloud Region associated with this VM instance aggregation. The value format depends on the cloud provider:
         ///
         /// * An Amazon Web Services Region, such as us-east-1.
         ///
         /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudRegion: Swift.String?
         /// The number of active findings with an exploit available for the VM instance.
         public var exploitAvailableActiveFindingsCount: Swift.Int?
@@ -3813,12 +3869,16 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum ScopeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case organization
+        case project
         case subscription
         case tenant
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ScopeType] {
             return [
+                .organization,
+                .project,
                 .subscription,
                 .tenant
             ]
@@ -3831,6 +3891,8 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .organization: return "ORGANIZATION"
+            case .project: return "PROJECT"
             case .subscription: return "SUBSCRIPTION"
             case .tenant: return "TENANT"
             case let .sdkUnknown(s): return s
@@ -3843,7 +3905,7 @@ extension Inspector2ClientTypes {
 
     /// The scope of resources to scan for a single scanning type. Provide this as part of an AzureScopeConfigurationInput when you create or update a connector.
     public struct ScopeConfigurationInput: Swift.Sendable {
-        /// The type of scope. Valid values are TENANT, which scans all resources in the Azure tenant, and SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
+        /// The type of scope: TENANT, which scans all resources in the Azure tenant, or SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
         /// This member is required.
         public var scopeType: Inspector2ClientTypes.ScopeType?
         /// The list of scope values. For subscription-level scope, these are Azure subscription IDs.
@@ -4665,6 +4727,7 @@ extension Inspector2ClientTypes {
     public enum CloudProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case aws
         case azure
+        case gcp
         case notApplicable
         case sdkUnknown(Swift.String)
 
@@ -4672,6 +4735,7 @@ extension Inspector2ClientTypes {
             return [
                 .aws,
                 .azure,
+                .gcp,
                 .notApplicable
             ]
         }
@@ -4685,6 +4749,7 @@ extension Inspector2ClientTypes {
             switch self {
             case .aws: return "AWS"
             case .azure: return "AZURE"
+            case .gcp: return "GCP"
             case .notApplicable: return "NOT_APPLICABLE"
             case let .sdkUnknown(s): return s
             }
@@ -4775,7 +4840,13 @@ extension Inspector2ClientTypes {
 
     /// An object that contains information about the Amazon Inspector free trial for an account.
     public struct FreeTrialInfo: Swift.Sendable {
-        /// The cloud provider associated with the free trial information.
+        /// The cloud provider associated with the free trial information. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.CloudProvider?
         /// The date and time that the Amazon Inspector free trail ends for a given account.
         /// This member is required.
@@ -7054,19 +7125,31 @@ extension Inspector2ClientTypes {
 
     public enum IntegrationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
+        case deleteFailed
+        case deleteInProgress
         case disabling
+        case establishingConnectionCompleted
+        case establishingConnectionFailed
+        case establishingConnectionInProgress
         case inactive
         case inProgress
         case pending
+        case pendingManifestCode
         case sdkUnknown(Swift.String)
 
         public static var allCases: [IntegrationStatus] {
             return [
                 .active,
+                .deleteFailed,
+                .deleteInProgress,
                 .disabling,
+                .establishingConnectionCompleted,
+                .establishingConnectionFailed,
+                .establishingConnectionInProgress,
                 .inactive,
                 .inProgress,
-                .pending
+                .pending,
+                .pendingManifestCode
             ]
         }
 
@@ -7078,10 +7161,16 @@ extension Inspector2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "ACTIVE"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleteInProgress: return "DELETE_IN_PROGRESS"
             case .disabling: return "DISABLING"
+            case .establishingConnectionCompleted: return "ESTABLISHING_CONNECTION_COMPLETED"
+            case .establishingConnectionFailed: return "ESTABLISHING_CONNECTION_FAILED"
+            case .establishingConnectionInProgress: return "ESTABLISHING_CONNECTION_IN_PROGRESS"
             case .inactive: return "INACTIVE"
             case .inProgress: return "IN_PROGRESS"
             case .pending: return "PENDING"
+            case .pendingManifestCode: return "PENDING_MANIFEST_CODE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -7092,12 +7181,14 @@ extension Inspector2ClientTypes {
 
     public enum IntegrationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case github
+        case githubEnterpriseServer
         case gitlabSelfManaged
         case sdkUnknown(Swift.String)
 
         public static var allCases: [IntegrationType] {
             return [
                 .github,
+                .githubEnterpriseServer,
                 .gitlabSelfManaged
             ]
         }
@@ -7110,6 +7201,7 @@ extension Inspector2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .github: return "GITHUB"
+            case .githubEnterpriseServer: return "GITHUB_ENTERPRISE_SERVER"
             case .gitlabSelfManaged: return "GITLAB_SELF_MANAGED"
             case let .sdkUnknown(s): return s
             }
@@ -7161,6 +7253,48 @@ extension Inspector2ClientTypes {
             self.type = type
         }
     }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The VPC configuration that Amazon Inspector uses to connect to a source code repository provider that is hosted in a private network.
+    public struct CodeSecurityIntegrationVpcConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the AWS CodeConnections host used for the connection.
+        public var codeConnectionsHostArn: Swift.String?
+        /// The IDs of the security groups used for the connection.
+        public var securityGroups: [Swift.String]?
+        /// The IDs of the subnets used for the connection.
+        public var subnetIds: [Swift.String]?
+        /// The TLS certificate used to establish a trusted connection to the repository provider.
+        public var tlsCertificate: Swift.String?
+        /// The ID of the VPC endpoint used for the connection.
+        /// This member is required.
+        public var vpcEndpointId: Swift.String?
+        /// The ID of the VPC that Amazon Inspector connects through to reach the repository provider.
+        /// This member is required.
+        public var vpcId: Swift.String?
+
+        public init(
+            codeConnectionsHostArn: Swift.String? = nil,
+            securityGroups: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil,
+            tlsCertificate: Swift.String? = nil,
+            vpcEndpointId: Swift.String? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.codeConnectionsHostArn = codeConnectionsHostArn
+            self.securityGroups = securityGroups
+            self.subnetIds = subnetIds
+            self.tlsCertificate = tlsCertificate
+            self.vpcEndpointId = vpcEndpointId
+            self.vpcId = vpcId
+        }
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CodeSecurityIntegrationVpcConfiguration(codeConnectionsHostArn: \(Swift.String(describing: codeConnectionsHostArn)), securityGroups: \(Swift.String(describing: securityGroups)), subnetIds: \(Swift.String(describing: subnetIds)), vpcEndpointId: \(Swift.String(describing: vpcEndpointId)), vpcId: \(Swift.String(describing: vpcId)), tlsCertificate: \"CONTENT_REDACTED\")"}
 }
 
 extension Inspector2ClientTypes {
@@ -7505,6 +7639,57 @@ extension Inspector2ClientTypes {
 
 extension Inspector2ClientTypes {
 
+    /// The scope of Google Cloud Platform (GCP) resources that Amazon Inspector scans for a single scanning type, including the scope level, the targeted resources, and the current state.
+    public struct GcpCapabilityScope: Swift.Sendable {
+        /// The type of scope: ORGANIZATION, which scans all projects in the GCP organization, or PROJECT, which scans only the specified GCP projects.
+        /// This member is required.
+        public var scopeType: Inspector2ClientTypes.ScopeType?
+        /// The GCP project IDs to scan when scopeType is PROJECT. Not used when scopeType is ORGANIZATION. Amazon Inspector scans the organization of the Amazon Web Services Config connector.
+        public var scopeValues: [Swift.String]?
+        /// The current state of the scope configuration.
+        public var state: Inspector2ClientTypes.ScopeState?
+        /// The reason for the current state of the scope configuration.
+        public var stateReason: Swift.String?
+
+        public init(
+            scopeType: Inspector2ClientTypes.ScopeType? = nil,
+            scopeValues: [Swift.String]? = nil,
+            state: Inspector2ClientTypes.ScopeState? = nil,
+            stateReason: Swift.String? = nil
+        ) {
+            self.scopeType = scopeType
+            self.scopeValues = scopeValues
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of Google Cloud Platform (GCP) resources that Amazon Inspector scans, defined separately for VM, container image, and serverless scanning. Returned as part of a connector's configuration.
+    public struct GcpScopeConfiguration: Swift.Sendable {
+        /// The scope configuration for container image scanning.
+        public var containerImageScanning: Inspector2ClientTypes.GcpCapabilityScope?
+        /// The scope configuration for serverless scanning.
+        public var serverlessScanning: Inspector2ClientTypes.GcpCapabilityScope?
+        /// The scope configuration for VM scanning.
+        public var vmScanning: Inspector2ClientTypes.GcpCapabilityScope?
+
+        public init(
+            containerImageScanning: Inspector2ClientTypes.GcpCapabilityScope? = nil,
+            serverlessScanning: Inspector2ClientTypes.GcpCapabilityScope? = nil,
+            vmScanning: Inspector2ClientTypes.GcpCapabilityScope? = nil
+        ) {
+            self.containerImageScanning = containerImageScanning
+            self.serverlessScanning = serverlessScanning
+            self.vmScanning = vmScanning
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
     public enum ConnectorHealthStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case connected
         case degraded
@@ -7573,11 +7758,13 @@ extension Inspector2ClientTypes {
 
     public enum ConnectorCloudProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case azure
+        case gcp
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ConnectorCloudProvider] {
             return [
-                .azure
+                .azure,
+                .gcp
             ]
         }
 
@@ -7589,6 +7776,7 @@ extension Inspector2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .azure: return "AZURE"
+            case .gcp: return "GCP"
             case let .sdkUnknown(s): return s
             }
         }
@@ -7617,6 +7805,10 @@ extension Inspector2ClientTypes {
         public var enablementStatus: Inspector2ClientTypes.EnablementStatus?
         /// Additional information about the current enablement status of the connector.
         public var enablementStatusReason: Swift.String?
+        /// The Google Cloud Platform (GCP) locations configured for the connector.
+        public var gcpRegions: [Swift.String]?
+        /// The Google Cloud Platform (GCP) scope configuration for the connector.
+        public var gcpScopeConfiguration: Inspector2ClientTypes.GcpScopeConfiguration?
         /// The health of the connector, which indicates whether Amazon Inspector can reach and scan the connected resources.
         public var health: Inspector2ClientTypes.ConnectorHealth?
         /// The name of the connector.
@@ -7641,6 +7833,8 @@ extension Inspector2ClientTypes {
             description: Swift.String? = nil,
             enablementStatus: Inspector2ClientTypes.EnablementStatus? = nil,
             enablementStatusReason: Swift.String? = nil,
+            gcpRegions: [Swift.String]? = nil,
+            gcpScopeConfiguration: Inspector2ClientTypes.GcpScopeConfiguration? = nil,
             health: Inspector2ClientTypes.ConnectorHealth? = nil,
             name: Swift.String? = nil,
             provider: Inspector2ClientTypes.ConnectorCloudProvider? = nil,
@@ -7656,6 +7850,8 @@ extension Inspector2ClientTypes {
             self.description = description
             self.enablementStatus = enablementStatus
             self.enablementStatusReason = enablementStatusReason
+            self.gcpRegions = gcpRegions
+            self.gcpScopeConfiguration = gcpScopeConfiguration
             self.health = health
             self.name = name
             self.provider = provider
@@ -8299,13 +8495,37 @@ extension Inspector2ClientTypes {
         public var cloudContainerRegistryName: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The cloud container repository name to filter coverage results by.
         public var cloudContainerRepositoryName: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// The cloud provider to filter coverage results by.
+        /// The cloud provider to filter coverage results by. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var cloudProvider: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// The cloud provider account ID to filter coverage results by.
+        /// The cloud provider account ID to filter coverage results by. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services account ID.
+        ///
+        /// * An Azure subscription ID.
+        ///
+        /// * A Google Cloud Platform (GCP) project ID, such as my-project.
         public var cloudProviderAccountId: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// The cloud provider organization ID to filter coverage results by.
+        /// The cloud provider organization ID to filter coverage results by. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Organizations organization ID.
+        ///
+        /// * An Azure tenant ID.
+        ///
+        /// * A numeric Google Cloud Platform (GCP) organization ID.
         public var cloudProviderOrgId: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// The cloud provider region to filter coverage results by.
+        /// The cloud provider region to filter coverage results by. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudProviderRegion: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The cloud serverless function name to filter coverage results by.
         public var cloudServerlessFunctionName: [Inspector2ClientTypes.CoverageStringFilter]?
@@ -8347,7 +8567,13 @@ extension Inspector2ClientTypes {
         public var machineImageTags: [Inspector2ClientTypes.CoverageMapFilter]?
         /// An array of Amazon Web Services resource IDs to return coverage statistics for.
         public var resourceId: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// An array of Amazon Web Services resource types to return coverage statistics for. The values can be AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY or AWS_ACCOUNT.
+        /// An array of resource types to return coverage statistics for. Valid values:
+        ///
+        /// * Amazon Web Services – AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY, MACHINE_IMAGE, CODE_REPOSITORY, or AWS_ACCOUNT.
+        ///
+        /// * Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registries, Microsoft.ContainerRegistry/registry/containerRepository, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites.
+        ///
+        /// * Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, artifactregistry.googleapis.com/Repository, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The filter to search for Amazon EC2 instance coverage by scan mode. Valid values are EC2_SSM_AGENT_BASED, EC2_AGENTLESS, and EC2_INSPECTOR_AGENT_BASED.
         public var scanMode: [Inspector2ClientTypes.CoverageStringFilter]?
@@ -8433,11 +8659,15 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum CoverageResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case artifactregistryGoogleapisComDockerImage
+        case artifactregistryGoogleapisComRepository
         case awsEc2Instance
         case awsEcrContainerImage
         case awsEcrRepository
         case awsLambdaFunction
+        case cloudfunctionsGoogleapisComFunction
         case codeRepository
+        case computeGoogleapisComInstance
         case machineImage
         case microsoftComputeVirtualMachines
         case microsoftContainerRegistryRegistries
@@ -8448,11 +8678,15 @@ extension Inspector2ClientTypes {
 
         public static var allCases: [CoverageResourceType] {
             return [
+                .artifactregistryGoogleapisComDockerImage,
+                .artifactregistryGoogleapisComRepository,
                 .awsEc2Instance,
                 .awsEcrContainerImage,
                 .awsEcrRepository,
                 .awsLambdaFunction,
+                .cloudfunctionsGoogleapisComFunction,
                 .codeRepository,
+                .computeGoogleapisComInstance,
                 .machineImage,
                 .microsoftComputeVirtualMachines,
                 .microsoftContainerRegistryRegistries,
@@ -8469,11 +8703,15 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .artifactregistryGoogleapisComDockerImage: return "artifactregistry.googleapis.com/DockerImage"
+            case .artifactregistryGoogleapisComRepository: return "artifactregistry.googleapis.com/Repository"
             case .awsEc2Instance: return "AWS_EC2_INSTANCE"
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsEcrRepository: return "AWS_ECR_REPOSITORY"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .cloudfunctionsGoogleapisComFunction: return "cloudfunctions.googleapis.com/Function"
             case .codeRepository: return "CODE_REPOSITORY"
+            case .computeGoogleapisComInstance: return "compute.googleapis.com/Instance"
             case .machineImage: return "MACHINE_IMAGE"
             case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
             case .microsoftContainerRegistryRegistries: return "Microsoft.ContainerRegistry/registries"
@@ -8913,22 +9151,52 @@ extension Inspector2ClientTypes {
         public var accountId: Swift.String?
         /// The date and time the resource was last checked for vulnerabilities.
         public var lastScannedAt: Foundation.Date?
-        /// The cloud provider of the covered resource.
+        /// The cloud provider of the covered resource. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var provider: Inspector2ClientTypes.Provider?
-        /// The cloud provider account ID of the covered resource.
+        /// The cloud provider account ID of the covered resource. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services account ID.
+        ///
+        /// * An Azure subscription ID.
+        ///
+        /// * A Google Cloud Platform (GCP) project ID, such as my-project.
         public var providerAccountId: Swift.String?
-        /// The cloud provider organization ID of the covered resource.
+        /// The cloud provider organization ID of the covered resource. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Organizations organization ID.
+        ///
+        /// * An Azure tenant ID.
+        ///
+        /// * A numeric Google Cloud Platform (GCP) organization ID.
         public var providerOrgId: Swift.String?
         /// The cloud provider partition of the covered resource.
         public var providerPartition: Swift.String?
-        /// The cloud provider region of the covered resource.
+        /// The cloud provider region of the covered resource. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var providerRegion: Swift.String?
         /// The ID of the covered resource.
         /// This member is required.
         public var resourceId: Swift.String?
         /// An object that contains details about the metadata.
         public var resourceMetadata: Inspector2ClientTypes.ResourceScanMetadata?
-        /// The type of the covered resource.
+        /// The type of the covered resource. Valid values:
+        ///
+        /// * Amazon Web Services – AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY, MACHINE_IMAGE, CODE_REPOSITORY, or AWS_ACCOUNT.
+        ///
+        /// * Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registries, Microsoft.ContainerRegistry/registry/containerRepository, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites.
+        ///
+        /// * Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, artifactregistry.googleapis.com/Repository, or artifactregistry.googleapis.com/DockerImage.
         /// This member is required.
         public var resourceType: Inspector2ClientTypes.CoverageResourceType?
         /// The scan method that is applied to the instance.
@@ -9036,6 +9304,31 @@ public struct CreateCisScanConfigurationOutput: Swift.Sendable {
 
 extension Inspector2ClientTypes {
 
+    /// Contains the details required to create an integration with a GitHub Enterprise Server instance.
+    public struct CreateGitHubEnterpriseIntegrationDetail: Swift.Sendable {
+        /// The URL of the GitHub Enterprise Server instance.
+        /// This member is required.
+        public var instanceUrl: Swift.String?
+        /// The VPC configuration used to connect to the GitHub Enterprise Server instance in a private network. For publicly accessible instances, omit this field.
+        public var vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration?
+
+        public init(
+            instanceUrl: Swift.String? = nil,
+            vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration? = nil
+        ) {
+            self.instanceUrl = instanceUrl
+            self.vpcConfiguration = vpcConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes.CreateGitHubEnterpriseIntegrationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateGitHubEnterpriseIntegrationDetail(vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), instanceUrl: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
     /// Contains details required to create an integration with a self-managed GitLab instance.
     public struct CreateGitLabSelfManagedIntegrationDetail: Swift.Sendable {
         /// The personal access token used to authenticate with the self-managed GitLab instance.
@@ -9044,20 +9337,24 @@ extension Inspector2ClientTypes {
         /// The URL of the self-managed GitLab instance.
         /// This member is required.
         public var instanceUrl: Swift.String?
+        /// The VPC configuration used to connect to the self-managed GitLab instance in a private network. For publicly accessible instances, omit this field.
+        public var vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration?
 
         public init(
             accessToken: Swift.String? = nil,
-            instanceUrl: Swift.String? = nil
+            instanceUrl: Swift.String? = nil,
+            vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration? = nil
         ) {
             self.accessToken = accessToken
             self.instanceUrl = instanceUrl
+            self.vpcConfiguration = vpcConfiguration
         }
     }
 }
 
 extension Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateGitLabSelfManagedIntegrationDetail(accessToken: \"CONTENT_REDACTED\", instanceUrl: \"CONTENT_REDACTED\")"}
+        "CreateGitLabSelfManagedIntegrationDetail(vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), accessToken: \"CONTENT_REDACTED\", instanceUrl: \"CONTENT_REDACTED\")"}
 }
 
 extension Inspector2ClientTypes {
@@ -9066,6 +9363,8 @@ extension Inspector2ClientTypes {
     public enum CreateIntegrationDetail: Swift.Sendable {
         /// Details specific to creating an integration with a self-managed GitLab instance.
         case gitlabselfmanaged(Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail)
+        /// Details specific to creating an integration with a GitHub Enterprise Server instance.
+        case githubenterprise(Inspector2ClientTypes.CreateGitHubEnterpriseIntegrationDetail)
         case sdkUnknown(Swift.String)
     }
 }
@@ -9165,10 +9464,85 @@ public struct CreateCodeSecurityScanConfigurationOutput: Swift.Sendable {
 
 extension Inspector2ClientTypes {
 
+    /// The scope of Google Cloud Platform (GCP) resources to scan for a single scanning type. Provide this as part of a GcpScopeConfigurationInput when you create or update a connector.
+    public struct GcpCapabilityScopeInput: Swift.Sendable {
+        /// The type of scope: ORGANIZATION, which scans all projects in the GCP organization, or PROJECT, which scans only the specified GCP projects.
+        /// This member is required.
+        public var scopeType: Inspector2ClientTypes.ScopeType?
+        /// The GCP project IDs to scan. Required when scopeType is PROJECT. Don't specify scope values when scopeType is ORGANIZATION. Amazon Inspector scans the organization of the Amazon Web Services Config connector.
+        public var scopeValues: [Swift.String]?
+
+        public init(
+            scopeType: Inspector2ClientTypes.ScopeType? = nil,
+            scopeValues: [Swift.String]? = nil
+        ) {
+            self.scopeType = scopeType
+            self.scopeValues = scopeValues
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of Google Cloud Platform (GCP) resources to scan, defined separately for VM, container image, and serverless scanning. Provide this when you create or update a GCP connector.
+    public struct GcpScopeConfigurationInput: Swift.Sendable {
+        /// The scope configuration input for container image scanning.
+        public var containerImageScanning: Inspector2ClientTypes.GcpCapabilityScopeInput?
+        /// The scope configuration input for serverless scanning.
+        public var serverlessScanning: Inspector2ClientTypes.GcpCapabilityScopeInput?
+        /// The scope configuration input for VM scanning.
+        public var vmScanning: Inspector2ClientTypes.GcpCapabilityScopeInput?
+
+        public init(
+            containerImageScanning: Inspector2ClientTypes.GcpCapabilityScopeInput? = nil,
+            serverlessScanning: Inspector2ClientTypes.GcpCapabilityScopeInput? = nil,
+            vmScanning: Inspector2ClientTypes.GcpCapabilityScopeInput? = nil
+        ) {
+            self.containerImageScanning = containerImageScanning
+            self.serverlessScanning = serverlessScanning
+            self.vmScanning = vmScanning
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The configuration details specific to Google Cloud Platform (GCP) for creating a connector, including the Amazon Web Services Config connector association, scan scope, and locations to scan.
+    public struct GcpProviderDetailCreate: Swift.Sendable {
+        /// Specifies whether to automatically install the VM scanner on connected GCP resources. Defaults to true.
+        public var autoInstallVMScanner: Swift.Bool?
+        /// The ARN of the Amazon Web Services Config connector to associate with this connector.
+        /// This member is required.
+        public var awsConfigConnectorArn: Swift.String?
+        /// The GCP locations to scan, such as regions, zones, multi-regions, or dual-regions. Specify ALL to scan all locations.
+        /// This member is required.
+        public var gcpRegions: [Swift.String]?
+        /// The scope configuration that defines which GCP resources to scan.
+        /// This member is required.
+        public var scopeConfiguration: Inspector2ClientTypes.GcpScopeConfigurationInput?
+
+        public init(
+            autoInstallVMScanner: Swift.Bool? = true,
+            awsConfigConnectorArn: Swift.String? = nil,
+            gcpRegions: [Swift.String]? = nil,
+            scopeConfiguration: Inspector2ClientTypes.GcpScopeConfigurationInput? = nil
+        ) {
+            self.autoInstallVMScanner = autoInstallVMScanner
+            self.awsConfigConnectorArn = awsConfigConnectorArn
+            self.gcpRegions = gcpRegions
+            self.scopeConfiguration = scopeConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
     /// The provider-specific configuration details for creating a connector.
     public enum ProviderDetailCreate: Swift.Sendable {
         /// The Azure-specific details for creating a connector.
         case azure(Inspector2ClientTypes.AzureProviderDetailCreate)
+        /// The details specific to Google Cloud Platform (GCP) for creating a connector.
+        case gcp(Inspector2ClientTypes.GcpProviderDetailCreate)
         case sdkUnknown(Swift.String)
     }
 }
@@ -9269,6 +9643,240 @@ extension Inspector2ClientTypes {
 
 extension Inspector2ClientTypes {
 
+    public enum PurlQualifierKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arch
+        case collector
+        case devDependency
+        case distro
+        case epoch
+        case goToolchain
+        case hardened
+        case `private`
+        case rustToolchain
+        case scope
+        case skipChromiumDownload
+        case source
+        case stream
+        case transitiveDependency
+        case unresolved
+        case vendor
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PurlQualifierKey] {
+            return [
+                .arch,
+                .collector,
+                .devDependency,
+                .distro,
+                .epoch,
+                .goToolchain,
+                .hardened,
+                .private,
+                .rustToolchain,
+                .scope,
+                .skipChromiumDownload,
+                .source,
+                .stream,
+                .transitiveDependency,
+                .unresolved,
+                .vendor
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arch: return "arch"
+            case .collector: return "collector"
+            case .devDependency: return "dev_dependency"
+            case .distro: return "distro"
+            case .epoch: return "epoch"
+            case .goToolchain: return "go_toolchain"
+            case .hardened: return "hardened"
+            case .private: return "private"
+            case .rustToolchain: return "rust_toolchain"
+            case .scope: return "scope"
+            case .skipChromiumDownload: return "skip_chromium_download"
+            case .source: return "source"
+            case .stream: return "stream"
+            case .transitiveDependency: return "transitive_dependency"
+            case .unresolved: return "unresolved"
+            case .vendor: return "vendor"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An object that describes the details of a package URL (purl) qualifier filter.
+    public struct PurlQualifierFilter: Swift.Sendable {
+        /// The operator to use when comparing values in the filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.MapComparison?
+        /// The package URL (purl) qualifier key to filter on.
+        /// This member is required.
+        public var key: Inspector2ClientTypes.PurlQualifierKey?
+        /// The package URL (purl) qualifier value to filter on.
+        public var value: Swift.String?
+
+        public init(
+            comparison: Inspector2ClientTypes.MapComparison? = nil,
+            key: Inspector2ClientTypes.PurlQualifierKey? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.comparison = comparison
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum RuntimeReachabilityComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case notEquals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuntimeReachabilityComparison] {
+            return [
+                .equals,
+                .notEquals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case .notEquals: return "NOT_EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum RuntimeReachability: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notReachable
+        case reachable
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuntimeReachability] {
+            return [
+                .notReachable,
+                .reachable,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notReachable: return "NOT_REACHABLE"
+            case .reachable: return "REACHABLE"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An object that describes the details of a runtime reachability filter.
+    public struct RuntimeReachabilityFilter: Swift.Sendable {
+        /// The operator to use when comparing values in the filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.RuntimeReachabilityComparison?
+        /// The runtime reachability status to filter on.
+        /// This member is required.
+        public var value: Inspector2ClientTypes.RuntimeReachability?
+
+        public init(
+            comparison: Inspector2ClientTypes.RuntimeReachabilityComparison? = nil,
+            value: Inspector2ClientTypes.RuntimeReachability? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum RuntimeReachabilityReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case packageInDockerfileWorkloadPath
+        case packageNotInDockerfileWorkloadPath
+        case processNotObservedInEc2Runtime
+        case processObservedInEc2Runtime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuntimeReachabilityReason] {
+            return [
+                .packageInDockerfileWorkloadPath,
+                .packageNotInDockerfileWorkloadPath,
+                .processNotObservedInEc2Runtime,
+                .processObservedInEc2Runtime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .packageInDockerfileWorkloadPath: return "PACKAGE_IN_DOCKERFILE_WORKLOAD_PATH"
+            case .packageNotInDockerfileWorkloadPath: return "PACKAGE_NOT_IN_DOCKERFILE_WORKLOAD_PATH"
+            case .processNotObservedInEc2Runtime: return "PROCESS_NOT_OBSERVED_IN_EC2_RUNTIME"
+            case .processObservedInEc2Runtime: return "PROCESS_OBSERVED_IN_EC2_RUNTIME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An object that describes the details of a runtime reachability reason filter.
+    public struct RuntimeReachabilityReasonFilter: Swift.Sendable {
+        /// The operator to use when comparing values in the filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.RuntimeReachabilityComparison?
+        /// The runtime reachability reason to filter on.
+        /// This member is required.
+        public var value: Inspector2ClientTypes.RuntimeReachabilityReason?
+
+        public init(
+            comparison: Inspector2ClientTypes.RuntimeReachabilityComparison? = nil,
+            value: Inspector2ClientTypes.RuntimeReachabilityReason? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
     /// Contains information on the details of a package filter.
     public struct PackageFilter: Swift.Sendable {
         /// An object that contains details on the package architecture type to filter on.
@@ -9279,8 +9887,14 @@ extension Inspector2ClientTypes {
         public var filePath: Inspector2ClientTypes.StringFilter?
         /// An object that contains details on the name of the package to filter on.
         public var name: Inspector2ClientTypes.StringFilter?
+        /// An object that contains details on the package URL (purl) qualifier to filter on.
+        public var purlQualifier: Inspector2ClientTypes.PurlQualifierFilter?
         /// An object that contains details on the package release to filter on.
         public var release: Inspector2ClientTypes.StringFilter?
+        /// An object that contains details on the runtime reachability status of the package to filter on. For more information, see [Understanding runtime reachability](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-reachability.html) in the Amazon Inspector user guide.
+        public var runtimeReachability: Inspector2ClientTypes.RuntimeReachabilityFilter?
+        /// An object that contains details on the runtime reachability reason of the package to filter on. For more information, see [Understanding runtime reachability](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-reachability.html) in the Amazon Inspector user guide.
+        public var runtimeReachabilityReason: Inspector2ClientTypes.RuntimeReachabilityReasonFilter?
         /// An object that describes the details of a string filter.
         public var sourceLambdaLayerArn: Inspector2ClientTypes.StringFilter?
         /// An object that contains details on the source layer hash to filter on.
@@ -9293,7 +9907,10 @@ extension Inspector2ClientTypes {
             epoch: Inspector2ClientTypes.NumberFilter? = nil,
             filePath: Inspector2ClientTypes.StringFilter? = nil,
             name: Inspector2ClientTypes.StringFilter? = nil,
+            purlQualifier: Inspector2ClientTypes.PurlQualifierFilter? = nil,
             release: Inspector2ClientTypes.StringFilter? = nil,
+            runtimeReachability: Inspector2ClientTypes.RuntimeReachabilityFilter? = nil,
+            runtimeReachabilityReason: Inspector2ClientTypes.RuntimeReachabilityReasonFilter? = nil,
             sourceLambdaLayerArn: Inspector2ClientTypes.StringFilter? = nil,
             sourceLayerHash: Inspector2ClientTypes.StringFilter? = nil,
             version: Inspector2ClientTypes.StringFilter? = nil
@@ -9302,7 +9919,10 @@ extension Inspector2ClientTypes {
             self.epoch = epoch
             self.filePath = filePath
             self.name = name
+            self.purlQualifier = purlQualifier
             self.release = release
+            self.runtimeReachability = runtimeReachability
+            self.runtimeReachabilityReason = runtimeReachabilityReason
             self.sourceLambdaLayerArn = sourceLambdaLayerArn
             self.sourceLayerHash = sourceLayerHash
             self.version = version
@@ -9436,7 +10056,7 @@ extension Inspector2ClientTypes {
         public var resourceId: [Inspector2ClientTypes.StringFilter]?
         /// Details on the resource tags used to filter findings.
         public var resourceTags: [Inspector2ClientTypes.MapFilter]?
-        /// Details on the resource types used to filter findings.
+        /// Details on the resource types used to filter findings. For Google Cloud Platform (GCP) resources, the resource type is compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: [Inspector2ClientTypes.StringFilter]?
         /// Details on the severity used to filter findings.
         public var severity: [Inspector2ClientTypes.StringFilter]?
@@ -9875,13 +10495,37 @@ extension Inspector2ClientTypes {
         public var cloudContainerRegistryName: [Inspector2ClientTypes.ResourceStringFilter]?
         /// The cloud container repository names used as resource filter criteria.
         public var cloudContainerRepositoryName: [Inspector2ClientTypes.ResourceStringFilter]?
-        /// The cloud providers used as resource filter criteria.
+        /// The cloud providers used as resource filter criteria. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var cloudProvider: [Inspector2ClientTypes.ResourceStringFilter]?
-        /// The cloud provider account IDs used as resource filter criteria.
+        /// The cloud provider account IDs used as resource filter criteria. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services account ID.
+        ///
+        /// * An Azure subscription ID.
+        ///
+        /// * A Google Cloud Platform (GCP) project ID.
         public var cloudProviderAccountId: [Inspector2ClientTypes.ResourceStringFilter]?
-        /// The cloud provider organization IDs used as resource filter criteria.
+        /// The cloud provider organization IDs used as resource filter criteria. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Organizations organization ID.
+        ///
+        /// * An Azure tenant ID.
+        ///
+        /// * A Google Cloud Platform (GCP) organization ID.
         public var cloudProviderOrgId: [Inspector2ClientTypes.ResourceStringFilter]?
-        /// The cloud provider regions used as resource filter criteria.
+        /// The cloud provider regions used as resource filter criteria. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        ///
+        /// * A Google Cloud Platform (GCP) location, such as the region us-central1 or the zone us-central1-a.
         public var cloudProviderRegion: [Inspector2ClientTypes.ResourceStringFilter]?
         /// The cloud serverless function names used as resource filter criteria.
         public var cloudServerlessFunctionName: [Inspector2ClientTypes.ResourceStringFilter]?
@@ -9903,7 +10547,13 @@ extension Inspector2ClientTypes {
         public var lambdaFunctionTags: [Inspector2ClientTypes.ResourceMapFilter]?
         /// The resource IDs used as resource filter criteria.
         public var resourceId: [Inspector2ClientTypes.ResourceStringFilter]?
-        /// The resource types used as resource filter criteria.
+        /// The resource types used as resource filter criteria. Valid values:
+        ///
+        /// * Amazon Web Services – AWS_EC2_INSTANCE, AWS_ECR_CONTAINER_IMAGE, AWS_LAMBDA_FUNCTION, or MACHINE_IMAGE.
+        ///
+        /// * Microsoft Azure – Microsoft.Compute/virtualMachines, Microsoft.ContainerRegistry/registry/containerImage, or Microsoft.Web/sites.
+        ///
+        /// * Google Cloud Platform (GCP) – compute.googleapis.com/Instance, cloudfunctions.googleapis.com/Function, or artifactregistry.googleapis.com/DockerImage.
         public var resourceType: [Inspector2ClientTypes.ResourceStringFilter]?
 
         public init(
@@ -11411,10 +12061,16 @@ extension Inspector2ClientTypes {
         public var name: Swift.String?
         /// The package manager of the vulnerable package.
         public var packageManager: Inspector2ClientTypes.PackageManager?
+        /// The package URL (purl) of the vulnerable package.
+        public var purl: Swift.String?
         /// The release of the vulnerable package.
         public var release: Swift.String?
         /// The code to run in your environment to update packages with a fix available.
         public var remediation: Swift.String?
+        /// The runtime reachability status of the vulnerable package. For more information, see [Understanding runtime reachability](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-reachability.html) in the Amazon Inspector user guide.
+        public var runtimeReachability: Inspector2ClientTypes.RuntimeReachability?
+        /// The reason for the runtime reachability status of the vulnerable package. For more information, see [Understanding runtime reachability](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-reachability.html) in the Amazon Inspector user guide.
+        public var runtimeReachabilityReason: Inspector2ClientTypes.RuntimeReachabilityReason?
         /// The Amazon Resource Number (ARN) of the Amazon Web Services Lambda function affected by a finding.
         public var sourceLambdaLayerArn: Swift.String?
         /// The source layer hash of the vulnerable package.
@@ -11430,8 +12086,11 @@ extension Inspector2ClientTypes {
             fixedInVersion: Swift.String? = nil,
             name: Swift.String? = nil,
             packageManager: Inspector2ClientTypes.PackageManager? = nil,
+            purl: Swift.String? = nil,
             release: Swift.String? = nil,
             remediation: Swift.String? = nil,
+            runtimeReachability: Inspector2ClientTypes.RuntimeReachability? = nil,
+            runtimeReachabilityReason: Inspector2ClientTypes.RuntimeReachabilityReason? = nil,
             sourceLambdaLayerArn: Swift.String? = nil,
             sourceLayerHash: Swift.String? = nil,
             version: Swift.String? = nil
@@ -11442,8 +12101,11 @@ extension Inspector2ClientTypes {
             self.fixedInVersion = fixedInVersion
             self.name = name
             self.packageManager = packageManager
+            self.purl = purl
             self.release = release
             self.remediation = remediation
+            self.runtimeReachability = runtimeReachability
+            self.runtimeReachabilityReason = runtimeReachabilityReason
             self.sourceLambdaLayerArn = sourceLambdaLayerArn
             self.sourceLayerHash = sourceLayerHash
             self.version = version
@@ -11591,30 +12253,30 @@ extension Inspector2ClientTypes {
 
 extension Inspector2ClientTypes {
 
-    /// Details about a machine image resource scanned directly by Inspector.
+    /// Contains details about an Amazon Machine Image (AMI) that Amazon Inspector scanned directly.
     public struct MachineImageDetails: Swift.Sendable {
-        /// CPU architecture (x86_64/arm64)
+        /// The CPU architecture of the machine image, for example x86_64 or arm64.
         public var architecture: Inspector2ClientTypes.Architecture?
-        /// When the image was created
+        /// The date and time that the machine image was created.
         public var creationDate: Foundation.Date?
-        /// Whether the image is publicly shared
+        /// Indicates whether the machine image is shared publicly.
         public var isPublic: Swift.Bool?
-        /// The machine image ID (e.g., ami-0abcdef1234567890)
+        /// The ID of the machine image, for example ami-0abcdef1234567890.
         /// This member is required.
         public var machineImageId: Swift.String?
-        /// Human-readable image name
+        /// The name of the machine image.
         public var name: Swift.String?
-        /// Account ID that owns the image
+        /// The ID of the account that owns the machine image.
         public var ownerAccountId: Swift.String?
-        /// OS platform (Linux/Windows)
+        /// The operating system platform of the machine image.
         public var platform: Swift.String?
-        /// Root device type (ebs/instance-store) — AWS-specific
+        /// The root device type of the machine image, either ebs or instance-store.
         public var rootDeviceType: Swift.String?
-        /// Source resource the image was created from (nullable)
+        /// The ID of the Amazon EC2 instance that the machine image was created from, if available.
         public var sourceResourceId: Swift.String?
-        /// Image state (available/pending/deregistered)
+        /// The state of the machine image, for example available, pending, or deregistered.
         public var state: Swift.String?
-        /// Virtualization type (hvm/paravirtual) — AWS-specific
+        /// The virtualization type of the machine image, either hvm or paravirtual.
         public var virtualizationType: Swift.String?
 
         public init(
@@ -11777,7 +12439,7 @@ extension Inspector2ClientTypes {
         public var codeRepository: Inspector2ClientTypes.CodeRepositoryDetails?
         /// An object that contains details about a container image involved in the finding.
         public var image: Inspector2ClientTypes.Image?
-        /// Details about a machine image resource scanned directly by Inspector.
+        /// An object that contains details about the Amazon Machine Image (AMI) involved in the finding.
         public var machineImage: Inspector2ClientTypes.MachineImageDetails?
         /// An object that contains details about a serverless function involved in the finding.
         public var serverlessFunction: Inspector2ClientTypes.ServerlessFunction?
@@ -11809,11 +12471,14 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case artifactregistryGoogleapisComDockerImage
         case awsEc2Instance
         case awsEcrContainerImage
         case awsEcrRepository
         case awsLambdaFunction
+        case cloudfunctionsGoogleapisComFunction
         case codeRepository
+        case computeGoogleapisComInstance
         case machineImage
         case microsoftComputeVirtualMachines
         case microsoftContainerRegistryRegistryContainerImage
@@ -11822,11 +12487,14 @@ extension Inspector2ClientTypes {
 
         public static var allCases: [ResourceType] {
             return [
+                .artifactregistryGoogleapisComDockerImage,
                 .awsEc2Instance,
                 .awsEcrContainerImage,
                 .awsEcrRepository,
                 .awsLambdaFunction,
+                .cloudfunctionsGoogleapisComFunction,
                 .codeRepository,
+                .computeGoogleapisComInstance,
                 .machineImage,
                 .microsoftComputeVirtualMachines,
                 .microsoftContainerRegistryRegistryContainerImage,
@@ -11841,11 +12509,14 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .artifactregistryGoogleapisComDockerImage: return "artifactregistry.googleapis.com/DockerImage"
             case .awsEc2Instance: return "AWS_EC2_INSTANCE"
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsEcrRepository: return "AWS_ECR_REPOSITORY"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .cloudfunctionsGoogleapisComFunction: return "cloudfunctions.googleapis.com/Function"
             case .codeRepository: return "CODE_REPOSITORY"
+            case .computeGoogleapisComInstance: return "compute.googleapis.com/Instance"
             case .machineImage: return "MACHINE_IMAGE"
             case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
             case .microsoftContainerRegistryRegistryContainerImage: return "Microsoft.ContainerRegistry/registry/containerImage"
@@ -11867,11 +12538,29 @@ extension Inspector2ClientTypes {
         public var id: Swift.String?
         /// The partition of the resource.
         public var partition: Swift.String?
-        /// The cloud provider of the resource.
+        /// The cloud provider of the resource. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var provider: Inspector2ClientTypes.Provider?
-        /// The cloud provider account ID of the resource.
+        /// The cloud provider account ID of the resource. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services account ID.
+        ///
+        /// * An Azure subscription ID.
+        ///
+        /// * A Google Cloud Platform (GCP) project ID, such as my-project.
         public var providerAccountId: Swift.String?
-        /// The cloud provider organization ID of the resource.
+        /// The cloud provider organization ID of the resource. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Organizations organization ID.
+        ///
+        /// * An Azure tenant ID.
+        ///
+        /// * A numeric Google Cloud Platform (GCP) organization ID.
         public var providerOrgId: Swift.String?
         /// The Amazon Web Services Region the impacted resource is located in.
         public var region: Swift.String?
@@ -12115,6 +12804,29 @@ extension Inspector2ClientTypes {
     }
 }
 
+extension Inspector2ClientTypes {
+
+    /// The configuration details specific to Google Cloud Platform (GCP) for updating a connector, including the scan scope and locations to scan.
+    public struct GcpProviderDetailUpdate: Swift.Sendable {
+        /// Specifies whether to automatically install the VM scanner on connected GCP resources.
+        public var autoInstallVMScanner: Swift.Bool?
+        /// The updated GCP locations to scan, such as regions, zones, multi-regions, or dual-regions. Specify ALL to scan all locations.
+        public var gcpRegions: [Swift.String]?
+        /// The updated scope configuration that defines which GCP resources to scan.
+        public var scopeConfiguration: Inspector2ClientTypes.GcpScopeConfigurationInput?
+
+        public init(
+            autoInstallVMScanner: Swift.Bool? = nil,
+            gcpRegions: [Swift.String]? = nil,
+            scopeConfiguration: Inspector2ClientTypes.GcpScopeConfigurationInput? = nil
+        ) {
+            self.autoInstallVMScanner = autoInstallVMScanner
+            self.gcpRegions = gcpRegions
+            self.scopeConfiguration = scopeConfiguration
+        }
+    }
+}
+
 public struct GetCisScanReportInput: Swift.Sendable {
     /// The format of the report. Valid values are PDF and CSV. If no value is specified, the report format defaults to PDF.
     public var reportFormat: Inspector2ClientTypes.CisReportFormat?
@@ -12265,6 +12977,8 @@ public struct GetCodeSecurityIntegrationOutput: Swift.Sendable {
     /// The timestamp when the code security integration was created.
     /// This member is required.
     public var createdOn: Foundation.Date?
+    /// The URL of the self-managed GitLab or GitHub Enterprise Server instance associated with the integration.
+    public var instanceUrl: Swift.String?
     /// The Amazon Resource Name (ARN) of the code security integration.
     /// This member is required.
     public var integrationArn: Swift.String?
@@ -12285,20 +12999,25 @@ public struct GetCodeSecurityIntegrationOutput: Swift.Sendable {
     /// The type of repository provider for the integration.
     /// This member is required.
     public var type: Inspector2ClientTypes.IntegrationType?
+    /// The VPC configuration associated with the integration, if it connects to a repository provider in a private network.
+    public var vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration?
 
     public init(
         authorizationUrl: Swift.String? = nil,
         createdOn: Foundation.Date? = nil,
+        instanceUrl: Swift.String? = nil,
         integrationArn: Swift.String? = nil,
         lastUpdateOn: Foundation.Date? = nil,
         name: Swift.String? = nil,
         status: Inspector2ClientTypes.IntegrationStatus? = nil,
         statusReason: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
-        type: Inspector2ClientTypes.IntegrationType? = nil
+        type: Inspector2ClientTypes.IntegrationType? = nil,
+        vpcConfiguration: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration? = nil
     ) {
         self.authorizationUrl = authorizationUrl
         self.createdOn = createdOn
+        self.instanceUrl = instanceUrl
         self.integrationArn = integrationArn
         self.lastUpdateOn = lastUpdateOn
         self.name = name
@@ -12306,12 +13025,13 @@ public struct GetCodeSecurityIntegrationOutput: Swift.Sendable {
         self.statusReason = statusReason
         self.tags = tags
         self.type = type
+        self.vpcConfiguration = vpcConfiguration
     }
 }
 
 extension GetCodeSecurityIntegrationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetCodeSecurityIntegrationOutput(createdOn: \(Swift.String(describing: createdOn)), integrationArn: \(Swift.String(describing: integrationArn)), lastUpdateOn: \(Swift.String(describing: lastUpdateOn)), name: \(Swift.String(describing: name)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), tags: \(Swift.String(describing: tags)), type: \(Swift.String(describing: type)), authorizationUrl: \"CONTENT_REDACTED\")"}
+        "GetCodeSecurityIntegrationOutput(createdOn: \(Swift.String(describing: createdOn)), integrationArn: \(Swift.String(describing: integrationArn)), lastUpdateOn: \(Swift.String(describing: lastUpdateOn)), name: \(Swift.String(describing: name)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), tags: \(Swift.String(describing: tags)), type: \(Swift.String(describing: type)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), authorizationUrl: \"CONTENT_REDACTED\", instanceUrl: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetCodeSecurityScanInput: Swift.Sendable {
@@ -12863,6 +13583,27 @@ public struct GetSbomExportOutput: Swift.Sendable {
         self.s3Destination = s3Destination
         self.status = status
     }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the details required to register the GitHub App on the GitHub Enterprise Server instance.
+    public struct GitHubEnterpriseServerAppRegistrationDetail: Swift.Sendable {
+        /// The manifest code used to register the GitHub App on the GitHub Enterprise Server instance.
+        /// This member is required.
+        public var manifestCode: Swift.String?
+
+        public init(
+            manifestCode: Swift.String? = nil
+        ) {
+            self.manifestCode = manifestCode
+        }
+    }
+}
+
+extension Inspector2ClientTypes.GitHubEnterpriseServerAppRegistrationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GitHubEnterpriseServerAppRegistrationDetail(manifestCode: \"CONTENT_REDACTED\")"}
 }
 
 extension Inspector2ClientTypes {
@@ -13557,7 +14298,7 @@ public struct ListCoverageOutput: Swift.Sendable {
 public struct ListCoverageStatisticsInput: Swift.Sendable {
     /// An object that contains details on the filters to apply to the coverage data for your environment.
     public var filterCriteria: Inspector2ClientTypes.CoverageFilterCriteria?
-    /// The value to group the results by.
+    /// The value to group the results by. For multi-cloud resources, use PROVIDER, PROVIDER_ACCOUNT_ID (Azure subscription ID or Google Cloud Platform (GCP) project ID), PROVIDER_ORG_ID (Azure tenant ID or Google Cloud Platform (GCP) organization ID), or PROVIDER_REGION.
     public var groupBy: Inspector2ClientTypes.GroupKey?
     /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request to a list action. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
     public var nextToken: Swift.String?
@@ -14016,9 +14757,14 @@ extension Inspector2ClientTypes {
         case codeRepositorySca
         case ec2AgentlessInstanceHours
         case ec2AmiHours
+        case ec2AmiOneShotScan
         case ec2InstanceHours
         case ecrInitialScan
         case ecrRescan
+        case gcpCloudRunHours
+        case gcpContainerImageInitialScan
+        case gcpContainerImageRescan
+        case gcpVmAgentBasedInstanceHours
         case lambdaFunctionCodeHours
         case lambdaFunctionHours
         case sdkUnknown(Swift.String)
@@ -14034,9 +14780,14 @@ extension Inspector2ClientTypes {
                 .codeRepositorySca,
                 .ec2AgentlessInstanceHours,
                 .ec2AmiHours,
+                .ec2AmiOneShotScan,
                 .ec2InstanceHours,
                 .ecrInitialScan,
                 .ecrRescan,
+                .gcpCloudRunHours,
+                .gcpContainerImageInitialScan,
+                .gcpContainerImageRescan,
+                .gcpVmAgentBasedInstanceHours,
                 .lambdaFunctionCodeHours,
                 .lambdaFunctionHours
             ]
@@ -14058,9 +14809,14 @@ extension Inspector2ClientTypes {
             case .codeRepositorySca: return "CODE_REPOSITORY_SCA"
             case .ec2AgentlessInstanceHours: return "EC2_AGENTLESS_INSTANCE_HOURS"
             case .ec2AmiHours: return "EC2_AMI_HOURS"
+            case .ec2AmiOneShotScan: return "EC2_AMI_ONE_SHOT_SCAN"
             case .ec2InstanceHours: return "EC2_INSTANCE_HOURS"
             case .ecrInitialScan: return "ECR_INITIAL_SCAN"
             case .ecrRescan: return "ECR_RESCAN"
+            case .gcpCloudRunHours: return "GCP_CLOUD_RUN_HOURS"
+            case .gcpContainerImageInitialScan: return "GCP_CONTAINER_IMAGE_INITIAL_SCAN"
+            case .gcpContainerImageRescan: return "GCP_CONTAINER_IMAGE_RESCAN"
+            case .gcpVmAgentBasedInstanceHours: return "GCP_VM_AGENT_BASED_INSTANCE_HOURS"
             case .lambdaFunctionCodeHours: return "LAMBDA_FUNCTION_CODE_HOURS"
             case .lambdaFunctionHours: return "LAMBDA_FUNCTION_HOURS"
             case let .sdkUnknown(s): return s
@@ -14073,7 +14829,13 @@ extension Inspector2ClientTypes {
 
     /// Contains usage information about the cost of Amazon Inspector operation.
     public struct Usage: Swift.Sendable {
-        /// The cloud provider associated with the usage information.
+        /// The cloud provider associated with the usage information. Valid values:
+        ///
+        /// * AWS – Amazon Web Services resources.
+        ///
+        /// * AZURE – Microsoft Azure resources.
+        ///
+        /// * GCP – Google Cloud Platform (GCP) resources.
         public var cloudProvider: Inspector2ClientTypes.CloudProvider?
         /// The currency type used when calculating usage data.
         public var currency: Inspector2ClientTypes.Currency?
@@ -14081,7 +14843,13 @@ extension Inspector2ClientTypes {
         public var estimatedMonthlyCost: Swift.Double
         /// The total of usage.
         public var total: Swift.Double
-        /// The type scan.
+        /// The type of scan. Valid values:
+        ///
+        /// * Amazon Web Services – EC2_INSTANCE_HOURS, EC2_AGENTLESS_INSTANCE_HOURS, EC2_AMI_HOURS, EC2_AMI_ONE_SHOT_SCAN, ECR_INITIAL_SCAN, ECR_RESCAN, LAMBDA_FUNCTION_HOURS, LAMBDA_FUNCTION_CODE_HOURS, CODE_REPOSITORY_SAST, CODE_REPOSITORY_IAC, or CODE_REPOSITORY_SCA.
+        ///
+        /// * Microsoft Azure – AZURE_VM_AGENT_BASED_INSTANCE_HOURS, AZURE_CONTAINER_IMAGE_INITIAL_SCAN, AZURE_CONTAINER_IMAGE_RESCAN, or AZURE_SERVERLESS_FUNCTION_HOURS.
+        ///
+        /// * Google Cloud Platform (GCP) – GCP_VM_AGENT_BASED_INSTANCE_HOURS, GCP_CONTAINER_IMAGE_INITIAL_SCAN, GCP_CONTAINER_IMAGE_RESCAN, or GCP_CLOUD_RUN_HOURS (Cloud Run functions).
         public var type: Inspector2ClientTypes.UsageType?
 
         public init(
@@ -14720,20 +15488,66 @@ extension Inspector2ClientTypes {
         /// The installation ID of the GitHub App associated with the integration.
         /// This member is required.
         public var installationId: Swift.String?
+        /// The PKCE state token used to validate the authorization request.
+        public var stateToken: Swift.String?
 
         public init(
             code: Swift.String? = nil,
-            installationId: Swift.String? = nil
+            installationId: Swift.String? = nil,
+            stateToken: Swift.String? = nil
         ) {
             self.code = code
             self.installationId = installationId
+            self.stateToken = stateToken
         }
     }
 }
 
 extension Inspector2ClientTypes.UpdateGitHubIntegrationDetail: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateGitHubIntegrationDetail(installationId: \(Swift.String(describing: installationId)), code: \"CONTENT_REDACTED\")"}
+        "UpdateGitHubIntegrationDetail(installationId: \(Swift.String(describing: installationId)), code: \"CONTENT_REDACTED\", stateToken: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the details required to complete the GitHub App installation for a GitHub Enterprise Server integration.
+    public struct UpdateGitHubEnterpriseServerAppInstallationDetail: Swift.Sendable {
+        /// The authorization code received from GitHub Enterprise Server.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The installation ID of the GitHub App associated with the integration.
+        /// This member is required.
+        public var installationId: Swift.String?
+        /// The PKCE state token used to validate the authorization request.
+        public var stateToken: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            installationId: Swift.String? = nil,
+            stateToken: Swift.String? = nil
+        ) {
+            self.code = code
+            self.installationId = installationId
+            self.stateToken = stateToken
+        }
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitHubEnterpriseServerAppInstallationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateGitHubEnterpriseServerAppInstallationDetail(installationId: \(Swift.String(describing: installationId)), code: \"CONTENT_REDACTED\", stateToken: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the details required to update an integration with a GitHub Enterprise Server instance. Provide one of the following, depending on the step of the setup flow.
+    public enum UpdateGitHubEnterpriseServerIntegrationDetail: Swift.Sendable {
+        /// Details for completing the GitHub App installation step of the GitHub Enterprise Server integration.
+        case appinstallation(Inspector2ClientTypes.UpdateGitHubEnterpriseServerAppInstallationDetail)
+        /// Details for completing the GitHub App manifest registration step of the GitHub Enterprise Server integration.
+        case appregistration(Inspector2ClientTypes.GitHubEnterpriseServerAppRegistrationDetail)
+        case sdkUnknown(Swift.String)
+    }
 }
 
 extension Inspector2ClientTypes {
@@ -14743,18 +15557,22 @@ extension Inspector2ClientTypes {
         /// The authorization code received from the self-managed GitLab instance to update the integration.
         /// This member is required.
         public var authCode: Swift.String?
+        /// The PKCE state token used to validate the authorization request.
+        public var stateToken: Swift.String?
 
         public init(
-            authCode: Swift.String? = nil
+            authCode: Swift.String? = nil,
+            stateToken: Swift.String? = nil
         ) {
             self.authCode = authCode
+            self.stateToken = stateToken
         }
     }
 }
 
 extension Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateGitLabSelfManagedIntegrationDetail(authCode: \"CONTENT_REDACTED\")"}
+        "UpdateGitLabSelfManagedIntegrationDetail(authCode: \"CONTENT_REDACTED\", stateToken: \"CONTENT_REDACTED\")"}
 }
 
 extension Inspector2ClientTypes {
@@ -14765,6 +15583,8 @@ extension Inspector2ClientTypes {
         case gitlabselfmanaged(Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail)
         /// Details specific to updating an integration with GitHub.
         case github(Inspector2ClientTypes.UpdateGitHubIntegrationDetail)
+        /// Details specific to updating an integration with a GitHub Enterprise Server instance.
+        case githubenterpriseserver(Inspector2ClientTypes.UpdateGitHubEnterpriseServerIntegrationDetail)
         case sdkUnknown(Swift.String)
     }
 }
@@ -14892,6 +15712,8 @@ extension Inspector2ClientTypes {
     public enum ProviderDetailUpdate: Swift.Sendable {
         /// The Azure-specific details for updating a connector.
         case azure(Inspector2ClientTypes.AzureProviderDetailUpdate)
+        /// The details specific to Google Cloud Platform (GCP) for updating a connector.
+        case gcp(Inspector2ClientTypes.GcpProviderDetailUpdate)
         case sdkUnknown(Swift.String)
     }
 }
@@ -16915,6 +17737,7 @@ extension GetCodeSecurityIntegrationOutput {
         var value = GetCodeSecurityIntegrationOutput()
         value.authorizationUrl = try reader["authorizationUrl"].readIfPresent()
         value.createdOn = try reader["createdOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent()
         value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
         value.lastUpdateOn = try reader["lastUpdateOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.name = try reader["name"].readIfPresent() ?? ""
@@ -16922,6 +17745,7 @@ extension GetCodeSecurityIntegrationOutput {
         value.statusReason = try reader["statusReason"].readIfPresent() ?? ""
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.vpcConfiguration = try reader["vpcConfiguration"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration.read(from:))
         return value
     }
 }
@@ -19999,6 +20823,31 @@ extension Inspector2ClientTypes.CodeSecurityIntegrationSummary {
     }
 }
 
+extension Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration {
+
+    static func write(value: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["codeConnectionsHostArn"].write(value.codeConnectionsHostArn)
+        try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["tlsCertificate"].write(value.tlsCertificate)
+        try writer["vpcEndpointId"].write(value.vpcEndpointId)
+        try writer["vpcId"].write(value.vpcId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration()
+        value.vpcId = try reader["vpcId"].readIfPresent() ?? ""
+        value.vpcEndpointId = try reader["vpcEndpointId"].readIfPresent() ?? ""
+        value.codeConnectionsHostArn = try reader["codeConnectionsHostArn"].readIfPresent()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tlsCertificate = try reader["tlsCertificate"].readIfPresent()
+        return value
+    }
+}
+
 extension Inspector2ClientTypes.CodeSecurityResource {
 
     static func write(value: Inspector2ClientTypes.CodeSecurityResource?, to writer: SmithyJSON.Writer) throws {
@@ -20141,6 +20990,8 @@ extension Inspector2ClientTypes.Connector {
         value.scopeConfiguration = try reader["scopeConfiguration"].readIfPresent(with: Inspector2ClientTypes.AzureScopeConfiguration.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.autoInstallVMScanner = try reader["autoInstallVMScanner"].readIfPresent()
+        value.gcpRegions = try reader["gcpRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.gcpScopeConfiguration = try reader["gcpScopeConfiguration"].readIfPresent(with: Inspector2ClientTypes.GcpScopeConfiguration.read(from:))
         return value
     }
 }
@@ -20447,12 +21298,22 @@ extension Inspector2ClientTypes.CreateCisTargets {
     }
 }
 
+extension Inspector2ClientTypes.CreateGitHubEnterpriseIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.CreateGitHubEnterpriseIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+        try writer["vpcConfiguration"].write(value.vpcConfiguration, with: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration.write(value:to:))
+    }
+}
+
 extension Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail {
 
     static func write(value: Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accessToken"].write(value.accessToken)
         try writer["instanceUrl"].write(value.instanceUrl)
+        try writer["vpcConfiguration"].write(value.vpcConfiguration, with: Inspector2ClientTypes.CodeSecurityIntegrationVpcConfiguration.write(value:to:))
     }
 }
 
@@ -20461,6 +21322,8 @@ extension Inspector2ClientTypes.CreateIntegrationDetail {
     static func write(value: Inspector2ClientTypes.CreateIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .githubenterprise(githubenterprise):
+                try writer["githubEnterprise"].write(githubenterprise, with: Inspector2ClientTypes.CreateGitHubEnterpriseIntegrationDetail.write(value:to:))
             case let .gitlabselfmanaged(gitlabselfmanaged):
                 try writer["gitlabSelfManaged"].write(gitlabselfmanaged, with: Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -21144,6 +22007,79 @@ extension Inspector2ClientTypes.FreeTrialInfoError {
     }
 }
 
+extension Inspector2ClientTypes.GcpCapabilityScope {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.GcpCapabilityScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.GcpCapabilityScope()
+        value.scopeType = try reader["scopeType"].readIfPresent() ?? .sdkUnknown("")
+        value.scopeValues = try reader["scopeValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.GcpCapabilityScopeInput {
+
+    static func write(value: Inspector2ClientTypes.GcpCapabilityScopeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scopeType"].write(value.scopeType)
+        try writer["scopeValues"].writeList(value.scopeValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.GcpProviderDetailCreate {
+
+    static func write(value: Inspector2ClientTypes.GcpProviderDetailCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoInstallVMScanner"].write(value.autoInstallVMScanner)
+        try writer["awsConfigConnectorArn"].write(value.awsConfigConnectorArn)
+        try writer["gcpRegions"].writeList(value.gcpRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scopeConfiguration"].write(value.scopeConfiguration, with: Inspector2ClientTypes.GcpScopeConfigurationInput.write(value:to:))
+    }
+}
+
+extension Inspector2ClientTypes.GcpProviderDetailUpdate {
+
+    static func write(value: Inspector2ClientTypes.GcpProviderDetailUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoInstallVMScanner"].write(value.autoInstallVMScanner)
+        try writer["gcpRegions"].writeList(value.gcpRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scopeConfiguration"].write(value.scopeConfiguration, with: Inspector2ClientTypes.GcpScopeConfigurationInput.write(value:to:))
+    }
+}
+
+extension Inspector2ClientTypes.GcpScopeConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.GcpScopeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.GcpScopeConfiguration()
+        value.vmScanning = try reader["vmScanning"].readIfPresent(with: Inspector2ClientTypes.GcpCapabilityScope.read(from:))
+        value.containerImageScanning = try reader["containerImageScanning"].readIfPresent(with: Inspector2ClientTypes.GcpCapabilityScope.read(from:))
+        value.serverlessScanning = try reader["serverlessScanning"].readIfPresent(with: Inspector2ClientTypes.GcpCapabilityScope.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.GcpScopeConfigurationInput {
+
+    static func write(value: Inspector2ClientTypes.GcpScopeConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerImageScanning"].write(value.containerImageScanning, with: Inspector2ClientTypes.GcpCapabilityScopeInput.write(value:to:))
+        try writer["serverlessScanning"].write(value.serverlessScanning, with: Inspector2ClientTypes.GcpCapabilityScopeInput.write(value:to:))
+        try writer["vmScanning"].write(value.vmScanning, with: Inspector2ClientTypes.GcpCapabilityScopeInput.write(value:to:))
+    }
+}
+
+extension Inspector2ClientTypes.GitHubEnterpriseServerAppRegistrationDetail {
+
+    static func write(value: Inspector2ClientTypes.GitHubEnterpriseServerAppRegistrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["manifestCode"].write(value.manifestCode)
+    }
+}
+
 extension Inspector2ClientTypes.Image {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Image {
@@ -21515,7 +22451,10 @@ extension Inspector2ClientTypes.PackageFilter {
         try writer["epoch"].write(value.epoch, with: Inspector2ClientTypes.NumberFilter.write(value:to:))
         try writer["filePath"].write(value.filePath, with: Inspector2ClientTypes.StringFilter.write(value:to:))
         try writer["name"].write(value.name, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["purlQualifier"].write(value.purlQualifier, with: Inspector2ClientTypes.PurlQualifierFilter.write(value:to:))
         try writer["release"].write(value.release, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["runtimeReachability"].write(value.runtimeReachability, with: Inspector2ClientTypes.RuntimeReachabilityFilter.write(value:to:))
+        try writer["runtimeReachabilityReason"].write(value.runtimeReachabilityReason, with: Inspector2ClientTypes.RuntimeReachabilityReasonFilter.write(value:to:))
         try writer["sourceLambdaLayerArn"].write(value.sourceLambdaLayerArn, with: Inspector2ClientTypes.StringFilter.write(value:to:))
         try writer["sourceLayerHash"].write(value.sourceLayerHash, with: Inspector2ClientTypes.StringFilter.write(value:to:))
         try writer["version"].write(value.version, with: Inspector2ClientTypes.StringFilter.write(value:to:))
@@ -21532,6 +22471,9 @@ extension Inspector2ClientTypes.PackageFilter {
         value.sourceLayerHash = try reader["sourceLayerHash"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
         value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
         value.filePath = try reader["filePath"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.runtimeReachability = try reader["runtimeReachability"].readIfPresent(with: Inspector2ClientTypes.RuntimeReachabilityFilter.read(from:))
+        value.runtimeReachabilityReason = try reader["runtimeReachabilityReason"].readIfPresent(with: Inspector2ClientTypes.RuntimeReachabilityReasonFilter.read(from:))
+        value.purlQualifier = try reader["purlQualifier"].readIfPresent(with: Inspector2ClientTypes.PurlQualifierFilter.read(from:))
         return value
     }
 }
@@ -21651,6 +22593,8 @@ extension Inspector2ClientTypes.ProviderDetailCreate {
         switch value {
             case let .azure(azure):
                 try writer["azure"].write(azure, with: Inspector2ClientTypes.AzureProviderDetailCreate.write(value:to:))
+            case let .gcp(gcp):
+                try writer["gcp"].write(gcp, with: Inspector2ClientTypes.GcpProviderDetailCreate.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -21664,6 +22608,8 @@ extension Inspector2ClientTypes.ProviderDetailUpdate {
         switch value {
             case let .azure(azure):
                 try writer["azure"].write(azure, with: Inspector2ClientTypes.AzureProviderDetailUpdate.write(value:to:))
+            case let .gcp(gcp):
+                try writer["gcp"].write(gcp, with: Inspector2ClientTypes.GcpProviderDetailUpdate.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -21676,6 +22622,25 @@ extension Inspector2ClientTypes.ProviderFilter {
         guard let value else { return }
         try writer["comparison"].write(value.comparison)
         try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.PurlQualifierFilter {
+
+    static func write(value: Inspector2ClientTypes.PurlQualifierFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PurlQualifierFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PurlQualifierFilter()
+        value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
+        value.key = try reader["key"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent()
+        return value
     }
 }
 
@@ -21896,6 +22861,40 @@ extension Inspector2ClientTypes.ResourceStringFilter {
         var value = Inspector2ClientTypes.ResourceStringFilter()
         value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
         value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.RuntimeReachabilityFilter {
+
+    static func write(value: Inspector2ClientTypes.RuntimeReachabilityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.RuntimeReachabilityFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.RuntimeReachabilityFilter()
+        value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.RuntimeReachabilityReasonFilter {
+
+    static func write(value: Inspector2ClientTypes.RuntimeReachabilityReasonFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.RuntimeReachabilityReasonFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.RuntimeReachabilityReasonFilter()
+        value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -22274,12 +23273,38 @@ extension Inspector2ClientTypes.UpdateConfigurationInheritance {
     }
 }
 
+extension Inspector2ClientTypes.UpdateGitHubEnterpriseServerAppInstallationDetail {
+
+    static func write(value: Inspector2ClientTypes.UpdateGitHubEnterpriseServerAppInstallationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["code"].write(value.code)
+        try writer["installationId"].write(value.installationId)
+        try writer["stateToken"].write(value.stateToken)
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitHubEnterpriseServerIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.UpdateGitHubEnterpriseServerIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .appinstallation(appinstallation):
+                try writer["appInstallation"].write(appinstallation, with: Inspector2ClientTypes.UpdateGitHubEnterpriseServerAppInstallationDetail.write(value:to:))
+            case let .appregistration(appregistration):
+                try writer["appRegistration"].write(appregistration, with: Inspector2ClientTypes.GitHubEnterpriseServerAppRegistrationDetail.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
 extension Inspector2ClientTypes.UpdateGitHubIntegrationDetail {
 
     static func write(value: Inspector2ClientTypes.UpdateGitHubIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["code"].write(value.code)
         try writer["installationId"].write(value.installationId)
+        try writer["stateToken"].write(value.stateToken)
     }
 }
 
@@ -22288,6 +23313,7 @@ extension Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail {
     static func write(value: Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["authCode"].write(value.authCode)
+        try writer["stateToken"].write(value.stateToken)
     }
 }
 
@@ -22298,6 +23324,8 @@ extension Inspector2ClientTypes.UpdateIntegrationDetails {
         switch value {
             case let .github(github):
                 try writer["github"].write(github, with: Inspector2ClientTypes.UpdateGitHubIntegrationDetail.write(value:to:))
+            case let .githubenterpriseserver(githubenterpriseserver):
+                try writer["githubEnterpriseServer"].write(githubenterpriseserver, with: Inspector2ClientTypes.UpdateGitHubEnterpriseServerIntegrationDetail.write(value:to:))
             case let .gitlabselfmanaged(gitlabselfmanaged):
                 try writer["gitlabSelfManaged"].write(gitlabselfmanaged, with: Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -22472,6 +23500,9 @@ extension Inspector2ClientTypes.VulnerablePackage {
         value.fixedInVersion = try reader["fixedInVersion"].readIfPresent()
         value.remediation = try reader["remediation"].readIfPresent()
         value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent()
+        value.runtimeReachability = try reader["runtimeReachability"].readIfPresent()
+        value.runtimeReachabilityReason = try reader["runtimeReachabilityReason"].readIfPresent()
+        value.purl = try reader["purl"].readIfPresent()
         return value
     }
 }

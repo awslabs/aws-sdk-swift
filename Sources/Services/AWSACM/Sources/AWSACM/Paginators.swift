@@ -186,6 +186,7 @@ extension ListCertificatesInput: ClientRuntime.PaginateToken {
             includes: self.includes,
             maxItems: self.maxItems,
             nextToken: token,
+            rootHierarchyTypes: self.rootHierarchyTypes,
             sortBy: self.sortBy,
             sortOrder: self.sortOrder
         )}
@@ -197,6 +198,100 @@ extension PaginatorSequence where OperationStackInput == ListCertificatesInput, 
     /// - Returns: `[ACMClientTypes.CertificateSummary]`
     public func certificateSummaryList() async throws -> [ACMClientTypes.CertificateSummary] {
         return try await self.asyncCompactMap { item in item.certificateSummaryList }
+    }
+}
+extension ACMClient {
+    /// Paginate over `[ListInventoryFindingsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListInventoryFindingsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListInventoryFindingsOutput`
+    public func listInventoryFindingsPaginated(input: ListInventoryFindingsInput) -> ClientRuntime.PaginatorSequence<ListInventoryFindingsInput, ListInventoryFindingsOutput> {
+        return ClientRuntime.PaginatorSequence<ListInventoryFindingsInput, ListInventoryFindingsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listInventoryFindings(input:))
+    }
+}
+
+extension ListInventoryFindingsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListInventoryFindingsInput {
+        return ListInventoryFindingsInput(
+            certificateIdentifier: self.certificateIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token,
+            severity: self.severity
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListInventoryFindingsInput, OperationStackOutput == ListInventoryFindingsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listInventoryFindingsPaginated`
+    /// to access the nested member `[ACMClientTypes.InventoryFinding]`
+    /// - Returns: `[ACMClientTypes.InventoryFinding]`
+    public func findings() async throws -> [ACMClientTypes.InventoryFinding] {
+        return try await self.asyncCompactMap { item in item.findings }
+    }
+}
+extension ACMClient {
+    /// Paginate over `[ListInventoryRelatedResourcesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListInventoryRelatedResourcesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListInventoryRelatedResourcesOutput`
+    public func listInventoryRelatedResourcesPaginated(input: ListInventoryRelatedResourcesInput) -> ClientRuntime.PaginatorSequence<ListInventoryRelatedResourcesInput, ListInventoryRelatedResourcesOutput> {
+        return ClientRuntime.PaginatorSequence<ListInventoryRelatedResourcesInput, ListInventoryRelatedResourcesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listInventoryRelatedResources(input:))
+    }
+}
+
+extension ListInventoryRelatedResourcesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListInventoryRelatedResourcesInput {
+        return ListInventoryRelatedResourcesInput(
+            certificateIdentifier: self.certificateIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListInventoryRelatedResourcesInput, OperationStackOutput == ListInventoryRelatedResourcesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listInventoryRelatedResourcesPaginated`
+    /// to access the nested member `[ACMClientTypes.InventoryRelatedResource]`
+    /// - Returns: `[ACMClientTypes.InventoryRelatedResource]`
+    public func relatedResources() async throws -> [ACMClientTypes.InventoryRelatedResource] {
+        return try await self.asyncCompactMap { item in item.relatedResources }
+    }
+}
+extension ACMClient {
+    /// Paginate over `[ListInventoryUsagesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListInventoryUsagesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListInventoryUsagesOutput`
+    public func listInventoryUsagesPaginated(input: ListInventoryUsagesInput) -> ClientRuntime.PaginatorSequence<ListInventoryUsagesInput, ListInventoryUsagesOutput> {
+        return ClientRuntime.PaginatorSequence<ListInventoryUsagesInput, ListInventoryUsagesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listInventoryUsages(input:))
+    }
+}
+
+extension ListInventoryUsagesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListInventoryUsagesInput {
+        return ListInventoryUsagesInput(
+            certificateIdentifier: self.certificateIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListInventoryUsagesInput, OperationStackOutput == ListInventoryUsagesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listInventoryUsagesPaginated`
+    /// to access the nested member `[ACMClientTypes.InventoryUsage]`
+    /// - Returns: `[ACMClientTypes.InventoryUsage]`
+    public func usages() async throws -> [ACMClientTypes.InventoryUsage] {
+        return try await self.asyncCompactMap { item in item.usages }
     }
 }
 extension ACMClient {
@@ -230,5 +325,38 @@ extension PaginatorSequence where OperationStackInput == SearchCertificatesInput
     /// - Returns: `[ACMClientTypes.CertificateSearchResult]`
     public func results() async throws -> [ACMClientTypes.CertificateSearchResult] {
         return try await self.asyncCompactMap { item in item.results }
+    }
+}
+extension ACMClient {
+    /// Paginate over `[SearchInventoryOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchInventoryInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchInventoryOutput`
+    public func searchInventoryPaginated(input: SearchInventoryInput) -> ClientRuntime.PaginatorSequence<SearchInventoryInput, SearchInventoryOutput> {
+        return ClientRuntime.PaginatorSequence<SearchInventoryInput, SearchInventoryOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchInventory(input:))
+    }
+}
+
+extension SearchInventoryInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchInventoryInput {
+        return SearchInventoryInput(
+            filter: self.filter,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchInventoryInput, OperationStackOutput == SearchInventoryOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchInventoryPaginated`
+    /// to access the nested member `[ACMClientTypes.InventoryCertificate]`
+    /// - Returns: `[ACMClientTypes.InventoryCertificate]`
+    public func certificates() async throws -> [ACMClientTypes.InventoryCertificate] {
+        return try await self.asyncCompactMap { item in item.certificates }
     }
 }

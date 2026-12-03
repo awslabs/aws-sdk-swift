@@ -372,6 +372,19 @@ extension BedrockAgentClientTypes {
     }
 }
 
+extension BedrockAgentClientTypes.APISchema: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3(let value):
+            return "APISchema.s3(\(Swift.String(describing: value)))"
+        case .payload:
+            return "APISchema.payload(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "APISchema.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockAgentClientTypes {
 
     public enum ModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -5610,6 +5623,19 @@ extension BedrockAgentClientTypes {
     }
 }
 
+extension BedrockAgentClientTypes.RerankingMetadataSelectiveModeConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .fieldstoinclude:
+            return "RerankingMetadataSelectiveModeConfiguration.fieldstoinclude(\"CONTENT_REDACTED\")"
+        case .fieldstoexclude:
+            return "RerankingMetadataSelectiveModeConfiguration.fieldstoexclude(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "RerankingMetadataSelectiveModeConfiguration.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockAgentClientTypes {
 
     /// Specifies how metadata fields should be handled during the reranking process.
@@ -5908,6 +5934,12 @@ extension BedrockAgentClientTypes {
     }
 }
 
+extension BedrockAgentClientTypes.ContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentClientTypes {
 
     public enum ConversationRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -5975,6 +6007,12 @@ extension BedrockAgentClientTypes {
     }
 }
 
+extension BedrockAgentClientTypes.SystemContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentClientTypes {
 
     /// Defines tools, at least one of which must be requested by the model. No text is generated but the results of tool use are sent back to the model to help generate a response. For more information, see [Use a tool to complete an Amazon Bedrock model response](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html).
@@ -6020,6 +6058,12 @@ extension BedrockAgentClientTypes {
         /// Defines a specific tool that the model must request. No text is generated but the results of tool use are sent back to the model to help generate a response.
         case tool(BedrockAgentClientTypes.SpecificToolChoice)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentClientTypes.ToolChoice: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -6172,6 +6216,19 @@ extension BedrockAgentClientTypes {
         /// Contains configurations to use the prompt in a conversational format.
         case chat(BedrockAgentClientTypes.ChatPromptTemplateConfiguration)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentClientTypes.PromptTemplateConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text:
+            return "PromptTemplateConfiguration.text(\"CONTENT_REDACTED\")"
+        case .chat:
+            return "PromptTemplateConfiguration.chat(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "PromptTemplateConfiguration.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -11216,6 +11273,57 @@ extension BedrockAgentClientTypes {
     }
 }
 
+extension BedrockAgentClientTypes {
+
+    /// An identity source that you want a knowledge base to trust for identity-enhanced sessions. Specify exactly one of identityStoreArn or identityProviderArn.
+    public enum TrustedIdentitySource: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of an AWS IAM Identity Center identity store. The knowledge base trusts sessions whose user comes from this identity store.
+        case identitystorearn(Swift.String)
+        /// The Amazon Resource Name (ARN) of an AWS Identity and Access Management (IAM) Security Assertion Markup Language (SAML) or OpenID Connect (OIDC) identity provider. The knowledge base trusts sessions that are federated through this identity provider.
+        case identityproviderarn(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentClientTypes {
+
+    /// Specifies the end-user identity that a knowledge base uses to filter retrieval results by document access controls. Valid values:
+    ///
+    /// * API_INPUT_ONLY – The knowledge base uses only the user context in the request. This is the default.
+    ///
+    /// * IDENTITY_ENHANCED_SESSION_ELSE_API_INPUT – The knowledge base uses the user identity from a trusted identity-enhanced session. If you also include a user context in the request, it must match the session identity. Otherwise, the request fails with a validation error. If you don't make the request with an identity-enhanced session, the knowledge base uses the user context in the request.
+    ///
+    /// * IDENTITY_ENHANCED_SESSION – The knowledge base uses only the user identity from a trusted identity-enhanced session and ignores any user context in the request.
+    public enum UserContextModeForRetrieval: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiInputOnly
+        case identityEnhancedSession
+        case identityEnhancedSessionElseApiInput
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UserContextModeForRetrieval] {
+            return [
+                .apiInputOnly,
+                .identityEnhancedSession,
+                .identityEnhancedSessionElseApiInput
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiInputOnly: return "API_INPUT_ONLY"
+            case .identityEnhancedSession: return "IDENTITY_ENHANCED_SESSION"
+            case .identityEnhancedSessionElseApiInput: return "IDENTITY_ENHANCED_SESSION_ELSE_API_INPUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct CreateKnowledgeBaseInput: Swift.Sendable {
     /// A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If this token matches a previous request, Amazon Bedrock ignores the request, but does not return an error. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
     public var clientToken: Swift.String?
@@ -11234,6 +11342,10 @@ public struct CreateKnowledgeBaseInput: Swift.Sendable {
     public var storageConfiguration: BedrockAgentClientTypes.StorageConfiguration?
     /// Specify the key-value pairs for the tags that you want to attach to your knowledge base in this object.
     public var tags: [Swift.String: Swift.String]?
+    /// Specifies up to 5 identity sources that you want the knowledge base to trust for identity-enhanced sessions. An identity source is an AWS IAM Identity Center identity store or an AWS Identity and Access Management (IAM) identity provider. By default, the knowledge base trusts sessions from an identity store or identity provider in your account. Use this list to also trust identity sources in other accounts. The list applies only when userContextModeForRetrieval isn't API_INPUT_ONLY.
+    public var trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]?
+    /// Specifies the end-user identity that you want the knowledge base to use to filter retrieval results by document access controls. If you don't specify a value, the knowledge base uses API_INPUT_ONLY.
+    public var userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval?
 
     public init(
         clientToken: Swift.String? = nil,
@@ -11242,7 +11354,9 @@ public struct CreateKnowledgeBaseInput: Swift.Sendable {
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         storageConfiguration: BedrockAgentClientTypes.StorageConfiguration? = nil,
-        tags: [Swift.String: Swift.String]? = nil
+        tags: [Swift.String: Swift.String]? = nil,
+        trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]? = nil,
+        userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval? = nil
     ) {
         self.clientToken = clientToken
         self.description = description
@@ -11251,7 +11365,108 @@ public struct CreateKnowledgeBaseInput: Swift.Sendable {
         self.roleArn = roleArn
         self.storageConfiguration = storageConfiguration
         self.tags = tags
+        self.trustedIdentitySources = trustedIdentitySources
+        self.userContextModeForRetrieval = userContextModeForRetrieval
     }
+}
+
+extension BedrockAgentClientTypes {
+
+    /// Specifies whether a custom metadata field is searchable. The knowledge base matches query text against the values of searchable fields.
+    public enum SearchableStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchableStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentClientTypes {
+
+    /// The data type of a custom metadata field. Valid values:
+    ///
+    /// * STRING – The field holds a single string value.
+    ///
+    /// * STRING_LIST – The field holds a list of string values.
+    public enum FieldType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case string
+        case stringList
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FieldType] {
+            return [
+                .string,
+                .stringList
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .string: return "STRING"
+            case .stringList: return "STRING_LIST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentClientTypes {
+
+    /// Contains the configuration of a single custom metadata field in a knowledge base, including its name, data type, and whether the field is searchable.
+    public struct MetadataConfiguration: Swift.Sendable {
+        /// The name of the custom metadata field.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Specifies whether the custom metadata field is searchable. Valid values:
+        ///
+        /// * ENABLED – The field is searchable.
+        ///
+        /// * DISABLED – The field is not searchable.
+        /// This member is required.
+        public var searchability: BedrockAgentClientTypes.SearchableStatus?
+        /// The data type of the custom metadata field. Valid values are STRING and STRING_LIST.
+        /// This member is required.
+        public var type: BedrockAgentClientTypes.FieldType?
+
+        public init(
+            name: Swift.String? = nil,
+            searchability: BedrockAgentClientTypes.SearchableStatus? = nil,
+            type: BedrockAgentClientTypes.FieldType? = nil
+        ) {
+            self.name = name
+            self.searchability = searchability
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentClientTypes.MetadataConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "MetadataConfiguration(searchability: \(Swift.String(describing: searchability)), type: \(Swift.String(describing: type)), name: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentClientTypes {
@@ -11318,6 +11533,8 @@ extension BedrockAgentClientTypes {
         /// The unique identifier of the knowledge base.
         /// This member is required.
         public var knowledgeBaseId: Swift.String?
+        /// The custom metadata field configurations of the knowledge base. Each configuration specifies whether its field is searchable (ENABLED or DISABLED). If the update fails, the knowledge base status becomes UPDATE_UNSUCCESSFUL, the field configurations revert to their previous values, and failureReasons describes the cause. You can retry the update from UPDATE_UNSUCCESSFUL.
+        public var metadataConfigurations: [BedrockAgentClientTypes.MetadataConfiguration]?
         /// The name of the knowledge base.
         /// This member is required.
         public var name: Swift.String?
@@ -11339,9 +11556,13 @@ extension BedrockAgentClientTypes {
         public var status: BedrockAgentClientTypes.KnowledgeBaseStatus?
         /// Contains details about the storage configuration of the knowledge base.
         public var storageConfiguration: BedrockAgentClientTypes.StorageConfiguration?
+        /// The identity sources that your knowledge base trusts for identity-enhanced sessions, in addition to identity sources in your account.
+        public var trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]?
         /// The time the knowledge base was last updated.
         /// This member is required.
         public var updatedAt: Foundation.Date?
+        /// The end-user identity that your knowledge base uses to filter retrieval results by document access controls.
+        public var userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval?
 
         public init(
             createdAt: Foundation.Date? = nil,
@@ -11350,11 +11571,14 @@ extension BedrockAgentClientTypes {
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseConfiguration: BedrockAgentClientTypes.KnowledgeBaseConfiguration? = nil,
             knowledgeBaseId: Swift.String? = nil,
+            metadataConfigurations: [BedrockAgentClientTypes.MetadataConfiguration]? = nil,
             name: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             status: BedrockAgentClientTypes.KnowledgeBaseStatus? = nil,
             storageConfiguration: BedrockAgentClientTypes.StorageConfiguration? = nil,
-            updatedAt: Foundation.Date? = nil
+            trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]? = nil,
+            updatedAt: Foundation.Date? = nil,
+            userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval? = nil
         ) {
             self.createdAt = createdAt
             self.description = description
@@ -11362,11 +11586,14 @@ extension BedrockAgentClientTypes {
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseConfiguration = knowledgeBaseConfiguration
             self.knowledgeBaseId = knowledgeBaseId
+            self.metadataConfigurations = metadataConfigurations
             self.name = name
             self.roleArn = roleArn
             self.status = status
             self.storageConfiguration = storageConfiguration
+            self.trustedIdentitySources = trustedIdentitySources
             self.updatedAt = updatedAt
+            self.userContextModeForRetrieval = userContextModeForRetrieval
         }
     }
 }
@@ -11655,6 +11882,8 @@ public struct UpdateKnowledgeBaseInput: Swift.Sendable {
     /// The unique identifier of the knowledge base to update.
     /// This member is required.
     public var knowledgeBaseId: Swift.String?
+    /// Specifies up to 30 custom metadata field configurations for a managed knowledge base. The list that you specify replaces the existing configurations. The update removes any configuration that you leave out, and its field is no longer searchable. An empty list removes all configurations. If you don't specify a list, the existing configurations don't change.
+    public var metadataConfigurations: [BedrockAgentClientTypes.MetadataConfiguration]?
     /// Specifies a new name for the knowledge base.
     /// This member is required.
     public var name: Swift.String?
@@ -11663,21 +11892,31 @@ public struct UpdateKnowledgeBaseInput: Swift.Sendable {
     public var roleArn: Swift.String?
     /// Specifies the configuration for the vector store used for the knowledge base. You must use the same configuration as when the knowledge base was created.
     public var storageConfiguration: BedrockAgentClientTypes.StorageConfiguration?
+    /// Specifies up to 5 identity sources that you want the knowledge base to trust for identity-enhanced sessions. An identity source is an AWS IAM Identity Center identity store or an AWS Identity and Access Management (IAM) identity provider. The list that you specify replaces the existing list. To remove all identity sources, specify an empty list. If you don't specify a list, the knowledge base keeps its current identity sources.
+    public var trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]?
+    /// Specifies the end-user identity that you want the knowledge base to use to filter retrieval results by document access controls. If you don't specify a value, the knowledge base keeps its current value.
+    public var userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval?
 
     public init(
         description: Swift.String? = nil,
         knowledgeBaseConfiguration: BedrockAgentClientTypes.KnowledgeBaseConfiguration? = nil,
         knowledgeBaseId: Swift.String? = nil,
+        metadataConfigurations: [BedrockAgentClientTypes.MetadataConfiguration]? = nil,
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil,
-        storageConfiguration: BedrockAgentClientTypes.StorageConfiguration? = nil
+        storageConfiguration: BedrockAgentClientTypes.StorageConfiguration? = nil,
+        trustedIdentitySources: [BedrockAgentClientTypes.TrustedIdentitySource]? = nil,
+        userContextModeForRetrieval: BedrockAgentClientTypes.UserContextModeForRetrieval? = nil
     ) {
         self.description = description
         self.knowledgeBaseConfiguration = knowledgeBaseConfiguration
         self.knowledgeBaseId = knowledgeBaseId
+        self.metadataConfigurations = metadataConfigurations
         self.name = name
         self.roleArn = roleArn
         self.storageConfiguration = storageConfiguration
+        self.trustedIdentitySources = trustedIdentitySources
+        self.userContextModeForRetrieval = userContextModeForRetrieval
     }
 }
 
@@ -11833,6 +12072,12 @@ extension BedrockAgentClientTypes {
         /// Specifies an Amazon Bedrock agent with which to use the prompt.
         case agent(BedrockAgentClientTypes.PromptAgentResource)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentClientTypes.PromptGenAiResource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -15260,6 +15505,8 @@ extension CreateKnowledgeBaseInput {
         try writer["roleArn"].write(value.roleArn)
         try writer["storageConfiguration"].write(value.storageConfiguration, with: BedrockAgentClientTypes.StorageConfiguration.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["trustedIdentitySources"].writeList(value.trustedIdentitySources, memberWritingClosure: BedrockAgentClientTypes.TrustedIdentitySource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userContextModeForRetrieval"].write(value.userContextModeForRetrieval)
     }
 }
 
@@ -15579,9 +15826,12 @@ extension UpdateKnowledgeBaseInput {
         guard let value else { return }
         try writer["description"].write(value.description)
         try writer["knowledgeBaseConfiguration"].write(value.knowledgeBaseConfiguration, with: BedrockAgentClientTypes.KnowledgeBaseConfiguration.write(value:to:))
+        try writer["metadataConfigurations"].writeList(value.metadataConfigurations, memberWritingClosure: BedrockAgentClientTypes.MetadataConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["name"].write(value.name)
         try writer["roleArn"].write(value.roleArn)
         try writer["storageConfiguration"].write(value.storageConfiguration, with: BedrockAgentClientTypes.StorageConfiguration.write(value:to:))
+        try writer["trustedIdentitySources"].writeList(value.trustedIdentitySources, memberWritingClosure: BedrockAgentClientTypes.TrustedIdentitySource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userContextModeForRetrieval"].write(value.userContextModeForRetrieval)
     }
 }
 
@@ -20315,6 +20565,9 @@ extension BedrockAgentClientTypes.KnowledgeBase {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.failureReasons = try reader["failureReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metadataConfigurations = try reader["metadataConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentClientTypes.MetadataConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userContextModeForRetrieval = try reader["userContextModeForRetrieval"].readIfPresent()
+        value.trustedIdentitySources = try reader["trustedIdentitySources"].readListIfPresent(memberReadingClosure: BedrockAgentClientTypes.TrustedIdentitySource.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -20688,6 +20941,25 @@ extension BedrockAgentClientTypes.MetadataAttributeValue {
         try writer["stringListValue"].writeList(value.stringListValue, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["stringValue"].write(value.stringValue)
         try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentClientTypes.MetadataConfiguration {
+
+    static func write(value: BedrockAgentClientTypes.MetadataConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["searchability"].write(value.searchability)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentClientTypes.MetadataConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentClientTypes.MetadataConfiguration()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.searchability = try reader["searchability"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -22633,6 +22905,34 @@ extension BedrockAgentClientTypes.TransformationLambdaConfiguration {
         var value = BedrockAgentClientTypes.TransformationLambdaConfiguration()
         value.lambdaArn = try reader["lambdaArn"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension BedrockAgentClientTypes.TrustedIdentitySource {
+
+    static func write(value: BedrockAgentClientTypes.TrustedIdentitySource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .identityproviderarn(identityproviderarn):
+                try writer["identityProviderArn"].write(identityproviderarn)
+            case let .identitystorearn(identitystorearn):
+                try writer["identityStoreArn"].write(identitystorearn)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentClientTypes.TrustedIdentitySource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "identityStoreArn":
+                return .identitystorearn(try reader["identityStoreArn"].read())
+            case "identityProviderArn":
+                return .identityproviderarn(try reader["identityProviderArn"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 

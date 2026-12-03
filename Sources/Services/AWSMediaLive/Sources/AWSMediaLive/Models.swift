@@ -3426,6 +3426,45 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// Controls what the embedded encoder generates.
+    ///
+    /// * "embedded_608_only": CEA-608 CC pairs only
+    ///
+    /// * "embedded_708_only": CEA-708 service blocks only
+    ///
+    /// * "embedded_608_and_708": Both 608 and 708
+    public enum EmbeddedModeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case embedded608And708
+        case embedded608Only
+        case embedded708Only
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EmbeddedModeType] {
+            return [
+                .embedded608And708,
+                .embedded608Only,
+                .embedded708Only
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .embedded608And708: return "EMBEDDED_608_AND_708"
+            case .embedded608Only: return "EMBEDDED_608_ONLY"
+            case .embedded708Only: return "EMBEDDED_708_ONLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// Embedded Caption Position Settings
     public struct EmbeddedCaptionPositionSettings: Swift.Sendable {
         /// Specifies the vertical position of the caption as a row counted from the top of the output. Row 1 is the topmost row. Acceptable values are 1 through 15.
@@ -3477,6 +3516,16 @@ extension MediaLiveClientTypes {
 
     /// Embedded Destination Settings
     public struct EmbeddedDestinationSettings: Swift.Sendable {
+        /// CC Channel / Service number for 608/708 encode mode. Serves as both the 608 CC channel and the 708 service number (e.g., 1 = CC1 + Service 1). Only takes effect when the source is non-embedded (teletext, smart captions, etc.) — ignored in passthrough mode. Range 1-4: valid for embedded608Only, embedded708Only, or embedded608And708. Range 5-63: valid for embedded708Only.
+        public var captionServiceChannel: Swift.Int?
+        /// Controls what the encoder generates when in encode mode (non-embedded source → embedded destination). Ignored in passthrough mode (embedded source → embedded destination).
+        ///
+        /// * "embedded608Only": Generate CEA-608 CC pairs only (channel must be 1-4)
+        ///
+        /// * "embedded708Only": Generate CEA-708 service blocks only (channel 1-63)
+        ///
+        /// * "embedded608And708": Generate both 608 CC pairs and 708 service blocks (channel 1-4 gets both, 5-63 gets 708 only)
+        public var embeddedMode: MediaLiveClientTypes.EmbeddedModeType?
         /// Specifies the position of the output captions. Applies only when styleControl is set to manual.
         public var position: MediaLiveClientTypes.EmbeddedCaptionPositionSettings?
         /// Controls the source of position and style information for the output captions.
@@ -3487,9 +3536,13 @@ extension MediaLiveClientTypes {
         public var styleControl: MediaLiveClientTypes.EmbeddedDestinationStyleControl?
 
         public init(
+            captionServiceChannel: Swift.Int? = nil,
+            embeddedMode: MediaLiveClientTypes.EmbeddedModeType? = nil,
             position: MediaLiveClientTypes.EmbeddedCaptionPositionSettings? = nil,
             styleControl: MediaLiveClientTypes.EmbeddedDestinationStyleControl? = nil
         ) {
+            self.captionServiceChannel = captionServiceChannel
+            self.embeddedMode = embeddedMode
             self.position = position
             self.styleControl = styleControl
         }
@@ -3656,7 +3709,7 @@ extension MediaLiveClientTypes {
     public struct WebvttDestinationSettings: Swift.Sendable {
         /// Specifies the position of the output captions. Applies only when styleControl is set to manual.
         public var position: MediaLiveClientTypes.TextCaptionPositionSettings?
-        /// Controls whether the color and position of the source captions is passed through to the WebVTT output captions. PASSTHROUGH - Valid only if the source captions are EMBEDDED, TELETEXT, or SMART SUBTITLES. NO_STYLE_DATA - Don't pass through the style. The output captions will not contain any font styling information. MANUAL - Applies the specified styling and positioning. All other styling and positioning is given default values.
+        /// Controls whether the color and position of the source captions is passed through to the WebVTT output captions. PASSTHROUGH - Valid only if the source captions are EMBEDDED, TELETEXT, SMART SUBTITLES, or WEBVTT. NO_STYLE_DATA - Don't pass through the style. The output captions will not contain any font styling information. MANUAL - Applies the specified styling and positioning. All other styling and positioning is given default values.
         public var styleControl: MediaLiveClientTypes.WebvttDestinationStyleControl?
 
         public init(
@@ -4194,6 +4247,25 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// Webvtt Source Settings
+    public struct WebvttSourceSettings: Swift.Sendable {
+        /// Optional. The "GROUP-ID" attribute of the #EXT-X-MEDIA subtitle rendition to use from the HLS source. Specify it together with name; the pair must exactly match one rendition, otherwise this caption selector produces no captions. If neither groupId nor name is specified, MediaLive selects the rendition whose LANGUAGE matches the caption selector's language code (case-insensitive), then the DEFAULT=YES rendition, then the first subtitle rendition listed in the master playlist.
+        public var groupId: Swift.String?
+        /// Optional. The "NAME" attribute of the #EXT-X-MEDIA subtitle rendition to use from the HLS source. Specify it together with groupId; the pair must exactly match one rendition, otherwise this caption selector produces no captions. If neither groupId nor name is specified, MediaLive selects the rendition whose LANGUAGE matches the caption selector's language code (case-insensitive), then the DEFAULT=YES rendition, then the first subtitle rendition listed in the master playlist.
+        public var name: Swift.String?
+
+        public init(
+            groupId: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.groupId = groupId
+            self.name = name
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// Caption Selector Settings
     public struct CaptionSelectorSettings: Swift.Sendable {
         /// Ancillary Source Settings
@@ -4212,6 +4284,8 @@ extension MediaLiveClientTypes {
         public var smartSubtitleSourceSettings: MediaLiveClientTypes.SmartSubtitleSourceSettings?
         /// Teletext Source Settings
         public var teletextSourceSettings: MediaLiveClientTypes.TeletextSourceSettings?
+        /// Webvtt Source Settings
+        public var webvttSourceSettings: MediaLiveClientTypes.WebvttSourceSettings?
 
         public init(
             ancillarySourceSettings: MediaLiveClientTypes.AncillarySourceSettings? = nil,
@@ -4221,7 +4295,8 @@ extension MediaLiveClientTypes {
             scte20SourceSettings: MediaLiveClientTypes.Scte20SourceSettings? = nil,
             scte27SourceSettings: MediaLiveClientTypes.Scte27SourceSettings? = nil,
             smartSubtitleSourceSettings: MediaLiveClientTypes.SmartSubtitleSourceSettings? = nil,
-            teletextSourceSettings: MediaLiveClientTypes.TeletextSourceSettings? = nil
+            teletextSourceSettings: MediaLiveClientTypes.TeletextSourceSettings? = nil,
+            webvttSourceSettings: MediaLiveClientTypes.WebvttSourceSettings? = nil
         ) {
             self.ancillarySourceSettings = ancillarySourceSettings
             self.aribSourceSettings = aribSourceSettings
@@ -4231,6 +4306,7 @@ extension MediaLiveClientTypes {
             self.scte27SourceSettings = scte27SourceSettings
             self.smartSubtitleSourceSettings = smartSubtitleSourceSettings
             self.teletextSourceSettings = teletextSourceSettings
+            self.webvttSourceSettings = webvttSourceSettings
         }
     }
 }
@@ -5485,6 +5561,7 @@ extension MediaLiveClientTypes {
     public enum InputCodec: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case avc
         case hevc
+        case jpegxs
         case mpeg2
         case sdkUnknown(Swift.String)
 
@@ -5492,6 +5569,7 @@ extension MediaLiveClientTypes {
             return [
                 .avc,
                 .hevc,
+                .jpegxs,
                 .mpeg2
             ]
         }
@@ -5505,6 +5583,7 @@ extension MediaLiveClientTypes {
             switch self {
             case .avc: return "AVC"
             case .hevc: return "HEVC"
+            case .jpegxs: return "JPEGXS"
             case .mpeg2: return "MPEG2"
             case let .sdkUnknown(s): return s
             }
@@ -5593,6 +5672,83 @@ extension MediaLiveClientTypes {
             codec: MediaLiveClientTypes.InputCodec? = nil,
             maximumBitrate: MediaLiveClientTypes.InputMaximumBitrate? = nil,
             resolution: MediaLiveClientTypes.InputResolution? = nil
+        ) {
+            self.codec = codec
+            self.maximumBitrate = maximumBitrate
+            self.resolution = resolution
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Maximum JPEG XS input bitrate in megabits per second
+    public enum JpegXsInputMaximumBitrate: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case max500Mbps
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JpegXsInputMaximumBitrate] {
+            return [
+                .max500Mbps
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .max500Mbps: return "MAX_500_MBPS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Maximum JPEG XS input resolution; HD is 720 to 1080 lines of vertical resolution
+    public enum JpegXsInputResolution: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JpegXsInputResolution] {
+            return [
+                .hd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hd: return "HD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Specification of the JPEG XS input for this channel. Use instead of inputSpecification when the input codec is JPEG XS.
+    public struct JpegXsInputSpecification: Swift.Sendable {
+        /// Input codec. Must be JPEGXS.
+        public var codec: MediaLiveClientTypes.InputCodec?
+        /// Maximum JPEG XS input bitrate
+        public var maximumBitrate: MediaLiveClientTypes.JpegXsInputMaximumBitrate?
+        /// Maximum JPEG XS input resolution
+        public var resolution: MediaLiveClientTypes.JpegXsInputResolution?
+
+        public init(
+            codec: MediaLiveClientTypes.InputCodec? = nil,
+            maximumBitrate: MediaLiveClientTypes.JpegXsInputMaximumBitrate? = nil,
+            resolution: MediaLiveClientTypes.JpegXsInputResolution? = nil
         ) {
             self.codec = codec
             self.maximumBitrate = maximumBitrate
@@ -5911,6 +6067,8 @@ extension MediaLiveClientTypes {
         public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
         /// Specification of network and file inputs for this channel
         public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+        /// Specification of JPEG XS inputs for this channel
+        public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
         /// Linked Channel Settings for this channel.
         public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
         /// The log level being written to CloudWatch Logs.
@@ -5945,6 +6103,7 @@ extension MediaLiveClientTypes {
             inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
             inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
             inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+            jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
             linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
             logLevel: MediaLiveClientTypes.LogLevel? = nil,
             maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -5968,6 +6127,7 @@ extension MediaLiveClientTypes {
             self.inferenceSettings = inferenceSettings
             self.inputAttachments = inputAttachments
             self.inputSpecification = inputSpecification
+            self.jpegXsInputSpecification = jpegXsInputSpecification
             self.linkedChannelSettings = linkedChannelSettings
             self.logLevel = logLevel
             self.maintenance = maintenance
@@ -9452,6 +9612,7 @@ extension MediaLiveClientTypes {
         case av1
         case avc
         case hevc
+        case jpegxs
         case link
         case mpeg2
         case sdkUnknown(Swift.String)
@@ -9462,6 +9623,7 @@ extension MediaLiveClientTypes {
                 .av1,
                 .avc,
                 .hevc,
+                .jpegxs,
                 .link,
                 .mpeg2
             ]
@@ -9478,6 +9640,7 @@ extension MediaLiveClientTypes {
             case .av1: return "AV1"
             case .avc: return "AVC"
             case .hevc: return "HEVC"
+            case .jpegxs: return "JPEGXS"
             case .link: return "LINK"
             case .mpeg2: return "MPEG2"
             case let .sdkUnknown(s): return s
@@ -9492,6 +9655,7 @@ extension MediaLiveClientTypes {
     public enum ReservationMaximumBitrate: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case max10Mbps
         case max20Mbps
+        case max500Mbps
         case max50Mbps
         case sdkUnknown(Swift.String)
 
@@ -9499,6 +9663,7 @@ extension MediaLiveClientTypes {
             return [
                 .max10Mbps,
                 .max20Mbps,
+                .max500Mbps,
                 .max50Mbps
             ]
         }
@@ -9512,6 +9677,7 @@ extension MediaLiveClientTypes {
             switch self {
             case .max10Mbps: return "MAX_10_MBPS"
             case .max20Mbps: return "MAX_20_MBPS"
+            case .max500Mbps: return "MAX_500_MBPS"
             case .max50Mbps: return "MAX_50_MBPS"
             case let .sdkUnknown(s): return s
             }
@@ -13746,6 +13912,36 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// Media Package V2 Caption Language Setting
+    public enum MediaPackageV2CaptionLanguageSetting: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MediaPackageV2CaptionLanguageSetting] {
+            return [
+                .auto,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// A/B Watermarker settings for MediaPackage V2 output groups.
     public struct MediaPackageV2AbWatermarkerIrdetoSettings: Swift.Sendable {
         /// The "B" pipeline renditions for the additional destinations.
@@ -13813,6 +14009,8 @@ extension MediaLiveClientTypes {
         public var additionalDestinations: [MediaLiveClientTypes.MediaPackageAdditionalDestinations]?
         /// Mapping of up to 4 caption channels to caption languages.
         public var captionLanguageMappings: [MediaLiveClientTypes.CaptionLanguageMapping]?
+        /// Applies only to 608 Embedded output captions. Controls the CLOSED-CAPTIONS signaling that MediaPackage v2 writes into the HLS manifest it delivers. auto: The default. If captionLanguageMappings is non-empty, the HLS manifest includes a CLOSED-CAPTIONS line for each mapped caption channel. If captionLanguageMappings is empty, the HLS manifest omits any CLOSED-CAPTIONS line. none: The HLS manifest carries CLOSED-CAPTIONS=NONE on each EXT-X-STREAM-INF tag, which signals to players that the stream has no closed captions, so they stop offering a CC track. The API rejects none combined with a non-empty captionLanguageMappings.
+        public var captionLanguageSetting: MediaLiveClientTypes.MediaPackageV2CaptionLanguageSetting?
         /// Set to ENABLED to enable ID3 metadata insertion. To include metadata, you configure other parameters in the output group, or you add an ID3 action to the channel schedule.
         public var id3Behavior: MediaLiveClientTypes.CmafId3Behavior?
         /// If set to passthrough, passes any KLV data from the input source to this output.
@@ -13837,6 +14035,7 @@ extension MediaLiveClientTypes {
         public init(
             additionalDestinations: [MediaLiveClientTypes.MediaPackageAdditionalDestinations]? = nil,
             captionLanguageMappings: [MediaLiveClientTypes.CaptionLanguageMapping]? = nil,
+            captionLanguageSetting: MediaLiveClientTypes.MediaPackageV2CaptionLanguageSetting? = nil,
             id3Behavior: MediaLiveClientTypes.CmafId3Behavior? = nil,
             klvBehavior: MediaLiveClientTypes.CmafKLVBehavior? = nil,
             nielsenId3Behavior: MediaLiveClientTypes.CmafNielsenId3Behavior? = nil,
@@ -13850,6 +14049,7 @@ extension MediaLiveClientTypes {
         ) {
             self.additionalDestinations = additionalDestinations
             self.captionLanguageMappings = captionLanguageMappings
+            self.captionLanguageSetting = captionLanguageSetting
             self.id3Behavior = id3Behavior
             self.klvBehavior = klvBehavior
             self.nielsenId3Behavior = nielsenId3Behavior
@@ -21725,6 +21925,8 @@ extension MediaLiveClientTypes {
         public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
         /// Specification of network and file inputs for this channel
         public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+        /// Specification of JPEG XS inputs for this channel
+        public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
         /// Linked Channel Settings for this channel.
         public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
         /// The log level being written to CloudWatch Logs.
@@ -21760,6 +21962,7 @@ extension MediaLiveClientTypes {
             inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
             inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
             inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+            jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
             linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
             logLevel: MediaLiveClientTypes.LogLevel? = nil,
             maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -21784,6 +21987,7 @@ extension MediaLiveClientTypes {
             self.inferenceSettings = inferenceSettings
             self.inputAttachments = inputAttachments
             self.inputSpecification = inputSpecification
+            self.jpegXsInputSpecification = jpegXsInputSpecification
             self.linkedChannelSettings = linkedChannelSettings
             self.logLevel = logLevel
             self.maintenance = maintenance
@@ -22039,6 +22243,8 @@ public struct CreateChannelInput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// The linked channel settings for the channel.
     public var linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings?
     /// The log level to write to CloudWatch Logs.
@@ -22071,6 +22277,7 @@ public struct CreateChannelInput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.InferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceCreateSettings? = nil,
@@ -22092,6 +22299,7 @@ public struct CreateChannelInput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -23799,6 +24007,8 @@ public struct DeleteChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
     /// The log level being written to CloudWatch Logs.
@@ -23834,6 +24044,7 @@ public struct DeleteChannelOutput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -23858,6 +24069,7 @@ public struct DeleteChannelOutput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -24525,6 +24737,8 @@ public struct DescribeChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
     /// The log level being written to CloudWatch Logs.
@@ -24560,6 +24774,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -24584,6 +24799,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -26981,6 +27197,8 @@ public struct RestartChannelPipelinesOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
     /// The log level being written to CloudWatch Logs.
@@ -27018,6 +27236,7 @@ public struct RestartChannelPipelinesOutput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -27043,6 +27262,7 @@ public struct RestartChannelPipelinesOutput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -27098,6 +27318,8 @@ public struct StartChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
     /// The log level being written to CloudWatch Logs.
@@ -27133,6 +27355,7 @@ public struct StartChannelOutput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -27157,6 +27380,7 @@ public struct StartChannelOutput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -27617,6 +27841,8 @@ public struct StopChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
     /// The log level being written to CloudWatch Logs.
@@ -27652,6 +27878,7 @@ public struct StopChannelOutput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.DescribeInferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceStatus? = nil,
@@ -27676,6 +27903,7 @@ public struct StopChannelOutput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -27864,6 +28092,8 @@ public struct UpdateChannelInput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
+    /// Specification of JPEG XS inputs for this channel
+    public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// The linked channel settings for the channel.
     public var linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings?
     /// The log level to write to CloudWatch Logs.
@@ -27889,6 +28119,7 @@ public struct UpdateChannelInput: Swift.Sendable {
         inferenceSettings: MediaLiveClientTypes.InferenceSettings? = nil,
         inputAttachments: [MediaLiveClientTypes.InputAttachment]? = nil,
         inputSpecification: MediaLiveClientTypes.InputSpecification? = nil,
+        jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification? = nil,
         linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings? = nil,
         logLevel: MediaLiveClientTypes.LogLevel? = nil,
         maintenance: MediaLiveClientTypes.MaintenanceUpdateSettings? = nil,
@@ -27907,6 +28138,7 @@ public struct UpdateChannelInput: Swift.Sendable {
         self.inferenceSettings = inferenceSettings
         self.inputAttachments = inputAttachments
         self.inputSpecification = inputSpecification
+        self.jpegXsInputSpecification = jpegXsInputSpecification
         self.linkedChannelSettings = linkedChannelSettings
         self.logLevel = logLevel
         self.maintenance = maintenance
@@ -30800,6 +31032,7 @@ extension CreateChannelInput {
         try writer["inferenceSettings"].write(value.inferenceSettings, with: MediaLiveClientTypes.InferenceSettings.write(value:to:))
         try writer["inputAttachments"].writeList(value.inputAttachments, memberWritingClosure: MediaLiveClientTypes.InputAttachment.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["inputSpecification"].write(value.inputSpecification, with: MediaLiveClientTypes.InputSpecification.write(value:to:))
+        try writer["jpegXsInputSpecification"].write(value.jpegXsInputSpecification, with: MediaLiveClientTypes.JpegXsInputSpecification.write(value:to:))
         try writer["linkedChannelSettings"].write(value.linkedChannelSettings, with: MediaLiveClientTypes.LinkedChannelSettings.write(value:to:))
         try writer["logLevel"].write(value.logLevel)
         try writer["maintenance"].write(value.maintenance, with: MediaLiveClientTypes.MaintenanceCreateSettings.write(value:to:))
@@ -31109,6 +31342,7 @@ extension UpdateChannelInput {
         try writer["inferenceSettings"].write(value.inferenceSettings, with: MediaLiveClientTypes.InferenceSettings.write(value:to:))
         try writer["inputAttachments"].writeList(value.inputAttachments, memberWritingClosure: MediaLiveClientTypes.InputAttachment.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["inputSpecification"].write(value.inputSpecification, with: MediaLiveClientTypes.InputSpecification.write(value:to:))
+        try writer["jpegXsInputSpecification"].write(value.jpegXsInputSpecification, with: MediaLiveClientTypes.JpegXsInputSpecification.write(value:to:))
         try writer["linkedChannelSettings"].write(value.linkedChannelSettings, with: MediaLiveClientTypes.LinkedChannelSettings.write(value:to:))
         try writer["logLevel"].write(value.logLevel)
         try writer["maintenance"].write(value.maintenance, with: MediaLiveClientTypes.MaintenanceUpdateSettings.write(value:to:))
@@ -31683,6 +31917,7 @@ extension DeleteChannelOutput {
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
         value.inputAttachments = try reader["inputAttachments"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.InputAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.inputSpecification = try reader["inputSpecification"].readIfPresent(with: MediaLiveClientTypes.InputSpecification.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.maintenance = try reader["maintenance"].readIfPresent(with: MediaLiveClientTypes.MaintenanceStatus.read(from:))
@@ -31948,6 +32183,7 @@ extension DescribeChannelOutput {
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
         value.inputAttachments = try reader["inputAttachments"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.InputAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.inputSpecification = try reader["inputSpecification"].readIfPresent(with: MediaLiveClientTypes.InputSpecification.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.maintenance = try reader["maintenance"].readIfPresent(with: MediaLiveClientTypes.MaintenanceStatus.read(from:))
@@ -32741,6 +32977,7 @@ extension RestartChannelPipelinesOutput {
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
         value.inputAttachments = try reader["inputAttachments"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.InputAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.inputSpecification = try reader["inputSpecification"].readIfPresent(with: MediaLiveClientTypes.InputSpecification.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.maintenance = try reader["maintenance"].readIfPresent(with: MediaLiveClientTypes.MaintenanceStatus.read(from:))
@@ -32776,6 +33013,7 @@ extension StartChannelOutput {
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
         value.inputAttachments = try reader["inputAttachments"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.InputAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.inputSpecification = try reader["inputSpecification"].readIfPresent(with: MediaLiveClientTypes.InputSpecification.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.maintenance = try reader["maintenance"].readIfPresent(with: MediaLiveClientTypes.MaintenanceStatus.read(from:))
@@ -32932,6 +33170,7 @@ extension StopChannelOutput {
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
         value.inputAttachments = try reader["inputAttachments"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.InputAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.inputSpecification = try reader["inputSpecification"].readIfPresent(with: MediaLiveClientTypes.InputSpecification.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.maintenance = try reader["maintenance"].readIfPresent(with: MediaLiveClientTypes.MaintenanceStatus.read(from:))
@@ -36940,6 +37179,7 @@ extension MediaLiveClientTypes.CaptionSelectorSettings {
         try writer["scte27SourceSettings"].write(value.scte27SourceSettings, with: MediaLiveClientTypes.Scte27SourceSettings.write(value:to:))
         try writer["smartSubtitleSourceSettings"].write(value.smartSubtitleSourceSettings, with: MediaLiveClientTypes.SmartSubtitleSourceSettings.write(value:to:))
         try writer["teletextSourceSettings"].write(value.teletextSourceSettings, with: MediaLiveClientTypes.TeletextSourceSettings.write(value:to:))
+        try writer["webvttSourceSettings"].write(value.webvttSourceSettings, with: MediaLiveClientTypes.WebvttSourceSettings.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.CaptionSelectorSettings {
@@ -36953,6 +37193,7 @@ extension MediaLiveClientTypes.CaptionSelectorSettings {
         value.scte27SourceSettings = try reader["scte27SourceSettings"].readIfPresent(with: MediaLiveClientTypes.Scte27SourceSettings.read(from:))
         value.teletextSourceSettings = try reader["teletextSourceSettings"].readIfPresent(with: MediaLiveClientTypes.TeletextSourceSettings.read(from:))
         value.smartSubtitleSourceSettings = try reader["smartSubtitleSourceSettings"].readIfPresent(with: MediaLiveClientTypes.SmartSubtitleSourceSettings.read(from:))
+        value.webvttSourceSettings = try reader["webvttSourceSettings"].readIfPresent(with: MediaLiveClientTypes.WebvttSourceSettings.read(from:))
         return value
     }
 }
@@ -37000,6 +37241,7 @@ extension MediaLiveClientTypes.Channel {
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.channelSecurityGroups = try reader["channelSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         return value
     }
 }
@@ -37076,6 +37318,7 @@ extension MediaLiveClientTypes.ChannelSummary {
         value.linkedChannelSettings = try reader["linkedChannelSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeLinkedChannelSettings.read(from:))
         value.channelSecurityGroups = try reader["channelSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.inferenceSettings = try reader["inferenceSettings"].readIfPresent(with: MediaLiveClientTypes.DescribeInferenceSettings.read(from:))
+        value.jpegXsInputSpecification = try reader["jpegXsInputSpecification"].readIfPresent(with: MediaLiveClientTypes.JpegXsInputSpecification.read(from:))
         return value
     }
 }
@@ -37740,6 +37983,8 @@ extension MediaLiveClientTypes.EmbeddedDestinationSettings {
 
     static func write(value: MediaLiveClientTypes.EmbeddedDestinationSettings?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["captionServiceChannel"].write(value.captionServiceChannel)
+        try writer["embeddedMode"].write(value.embeddedMode)
         try writer["position"].write(value.position, with: MediaLiveClientTypes.EmbeddedCaptionPositionSettings.write(value:to:))
         try writer["styleControl"].write(value.styleControl)
     }
@@ -37749,6 +37994,8 @@ extension MediaLiveClientTypes.EmbeddedDestinationSettings {
         var value = MediaLiveClientTypes.EmbeddedDestinationSettings()
         value.position = try reader["position"].readIfPresent(with: MediaLiveClientTypes.EmbeddedCaptionPositionSettings.read(from:))
         value.styleControl = try reader["styleControl"].readIfPresent()
+        value.captionServiceChannel = try reader["captionServiceChannel"].readIfPresent()
+        value.embeddedMode = try reader["embeddedMode"].readIfPresent()
         return value
     }
 }
@@ -39466,6 +39713,25 @@ extension MediaLiveClientTypes.IpPoolUpdateRequest {
     }
 }
 
+extension MediaLiveClientTypes.JpegXsInputSpecification {
+
+    static func write(value: MediaLiveClientTypes.JpegXsInputSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["codec"].write(value.codec)
+        try writer["maximumBitrate"].write(value.maximumBitrate)
+        try writer["resolution"].write(value.resolution)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.JpegXsInputSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.JpegXsInputSpecification()
+        value.codec = try reader["codec"].readIfPresent()
+        value.maximumBitrate = try reader["maximumBitrate"].readIfPresent()
+        value.resolution = try reader["resolution"].readIfPresent()
+        return value
+    }
+}
+
 extension MediaLiveClientTypes.KeyProviderSettings {
 
     static func write(value: MediaLiveClientTypes.KeyProviderSettings?, to writer: SmithyJSON.Writer) throws {
@@ -39921,6 +40187,7 @@ extension MediaLiveClientTypes.MediaPackageV2GroupSettings {
         guard let value else { return }
         try writer["additionalDestinations"].writeList(value.additionalDestinations, memberWritingClosure: MediaLiveClientTypes.MediaPackageAdditionalDestinations.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["captionLanguageMappings"].writeList(value.captionLanguageMappings, memberWritingClosure: MediaLiveClientTypes.CaptionLanguageMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["captionLanguageSetting"].write(value.captionLanguageSetting)
         try writer["id3Behavior"].write(value.id3Behavior)
         try writer["klvBehavior"].write(value.klvBehavior)
         try writer["nielsenId3Behavior"].write(value.nielsenId3Behavior)
@@ -39948,6 +40215,7 @@ extension MediaLiveClientTypes.MediaPackageV2GroupSettings {
         value.timedMetadataPassthrough = try reader["timedMetadataPassthrough"].readIfPresent()
         value.additionalDestinations = try reader["additionalDestinations"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.MediaPackageAdditionalDestinations.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.watermarkingSettings = try reader["watermarkingSettings"].readIfPresent(with: MediaLiveClientTypes.MediaPackageV2WatermarkingSettings.read(from:))
+        value.captionLanguageSetting = try reader["captionLanguageSetting"].readIfPresent()
         return value
     }
 }
@@ -42705,6 +42973,23 @@ extension MediaLiveClientTypes.WebvttDestinationSettings {
         var value = MediaLiveClientTypes.WebvttDestinationSettings()
         value.styleControl = try reader["styleControl"].readIfPresent()
         value.position = try reader["position"].readIfPresent(with: MediaLiveClientTypes.TextCaptionPositionSettings.read(from:))
+        return value
+    }
+}
+
+extension MediaLiveClientTypes.WebvttSourceSettings {
+
+    static func write(value: MediaLiveClientTypes.WebvttSourceSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["groupId"].write(value.groupId)
+        try writer["name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.WebvttSourceSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.WebvttSourceSettings()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
         return value
     }
 }

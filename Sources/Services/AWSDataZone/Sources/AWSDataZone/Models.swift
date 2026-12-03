@@ -2056,6 +2056,79 @@ extension DataZoneClientTypes {
 
 extension DataZoneClientTypes {
 
+    /// The state of an asset ownership transfer, which indicates whether the transfer is in progress, succeeded, or failed.
+    public enum AssetOwnershipTransferStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssetOwnershipTransferStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
+    /// The details of an asset ownership transfer.
+    public struct AssetOwnershipTransfer: Swift.Sendable {
+        /// The ID of the project that owned the asset when the transfer started.
+        /// This member is required.
+        public var sourceProjectId: Swift.String?
+        /// The timestamp of when the transfer started.
+        public var startedAt: Foundation.Date?
+        /// The status of the ownership transfer. Valid values:
+        ///
+        /// * IN_PROGRESS — The transfer is in progress. Requests that change the asset or its listing fail until the transfer completes.
+        ///
+        /// * SUCCEEDED — The transfer completed. The target project owns the asset, its listing, and the subscriptions to the asset.
+        ///
+        /// * FAILED — The transfer didn't complete, and the service rolled back its changes. The source project owns the asset.
+        /// This member is required.
+        public var status: DataZoneClientTypes.AssetOwnershipTransferStatus?
+        /// The ID of the project that the asset is transferred to.
+        /// This member is required.
+        public var targetProjectId: Swift.String?
+        /// The timestamp of when the status of the transfer was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            sourceProjectId: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: DataZoneClientTypes.AssetOwnershipTransferStatus? = nil,
+            targetProjectId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.sourceProjectId = sourceProjectId
+            self.startedAt = startedAt
+            self.status = status
+            self.targetProjectId = targetProjectId
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
     /// The details of a metadata form.
     public struct FormInput: Swift.Sendable {
         /// The content of the metadata form.
@@ -2543,6 +2616,8 @@ public struct GetAssetOutput: Swift.Sendable {
     /// The name of the asset.
     /// This member is required.
     public var name: Swift.String?
+    /// The most recent ownership transfer of the asset. The response omits this member if the asset has never had an ownership transfer.
+    public var ownershipTransfer: DataZoneClientTypes.AssetOwnershipTransfer?
     /// The ID of the project that owns the asset.
     /// This member is required.
     public var owningProjectId: Swift.String?
@@ -2573,6 +2648,7 @@ public struct GetAssetOutput: Swift.Sendable {
         latestTimeSeriesDataPointFormsOutput: [DataZoneClientTypes.TimeSeriesDataPointSummaryFormOutput]? = nil,
         listing: DataZoneClientTypes.AssetListingDetails? = nil,
         name: Swift.String? = nil,
+        ownershipTransfer: DataZoneClientTypes.AssetOwnershipTransfer? = nil,
         owningProjectId: Swift.String? = nil,
         readOnlyFormsOutput: [DataZoneClientTypes.FormOutput]? = nil,
         revision: Swift.String? = nil,
@@ -2593,6 +2669,7 @@ public struct GetAssetOutput: Swift.Sendable {
         self.latestTimeSeriesDataPointFormsOutput = latestTimeSeriesDataPointFormsOutput
         self.listing = listing
         self.name = name
+        self.ownershipTransfer = ownershipTransfer
         self.owningProjectId = owningProjectId
         self.readOnlyFormsOutput = readOnlyFormsOutput
         self.revision = revision
@@ -2603,7 +2680,55 @@ public struct GetAssetOutput: Swift.Sendable {
 
 extension GetAssetOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetAssetOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), externalIdentifier: \(Swift.String(describing: externalIdentifier)), firstRevisionCreatedAt: \(Swift.String(describing: firstRevisionCreatedAt)), firstRevisionCreatedBy: \(Swift.String(describing: firstRevisionCreatedBy)), formsOutput: \(Swift.String(describing: formsOutput)), glossaryTerms: \(Swift.String(describing: glossaryTerms)), governedGlossaryTerms: \(Swift.String(describing: governedGlossaryTerms)), id: \(Swift.String(describing: id)), latestTimeSeriesDataPointFormsOutput: \(Swift.String(describing: latestTimeSeriesDataPointFormsOutput)), listing: \(Swift.String(describing: listing)), owningProjectId: \(Swift.String(describing: owningProjectId)), readOnlyFormsOutput: \(Swift.String(describing: readOnlyFormsOutput)), revision: \(Swift.String(describing: revision)), typeIdentifier: \(Swift.String(describing: typeIdentifier)), typeRevision: \(Swift.String(describing: typeRevision)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "GetAssetOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), externalIdentifier: \(Swift.String(describing: externalIdentifier)), firstRevisionCreatedAt: \(Swift.String(describing: firstRevisionCreatedAt)), firstRevisionCreatedBy: \(Swift.String(describing: firstRevisionCreatedBy)), formsOutput: \(Swift.String(describing: formsOutput)), glossaryTerms: \(Swift.String(describing: glossaryTerms)), governedGlossaryTerms: \(Swift.String(describing: governedGlossaryTerms)), id: \(Swift.String(describing: id)), latestTimeSeriesDataPointFormsOutput: \(Swift.String(describing: latestTimeSeriesDataPointFormsOutput)), listing: \(Swift.String(describing: listing)), ownershipTransfer: \(Swift.String(describing: ownershipTransfer)), owningProjectId: \(Swift.String(describing: owningProjectId)), readOnlyFormsOutput: \(Swift.String(describing: readOnlyFormsOutput)), revision: \(Swift.String(describing: revision)), typeIdentifier: \(Swift.String(describing: typeIdentifier)), typeRevision: \(Swift.String(describing: typeRevision)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAssetOwnerInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request while its transfer is in progress, the service returns that transfer and doesn't start a new one. This field is automatically populated if not provided.
+    public var clientToken: Swift.String?
+    /// The ID of the Amazon DataZone domain that contains the asset.
+    /// This member is required.
+    public var domainIdentifier: Swift.String?
+    /// The ID of the asset whose ownership is transferred.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The ID of the project that the asset is transferred to. The project must be in the same domain and must be different from the project that currently owns the asset. If the domain's administration project owns the asset, the target can be any project. Otherwise, the target must be the administration project.
+    /// This member is required.
+    public var targetProjectIdentifier: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        domainIdentifier: Swift.String? = nil,
+        identifier: Swift.String? = nil,
+        targetProjectIdentifier: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.domainIdentifier = domainIdentifier
+        self.identifier = identifier
+        self.targetProjectIdentifier = targetProjectIdentifier
+    }
+}
+
+public struct UpdateAssetOwnerOutput: Swift.Sendable {
+    /// The ID of the asset.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The state of the ownership transfer that the request started.
+    /// This member is required.
+    public var ownershipTransfer: DataZoneClientTypes.AssetOwnershipTransfer?
+    /// The revision of the asset that was created when the transfer started.
+    /// This member is required.
+    public var revision: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        ownershipTransfer: DataZoneClientTypes.AssetOwnershipTransfer? = nil,
+        revision: Swift.String? = nil
+    ) {
+        self.id = id
+        self.ownershipTransfer = ownershipTransfer
+        self.revision = revision
+    }
 }
 
 extension DataZoneClientTypes {
@@ -4196,18 +4321,49 @@ extension DataZoneClientTypes.AuthenticationConfigurationInput: Swift.CustomDebu
 
 extension DataZoneClientTypes {
 
+    /// Contains the OAuth2 properties, such as the client application, grant type, and token URL, that you want to update for a connection.
+    public struct OAuth2PropertiesPatch: Swift.Sendable {
+        /// The OAuth2 client application of the OAuth2 properties to update.
+        public var oAuth2ClientApplication: DataZoneClientTypes.OAuth2ClientApplication?
+        /// The OAuth2 grant type of the OAuth2 properties to update.
+        public var oAuth2GrantType: DataZoneClientTypes.OAuth2GrantType?
+        /// The OAuth2 token URL of the OAuth2 properties to update.
+        public var tokenUrl: Swift.String?
+        /// The OAuth2 token URL parameter map of the OAuth2 properties to update, for example the scope. If you specify an empty map, the existing parameters are kept.
+        public var tokenUrlParametersMap: [Swift.String: Swift.String]?
+
+        public init(
+            oAuth2ClientApplication: DataZoneClientTypes.OAuth2ClientApplication? = nil,
+            oAuth2GrantType: DataZoneClientTypes.OAuth2GrantType? = nil,
+            tokenUrl: Swift.String? = nil,
+            tokenUrlParametersMap: [Swift.String: Swift.String]? = nil
+        ) {
+            self.oAuth2ClientApplication = oAuth2ClientApplication
+            self.oAuth2GrantType = oAuth2GrantType
+            self.tokenUrl = tokenUrl
+            self.tokenUrlParametersMap = tokenUrlParametersMap
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
     /// The authentication configuration patch of a connection.
     public struct AuthenticationConfigurationPatch: Swift.Sendable {
         /// The basic authentication credentials of a connection.
         public var basicAuthenticationCredentials: DataZoneClientTypes.BasicAuthenticationCredentials?
+        /// The OAuth2 properties, such as the client application, grant type, and token URL, that you want to update for a connection. Only the properties that you specify are updated; the connection keeps its existing values for the properties that you omit.
+        public var oAuth2Properties: DataZoneClientTypes.OAuth2PropertiesPatch?
         /// The secret ARN of a connection.
         public var secretArn: Swift.String?
 
         public init(
             basicAuthenticationCredentials: DataZoneClientTypes.BasicAuthenticationCredentials? = nil,
+            oAuth2Properties: DataZoneClientTypes.OAuth2PropertiesPatch? = nil,
             secretArn: Swift.String? = nil
         ) {
             self.basicAuthenticationCredentials = basicAuthenticationCredentials
+            self.oAuth2Properties = oAuth2Properties
             self.secretArn = secretArn
         }
     }
@@ -4215,7 +4371,7 @@ extension DataZoneClientTypes {
 
 extension DataZoneClientTypes.AuthenticationConfigurationPatch: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AuthenticationConfigurationPatch(secretArn: \(Swift.String(describing: secretArn)), basicAuthenticationCredentials: \"CONTENT_REDACTED\")"}
+        "AuthenticationConfigurationPatch(oAuth2Properties: \(Swift.String(describing: oAuth2Properties)), secretArn: \(Swift.String(describing: secretArn)), basicAuthenticationCredentials: \"CONTENT_REDACTED\")"}
 }
 
 extension DataZoneClientTypes {
@@ -4878,6 +5034,10 @@ extension DataZoneClientTypes {
         case sqlserver
         case teradata
         case vertica
+        /// A Workday Data Connect (Iceberg REST) catalog connection type.
+        case workdayicebergrestcatalog
+        /// A Workday Live Data Query connection type.
+        case workdayldq
         case sdkUnknown(Swift.String)
 
         public static var allCases: [GlueConnectionType] {
@@ -4897,7 +5057,9 @@ extension DataZoneClientTypes {
                 .snowflakeicebergrestcatalog,
                 .sqlserver,
                 .teradata,
-                .vertica
+                .vertica,
+                .workdayicebergrestcatalog,
+                .workdayldq
             ]
         }
 
@@ -4924,6 +5086,8 @@ extension DataZoneClientTypes {
             case .sqlserver: return "SQLSERVER"
             case .teradata: return "TERADATA"
             case .vertica: return "VERTICA"
+            case .workdayicebergrestcatalog: return "WORKDAYICEBERGRESTCATALOG"
+            case .workdayldq: return "WORKDAYLDQ"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5132,6 +5296,12 @@ extension DataZoneClientTypes {
         /// The username and password of the Amazon Redshift credentials of a connection.
         case usernamepassword(DataZoneClientTypes.UsernamePassword)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension DataZoneClientTypes.RedshiftCredentials: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -6792,6 +6962,10 @@ extension DataZoneClientTypes {
         case teradata
         case vertica
         case vpc
+        /// A Workday Data Connect (Iceberg REST) catalog connection type.
+        case workdayicebergrestcatalog
+        /// A Workday Live Data Query connection type.
+        case workdayldq
         case workflowsMwaa
         case sdkUnknown(Swift.String)
 
@@ -6823,6 +6997,8 @@ extension DataZoneClientTypes {
                 .teradata,
                 .vertica,
                 .vpc,
+                .workdayicebergrestcatalog,
+                .workdayldq,
                 .workflowsMwaa
             ]
         }
@@ -6860,6 +7036,8 @@ extension DataZoneClientTypes {
             case .teradata: return "TERADATA"
             case .vertica: return "VERTICA"
             case .vpc: return "VPC"
+            case .workdayicebergrestcatalog: return "WORKDAYICEBERGRESTCATALOG"
+            case .workdayldq: return "WORKDAYLDQ"
             case .workflowsMwaa: return "WORKFLOWS_MWAA"
             case let .sdkUnknown(s): return s
             }
@@ -8367,7 +8545,7 @@ extension CreateDataSourceOutput: Swift.CustomDebugStringConvertible {
 }
 
 public struct CreateDesignationInput: Swift.Sendable {
-    /// Whether deletion protection is enabled for this designation. Defaults to true when omitted.
+    /// Specifies whether deletion protection is enabled for this designation. Defaults to true when omitted. When enabled, DeleteDesignation is rejected until protection is disabled through UpdateDesignation.
     public var deletionProtection: Swift.Bool?
     /// A human-readable description of the designation and its intended use.
     public var description: Swift.String?
@@ -8377,7 +8555,7 @@ public struct CreateDesignationInput: Swift.Sendable {
     /// The name of the designation. The name must be unique within the domain.
     /// This member is required.
     public var name: Swift.String?
-    /// The Cedar permit policy that defines what actions holders of this designation are allowed to perform.
+    /// The Cedar permit policy that defines the actions holders of this designation are allowed to perform.
     /// This member is required.
     public var policy: Swift.String?
 
@@ -8440,12 +8618,16 @@ public struct CreateDesignationOutput: Swift.Sendable {
     /// The identifier of the Amazon DataZone user who created the designation.
     /// This member is required.
     public var createdBy: Swift.String?
-    /// Whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled via UpdateDesignation.
+    /// Specifies whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled through UpdateDesignation.
     /// This member is required.
     public var deletionProtection: Swift.Bool?
     /// A human-readable description of the designation and its intended use.
     public var description: Swift.String?
-    /// The classification of this designation. MANAGED designations are system-defined and cannot be modified or deleted.
+    /// The classification of this designation. Valid values:
+    ///
+    /// * MANAGED — System-defined designations that cannot be modified or deleted.
+    ///
+    /// * USER_CREATED — Designations created through CreateDesignation.
     /// This member is required.
     public var designationType: DataZoneClientTypes.DesignationType?
     /// The identifier of the Amazon DataZone domain in which the designation was created.
@@ -8459,7 +8641,7 @@ public struct CreateDesignationOutput: Swift.Sendable {
     /// The name of the designation. The name is unique within the domain.
     /// This member is required.
     public var name: Swift.String?
-    /// The Cedar permit policy that governs what actions holders of this designation are allowed to perform.
+    /// The Cedar permit policy that governs the actions holders of this designation are allowed to perform.
     /// This member is required.
     public var policy: Swift.String?
 
@@ -9621,6 +9803,12 @@ extension DataZoneClientTypes {
     }
 }
 
+extension DataZoneClientTypes.Model: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension DataZoneClientTypes {
 
     public enum FormTypeStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -10657,6 +10845,8 @@ extension DataZoneClientTypes {
 
     /// The environment configuration user parameters.
     public struct EnvironmentConfigurationUserParameter: Swift.Sendable {
+        /// The ID of the environment blueprint.
+        public var environmentBlueprintId: Swift.String?
         /// The environment configuration name.
         public var environmentConfigurationName: Swift.String?
         /// The ID of the environment.
@@ -10667,11 +10857,13 @@ extension DataZoneClientTypes {
         public var environmentResolvedAccount: DataZoneClientTypes.EnvironmentResolvedAccount?
 
         public init(
+            environmentBlueprintId: Swift.String? = nil,
             environmentConfigurationName: Swift.String? = nil,
             environmentId: Swift.String? = nil,
             environmentParameters: [DataZoneClientTypes.EnvironmentParameter]? = nil,
             environmentResolvedAccount: DataZoneClientTypes.EnvironmentResolvedAccount? = nil
         ) {
+            self.environmentBlueprintId = environmentBlueprintId
             self.environmentConfigurationName = environmentConfigurationName
             self.environmentId = environmentId
             self.environmentParameters = environmentParameters
@@ -10682,7 +10874,7 @@ extension DataZoneClientTypes {
 
 extension DataZoneClientTypes.EnvironmentConfigurationUserParameter: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "EnvironmentConfigurationUserParameter(environmentId: \(Swift.String(describing: environmentId)), environmentParameters: \(Swift.String(describing: environmentParameters)), environmentResolvedAccount: \(Swift.String(describing: environmentResolvedAccount)), environmentConfigurationName: \"CONTENT_REDACTED\")"}
+        "EnvironmentConfigurationUserParameter(environmentBlueprintId: \(Swift.String(describing: environmentBlueprintId)), environmentId: \(Swift.String(describing: environmentId)), environmentParameters: \(Swift.String(describing: environmentParameters)), environmentResolvedAccount: \(Swift.String(describing: environmentResolvedAccount)), environmentConfigurationName: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateProjectInput: Swift.Sendable {
@@ -16154,12 +16346,16 @@ public struct GetDesignationOutput: Swift.Sendable {
     /// The identifier of the Amazon DataZone user who created the designation.
     /// This member is required.
     public var createdBy: Swift.String?
-    /// Whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled via UpdateDesignation.
+    /// Specifies whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled through UpdateDesignation.
     /// This member is required.
     public var deletionProtection: Swift.Bool?
     /// A human-readable description of the designation and its intended use.
     public var description: Swift.String?
-    /// The classification of this designation. MANAGED designations are system-defined and cannot be modified or deleted.
+    /// The classification of this designation. Valid values:
+    ///
+    /// * MANAGED — System-defined designations that cannot be modified or deleted.
+    ///
+    /// * USER_CREATED — Designations created through CreateDesignation.
     /// This member is required.
     public var designationType: DataZoneClientTypes.DesignationType?
     /// The identifier of the Amazon DataZone domain that contains the designation.
@@ -16173,7 +16369,7 @@ public struct GetDesignationOutput: Swift.Sendable {
     /// The name of the designation. The name is unique within the domain.
     /// This member is required.
     public var name: Swift.String?
-    /// The Cedar permit policy that governs what actions holders of this designation are allowed to perform.
+    /// The Cedar permit policy that governs the actions holders of this designation are allowed to perform.
     /// This member is required.
     public var policy: Swift.String?
 
@@ -18601,19 +18797,23 @@ public struct ListDesignationsInput: Swift.Sendable {
 
 extension DataZoneClientTypes {
 
-    /// Summary representation of a designation returned by list operations.
+    /// The summary representation of a designation returned by ListDesignations. The summary omits the Cedar permit policy. Call GetDesignation to retrieve the full designation record including the policy.
     public struct DesignationSummary: Swift.Sendable {
         /// The date and time when the designation was created.
         public var createdAt: Foundation.Date?
         /// The identifier of the Amazon DataZone user who created the designation.
         /// This member is required.
         public var createdBy: Swift.String?
-        /// Whether deletion protection is enabled for this designation.
+        /// Specifies whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled through UpdateDesignation.
         /// This member is required.
         public var deletionProtection: Swift.Bool?
         /// A human-readable description of the designation and its intended use.
         public var description: Swift.String?
-        /// The classification of this designation.
+        /// The classification of this designation. Valid values:
+        ///
+        /// * MANAGED — System-defined designation.
+        ///
+        /// * USER_CREATED — User-created designation.
         public var designationType: DataZoneClientTypes.DesignationType?
         /// The identifier of the Amazon DataZone domain that contains the designation.
         /// This member is required.
@@ -25088,6 +25288,19 @@ extension DataZoneClientTypes {
     }
 }
 
+extension DataZoneClientTypes.SourceLocation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3:
+            return "SourceLocation.s3(\"CONTENT_REDACTED\")"
+        case .s3files(let value):
+            return "SourceLocation.s3files(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "SourceLocation.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct StartNotebookImportInput: Swift.Sendable {
     /// A unique, case-sensitive identifier to ensure idempotency of the request. This field is automatically populated if not provided.
     public var clientToken: Swift.String?
@@ -25552,7 +25765,7 @@ extension UpdateConnectionOutput: Swift.CustomDebugStringConvertible {
 }
 
 public struct UpdateDesignationInput: Swift.Sendable {
-    /// Whether deletion protection is enabled for this designation. Omit to keep the existing value.
+    /// Specifies whether deletion protection is enabled for this designation. Omit to keep the existing value.
     public var deletionProtection: Swift.Bool?
     /// The updated human-readable description of the designation and its intended use.
     public var description: Swift.String?
@@ -25564,7 +25777,7 @@ public struct UpdateDesignationInput: Swift.Sendable {
     public var identifier: Swift.String?
     /// The updated name of the designation. The name must be unique within the domain.
     public var name: Swift.String?
-    /// The updated Cedar permit policy.
+    /// The updated Cedar permit policy. Omit to keep the existing policy.
     public var policy: Swift.String?
 
     public init(
@@ -25596,12 +25809,16 @@ public struct UpdateDesignationOutput: Swift.Sendable {
     /// The identifier of the Amazon DataZone user who created the designation.
     /// This member is required.
     public var createdBy: Swift.String?
-    /// Whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled via UpdateDesignation.
+    /// Specifies whether deletion protection is enabled for this designation. When true, DeleteDesignation is rejected until protection is disabled through UpdateDesignation.
     /// This member is required.
     public var deletionProtection: Swift.Bool?
     /// A human-readable description of the designation and its intended use.
     public var description: Swift.String?
-    /// The classification of this designation. MANAGED designations are system-defined and cannot be modified or deleted.
+    /// The classification of this designation. Valid values:
+    ///
+    /// * MANAGED — System-defined designations that cannot be modified or deleted.
+    ///
+    /// * USER_CREATED — Designations created through CreateDesignation.
     /// This member is required.
     public var designationType: DataZoneClientTypes.DesignationType?
     /// The identifier of the Amazon DataZone domain that contains the designation.
@@ -25615,7 +25832,7 @@ public struct UpdateDesignationOutput: Swift.Sendable {
     /// The name of the designation. The name is unique within the domain.
     /// This member is required.
     public var name: Swift.String?
-    /// The Cedar permit policy that governs what actions holders of this designation are allowed to perform.
+    /// The Cedar permit policy that governs the actions holders of this designation are allowed to perform.
     /// This member is required.
     public var policy: Swift.String?
 
@@ -26132,6 +26349,32 @@ extension UpdateGroupProfileOutput: Swift.CustomDebugStringConvertible {
         "UpdateGroupProfileOutput(domainId: \(Swift.String(describing: domainId)), id: \(Swift.String(describing: id)), rolePrincipalArn: \(Swift.String(describing: rolePrincipalArn)), rolePrincipalId: \(Swift.String(describing: rolePrincipalId)), status: \(Swift.String(describing: status)), groupName: \"CONTENT_REDACTED\")"}
 }
 
+extension DataZoneClientTypes {
+
+    public enum ProjectProfileAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disassociate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProjectProfileAction] {
+            return [
+                .disassociate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disassociate: return "DISASSOCIATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct UpdateProjectInput: Swift.Sendable {
     /// The description to be updated as part of the UpdateProject action.
     public var description: Swift.String?
@@ -26149,6 +26392,8 @@ public struct UpdateProjectInput: Swift.Sendable {
     public var identifier: Swift.String?
     /// The name to be updated as part of the UpdateProject action.
     public var name: Swift.String?
+    /// The action to perform on the project profile of the project. Specify DISASSOCIATE to disassociate the project from its project profile.
+    public var projectProfileAction: DataZoneClientTypes.ProjectProfileAction?
     /// The project profile version to which the project should be updated. You can only specify the following string for this parameter: latest.
     public var projectProfileVersion: Swift.String?
     /// The resource tags of the project.
@@ -26164,6 +26409,7 @@ public struct UpdateProjectInput: Swift.Sendable {
         glossaryTerms: [Swift.String]? = nil,
         identifier: Swift.String? = nil,
         name: Swift.String? = nil,
+        projectProfileAction: DataZoneClientTypes.ProjectProfileAction? = nil,
         projectProfileVersion: Swift.String? = nil,
         resourceTags: [Swift.String: Swift.String]? = nil,
         userParameters: [DataZoneClientTypes.EnvironmentConfigurationUserParameter]? = nil
@@ -26175,6 +26421,7 @@ public struct UpdateProjectInput: Swift.Sendable {
         self.glossaryTerms = glossaryTerms
         self.identifier = identifier
         self.name = name
+        self.projectProfileAction = projectProfileAction
         self.projectProfileVersion = projectProfileVersion
         self.resourceTags = resourceTags
         self.userParameters = userParameters
@@ -26183,7 +26430,7 @@ public struct UpdateProjectInput: Swift.Sendable {
 
 extension UpdateProjectInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateProjectInput(domainIdentifier: \(Swift.String(describing: domainIdentifier)), domainUnitId: \(Swift.String(describing: domainUnitId)), environmentDeploymentDetails: \(Swift.String(describing: environmentDeploymentDetails)), glossaryTerms: \(Swift.String(describing: glossaryTerms)), identifier: \(Swift.String(describing: identifier)), projectProfileVersion: \(Swift.String(describing: projectProfileVersion)), resourceTags: \(Swift.String(describing: resourceTags)), userParameters: \(Swift.String(describing: userParameters)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "UpdateProjectInput(domainIdentifier: \(Swift.String(describing: domainIdentifier)), domainUnitId: \(Swift.String(describing: domainUnitId)), environmentDeploymentDetails: \(Swift.String(describing: environmentDeploymentDetails)), glossaryTerms: \(Swift.String(describing: glossaryTerms)), identifier: \(Swift.String(describing: identifier)), projectProfileAction: \(Swift.String(describing: projectProfileAction)), projectProfileVersion: \(Swift.String(describing: projectProfileVersion)), resourceTags: \(Swift.String(describing: resourceTags)), userParameters: \(Swift.String(describing: userParameters)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateProjectOutput: Swift.Sendable {
@@ -30814,6 +31061,19 @@ extension UpdateAssetFilterInput {
     }
 }
 
+extension UpdateAssetOwnerInput {
+
+    static func urlPathProvider(_ value: UpdateAssetOwnerInput) -> Swift.String? {
+        guard let domainIdentifier = value.domainIdentifier else {
+            return nil
+        }
+        guard let identifier = value.identifier else {
+            return nil
+        }
+        return "/v2/domains/\(domainIdentifier.urlPercentEncoding())/assets/\(identifier.urlPercentEncoding())"
+    }
+}
+
 extension UpdateConnectionInput {
 
     static func urlPathProvider(_ value: UpdateConnectionInput) -> Swift.String? {
@@ -31858,6 +32118,15 @@ extension UpdateAssetFilterInput {
     }
 }
 
+extension UpdateAssetOwnerInput {
+
+    static func write(value: UpdateAssetOwnerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["targetProjectIdentifier"].write(value.targetProjectIdentifier)
+    }
+}
+
 extension UpdateConnectionInput {
 
     static func write(value: UpdateConnectionInput?, to writer: SmithyJSON.Writer) throws {
@@ -32020,6 +32289,7 @@ extension UpdateProjectInput {
         try writer["environmentDeploymentDetails"].write(value.environmentDeploymentDetails, with: DataZoneClientTypes.EnvironmentDeploymentDetails.write(value:to:))
         try writer["glossaryTerms"].writeList(value.glossaryTerms, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["name"].write(value.name)
+        try writer["projectProfileAction"].write(value.projectProfileAction)
         try writer["projectProfileVersion"].write(value.projectProfileVersion)
         try writer["resourceTags"].writeMap(value.resourceTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["userParameters"].writeList(value.userParameters, memberWritingClosure: DataZoneClientTypes.EnvironmentConfigurationUserParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -33243,6 +33513,7 @@ extension GetAssetOutput {
         value.latestTimeSeriesDataPointFormsOutput = try reader["latestTimeSeriesDataPointFormsOutput"].readListIfPresent(memberReadingClosure: DataZoneClientTypes.TimeSeriesDataPointSummaryFormOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.listing = try reader["listing"].readIfPresent(with: DataZoneClientTypes.AssetListingDetails.read(from:))
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.ownershipTransfer = try reader["ownershipTransfer"].readIfPresent(with: DataZoneClientTypes.AssetOwnershipTransfer.read(from:))
         value.owningProjectId = try reader["owningProjectId"].readIfPresent() ?? ""
         value.readOnlyFormsOutput = try reader["readOnlyFormsOutput"].readListIfPresent(memberReadingClosure: DataZoneClientTypes.FormOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.revision = try reader["revision"].readIfPresent() ?? ""
@@ -35034,6 +35305,20 @@ extension UpdateAssetFilterOutput {
         value.id = try reader["id"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension UpdateAssetOwnerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAssetOwnerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAssetOwnerOutput()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.ownershipTransfer = try reader["ownershipTransfer"].readIfPresent(with: DataZoneClientTypes.AssetOwnershipTransfer.read(from:))
+        value.revision = try reader["revision"].readIfPresent() ?? ""
         return value
     }
 }
@@ -38907,6 +39192,27 @@ enum UpdateAssetFilterOutputError {
     }
 }
 
+enum UpdateAssetOwnerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateConnectionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -39824,6 +40130,20 @@ extension DataZoneClientTypes.AssetListingItemAdditionalAttributes {
     }
 }
 
+extension DataZoneClientTypes.AssetOwnershipTransfer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataZoneClientTypes.AssetOwnershipTransfer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataZoneClientTypes.AssetOwnershipTransfer()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.sourceProjectId = try reader["sourceProjectId"].readIfPresent() ?? ""
+        value.targetProjectId = try reader["targetProjectId"].readIfPresent() ?? ""
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension DataZoneClientTypes.AssetPermission {
 
     static func write(value: DataZoneClientTypes.AssetPermission?, to writer: SmithyJSON.Writer) throws {
@@ -39985,6 +40305,7 @@ extension DataZoneClientTypes.AuthenticationConfigurationPatch {
     static func write(value: DataZoneClientTypes.AuthenticationConfigurationPatch?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["basicAuthenticationCredentials"].write(value.basicAuthenticationCredentials, with: DataZoneClientTypes.BasicAuthenticationCredentials.write(value:to:))
+        try writer["oAuth2Properties"].write(value.oAuth2Properties, with: DataZoneClientTypes.OAuth2PropertiesPatch.write(value:to:))
         try writer["secretArn"].write(value.secretArn)
     }
 }
@@ -41164,6 +41485,7 @@ extension DataZoneClientTypes.EnvironmentConfigurationUserParameter {
 
     static func write(value: DataZoneClientTypes.EnvironmentConfigurationUserParameter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["environmentBlueprintId"].write(value.environmentBlueprintId)
         try writer["environmentConfigurationName"].write(value.environmentConfigurationName)
         try writer["environmentId"].write(value.environmentId)
         try writer["environmentParameters"].writeList(value.environmentParameters, memberWritingClosure: DataZoneClientTypes.EnvironmentParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -41174,6 +41496,7 @@ extension DataZoneClientTypes.EnvironmentConfigurationUserParameter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = DataZoneClientTypes.EnvironmentConfigurationUserParameter()
         value.environmentId = try reader["environmentId"].readIfPresent()
+        value.environmentBlueprintId = try reader["environmentBlueprintId"].readIfPresent()
         value.environmentResolvedAccount = try reader["environmentResolvedAccount"].readIfPresent(with: DataZoneClientTypes.EnvironmentResolvedAccount.read(from:))
         value.environmentConfigurationName = try reader["environmentConfigurationName"].readIfPresent()
         value.environmentParameters = try reader["environmentParameters"].readListIfPresent(memberReadingClosure: DataZoneClientTypes.EnvironmentParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -42817,6 +43140,17 @@ extension DataZoneClientTypes.OAuth2Properties {
         value.authorizationCodeProperties = try reader["authorizationCodeProperties"].readIfPresent(with: DataZoneClientTypes.AuthorizationCodeProperties.read(from:))
         value.oAuth2Credentials = try reader["oAuth2Credentials"].readIfPresent(with: DataZoneClientTypes.GlueOAuth2Credentials.read(from:))
         return value
+    }
+}
+
+extension DataZoneClientTypes.OAuth2PropertiesPatch {
+
+    static func write(value: DataZoneClientTypes.OAuth2PropertiesPatch?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["oAuth2ClientApplication"].write(value.oAuth2ClientApplication, with: DataZoneClientTypes.OAuth2ClientApplication.write(value:to:))
+        try writer["oAuth2GrantType"].write(value.oAuth2GrantType)
+        try writer["tokenUrl"].write(value.tokenUrl)
+        try writer["tokenUrlParametersMap"].writeMap(value.tokenUrlParametersMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 

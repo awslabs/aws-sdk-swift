@@ -46,12 +46,22 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteSupplyChainPolicyExceptionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteSupplyChainPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DisassociateCollectorOutput: Swift.Sendable {
 
     public init() { }
 }
 
-/// The request is not authorized. Verify that your credentials and request signature are valid and that you have permission to perform this action.
+/// You don't have permission to perform this action. Verify that your IAM policy includes the required permissions.
 public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -149,11 +159,11 @@ extension ContinuumClientTypes {
     }
 }
 
-/// The request could not be completed due to a conflict with the current state of the resource.
+/// The request conflicts with the current state of the resource. Check the state of the resource and try again.
 public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
-        /// Description of the conflict.
+        /// Error description.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -174,7 +184,7 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     }
 }
 
-/// The request couldn't be processed because of an internal server issue. Try again later. If the problem persists, contact AWS Support.
+/// An unexpected error occurred on the server. Try the request again.
 public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -199,11 +209,11 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     }
 }
 
-/// The specified resource was not found. Verify that the resource identifier is correct and that the resource exists.
+/// The resource you requested doesn't exist. Check the identifier and try again.
 public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
-        /// Description of the resource that was not found.
+        /// Error description.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -251,9 +261,12 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 
 extension ContinuumClientTypes {
 
+    /// A field that failed validation.
     public struct ValidationExceptionField: Swift.Sendable {
+        /// Why the field failed validation.
         /// This member is required.
         public var message: Swift.String?
+        /// The path to the field that failed validation.
         /// This member is required.
         public var path: Swift.String?
 
@@ -267,10 +280,13 @@ extension ContinuumClientTypes {
     }
 }
 
+/// The request isn't valid. Check the request parameters and try again.
 public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// The fields that failed validation, if the failure is about specific fields.
         public internal(set) var fieldList: [ContinuumClientTypes.ValidationExceptionField]? = nil
+        /// Error description.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -445,6 +461,54 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
+    /// Policy governing which findings Continuum pursues. This selects promotion scope, not finding visibility. In FOCUSED a finding that is not pursued is still created and still readable through GetCodeFinding and ListCodeFindings, reporting the severity its producer assigned, with status NOT_PURSUED. Continuum does not create an issue for it, so no exploitability validation, severity scoring or remediation runs. The policy is applied once, when a finding is created, using the environment's focus mode at that moment and the severity reported on the finding. It is never reapplied to existing findings: a finding not pursued under FOCUSED is not pursued later after a change to COMPREHENSIVE, and a finding waiting for a successful build follows the focus mode in force when it was created. A change affects only findings created after it.
+    public enum FocusMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Pursue every finding Continuum would otherwise pursue.
+        case comprehensive
+        /// Do not pursue findings whose reported severity is INFORMATIONAL, LOW or MEDIUM. Every other finding is pursued, including findings whose severity is UNKNOWN or OTHER.
+        case focused
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FocusMode] {
+            return [
+                .comprehensive,
+                .focused
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .comprehensive: return "COMPREHENSIVE"
+            case .focused: return "FOCUSED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Per-scan cap on new issues. When a scan produces more pursued findings than the cap, Continuum starts issues for the highest-ranked findings (severity, then CVSS base score) after the scan completes, and records the rest as NOT_PURSUED with notPursuedReason ISSUE_BUDGET. Like scan-produced findings not pursued because of the focus mode, those findings are retained by the service but are not returned by GetCodeFinding or ListCodeFindings. The cap applies only to findings a scan produces, never to findings submitted with CreateCodeFinding. 0 removes the cap. The cap in force when a scan starts applies to that scan; a change takes effect at the next scan.
+    public struct IssueBudget: Swift.Sendable {
+        /// Maximum new issues per scan, 1 to 1000. 0 removes the cap.
+        /// This member is required.
+        public var maxIssuesPerScan: Swift.Int?
+
+        public init(
+            maxIssuesPerScan: Swift.Int? = nil
+        ) {
+            self.maxIssuesPerScan = maxIssuesPerScan
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
     /// Network policy for agent execution.
     public struct EnvironmentNetworkConfiguration: Swift.Sendable {
         /// Domains that an environment's agent execution may contact.
@@ -492,6 +556,10 @@ extension ContinuumClientTypes {
 
     /// Environment-level operating policy.
     public struct EnvironmentConfiguration: Swift.Sendable {
+        /// Which findings Continuum pursues, by the severity reported when the finding is created. Defaults to COMPREHENSIVE.
+        public var focusMode: ContinuumClientTypes.FocusMode?
+        /// Caps the new issues each scan may start. Absent, or maxIssuesPerScan 0, means no cap. A change takes effect at the next scan.
+        public var issueBudget: ContinuumClientTypes.IssueBudget?
         /// Network policy for agent execution.
         public var network: ContinuumClientTypes.EnvironmentNetworkConfiguration?
         /// Whether Continuum creates a patch for a proposed remediation. Defaults to DISABLED.
@@ -500,10 +568,14 @@ extension ContinuumClientTypes {
         public var scanFrequency: Swift.String?
 
         public init(
+            focusMode: ContinuumClientTypes.FocusMode? = nil,
+            issueBudget: ContinuumClientTypes.IssueBudget? = nil,
             network: ContinuumClientTypes.EnvironmentNetworkConfiguration? = nil,
             patchCreationPolicy: ContinuumClientTypes.PatchCreationPolicy? = nil,
             scanFrequency: Swift.String? = nil
         ) {
+            self.focusMode = focusMode
+            self.issueBudget = issueBudget
             self.network = network
             self.patchCreationPolicy = patchCreationPolicy
             self.scanFrequency = scanFrequency
@@ -691,7 +763,7 @@ extension ContinuumClientTypes {
         /// Integration that provides the selected repository.
         /// This member is required.
         public var integrationId: Swift.String?
-        /// Repository selected from that integration in owner/repository form.
+        /// Repository selected from that integration: owner/repository for GitHub, or the project's full (possibly nested) path for GitLab.
         /// This member is required.
         public var repository: Swift.String?
 
@@ -801,12 +873,14 @@ public struct CreateCodeFindingInput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
-    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED and DISCARDED are terminal states -- a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that.
+    /// The lifecycle status of a finding as it moves through Continuum's processing pipeline. CONFIRMED, DISCARDED and NOT_PURSUED are terminal states -- a CONFIRMED finding is promoted into a separate Issue (not yet implemented), which owns the subsequent remediation lifecycle; the finding's own status does not change after that. Clients must tolerate status values added in the future.
     public enum FindingStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The finding has been confirmed as real and actionable.
         case confirmed
         /// The finding is not actionable (false positive, not applicable, or customer-discarded).
         case discarded
+        /// The environment's focus mode excluded the finding's reported severity when it was created, so Continuum did not pursue it: no issue is created and no exploitability validation, severity scoring or remediation runs. The finding remains readable with the severity its producer assigned. A later focus mode change does not revisit it.
+        case notPursued
         /// The finding has been submitted and is queued for processing.
         case submitted
         /// Continuum is actively checking exploitability.
@@ -817,6 +891,7 @@ extension ContinuumClientTypes {
             return [
                 .confirmed,
                 .discarded,
+                .notPursued,
                 .submitted,
                 .validating
             ]
@@ -831,6 +906,7 @@ extension ContinuumClientTypes {
             switch self {
             case .confirmed: return "CONFIRMED"
             case .discarded: return "DISCARDED"
+            case .notPursued: return "NOT_PURSUED"
             case .submitted: return "SUBMITTED"
             case .validating: return "VALIDATING"
             case let .sdkUnknown(s): return s
@@ -948,6 +1024,38 @@ extension ContinuumClientTypes {
             case .scannerNeedsReview: return "SCANNER_NEEDS_REVIEW"
             case .scannerValidatedFalsePositive: return "SCANNER_VALIDATED_FALSE_POSITIVE"
             case .sourceRepoNotFound: return "SOURCE_REPO_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Why Continuum did not pursue a finding. Present only on findings that are returned, so in practice on a finding submitted with CreateCodeFinding, with reason FOCUS_MODE. Clients must tolerate values added in the future.
+    public enum NotPursuedReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The finding's reported severity is below the environment's focus mode.
+        case focusMode
+        /// The scan that produced the finding reached its issue budget. Never applies to a finding submitted with CreateCodeFinding. A finding with this reason is not returned by GetCodeFinding or ListCodeFindings.
+        case issueBudget
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NotPursuedReason] {
+            return [
+                .focusMode,
+                .issueBudget
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .focusMode: return "FOCUS_MODE"
+            case .issueBudget: return "ISSUE_BUDGET"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1520,6 +1628,8 @@ public struct GetCodeFindingOutput: Swift.Sendable {
     public var mitigation: Swift.String?
     /// MITRE ATT&CK technique identifiers, from the document's finding_info.attacks[].technique.uid.
     public var mitreTechniques: [Swift.String]?
+    /// May be present when status is NOT_PURSUED: why Continuum did not pursue it. Only findings submitted with CreateCodeFinding are returned when not pursued, so in practice FOCUS_MODE.
+    public var notPursuedReason: ContinuumClientTypes.NotPursuedReason?
     /// The OCSF class the document declared. Determines whether posture is populated.
     public var ocsfClass: ContinuumClientTypes.FindingOcsfClass?
     /// The OCSF schema version the producer wrote against (metadata.version).
@@ -1608,6 +1718,7 @@ public struct GetCodeFindingOutput: Swift.Sendable {
         lineNumber: Swift.Int? = nil,
         mitigation: Swift.String? = nil,
         mitreTechniques: [Swift.String]? = nil,
+        notPursuedReason: ContinuumClientTypes.NotPursuedReason? = nil,
         ocsfClass: ContinuumClientTypes.FindingOcsfClass? = nil,
         ocsfSchemaVersion: Swift.String? = nil,
         owaspCategory: Swift.String? = nil,
@@ -1659,6 +1770,7 @@ public struct GetCodeFindingOutput: Swift.Sendable {
         self.lineNumber = lineNumber
         self.mitigation = mitigation
         self.mitreTechniques = mitreTechniques
+        self.notPursuedReason = notPursuedReason
         self.ocsfClass = ocsfClass
         self.ocsfSchemaVersion = ocsfSchemaVersion
         self.owaspCategory = owaspCategory
@@ -1741,6 +1853,8 @@ extension ContinuumClientTypes {
         /// The unique identifier of the finding.
         /// This member is required.
         public var findingId: Swift.String?
+        /// May be present when status is NOT_PURSUED: why Continuum did not pursue it. Only findings submitted with CreateCodeFinding are listed when not pursued, so in practice FOCUS_MODE.
+        public var notPursuedReason: ContinuumClientTypes.NotPursuedReason?
         /// When the producer reported the finding -- its own clock, which is not Continuum's ingestion time. createdAt is when Continuum accepted it; these are genuinely different instants and a reader usually wants this one. For CreateCodeFinding, this is the submitted OCSF document's own top-level time. For findings Continuum's scanner produces, it is the finding's own creation time. Continuum does not validate it for plausibility: a producer's value is echoed as given, so a timestamp here asserts the unit and format, not that the instant is genuine.
         /// This member is required.
         public var reportedAt: Foundation.Date?
@@ -1782,6 +1896,7 @@ extension ContinuumClientTypes {
             filePath: Swift.String? = nil,
             findingArn: Swift.String? = nil,
             findingId: Swift.String? = nil,
+            notPursuedReason: ContinuumClientTypes.NotPursuedReason? = nil,
             reportedAt: Foundation.Date? = nil,
             scanRunId: Swift.String? = nil,
             severity: ContinuumClientTypes.FindingSeverityId? = nil,
@@ -1804,6 +1919,7 @@ extension ContinuumClientTypes {
             self.filePath = filePath
             self.findingArn = findingArn
             self.findingId = findingId
+            self.notPursuedReason = notPursuedReason
             self.reportedAt = reportedAt
             self.scanRunId = scanRunId
             self.severity = severity
@@ -1885,7 +2001,7 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
-    /// Cause of a PATCH delivery's current state; used only by DeliveryState.reason. These are outcomes of one delivery lifecycle, not shared operation error enums. The two existing skip-code wire values are retained for compatibility.
+    /// Cause of a PATCH delivery's current state. Stored on DeliveryState.reason and summarized on IssuePatchDelivery for failed and skipped deliveries. These are outcomes of one delivery lifecycle, not shared operation error enums. The two existing skip-code wire values are retained for compatibility.
     public enum DeliveryReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case artifactReadFailed
         case artifactSourceMismatch
@@ -1909,11 +2025,17 @@ extension ContinuumClientTypes {
         case exportReconciliationReadFailed
         case exportRoleAssumptionFailed
         case githubAccessDenied
+        /// Continuum's GitHub App installation no longer has access to the repository.
+        case githubAccessLost
         /// The pinned Build commit or one of its trees is no longer readable.
         case githubBaseNotFound
         /// The deterministic delivery branch or its pull request names different content.
         case githubBranchConflict
+        /// GitHub refused to create the branch used to deliver the patch.
+        case githubBranchCreationRefused
         case githubDestinationNotEnabled
+        /// Miyu reported that the GitHub App installation no longer exists.
+        case githubInstallationNotFound
         case githubNotFound
         case githubRateLimited
         case githubRepositoryChanged
@@ -1921,6 +2043,19 @@ extension ContinuumClientTypes {
         case githubRequestFailed
         case githubRequestRejected
         case githubResponseInvalid
+        case gitlabAccessDenied
+        case gitlabBaseNotFound
+        case gitlabBranchConflict
+        /// A protected-branch rule of the project covers the delivery branch, whose pipelines would get protected CI/CD variables and runners.
+        case gitlabBranchProtected
+        case gitlabDestinationNotEnabled
+        case gitlabNotFound
+        case gitlabProjectChanged
+        case gitlabProjectNotFound
+        case gitlabRateLimited
+        case gitlabRequestFailed
+        case gitlabRequestRejected
+        case gitlabResponseInvalid
         /// The GREEN attempt that staged the patch ended without PatchDelivered, or a later attempt superseded it.
         case greenAttemptNotSuccessful
         /// The staging GREEN attempt never completed within the delivery wait bound.
@@ -1931,6 +2066,7 @@ extension ContinuumClientTypes {
         case invalidCompletedManifest
         case invalidExportReceipt
         case invalidGithubProvenance
+        case invalidGitlabProvenance
         case invalidS3Destination
         case invalidServiceReceipt
         case invalidSourceInventory
@@ -1953,7 +2089,7 @@ extension ContinuumClientTypes {
         /// The GREEN attempt completed with PATCH_STAGED and did not select this patch.
         case patchNotSelected
         case patchStorageIdentityMissing
-        /// Rename, mode change, binary content, workflow file or unsafe path.
+        /// Rename, mode change, binary content, workflow file, unsafe path, or a symlink or submodule at a patched path.
         case patchUnsupported
         case publicationOutcomeUnknownAfterRetryLimit
         case publisherDeadlineExceeded
@@ -2001,9 +2137,12 @@ extension ContinuumClientTypes {
                 .exportReconciliationReadFailed,
                 .exportRoleAssumptionFailed,
                 .githubAccessDenied,
+                .githubAccessLost,
                 .githubBaseNotFound,
                 .githubBranchConflict,
+                .githubBranchCreationRefused,
                 .githubDestinationNotEnabled,
+                .githubInstallationNotFound,
                 .githubNotFound,
                 .githubRateLimited,
                 .githubRepositoryChanged,
@@ -2011,6 +2150,18 @@ extension ContinuumClientTypes {
                 .githubRequestFailed,
                 .githubRequestRejected,
                 .githubResponseInvalid,
+                .gitlabAccessDenied,
+                .gitlabBaseNotFound,
+                .gitlabBranchConflict,
+                .gitlabBranchProtected,
+                .gitlabDestinationNotEnabled,
+                .gitlabNotFound,
+                .gitlabProjectChanged,
+                .gitlabProjectNotFound,
+                .gitlabRateLimited,
+                .gitlabRequestFailed,
+                .gitlabRequestRejected,
+                .gitlabResponseInvalid,
                 .greenAttemptNotSuccessful,
                 .greenCompletionNotObserved,
                 .incompleteSourceReference,
@@ -2019,6 +2170,7 @@ extension ContinuumClientTypes {
                 .invalidCompletedManifest,
                 .invalidExportReceipt,
                 .invalidGithubProvenance,
+                .invalidGitlabProvenance,
                 .invalidS3Destination,
                 .invalidServiceReceipt,
                 .invalidSourceInventory,
@@ -2092,9 +2244,12 @@ extension ContinuumClientTypes {
             case .exportReconciliationReadFailed: return "EXPORT_RECONCILIATION_READ_FAILED"
             case .exportRoleAssumptionFailed: return "EXPORT_ROLE_ASSUMPTION_FAILED"
             case .githubAccessDenied: return "GITHUB_ACCESS_DENIED"
+            case .githubAccessLost: return "GITHUB_ACCESS_LOST"
             case .githubBaseNotFound: return "GITHUB_BASE_NOT_FOUND"
             case .githubBranchConflict: return "GITHUB_BRANCH_CONFLICT"
+            case .githubBranchCreationRefused: return "GITHUB_BRANCH_CREATION_REFUSED"
             case .githubDestinationNotEnabled: return "github_destination_not_enabled"
+            case .githubInstallationNotFound: return "GITHUB_INSTALLATION_NOT_FOUND"
             case .githubNotFound: return "GITHUB_NOT_FOUND"
             case .githubRateLimited: return "GITHUB_RATE_LIMITED"
             case .githubRepositoryChanged: return "GITHUB_REPOSITORY_CHANGED"
@@ -2102,6 +2257,18 @@ extension ContinuumClientTypes {
             case .githubRequestFailed: return "GITHUB_REQUEST_FAILED"
             case .githubRequestRejected: return "GITHUB_REQUEST_REJECTED"
             case .githubResponseInvalid: return "GITHUB_RESPONSE_INVALID"
+            case .gitlabAccessDenied: return "GITLAB_ACCESS_DENIED"
+            case .gitlabBaseNotFound: return "GITLAB_BASE_NOT_FOUND"
+            case .gitlabBranchConflict: return "GITLAB_BRANCH_CONFLICT"
+            case .gitlabBranchProtected: return "GITLAB_BRANCH_PROTECTED"
+            case .gitlabDestinationNotEnabled: return "gitlab_destination_not_enabled"
+            case .gitlabNotFound: return "GITLAB_NOT_FOUND"
+            case .gitlabProjectChanged: return "GITLAB_PROJECT_CHANGED"
+            case .gitlabProjectNotFound: return "GITLAB_PROJECT_NOT_FOUND"
+            case .gitlabRateLimited: return "GITLAB_RATE_LIMITED"
+            case .gitlabRequestFailed: return "GITLAB_REQUEST_FAILED"
+            case .gitlabRequestRejected: return "GITLAB_REQUEST_REJECTED"
+            case .gitlabResponseInvalid: return "GITLAB_RESPONSE_INVALID"
             case .greenAttemptNotSuccessful: return "GREEN_ATTEMPT_NOT_SUCCESSFUL"
             case .greenCompletionNotObserved: return "GREEN_COMPLETION_NOT_OBSERVED"
             case .incompleteSourceReference: return "INCOMPLETE_SOURCE_REFERENCE"
@@ -2110,6 +2277,7 @@ extension ContinuumClientTypes {
             case .invalidCompletedManifest: return "INVALID_COMPLETED_MANIFEST"
             case .invalidExportReceipt: return "INVALID_EXPORT_RECEIPT"
             case .invalidGithubProvenance: return "INVALID_GITHUB_PROVENANCE"
+            case .invalidGitlabProvenance: return "INVALID_GITLAB_PROVENANCE"
             case .invalidS3Destination: return "INVALID_S3_DESTINATION"
             case .invalidServiceReceipt: return "INVALID_SERVICE_RECEIPT"
             case .invalidSourceInventory: return "INVALID_SOURCE_INVENTORY"
@@ -2205,6 +2373,8 @@ extension ContinuumClientTypes {
         /// Number of the issue's patches that have a destination delivery.
         /// This member is required.
         public var patchCount: Swift.Int?
+        /// Distinct modeled reasons of the skipped deliveries, in ascending order. Absent when no skipped delivery has a reason.
+        public var skippedReasons: [ContinuumClientTypes.DeliveryReason]?
         /// The overall result, in priority order: FAILED when any patch's destination delivery failed or exhausted its retries; otherwise PENDING while any is still in progress; otherwise SUCCEEDED when at least one was delivered; otherwise SKIPPED.
         /// This member is required.
         public var status: ContinuumClientTypes.IssuePatchDeliveryStatus?
@@ -2216,12 +2386,14 @@ extension ContinuumClientTypes {
             failedCount: Swift.Int? = nil,
             failureReasons: [ContinuumClientTypes.DeliveryReason]? = nil,
             patchCount: Swift.Int? = nil,
+            skippedReasons: [ContinuumClientTypes.DeliveryReason]? = nil,
             status: ContinuumClientTypes.IssuePatchDeliveryStatus? = nil,
             succeededCount: Swift.Int? = nil
         ) {
             self.failedCount = failedCount
             self.failureReasons = failureReasons
             self.patchCount = patchCount
+            self.skippedReasons = skippedReasons
             self.status = status
             self.succeededCount = succeededCount
         }
@@ -2527,6 +2699,71 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
+    /// The state of a delivered pull or merge request.
+    public enum DeliveredChangeRequestState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Closed without being merged.
+        case closed
+        /// Merged.
+        case merged
+        /// Open and waiting for review.
+        case `open`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeliveredChangeRequestState] {
+            return [
+                .closed,
+                .merged,
+                .open
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .closed: return "CLOSED"
+            case .merged: return "MERGED"
+            case .open: return "OPEN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The state of a delivered pull or merge request, as Continuum last read it from GitHub or GitLab. Continuum reads it again each time a scan of the environment is queued.
+    public struct DeliveredChangeRequest: Swift.Sendable {
+        /// When Continuum last read it from the provider.
+        /// This member is required.
+        public var checkedAt: Foundation.Date?
+        /// When it was closed, merged or not. Absent while it is open.
+        public var closedAt: Foundation.Date?
+        /// When it was merged. Present only when state is MERGED and the provider reported the time.
+        public var mergedAt: Foundation.Date?
+        /// Whether the pull or merge request is still open, was merged, or was closed without being merged.
+        /// This member is required.
+        public var state: ContinuumClientTypes.DeliveredChangeRequestState?
+
+        public init(
+            checkedAt: Foundation.Date? = nil,
+            closedAt: Foundation.Date? = nil,
+            mergedAt: Foundation.Date? = nil,
+            state: ContinuumClientTypes.DeliveredChangeRequestState? = nil
+        ) {
+            self.checkedAt = checkedAt
+            self.closedAt = closedAt
+            self.mergedAt = mergedAt
+            self.state = state
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
     public enum DeliveryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// Retry budget exhausted after a retryable failure; no automatic retry remains.
         case abandoned
@@ -2595,6 +2832,34 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
+    /// The GitLab project a patch is delivered to, and the merge request that carries it once opened.
+    public struct GitLabTarget: Swift.Sendable {
+        /// The head commit SHA of the merge request. Absent until the merge request is opened.
+        public var headSha: Swift.String?
+        /// Project-scoped merge request number assigned by GitLab (the !N it shows; its API calls it the IID).
+        public var mergeRequestNumber: Swift.Int?
+        /// Canonical HTTPS URL returned by GitLab for the opened merge request. Absent until publication has returned a merge request.
+        public var mergeRequestUri: Swift.String?
+        /// The project's full path (for example group/subgroup/project) as the Build recorded it.
+        /// This member is required.
+        public var projectPath: Swift.String?
+
+        public init(
+            headSha: Swift.String? = nil,
+            mergeRequestNumber: Swift.Int? = nil,
+            mergeRequestUri: Swift.String? = nil,
+            projectPath: Swift.String? = nil
+        ) {
+            self.headSha = headSha
+            self.mergeRequestNumber = mergeRequestNumber
+            self.mergeRequestUri = mergeRequestUri
+            self.projectPath = projectPath
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
     /// The S3 object a patch is delivered to.
     public struct S3Target: Swift.Sendable {
         /// Customer-managed S3 bucket name.
@@ -2626,6 +2891,8 @@ extension ContinuumClientTypes {
         case s3(ContinuumClientTypes.S3Target)
         /// The GitHub repository the patch is delivered to, including the pull request once it is opened.
         case github(ContinuumClientTypes.GitHubTarget)
+        /// The GitLab project the patch is delivered to, including the merge request once it is opened.
+        case gitlab(ContinuumClientTypes.GitLabTarget)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2634,6 +2901,8 @@ extension ContinuumClientTypes {
 
     /// Delivery of a patch to a destination the customer owns: an object in the environment's source bucket or a pull request in the source repository.
     public struct PatchDelivery: Swift.Sendable {
+        /// The pull request (GitHub) or merge request (GitLab) this patch was delivered as, as Continuum last read it from the provider. Absent until Continuum first reads it, and for deliveries that are not a pull or merge request.
+        public var changeRequest: ContinuumClientTypes.DeliveredChangeRequest?
         /// How far delivery to the destination has progressed.
         /// This member is required.
         public var status: ContinuumClientTypes.DeliveryStatus?
@@ -2644,10 +2913,12 @@ extension ContinuumClientTypes {
         public var updatedAt: Foundation.Date?
 
         public init(
+            changeRequest: ContinuumClientTypes.DeliveredChangeRequest? = nil,
             status: ContinuumClientTypes.DeliveryStatus? = nil,
             target: ContinuumClientTypes.DestinationTarget? = nil,
             updatedAt: Foundation.Date? = nil
         ) {
+            self.changeRequest = changeRequest
             self.status = status
             self.target = target
             self.updatedAt = updatedAt
@@ -3489,30 +3760,42 @@ extension ContinuumClientTypes {
 
     /// One proof program file. Further members, such as path and purpose, can be added later as optional details.
     public struct ValidationProofMaterial: Swift.Sendable {
-        /// The file's non-blank text, exactly as retained.
+        /// Pre-gate file text, including whitespace-only files, or the actual command for command-only.
         /// This member is required.
         public var content: Swift.String?
+        /// Where the file lived, relative to the validation workspace root, e.g. ".scanner/harness/ctxmod.py". Absent on command-only entries or when not recorded.
+        public var path: Swift.String?
 
         public init(
-            content: Swift.String? = nil
+            content: Swift.String? = nil,
+            path: Swift.String? = nil
         ) {
             self.content = content
+            self.path = path
         }
     }
 }
 
 extension ContinuumClientTypes {
 
-    /// The executed proof's program. Further members, such as command, workingDirectory and supportingInputs, can be added later as optional details.
+    /// The whole declared harness and its invocation. Declaration completeness is not guaranteed.
     public struct ValidationProofCode: Swift.Sendable {
-        /// Proof program files, main file first, in their retained order.
+        /// Exact command the existing gate ran. Absent: invocation was not recorded.
+        public var command: Swift.String?
+        /// Runtime pre-gate text of declared program files, helpers, payloads, fixtures and configuration, in declaration order with the main file first when retained. Zero-byte helpers are skipped; whitespace-only nonempty files are retained. Legacy content has one unnamed payload entry. Command present and no entry having a path means command-only: one actual command entry.
         /// This member is required.
         public var proofCode: [ContinuumClientTypes.ValidationProofMaterial]?
+        /// Repository-relative gate directory; a single dot means root. Absent: not recorded.
+        public var workingDirectory: Swift.String?
 
         public init(
-            proofCode: [ContinuumClientTypes.ValidationProofMaterial]? = nil
+            command: Swift.String? = nil,
+            proofCode: [ContinuumClientTypes.ValidationProofMaterial]? = nil,
+            workingDirectory: Swift.String? = nil
         ) {
+            self.command = command
             self.proofCode = proofCode
+            self.workingDirectory = workingDirectory
         }
     }
 }
@@ -3571,6 +3854,96 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
+    public enum ValidationProofResultChange: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case created
+        case deleted
+        case modified
+        case unchanged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationProofResultChange] {
+            return [
+                .created,
+                .deleted,
+                .modified,
+                .unchanged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .created: return "CREATED"
+            case .deleted: return "DELETED"
+            case .modified: return "MODIFIED"
+            case .unchanged: return "UNCHANGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// One predeclared result path, read by the runtime around the existing gate.
+    public struct ValidationProofResultMaterial: Swift.Sendable {
+        /// Present iff the result existed after the gate. Empty text is a real zero-byte file. CREATED and MODIFIED require it. UNCHANGED has both contents present and equal, or both absent.
+        public var after: Swift.String?
+        /// Present iff the result existed before the gate. Empty text is a real zero-byte file. MODIFIED and DELETED require it. UNCHANGED has both contents present and equal, or both absent.
+        public var before: Swift.String?
+        /// Computed by comparing runtime reads, never selected by the agent.
+        /// This member is required.
+        public var change: ContinuumClientTypes.ValidationProofResultChange?
+        /// Canonical workspace-relative path or sandbox /tmp/... path.
+        /// This member is required.
+        public var path: Swift.String?
+
+        public init(
+            after: Swift.String? = nil,
+            before: Swift.String? = nil,
+            change: ContinuumClientTypes.ValidationProofResultChange? = nil,
+            path: Swift.String? = nil
+        ) {
+            self.after = after
+            self.before = before
+            self.change = change
+            self.path = path
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Agent-declared boundary, prerequisites and substitutions, not verified inventory.
+    public struct ValidationProofSetting: Swift.Sendable {
+        /// Preconditions the agent declared. Empty means none declared.
+        /// This member is required.
+        public var conditions: [Swift.String]?
+        /// Mocks or substitutes the agent declared. Empty means none declared.
+        /// This member is required.
+        public var substitutions: [Swift.String]?
+        /// What was exercised for real. Plain text, including literal technical expressions.
+        /// This member is required.
+        public var testBoundary: Swift.String?
+
+        public init(
+            conditions: [Swift.String]? = nil,
+            substitutions: [Swift.String]? = nil,
+            testBoundary: Swift.String? = nil
+        ) {
+            self.conditions = conditions
+            self.substitutions = substitutions
+            self.testBoundary = testBoundary
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
     /// Proof of exploitability the validation agent produced by executing code against the repository under test, with the output that execution produced.
     public struct ValidationExecutedProof: Swift.Sendable {
         /// The code that was run. Not a request payload: it imports the repository's own modules and drives the vulnerable code path directly.
@@ -3580,15 +3953,23 @@ extension ContinuumClientTypes {
         public var observedEffect: ContinuumClientTypes.ExploitEffect?
         /// What the execution printed, including the agent's own PASS/FAIL assertions. Absent when the run printed nothing retained.
         public var output: ContinuumClientTypes.ValidationProofOutput?
+        /// Runtime before/after states of paths declared before the gate. Empty means none declared. Absent: result materials were not recorded.
+        public var resultMaterials: [ContinuumClientTypes.ValidationProofResultMaterial]?
+        /// Agent-declared real boundary, conditions and substitutions. Absent: not recorded.
+        public var setting: ContinuumClientTypes.ValidationProofSetting?
 
         public init(
             code: ContinuumClientTypes.ValidationProofCode? = nil,
             observedEffect: ContinuumClientTypes.ExploitEffect? = nil,
-            output: ContinuumClientTypes.ValidationProofOutput? = nil
+            output: ContinuumClientTypes.ValidationProofOutput? = nil,
+            resultMaterials: [ContinuumClientTypes.ValidationProofResultMaterial]? = nil,
+            setting: ContinuumClientTypes.ValidationProofSetting? = nil
         ) {
             self.code = code
             self.observedEffect = observedEffect
             self.output = output
+            self.resultMaterials = resultMaterials
+            self.setting = setting
         }
     }
 }
@@ -3767,19 +4148,62 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
+    /// Source lines retained by the runtime, apart from secret redaction.
+    public struct ValidationSourceReference: Swift.Sendable {
+        /// Last line, inclusive. Absent means one line.
+        public var endLine: Swift.Int?
+        /// Exact source text read by the runtime, apart from secret redaction.
+        /// This member is required.
+        public var excerpt: Swift.String?
+        /// The diagram node supported by these lines.
+        /// This member is required.
+        public var nodeId: Swift.String?
+        /// File relative to the validation workspace root.
+        /// This member is required.
+        public var path: Swift.String?
+        /// First line, one-based and inclusive.
+        /// This member is required.
+        public var startLine: Swift.Int?
+
+        public init(
+            endLine: Swift.Int? = nil,
+            excerpt: Swift.String? = nil,
+            nodeId: Swift.String? = nil,
+            path: Swift.String? = nil,
+            startLine: Swift.Int? = nil
+        ) {
+            self.endLine = endLine
+            self.excerpt = excerpt
+            self.nodeId = nodeId
+            self.path = path
+            self.startLine = startLine
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
     /// Proof of exploitability the validation agent produced by reading the repository's source, with nothing built or run. Further members, such as diagram and references, can be added later as optional details.
     public struct ValidationSourceAnalysis: Swift.Sendable {
+        /// Mermaid flowchart of the entry-to-sink path. Absent: none produced.
+        public var diagram: Swift.String?
         /// Effect the agent concluded WOULD occur. Deliberately not effect: nothing was executed, so this is reasoned from the source and must not be read as an observation. See ValidationExecutedProof.observedEffect.
         public var inferredEffect: ContinuumClientTypes.ExploitEffect?
+        /// Exact source lines cited by diagram nodes. Absent: none retained.
+        public var references: [ContinuumClientTypes.ValidationSourceReference]?
         /// The non-blank analysis as Markdown: the annotated entry-to-sink walk, its citations, and why the checked guards are absent or bypassed.
         /// This member is required.
         public var summary: Swift.String?
 
         public init(
+            diagram: Swift.String? = nil,
             inferredEffect: ContinuumClientTypes.ExploitEffect? = nil,
+            references: [ContinuumClientTypes.ValidationSourceReference]? = nil,
             summary: Swift.String? = nil
         ) {
+            self.diagram = diagram
             self.inferredEffect = inferredEffect
+            self.references = references
             self.summary = summary
         }
     }
@@ -4136,16 +4560,16 @@ public struct ListCodeIssuesOutput: Swift.Sendable {
     }
 }
 
-/// The request would exceed a service quota. Review your quota and request an increase if needed.
+/// The request would exceed a service quota. Request a quota increase or reduce your usage, then try again.
 public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
-        /// Description of the quota that was exceeded.
+        /// Error description.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
-        /// The quota code for the exceeded limit.
+        /// Code identifying the quota that would be exceeded.
         public internal(set) var quotaCode: Swift.String? = nil
-        /// The service code for the exceeded limit.
+        /// Code identifying the service that owns the quota.
         public internal(set) var serviceCode: Swift.String? = nil
     }
 
@@ -4726,6 +5150,686 @@ public struct UpdateCollectorOutput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
+    /// How a condition compares a signal with its value.
+    public enum Operator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The severity is at least the value.
+        case atLeast
+        /// The signal equals the value.
+        case equals
+        /// The signal is one of the values in the set.
+        case `in`
+        /// The package matches the package identity.
+        case matches
+        /// The signal doesn't equal the value.
+        case notEquals
+        /// The signal is present. Takes no value.
+        case present
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Operator] {
+            return [
+                .atLeast,
+                .equals,
+                .in,
+                .matches,
+                .notEquals,
+                .present
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .atLeast: return "AT_LEAST"
+            case .equals: return "EQUALS"
+            case .in: return "IN"
+            case .matches: return "MATCHES"
+            case .notEquals: return "NOT_EQUALS"
+            case .present: return "PRESENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The package attribute that a condition tests. MALICIOUS is used only by service-managed policies and is rejected in customer-managed policies.
+    public enum Signal: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The Amazon Inspector severity of the package's known vulnerabilities.
+        case inspectorSeverity
+        /// Whether the package has a vulnerability in the CISA Known Exploited Vulnerabilities catalog.
+        case kev
+        /// Whether Amazon Inspector identifies the package as malicious. Reserved for service-managed policies.
+        case malicious
+        /// The ecosystem, name, and version of the package.
+        case packageIdentity
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Signal] {
+            return [
+                .inspectorSeverity,
+                .kev,
+                .malicious,
+                .packageIdentity
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inspectorSeverity: return "INSPECTOR_SEVERITY"
+            case .kev: return "KEV"
+            case .malicious: return "MALICIOUS"
+            case .packageIdentity: return "PACKAGE_IDENTITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Identifies a package or a set of versions of a package. The ecosystem and name are required; the version members narrow the match when present. Omitting both version members matches every version.
+    public struct PackageIdentity: Swift.Sendable {
+        /// The package ecosystem, such as npm or pypi.
+        /// This member is required.
+        public var ecosystem: Swift.String?
+        /// The package name, as used in its ecosystem.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Exact version. Mutually exclusive with versionRange, validated server-side.
+        public var version: Swift.String?
+        /// A version range as one or more comparisons separated by commas, such as >=1.0, <2.0. Each comparison is =, >, >=, <, or <= followed by a version in the ecosystem's own format. Ecosystem shorthands such as ^1.0 or ~=1.2 aren't accepted. Mutually exclusive with version.
+        public var versionRange: Swift.String?
+
+        public init(
+            ecosystem: Swift.String? = nil,
+            name: Swift.String? = nil,
+            version: Swift.String? = nil,
+            versionRange: Swift.String? = nil
+        ) {
+            self.ecosystem = ecosystem
+            self.name = name
+            self.version = version
+            self.versionRange = versionRange
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// An Amazon Inspector severity. UNTRIAGED is valid only with EQUALS and IN; it is rejected with AT_LEAST and NOT_EQUALS.
+    public enum InspectorSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Critical severity.
+        case critical
+        /// High severity.
+        case high
+        /// Low severity.
+        case low
+        /// Medium severity.
+        case medium
+        /// Amazon Inspector hasn't assigned a severity yet.
+        case untriaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InspectorSeverity] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium,
+                .untriaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .untriaged: return "UNTRIAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The value of a condition. Specify exactly one member, matching the signal and operator: packageIdentity for PACKAGE_IDENTITY with MATCHES, severity for INSPECTOR_SEVERITY with AT_LEAST, EQUALS, or NOT_EQUALS, stringValue for EQUALS or NOT_EQUALS, and stringSet for IN.
+    public enum ConditionValue: Swift.Sendable {
+        /// The package to match, for the PACKAGE_IDENTITY signal.
+        case packageidentity(ContinuumClientTypes.PackageIdentity)
+        /// An Amazon Inspector severity, for the INSPECTOR_SEVERITY signal.
+        case severity(ContinuumClientTypes.InspectorSeverity)
+        /// A single value, for the EQUALS and NOT_EQUALS operators.
+        case stringvalue(Swift.String)
+        /// A set of up to 20 values, for the IN operator.
+        case stringset([Swift.String])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// A single condition: a signal, an operator, and a value. The service checks that the operator and value are valid for the signal when the policy is created or updated.
+    public struct Condition: Swift.Sendable {
+        /// How the signal is compared with the value.
+        /// This member is required.
+        public var `operator`: ContinuumClientTypes.Operator?
+        /// The package attribute that the condition tests.
+        /// This member is required.
+        public var signal: ContinuumClientTypes.Signal?
+        /// The value to compare the signal with. Omit it for the PRESENT operator, which takes no value.
+        public var value: ContinuumClientTypes.ConditionValue?
+
+        public init(
+            `operator`: ContinuumClientTypes.Operator? = nil,
+            signal: ContinuumClientTypes.Signal? = nil,
+            value: ContinuumClientTypes.ConditionValue? = nil
+        ) {
+            self.`operator` = `operator`
+            self.signal = signal
+            self.value = value
+        }
+    }
+}
+
+/// Input for CreatePackageDecision.
+public struct CreatePackageDecisionInput: Swift.Sendable {
+    /// Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same parameters returns the original decision, and the same token with different parameters returns ValidationException. Requests without a token are rejected with ValidationException.
+    public var clientToken: Swift.String?
+    /// The package URL (purl) of the package version to evaluate, such as pkg:npm/lodash@4.17.21.
+    /// This member is required.
+    public var purl: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        purl: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.purl = purl
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// An action on a package.
+    public enum PackageAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Allow the package.
+        case allow
+        /// Deny the package.
+        case deny
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PackageAction] {
+            return [
+                .allow,
+                .deny
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allow: return "ALLOW"
+            case .deny: return "DENY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The enforcement mode that applied to a decision.
+    public enum EnforcementMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An audit-mode rule matched and no policy exception suppressed it. The match is recorded and the package is allowed.
+        case audit
+        /// The malicious-package baseline or an enforced rule matched, and no policy exception suppressed it. The package is denied.
+        case enforce
+        /// No match applied: nothing matched, or policy exceptions suppressed every match.
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnforcementMode] {
+            return [
+                .audit,
+                .enforce,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .audit: return "AUDIT"
+            case .enforce: return "ENFORCE"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Why a decision was made.
+    public enum DecisionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The service-managed malicious-package baseline matched the package and no policy exception suppressed it.
+        case maliciousPackage
+        /// No baseline or deny rule match applied to the package: nothing matched, or policy exceptions suppressed every match.
+        case noDenyMatch
+        /// A rule in one of your policies matched the package and no policy exception suppressed it.
+        case policyRuleMatched
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DecisionReason] {
+            return [
+                .maliciousPackage,
+                .noDenyMatch,
+                .policyRuleMatched
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .maliciousPackage: return "MALICIOUS_PACKAGE"
+            case .noDenyMatch: return "NO_DENY_MATCH"
+            case .policyRuleMatched: return "POLICY_RULE_MATCHED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Output for CreatePackageDecision.
+public struct CreatePackageDecisionOutput: Swift.Sendable {
+    /// The package URL (purl) that was evaluated, as accepted by the service.
+    /// This member is required.
+    public var canonicalPurl: Swift.String?
+    /// The ID of the decision. Use it with GetPackageDecision and ListDecisionEvidence.
+    /// This member is required.
+    public var decisionId: Swift.String?
+    /// The action to take. It differs from evaluatedAction only when enforcementMode is AUDIT: evaluatedAction is then DENY and enforcementAction is ALLOW.
+    /// This member is required.
+    public var enforcementAction: ContinuumClientTypes.PackageAction?
+    /// The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+    /// This member is required.
+    public var enforcementMode: ContinuumClientTypes.EnforcementMode?
+    /// The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+    /// This member is required.
+    public var evaluatedAction: ContinuumClientTypes.PackageAction?
+    /// Why the decision was made.
+    /// This member is required.
+    public var reason: ContinuumClientTypes.DecisionReason?
+
+    public init(
+        canonicalPurl: Swift.String? = nil,
+        decisionId: Swift.String? = nil,
+        enforcementAction: ContinuumClientTypes.PackageAction? = nil,
+        enforcementMode: ContinuumClientTypes.EnforcementMode? = nil,
+        evaluatedAction: ContinuumClientTypes.PackageAction? = nil,
+        reason: ContinuumClientTypes.DecisionReason? = nil
+    ) {
+        self.canonicalPurl = canonicalPurl
+        self.decisionId = decisionId
+        self.enforcementAction = enforcementAction
+        self.enforcementMode = enforcementMode
+        self.evaluatedAction = evaluatedAction
+        self.reason = reason
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The conditions of a rule. All of them must be true for the rule to match.
+    public struct DenyWhen: Swift.Sendable {
+        /// The conditions, from 1 to 20. All of them must be true for the rule to match.
+        /// This member is required.
+        public var allOf: [ContinuumClientTypes.Condition]?
+
+        public init(
+            allOf: [ContinuumClientTypes.Condition]? = nil
+        ) {
+            self.allOf = allOf
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The enforcement mode of a rule in a customer-managed policy.
+    public enum PolicyEnforcementMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Record the match and allow the package.
+        case audit
+        /// Deny the package.
+        case enforce
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PolicyEnforcementMode] {
+            return [
+                .audit,
+                .enforce
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .audit: return "AUDIT"
+            case .enforce: return "ENFORCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// A single deny rule. The rule matches a package when all of its conditions are true. When several rules match, the strongest enforcement mode wins.
+    public struct Rule: Swift.Sendable {
+        /// The conditions that must all be true for the rule to match.
+        /// This member is required.
+        public var denyWhen: ContinuumClientTypes.DenyWhen?
+        /// What happens when the rule matches. ENFORCE denies the package. AUDIT records the match and allows the package.
+        /// This member is required.
+        public var enforcementMode: ContinuumClientTypes.PolicyEnforcementMode?
+        /// The identifier of the rule, unique within the policy. Policy exceptions and decision evidence refer to rules by this ID.
+        /// This member is required.
+        public var ruleId: Swift.String?
+
+        public init(
+            denyWhen: ContinuumClientTypes.DenyWhen? = nil,
+            enforcementMode: ContinuumClientTypes.PolicyEnforcementMode? = nil,
+            ruleId: Swift.String? = nil
+        ) {
+            self.denyWhen = denyWhen
+            self.enforcementMode = enforcementMode
+            self.ruleId = ruleId
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// A deny-only policy owned by one account in one Region. A policy holds up to five rules, and each rule is evaluated on its own. A package is denied when an ENFORCE rule matches it and no active policy exception suppresses that rule.
+    public struct SupplyChainPolicy: Swift.Sendable {
+        /// A description of the policy.
+        public var description: Swift.String?
+        /// The display name of the policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The deny rules of the policy, from 1 to 5.
+        /// This member is required.
+        public var rules: [ContinuumClientTypes.Rule]?
+
+        public init(
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            rules: [ContinuumClientTypes.Rule]? = nil
+        ) {
+            self.description = description
+            self.name = name
+            self.rules = rules
+        }
+    }
+}
+
+/// Input for CreateSupplyChainPolicy.
+public struct CreateSupplyChainPolicyInput: Swift.Sendable {
+    /// Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same policy returns the policy it created. The same token with a different policy, or after that policy was deleted, returns ConflictException. Tags are not compared, and a repeated create leaves the policy's tags unchanged.
+    public var clientToken: Swift.String?
+    /// The policy to create: its name, description, and rules.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+    /// Tags to add to the policy when it's created.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.policy = policy
+        self.tags = tags
+    }
+}
+
+/// Output for CreateSupplyChainPolicy.
+public struct CreateSupplyChainPolicyOutput: Swift.Sendable {
+    /// The ARN of the policy.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// Opaque identifier generated by the service.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The policy as stored.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+    /// The tags on the policy.
+    public var tags: [Swift.String: Swift.String]?
+    /// The time the policy was last updated. Equal to createdAt for a new policy.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.id = id
+        self.policy = policy
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Temporarily suppresses specific rules of exactly one referenced customer or service-managed policy. An exception never produces an allow decision.
+    public struct SupplyChainPolicyException: Swift.Sendable {
+        /// Must be in the future and no later than 365 days after the exception was originally created.
+        /// This member is required.
+        public var expiresAt: Foundation.Date?
+        /// Why the exception is needed.
+        /// This member is required.
+        public var justification: Swift.String?
+        /// Customer-chosen display name.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The package that the exception applies to. Rules are suppressed only for packages that match this identity.
+        /// This member is required.
+        public var `package`: ContinuumClientTypes.PackageIdentity?
+        /// The ARN of the policy that the exception applies to, either a customer-managed or a service-managed policy in the same account and Region.
+        /// This member is required.
+        public var policyArn: Swift.String?
+        /// The IDs of the rules in that policy to suppress.
+        /// This member is required.
+        public var ruleIds: [Swift.String]?
+
+        public init(
+            expiresAt: Foundation.Date? = nil,
+            justification: Swift.String? = nil,
+            name: Swift.String? = nil,
+            `package`: ContinuumClientTypes.PackageIdentity? = nil,
+            policyArn: Swift.String? = nil,
+            ruleIds: [Swift.String]? = nil
+        ) {
+            self.expiresAt = expiresAt
+            self.justification = justification
+            self.name = name
+            self.`package` = `package`
+            self.policyArn = policyArn
+            self.ruleIds = ruleIds
+        }
+    }
+}
+
+/// Input for CreateSupplyChainPolicyException.
+public struct CreateSupplyChainPolicyExceptionInput: Swift.Sendable {
+    /// Idempotency token. Generated SDKs fill it automatically. Within one hour, the same token with the same exception returns the exception it created. The same token with a different exception, or after that exception was deleted, returns ConflictException. Tags are not compared, and a repeated create leaves the exception's tags unchanged.
+    public var clientToken: Swift.String?
+    /// The exception to create: the policy and rules it suppresses, the package it applies to, a justification, and an expiry time.
+    /// This member is required.
+    public var exception: ContinuumClientTypes.SupplyChainPolicyException?
+    /// Tags to add to the policy exception when it's created.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        exception: ContinuumClientTypes.SupplyChainPolicyException? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.exception = exception
+        self.tags = tags
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// The lifecycle status of a policy exception, computed from expiresAt when the exception is read.
+    public enum ExceptionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The exception hasn't expired. It applies to a decision only when the package, policy, and rules of the decision match the exception.
+        case active
+        /// The exception has expired and is no longer applied.
+        case expired
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExceptionStatus] {
+            return [
+                .active,
+                .expired
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .expired: return "EXPIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Output for CreateSupplyChainPolicyException.
+public struct CreateSupplyChainPolicyExceptionOutput: Swift.Sendable {
+    /// The ARN of the policy exception.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy exception was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The policy exception as stored.
+    /// This member is required.
+    public var exception: ContinuumClientTypes.SupplyChainPolicyException?
+    /// Opaque identifier generated by the service.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Computed from expiresAt at read time.
+    /// This member is required.
+    public var status: ContinuumClientTypes.ExceptionStatus?
+    /// The tags on the policy exception.
+    public var tags: [Swift.String: Swift.String]?
+    /// The time the policy exception was last updated. Equal to createdAt for a new exception.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        exception: ContinuumClientTypes.SupplyChainPolicyException? = nil,
+        id: Swift.String? = nil,
+        status: ContinuumClientTypes.ExceptionStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.exception = exception
+        self.id = id
+        self.status = status
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Input for DeleteSupplyChainPolicy.
+public struct DeleteSupplyChainPolicyInput: Swift.Sendable {
+    /// The ID of the policy to delete.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+/// Input for DeleteSupplyChainPolicyException.
+public struct DeleteSupplyChainPolicyExceptionInput: Swift.Sendable {
+    /// The ID of the policy exception to delete.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+extension ContinuumClientTypes {
+
     /// Source and operating-policy settings for a new code environment.
     public struct CreateCodeConfiguration: Swift.Sendable {
         /// Environment-level operating policy.
@@ -4758,7 +5862,7 @@ extension ContinuumClientTypes {
     }
 }
 
-/// Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration.
+/// Specifies the name and type-specific configuration of the new environment. Source and operating-policy settings belong to configuration.codeConfiguration. Pentest settings belong to configuration.pentestConfiguration.
 public struct CreateEnvironmentInput: Swift.Sendable {
     /// Type-specific configuration. Omission creates a code environment with the default operating policy and no sources.
     public var configuration: ContinuumClientTypes.CreateEnvironmentConfiguration?
@@ -5025,7 +6129,7 @@ extension ContinuumClientTypes {
 
     /// Mutable source and operating-policy settings for a code environment.
     public struct UpdateCodeConfiguration: Swift.Sendable {
-        /// Operating-policy changes. network replaces the environment's network policy; a network without allowedDomains allows no domains. Builds accepted before the change keep the domains they were accepted with. patchCreationPolicy replaces the patch creation policy. scanFrequency updates scan cadence. Omitted members preserve their stored values.
+        /// Operating-policy changes. network replaces the environment's network policy; a network without allowedDomains allows no domains. Builds accepted before the change keep the domains they were accepted with. patchCreationPolicy replaces the patch creation policy. scanFrequency updates scan cadence. focusMode replaces the focus mode and applies only to findings created after the change; findings created before it are unaffected. Omitted members preserve their stored values.
         public var environmentConfiguration: ContinuumClientTypes.EnvironmentConfiguration?
         /// Source changes. s3Sources replaces the environment's S3 source, and repositorySources replaces its repository selections.
         public var sourceConfiguration: ContinuumClientTypes.EnvironmentSourceConfiguration?
@@ -5055,7 +6159,7 @@ extension ContinuumClientTypes {
     }
 }
 
-/// Specifies the mutable environment properties. Supply a name or a change under configuration.codeConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network and patchCreationPolicy replace the corresponding policies.
+/// Specifies the mutable environment properties. Supply a name, a change under configuration.codeConfiguration, or configuration.pentestConfiguration. Its sourceConfiguration.s3Sources and sourceConfiguration.repositorySources replace the S3 source and repository selections. Its environmentConfiguration has patch semantics: omitted members preserve stored values, scanFrequency updates scan cadence, and network, patchCreationPolicy and focusMode replace the corresponding policies. A focusMode change applies only to findings created after it; findings created before it are unaffected.
 public struct UpdateEnvironmentInput: Swift.Sendable {
     /// Type-specific configuration changes. Omission preserves the configuration.
     public var configuration: ContinuumClientTypes.UpdateEnvironmentConfiguration?
@@ -5078,7 +6182,7 @@ public struct UpdateEnvironmentInput: Swift.Sendable {
 
 /// Contains the current state of the updated environment. Use GetEnvironment to read its source and environment configuration.
 public struct UpdateEnvironmentOutput: Swift.Sendable {
-    /// Type-specific state, including Collector details and the latest scan. Read source and operating-policy settings through GetEnvironment.
+    /// Type-specific state, including Collector details, the latest scan, and the pentest configuration. Read source and operating-policy settings through GetEnvironment.
     /// This member is required.
     public var configuration: ContinuumClientTypes.EnvironmentConfigurationDetails?
     /// The timestamp when the environment was created. Uses the existing GetEnvironment/ListEnvironments ISO-8601 wire format for this field.
@@ -5123,6 +6227,67 @@ public struct UpdateEnvironmentOutput: Swift.Sendable {
     }
 }
 
+/// Input for GetPackageDecision.
+public struct GetPackageDecisionInput: Swift.Sendable {
+    /// The ID of the decision, as returned by CreatePackageDecision.
+    /// This member is required.
+    public var decisionId: Swift.String?
+
+    public init(
+        decisionId: Swift.String? = nil
+    ) {
+        self.decisionId = decisionId
+    }
+}
+
+/// Output for GetPackageDecision.
+public struct GetPackageDecisionOutput: Swift.Sendable {
+    /// The package URL (purl) that was evaluated, as accepted by the service.
+    /// This member is required.
+    public var canonicalPurl: Swift.String?
+    /// The time the decision was recorded.
+    /// This member is required.
+    public var completedAt: Foundation.Date?
+    /// The ID of the decision.
+    /// This member is required.
+    public var decisionId: Swift.String?
+    /// The action the caller was told to take. It differs from evaluatedAction only when enforcementMode is AUDIT.
+    /// This member is required.
+    public var enforcementAction: ContinuumClientTypes.PackageAction?
+    /// The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+    /// This member is required.
+    public var enforcementMode: ContinuumClientTypes.EnforcementMode?
+    /// The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+    /// This member is required.
+    public var evaluatedAction: ContinuumClientTypes.PackageAction?
+    /// The time the package was evaluated. Policy exceptions are applied based on this time.
+    /// This member is required.
+    public var evaluatedAt: Foundation.Date?
+    /// Why the decision was made.
+    /// This member is required.
+    public var reason: ContinuumClientTypes.DecisionReason?
+
+    public init(
+        canonicalPurl: Swift.String? = nil,
+        completedAt: Foundation.Date? = nil,
+        decisionId: Swift.String? = nil,
+        enforcementAction: ContinuumClientTypes.PackageAction? = nil,
+        enforcementMode: ContinuumClientTypes.EnforcementMode? = nil,
+        evaluatedAction: ContinuumClientTypes.PackageAction? = nil,
+        evaluatedAt: Foundation.Date? = nil,
+        reason: ContinuumClientTypes.DecisionReason? = nil
+    ) {
+        self.canonicalPurl = canonicalPurl
+        self.completedAt = completedAt
+        self.decisionId = decisionId
+        self.enforcementAction = enforcementAction
+        self.enforcementMode = enforcementMode
+        self.evaluatedAction = evaluatedAction
+        self.evaluatedAt = evaluatedAt
+        self.reason = reason
+    }
+}
+
 /// Specifies the resource.
 public struct GetResourcePolicyInput: Swift.Sendable {
     /// The ARN of a resource in the caller's account.
@@ -5164,16 +6329,312 @@ extension GetResourcePolicyOutput: Swift.CustomDebugStringConvertible {
         "GetResourcePolicyOutput(arn: \(Swift.String(describing: arn)), revisionId: \(Swift.String(describing: revisionId)), policy: \"CONTENT_REDACTED\")"}
 }
 
+/// Input for GetSupplyChainManagedPolicy.
+public struct GetSupplyChainManagedPolicyInput: Swift.Sendable {
+    /// The ID of the service-managed policy. ListSupplyChainPolicies returns the IDs.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+/// Output for GetSupplyChainManagedPolicy.
+public struct GetSupplyChainManagedPolicyOutput: Swift.Sendable {
+    /// The ARN of the service-managed policy.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The ID of the service-managed policy.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The AWS service that manages the policy, as a service principal.
+    /// This member is required.
+    public var managedBy: Swift.String?
+    /// The name, description, and rules of the policy.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+
+    public init(
+        arn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        managedBy: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil
+    ) {
+        self.arn = arn
+        self.id = id
+        self.managedBy = managedBy
+        self.policy = policy
+    }
+}
+
+/// Input for GetSupplyChainPolicy.
+public struct GetSupplyChainPolicyInput: Swift.Sendable {
+    /// The ID of the policy.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+/// Output for GetSupplyChainPolicy.
+public struct GetSupplyChainPolicyOutput: Swift.Sendable {
+    /// The ARN of the policy.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ID of the policy.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name, description, and rules of the policy.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+    /// The tags on the policy.
+    public var tags: [Swift.String: Swift.String]?
+    /// The time the policy was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.id = id
+        self.policy = policy
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Input for GetSupplyChainPolicyException.
+public struct GetSupplyChainPolicyExceptionInput: Swift.Sendable {
+    /// The ID of the policy exception.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+/// Output for GetSupplyChainPolicyException.
+public struct GetSupplyChainPolicyExceptionOutput: Swift.Sendable {
+    /// The ARN of the policy exception.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy exception was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The definition of the policy exception.
+    /// This member is required.
+    public var exception: ContinuumClientTypes.SupplyChainPolicyException?
+    /// The ID of the policy exception.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Computed from expiresAt at read time.
+    /// This member is required.
+    public var status: ContinuumClientTypes.ExceptionStatus?
+    /// The tags on the policy exception.
+    public var tags: [Swift.String: Swift.String]?
+    /// The time the policy exception was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        exception: ContinuumClientTypes.SupplyChainPolicyException? = nil,
+        id: Swift.String? = nil,
+        status: ContinuumClientTypes.ExceptionStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.exception = exception
+        self.id = id
+        self.status = status
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Input for GetVulnerability.
+public struct GetVulnerabilityInput: Swift.Sendable {
+    /// The vulnerability ID, such as CVE-2024-1234 or an ID from MandatoryBaselineEvidence.vulnerabilityIds.
+    /// This member is required.
+    public var vulnerabilityId: Swift.String?
+
+    public init(
+        vulnerabilityId: Swift.String? = nil
+    ) {
+        self.vulnerabilityId = vulnerabilityId
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// CycloneDX vulnerability impact analysis state.
+    public enum VulnerabilityAnalysisState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The vulnerability may be directly or indirectly exploitable.
+        case exploitable
+        /// The vulnerability was falsely identified or isn't specific to the component.
+        case falsePositive
+        /// The vulnerability is being investigated.
+        case inTriage
+        /// The component isn't affected by the vulnerability.
+        case notAffected
+        /// The vulnerability has been remediated.
+        case resolved
+        /// The vulnerability has been remediated, with evidence of the change in the component's pedigree.
+        case resolvedWithPedigree
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VulnerabilityAnalysisState] {
+            return [
+                .exploitable,
+                .falsePositive,
+                .inTriage,
+                .notAffected,
+                .resolved,
+                .resolvedWithPedigree
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exploitable: return "EXPLOITABLE"
+            case .falsePositive: return "FALSE_POSITIVE"
+            case .inTriage: return "IN_TRIAGE"
+            case .notAffected: return "NOT_AFFECTED"
+            case .resolved: return "RESOLVED"
+            case .resolvedWithPedigree: return "RESOLVED_WITH_PEDIGREE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// CycloneDX vulnerability severity.
+    public enum VulnerabilitySeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Critical severity.
+        case critical
+        /// High severity.
+        case high
+        /// Informational, with no direct security impact.
+        case info
+        /// Low severity.
+        case low
+        /// Medium severity.
+        case medium
+        /// No severity is assigned.
+        case `none`
+        /// The severity isn't known.
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VulnerabilitySeverity] {
+            return [
+                .critical,
+                .high,
+                .info,
+                .low,
+                .medium,
+                .none,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .info: return "INFO"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .none: return "NONE"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Output for GetVulnerability.
+public struct GetVulnerabilityOutput: Swift.Sendable {
+    /// URLs of advisories that describe the vulnerability.
+    public var advisoryUrls: [Swift.String]?
+    /// Amazon Inspector's analysis state.
+    public var analysisState: ContinuumClientTypes.VulnerabilityAnalysisState?
+    /// The CWE numbers of the weaknesses behind the vulnerability.
+    public var cwes: [Swift.Int]?
+    /// A description of the vulnerability.
+    public var description: Swift.String?
+    /// The vulnerability ID.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Whether Amazon Inspector classifies this vulnerability as malicious.
+    public var malicious: Swift.Bool?
+    /// Amazon Inspector's severity rating.
+    public var severity: ContinuumClientTypes.VulnerabilitySeverity?
+
+    public init(
+        advisoryUrls: [Swift.String]? = nil,
+        analysisState: ContinuumClientTypes.VulnerabilityAnalysisState? = nil,
+        cwes: [Swift.Int]? = nil,
+        description: Swift.String? = nil,
+        id: Swift.String? = nil,
+        malicious: Swift.Bool? = nil,
+        severity: ContinuumClientTypes.VulnerabilitySeverity? = nil
+    ) {
+        self.advisoryUrls = advisoryUrls
+        self.analysisState = analysisState
+        self.cwes = cwes
+        self.description = description
+        self.id = id
+        self.malicious = malicious
+        self.severity = severity
+    }
+}
+
 extension ContinuumClientTypes {
 
     /// Write-only OAuth credentials used to authorize a GitHub.com integration. Not stored or returned after creation.
     public struct GitHubAuthorizationConfiguration: Swift.Sendable {
-        /// The OAuth authorization code returned by GitHub after the user authorizes the application.
+        /// OAuth authorization code returned by GitHub after the user authorizes the application.
         /// This member is required.
         public var authorizationCode: Swift.String?
-        /// The redirect URL used to obtain the authorization code. Must match one of the redirect URLs registered on the GitHub App. If omitted, the App's default redirect URL is used. Not stored or returned after creation.
+        /// Optional redirect URL used to obtain the authorization code. Must match one of the redirect URLs registered on the GitHub App. If omitted, the App's default redirect URL is used. Not stored or returned.
         public var redirectUrl: Swift.String?
-        /// The state returned by GitHub in the OAuth callback. It must be the state that StartIntegrationAuthorization returned to the same AWS account, and the authorization request must have sent that call's codeChallenge. The state can be redeemed once. A stage that enforces authorization sessions rejects a missing, expired, already used, or other-account state with ValidationException; restart the authorization with StartIntegrationAuthorization.
+        /// Opaque state echoed back by GitHub in its OAuth callback. Must match the state that StartIntegrationAuthorization returned to the same AWS account; the authorization request must have sent that call's codeChallenge. The state can be redeemed once.
         /// This member is required.
         public var state: Swift.String?
 
@@ -5191,7 +6652,7 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes.GitHubAuthorizationConfiguration: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GitHubAuthorizationConfiguration(redirectUrl: \(Swift.String(describing: redirectUrl)), authorizationCode: \"CONTENT_REDACTED\", state: \"CONTENT_REDACTED\")"}
+        "GitHubAuthorizationConfiguration(authorizationCode: \"CONTENT_REDACTED\", redirectUrl: \"CONTENT_REDACTED\", state: \"CONTENT_REDACTED\")"}
 }
 
 extension ContinuumClientTypes {
@@ -5201,7 +6662,7 @@ extension ContinuumClientTypes {
         /// OAuth authorization used to establish the integration. Required on create; not returned on read operations.
         /// This member is required.
         public var authorization: ContinuumClientTypes.GitHubAuthorizationConfiguration?
-        /// The name of the GitHub organization to associate with the integration. If not specified, the integration is associated with the authenticated user's personal account.
+        /// Optional name of the GitHub organization to associate with the integration. If omitted, the integration is associated with the authenticated user's personal account.
         public var organizationName: Swift.String?
 
         public init(
@@ -5216,7 +6677,7 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
-    /// Whether the GitLab integration targets an entire group or a single project.
+    /// Whether a GitLab integration targets an entire group or a single project.
     public enum GitLabTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case group
         case project
@@ -5248,13 +6709,13 @@ extension ContinuumClientTypes {
 
     /// Configuration for a GitLab integration using a pasted access token.
     public struct GitLabConfiguration: Swift.Sendable {
-        /// The GitLab access token (personal, group or project). Write-only; not stored or returned after creation. If the token carries the self-rotate scope, rotation is opted in and Continuum manages the token thereafter.
+        /// GitLab access token. Write-only; not stored or returned after creation.
         /// This member is required.
         public var accessToken: Swift.String?
-        /// The HTTPS base URL of the GitLab instance (gitlab.com or self-managed).
+        /// HTTPS base URL of the GitLab instance (gitlab.com or self-managed).
         /// This member is required.
         public var instanceUrl: Swift.String?
-        /// The group or project path the integration targets.
+        /// Group or project path the integration targets.
         /// This member is required.
         public var targetPath: Swift.String?
         /// Whether the integration targets a group or a single project.
@@ -5287,10 +6748,10 @@ extension ContinuumClientTypes {
         /// Customer-managed source bucket name.
         /// This member is required.
         public var bucket: Swift.String?
-        /// Caller-provided external ID required by the role trust policy.
+        /// Caller-provided external ID required by the role's trust policy. Sensitive; never returned on read operations.
         /// This member is required.
         public var externalId: Swift.String?
-        /// Role Continuum will assume to read from the source bucket.
+        /// IAM role Continuum assumes to read from the source bucket.
         /// This member is required.
         public var roleArn: Swift.String?
 
@@ -5313,7 +6774,7 @@ extension ContinuumClientTypes.S3Configuration: Swift.CustomDebugStringConvertib
 
 extension ContinuumClientTypes {
 
-    /// Provider-specific configuration for creating an integration. Only one member may be specified.
+    /// Provider-specific configuration for a Continuum integration. Exactly one member is set.
     public enum ProviderConfiguration: Swift.Sendable {
         /// Configuration for a GitHub.com integration.
         case github(ContinuumClientTypes.GitHubConfiguration)
@@ -5327,46 +6788,62 @@ extension ContinuumClientTypes {
 
 /// Specifies the provider configuration and name for the new integration.
 public struct CreateIntegrationInput: Swift.Sendable {
-    /// An optional token identifying one create attempt within the caller's account, Region, and operation. SDKs generate a token when omitted. If a request reaches the service without a token, the service generates one for that request. Each request without a token starts a new attempt. To replay an attempt, supply the same token and identical input. Authorized users and roles in the same account can retry an attempt this way. Token records are retained for eight hours after success or terminal failure, including after deletion of a successfully created integration. Different input with the same token returns ValidationException.
+    /// Optional idempotency token identifying one create attempt within the caller's account, Region, and operation. The service treats requests with the same token and identical input as replays of the first attempt.
     public var clientToken: Swift.String?
-    /// The name for the integration.
+    /// Optional customer managed KMS key ID. If present, Continuum provisions a Miyu CMK domain on this key and binds the integration's secrets to it.
+    public var kmsKeyId: Swift.String?
+    /// Caller-provided name for the new integration. Unique per account.
     /// This member is required.
     public var name: Swift.String?
-    /// The provider-specific configuration required to create the integration. Only one member may be specified.
+    /// Provider-specific configuration. Exactly one union member is set.
     /// This member is required.
     public var providerConfiguration: ContinuumClientTypes.ProviderConfiguration?
+    /// Tags to add to the integration when it's created.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         clientToken: Swift.String? = nil,
+        kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
-        providerConfiguration: ContinuumClientTypes.ProviderConfiguration? = nil
+        providerConfiguration: ContinuumClientTypes.ProviderConfiguration? = nil,
+        tags: [Swift.String: Swift.String]? = nil
     ) {
         self.clientToken = clientToken
+        self.kmsKeyId = kmsKeyId
         self.name = name
         self.providerConfiguration = providerConfiguration
+        self.tags = tags
     }
 }
 
 /// Contains the original identifier, ARN, and creation time of the new or replayed integration. A replay can refer to an integration that has since been deleted.
 public struct CreateIntegrationOutput: Swift.Sendable {
-    /// The timestamp when the integration was created.
+    /// Time at which the integration was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// The ARN of the created integration.
+    /// ARN of the created integration.
     /// This member is required.
     public var integrationArn: Swift.String?
-    /// The unique identifier of the created integration.
+    /// Unique identifier of the created integration.
     /// This member is required.
     public var integrationId: Swift.String?
+    /// Identifier of the customer managed KMS key, in key ARN form, resolved from the request's kmsKeyId. As in KMS responses, the key ID is returned as the key ARN. Present only when the request supplied kmsKeyId.
+    public var kmsKeyId: Swift.String?
+    /// The tags on the integration.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         createdAt: Foundation.Date? = nil,
         integrationArn: Swift.String? = nil,
-        integrationId: Swift.String? = nil
+        integrationId: Swift.String? = nil,
+        kmsKeyId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
     ) {
         self.createdAt = createdAt
         self.integrationArn = integrationArn
         self.integrationId = integrationId
+        self.kmsKeyId = kmsKeyId
+        self.tags = tags
     }
 }
 
@@ -5398,7 +6875,7 @@ public struct GetIntegrationInput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
-    /// The immutable provider type for an integration.
+    /// Provider type for a Continuum integration.
     public enum IntegrationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case github
         case gitlab
@@ -5513,12 +6990,12 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
-    /// Public details for a customer-managed S3 integration. The sensitive external ID is intentionally omitted.
+    /// Public details for a customer-managed S3 integration. The sensitive external ID is omitted.
     public struct S3Details: Swift.Sendable {
         /// Customer-managed S3 bucket name.
         /// This member is required.
         public var bucket: Swift.String?
-        /// IAM role assumed by Continuum to read a customer-managed S3 integration.
+        /// IAM role Continuum assumes to read from a customer-managed S3 bucket.
         /// This member is required.
         public var roleArn: Swift.String?
 
@@ -5534,7 +7011,7 @@ extension ContinuumClientTypes {
 
 extension ContinuumClientTypes {
 
-    /// Provider-specific details for an integration. Only one member will be present.
+    /// Provider-specific details for an integration. Exactly one member is present.
     public enum ProviderDetails: Swift.Sendable {
         /// Details for a GitHub.com integration.
         case github(ContinuumClientTypes.GitHubDetails)
@@ -5560,12 +7037,16 @@ public struct GetIntegrationOutput: Swift.Sendable {
     /// The immutable provider type for the integration.
     /// This member is required.
     public var integrationType: ContinuumClientTypes.IntegrationType?
+    /// Customer managed KMS key ID, if the integration was created with one.
+    public var kmsKeyId: Swift.String?
     /// The name of the integration.
     /// This member is required.
     public var name: Swift.String?
     /// Provider-specific details for the integration.
     /// This member is required.
     public var providerDetails: ContinuumClientTypes.ProviderDetails?
+    /// The tags on the integration.
+    public var tags: [Swift.String: Swift.String]?
     /// The timestamp when the integration was last updated.
     /// This member is required.
     public var updatedAt: Foundation.Date?
@@ -5575,25 +7056,29 @@ public struct GetIntegrationOutput: Swift.Sendable {
         integrationArn: Swift.String? = nil,
         integrationId: Swift.String? = nil,
         integrationType: ContinuumClientTypes.IntegrationType? = nil,
+        kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
         providerDetails: ContinuumClientTypes.ProviderDetails? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         updatedAt: Foundation.Date? = nil
     ) {
         self.createdAt = createdAt
         self.integrationArn = integrationArn
         self.integrationId = integrationId
         self.integrationType = integrationType
+        self.kmsKeyId = kmsKeyId
         self.name = name
         self.providerDetails = providerDetails
+        self.tags = tags
         self.updatedAt = updatedAt
     }
 }
 
 /// Specifies pagination parameters for listing integrations.
 public struct ListIntegrationsInput: Swift.Sendable {
-    /// The maximum number of results to return in a single call.
+    /// Maximum number of integrations to return per page.
     public var maxResults: Swift.Int?
-    /// A pagination token returned by a previous call. Set to null for the first request; use the returned token for subsequent calls.
+    /// Pagination token returned by a previous call. Omit for the first request.
     public var nextToken: Swift.String?
 
     public init(
@@ -5607,7 +7092,7 @@ public struct ListIntegrationsInput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
-    /// A summary of an integration returned in list responses.
+    /// Summary of a Continuum integration returned in list responses.
     public struct IntegrationSummary: Swift.Sendable {
         /// The timestamp when the integration was created.
         /// This member is required.
@@ -5621,6 +7106,8 @@ extension ContinuumClientTypes {
         /// The immutable provider type for the integration.
         /// This member is required.
         public var integrationType: ContinuumClientTypes.IntegrationType?
+        /// ARN of the customer managed KMS key, if the integration was created with one.
+        public var kmsKeyId: Swift.String?
         /// The name of the integration.
         /// This member is required.
         public var name: Swift.String?
@@ -5636,6 +7123,7 @@ extension ContinuumClientTypes {
             integrationArn: Swift.String? = nil,
             integrationId: Swift.String? = nil,
             integrationType: ContinuumClientTypes.IntegrationType? = nil,
+            kmsKeyId: Swift.String? = nil,
             name: Swift.String? = nil,
             providerDetails: ContinuumClientTypes.ProviderDetails? = nil,
             updatedAt: Foundation.Date? = nil
@@ -5644,6 +7132,7 @@ extension ContinuumClientTypes {
             self.integrationArn = integrationArn
             self.integrationId = integrationId
             self.integrationType = integrationType
+            self.kmsKeyId = kmsKeyId
             self.name = name
             self.providerDetails = providerDetails
             self.updatedAt = updatedAt
@@ -5656,7 +7145,7 @@ public struct ListIntegrationsOutput: Swift.Sendable {
     /// The integrations in the account, ordered by integrationId descending.
     /// This member is required.
     public var items: [ContinuumClientTypes.IntegrationSummary]?
-    /// A pagination token to retrieve the next page of results. Absent when there are no more results.
+    /// Pagination token for the next page. Absent when there are no more results.
     public var nextToken: Swift.String?
 
     public init(
@@ -5672,9 +7161,9 @@ extension ContinuumClientTypes {
 
     /// Replacement credentials for a customer-managed S3 integration. The bucket cannot be changed.
     public struct UpdateS3Configuration: Swift.Sendable {
-        /// The replacement external ID used when assuming the supplied role. If omitted, the existing external ID is preserved. This value is sensitive and is never included in the public integration response.
+        /// If omitted, the existing external ID is preserved. Sensitive; never included on read.
         public var externalId: Swift.String?
-        /// The role to use. Supply the current role when rotating only the external ID. The caller must be allowed to pass this exact role to Continuum.
+        /// Role to use. Supply the current role when rotating only the external ID.
         /// This member is required.
         public var roleArn: Swift.String?
 
@@ -5695,7 +7184,7 @@ extension ContinuumClientTypes.UpdateS3Configuration: Swift.CustomDebugStringCon
 
 extension ContinuumClientTypes {
 
-    /// Provider-specific changes for updating an integration. Only S3 integrations can be updated, so S3 is the only member.
+    /// Provider-specific changes for updating a Continuum integration. Only S3 is supported.
     public enum UpdateProviderConfiguration: Swift.Sendable {
         /// Replacement credentials for a customer-managed S3 integration.
         case s3(ContinuumClientTypes.UpdateS3Configuration)
@@ -5708,7 +7197,7 @@ public struct UpdateIntegrationInput: Swift.Sendable {
     /// The unique identifier of the S3 integration to update.
     /// This member is required.
     public var integrationId: Swift.String?
-    /// The provider-specific changes to apply. The member must match the integration's provider type, and only S3 integrations can be updated.
+    /// Provider-specific changes to apply. The union member must match the integration's provider type, and only S3 integrations can be updated.
     /// This member is required.
     public var providerConfiguration: ContinuumClientTypes.UpdateProviderConfiguration?
 
@@ -5726,19 +7215,19 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
     /// When the integration was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// The Amazon Resource Name (ARN) of an Integration resource, of the form arn:{partition}:continuum:{region}:{account}:integrations/{integrationId}.
+    /// ARN of a Continuum integration, of the form arn:{partition}:continuum:{region}:{account}:integrations/{integrationId}.
     /// This member is required.
     public var integrationArn: Swift.String?
-    /// The unique identifier for an Integration resource.
+    /// Unique identifier of a Continuum integration.
     /// This member is required.
     public var integrationId: Swift.String?
-    /// The immutable provider type for an integration.
+    /// Provider type for a Continuum integration.
     /// This member is required.
     public var integrationType: ContinuumClientTypes.IntegrationType?
-    /// The name for an integration.
+    /// Caller-provided name of a Continuum integration.
     /// This member is required.
     public var name: Swift.String?
-    /// Provider-specific details for an integration. Only one member will be present.
+    /// Provider-specific details for an integration. Exactly one member is present.
     /// This member is required.
     public var providerDetails: ContinuumClientTypes.ProviderDetails?
     /// When the integration was last updated.
@@ -5761,6 +7250,492 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
         self.name = name
         self.providerDetails = providerDetails
         self.updatedAt = updatedAt
+    }
+}
+
+/// Input for ListDecisionEvidence.
+public struct ListDecisionEvidenceInput: Swift.Sendable {
+    /// The ID of the decision, as returned by CreatePackageDecision.
+    /// This member is required.
+    public var decisionId: Swift.String?
+    /// The maximum number of evidence items to return, from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The token returned by a previous call, to get the next page of evidence.
+    public var nextToken: Swift.String?
+
+    public init(
+        decisionId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.decisionId = decisionId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Evidence that the service-managed malicious-package baseline matched the package.
+    public struct MandatoryBaselineEvidence: Swift.Sendable {
+        /// The ARN of the service-managed policy that matched.
+        /// This member is required.
+        public var baselineArn: Swift.String?
+        /// The vulnerability IDs that Amazon Inspector associated with the package at evaluation time, returned unchanged. The list doesn't say which ID caused the malicious verdict. Pass any of them to GetVulnerability.
+        public var vulnerabilityIds: [Swift.String]?
+
+        public init(
+            baselineArn: Swift.String? = nil,
+            vulnerabilityIds: [Swift.String]? = nil
+        ) {
+            self.baselineArn = baselineArn
+            self.vulnerabilityIds = vulnerabilityIds
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Evidence that a policy exception applied to the decision.
+    public struct PolicyExceptionEvidence: Swift.Sendable {
+        /// The ARN of the policy exception.
+        /// This member is required.
+        public var exceptionArn: Swift.String?
+        /// The ARN of the policy that the exception applies to.
+        /// This member is required.
+        public var policyArn: Swift.String?
+        /// The IDs of the rules that the exception suppressed.
+        /// This member is required.
+        public var ruleIds: [Swift.String]?
+
+        public init(
+            exceptionArn: Swift.String? = nil,
+            policyArn: Swift.String? = nil,
+            ruleIds: [Swift.String]? = nil
+        ) {
+            self.exceptionArn = exceptionArn
+            self.policyArn = policyArn
+            self.ruleIds = ruleIds
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Evidence that a rule in one of your policies matched the package.
+    public struct PolicyRuleMatchEvidence: Swift.Sendable {
+        /// The enforcement mode of the rule.
+        /// This member is required.
+        public var enforcementMode: ContinuumClientTypes.EnforcementMode?
+        /// The ARN of the policy.
+        /// This member is required.
+        public var policyArn: Swift.String?
+        /// The ID of the rule that matched.
+        /// This member is required.
+        public var ruleId: Swift.String?
+
+        public init(
+            enforcementMode: ContinuumClientTypes.EnforcementMode? = nil,
+            policyArn: Swift.String? = nil,
+            ruleId: Swift.String? = nil
+        ) {
+            self.enforcementMode = enforcementMode
+            self.policyArn = policyArn
+            self.ruleId = ruleId
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// One item of evidence recorded for a decision. Exactly one member is set.
+    public enum DecisionEvidence: Swift.Sendable {
+        /// The service-managed malicious-package baseline matched the package.
+        case mandatorybaseline(ContinuumClientTypes.MandatoryBaselineEvidence)
+        /// A rule in one of your policies matched the package.
+        case policyrulematch(ContinuumClientTypes.PolicyRuleMatchEvidence)
+        /// A policy exception suppressed one or more matching rules.
+        case policyexception(ContinuumClientTypes.PolicyExceptionEvidence)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// Output for ListDecisionEvidence.
+public struct ListDecisionEvidenceOutput: Swift.Sendable {
+    /// The evidence recorded for the decision.
+    /// This member is required.
+    public var evidence: [ContinuumClientTypes.DecisionEvidence]?
+    /// The token to pass in the next call to get the next page of evidence. Absent when there is no more evidence.
+    public var nextToken: Swift.String?
+
+    public init(
+        evidence: [ContinuumClientTypes.DecisionEvidence]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.evidence = evidence
+        self.nextToken = nextToken
+    }
+}
+
+/// Input for ListPackageDecisions.
+public struct ListPackageDecisionsInput: Swift.Sendable {
+    /// Only return decisions completed at or after this time.
+    public var completedAfter: Foundation.Date?
+    /// Only return decisions completed before this time.
+    public var completedBefore: Foundation.Date?
+    /// The maximum number of decisions to return, from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The token returned by a previous call, to get the next page of decisions.
+    public var nextToken: Swift.String?
+
+    public init(
+        completedAfter: Foundation.Date? = nil,
+        completedBefore: Foundation.Date? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.completedAfter = completedAfter
+        self.completedBefore = completedBefore
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// A package decision returned by ListPackageDecisions.
+    public struct PackageDecisionSummary: Swift.Sendable {
+        /// The package URL (purl) that was evaluated, as accepted by the service.
+        /// This member is required.
+        public var canonicalPurl: Swift.String?
+        /// The time the decision was recorded.
+        /// This member is required.
+        public var completedAt: Foundation.Date?
+        /// The ID of the decision.
+        /// This member is required.
+        public var decisionId: Swift.String?
+        /// The action the caller was told to take. It differs from evaluatedAction only when enforcementMode is AUDIT.
+        /// This member is required.
+        public var enforcementAction: ContinuumClientTypes.PackageAction?
+        /// The strongest enforcement mode among matches that a policy exception didn't suppress: ENFORCE for the malicious-package baseline or an enforced rule, AUDIT for an audit-mode rule. NONE when there is no such match, including when policy exceptions suppressed every match.
+        /// This member is required.
+        public var enforcementMode: ContinuumClientTypes.EnforcementMode?
+        /// The result of policy evaluation: DENY when the malicious-package baseline or a deny rule matched and no policy exception suppressed it, otherwise ALLOW.
+        /// This member is required.
+        public var evaluatedAction: ContinuumClientTypes.PackageAction?
+        /// The time the package was evaluated. Policy exceptions are applied based on this time.
+        /// This member is required.
+        public var evaluatedAt: Foundation.Date?
+        /// Why the decision was made.
+        /// This member is required.
+        public var reason: ContinuumClientTypes.DecisionReason?
+
+        public init(
+            canonicalPurl: Swift.String? = nil,
+            completedAt: Foundation.Date? = nil,
+            decisionId: Swift.String? = nil,
+            enforcementAction: ContinuumClientTypes.PackageAction? = nil,
+            enforcementMode: ContinuumClientTypes.EnforcementMode? = nil,
+            evaluatedAction: ContinuumClientTypes.PackageAction? = nil,
+            evaluatedAt: Foundation.Date? = nil,
+            reason: ContinuumClientTypes.DecisionReason? = nil
+        ) {
+            self.canonicalPurl = canonicalPurl
+            self.completedAt = completedAt
+            self.decisionId = decisionId
+            self.enforcementAction = enforcementAction
+            self.enforcementMode = enforcementMode
+            self.evaluatedAction = evaluatedAction
+            self.evaluatedAt = evaluatedAt
+            self.reason = reason
+        }
+    }
+}
+
+/// Output for ListPackageDecisions.
+public struct ListPackageDecisionsOutput: Swift.Sendable {
+    /// The decisions, newest first.
+    /// This member is required.
+    public var decisions: [ContinuumClientTypes.PackageDecisionSummary]?
+    /// The token to pass in the next call to get the next page of decisions. Absent when there are no more decisions.
+    public var nextToken: Swift.String?
+
+    public init(
+        decisions: [ContinuumClientTypes.PackageDecisionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.decisions = decisions
+        self.nextToken = nextToken
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Ownership class used to filter ListSupplyChainPolicies.
+    public enum SupplyChainPolicyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Policies that you create and manage.
+        case customerManaged
+        /// Policies that an AWS service creates and manages.
+        case serviceManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SupplyChainPolicyType] {
+            return [
+                .customerManaged,
+                .serviceManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customerManaged: return "CUSTOMER_MANAGED"
+            case .serviceManaged: return "SERVICE_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Input for ListSupplyChainPolicies.
+public struct ListSupplyChainPoliciesInput: Swift.Sendable {
+    /// The maximum number of policies to return, from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The token returned by a previous call, to get the next page of policies.
+    public var nextToken: Swift.String?
+    /// Filters the response by policy ownership. When omitted, both customer-managed and service-managed policies are returned.
+    public var policyType: ContinuumClientTypes.SupplyChainPolicyType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        policyType: ContinuumClientTypes.SupplyChainPolicyType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.policyType = policyType
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Metadata for a read-only policy managed by an AWS service.
+    public struct ManagedPolicySummary: Swift.Sendable {
+        /// The ARN of the service-managed policy.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The ID of the service-managed policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The AWS service that manages the policy, as a service principal.
+        /// This member is required.
+        public var managedBy: Swift.String?
+        /// The display name of the policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Identifies this entry as a service-managed policy.
+        /// This member is required.
+        public var policyType: ContinuumClientTypes.SupplyChainPolicyType?
+
+        public init(
+            arn: Swift.String? = nil,
+            id: Swift.String? = nil,
+            managedBy: Swift.String? = nil,
+            name: Swift.String? = nil,
+            policyType: ContinuumClientTypes.SupplyChainPolicyType? = nil
+        ) {
+            self.arn = arn
+            self.id = id
+            self.managedBy = managedBy
+            self.name = name
+            self.policyType = policyType
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Metadata returned by ListSupplyChainPolicies. Use GetSupplyChainPolicy to retrieve rules and description.
+    public struct PolicySummary: Swift.Sendable {
+        /// The ARN of the policy.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The time the policy was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The ID of the policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The display name of the policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Identifies this entry as a customer-managed policy.
+        /// This member is required.
+        public var policyType: ContinuumClientTypes.SupplyChainPolicyType?
+        /// The time the policy was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            policyType: ContinuumClientTypes.SupplyChainPolicyType? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.policyType = policyType
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// One customer-owned or service-managed policy returned by the list operation.
+    public enum PolicyListEntry: Swift.Sendable {
+        /// A customer-managed policy.
+        case policy(ContinuumClientTypes.PolicySummary)
+        /// A service-managed policy.
+        case managedpolicy(ContinuumClientTypes.ManagedPolicySummary)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// Output for ListSupplyChainPolicies.
+public struct ListSupplyChainPoliciesOutput: Swift.Sendable {
+    /// The token to pass in the next call to get the next page of policies. Absent when there are no more policies.
+    public var nextToken: Swift.String?
+    /// The policies, one entry per policy.
+    /// This member is required.
+    public var policies: [ContinuumClientTypes.PolicyListEntry]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        policies: [ContinuumClientTypes.PolicyListEntry]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.policies = policies
+    }
+}
+
+/// Input for ListSupplyChainPolicyExceptions.
+public struct ListSupplyChainPolicyExceptionsInput: Swift.Sendable {
+    /// The maximum number of policy exceptions to return, from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The token returned by a previous call, to get the next page of policy exceptions.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ContinuumClientTypes {
+
+    /// Metadata returned by ListSupplyChainPolicyExceptions. Use GetSupplyChainPolicyException to retrieve package scope and justification.
+    public struct PolicyExceptionSummary: Swift.Sendable {
+        /// The ARN of the policy exception.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The time the policy exception was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The time the policy exception expires.
+        /// This member is required.
+        public var expiresAt: Foundation.Date?
+        /// The ID of the policy exception.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The display name of the policy exception.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The ARN of the policy that the exception applies to.
+        /// This member is required.
+        public var policyArn: Swift.String?
+        /// The IDs of the rules that the exception suppresses.
+        /// This member is required.
+        public var ruleIds: [Swift.String]?
+        /// Computed from expiresAt at read time.
+        /// This member is required.
+        public var status: ContinuumClientTypes.ExceptionStatus?
+        /// The time the policy exception was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            expiresAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            policyArn: Swift.String? = nil,
+            ruleIds: [Swift.String]? = nil,
+            status: ContinuumClientTypes.ExceptionStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.expiresAt = expiresAt
+            self.id = id
+            self.name = name
+            self.policyArn = policyArn
+            self.ruleIds = ruleIds
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+/// Output for ListSupplyChainPolicyExceptions.
+public struct ListSupplyChainPolicyExceptionsOutput: Swift.Sendable {
+    /// The policy exceptions.
+    /// This member is required.
+    public var exceptions: [ContinuumClientTypes.PolicyExceptionSummary]?
+    /// The token to pass in the next call to get the next page of policy exceptions. Absent when there are no more policy exceptions.
+    public var nextToken: Swift.String?
+
+    public init(
+        exceptions: [ContinuumClientTypes.PolicyExceptionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.exceptions = exceptions
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListTagsForResourceInput: Swift.Sendable {
+    /// The ARN of the resource whose tags to return.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct ListTagsForResourceOutput: Swift.Sendable {
+    /// The tags on the resource, as a map of tag keys to tag values.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.tags = tags
     }
 }
 
@@ -5820,7 +7795,7 @@ extension PutResourcePolicyOutput: Swift.CustomDebugStringConvertible {
 
 extension ContinuumClientTypes {
 
-    /// A provider whose OAuth authorization can be started with StartIntegrationAuthorization.
+    /// Provider accepted by StartIntegrationAuthorization. The authorization code the provider returns is redeemed by CreateIntegration's matching arm.
     public enum IntegrationAuthorizationProviderType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// GitHub.com. The authorization code is exchanged by a GitHub CreateIntegration.
         case github
@@ -5848,9 +7823,9 @@ extension ContinuumClientTypes {
 
 /// Specifies the provider to authorize and, optionally, the name the new integration will use.
 public struct StartIntegrationAuthorizationInput: Swift.Sendable {
-    /// The name the integration will be created with. When specified, the request fails with ConflictException if an integration with this name already exists in the account, before the caller leaves for the provider. The name is only checked: it is not reserved, stored, or authorized. CreateIntegration requires its own name, checks it again, and may use a different one.
+    /// Optional name the resulting integration will be created with. When set, the service pre-reserves the name against the forwarded customer account.
     public var name: Swift.String?
-    /// The provider to authorize. Only GITHUB is supported.
+    /// Provider to authorize.
     /// This member is required.
     public var providerType: ContinuumClientTypes.IntegrationAuthorizationProviderType?
 
@@ -5865,7 +7840,7 @@ public struct StartIntegrationAuthorizationInput: Swift.Sendable {
 
 extension ContinuumClientTypes {
 
-    /// The PKCE code challenge method (RFC 7636).
+    /// PKCE code challenge method.
     public enum OAuthCodeChallengeMethod: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// The challenge is BASE64URL(SHA256(code verifier)), without padding.
         case s256
@@ -5893,16 +7868,16 @@ extension ContinuumClientTypes {
 
 /// Contains the values to send to the provider's authorization endpoint.
 public struct StartIntegrationAuthorizationOutput: Swift.Sendable {
-    /// The PKCE code challenge to send as the OAuth code_challenge parameter.
+    /// PKCE code challenge to send as the OAuth code_challenge parameter.
     /// This member is required.
     public var codeChallenge: Swift.String?
-    /// The PKCE challenge method to send as the OAuth code_challenge_method parameter.
+    /// PKCE challenge method to send as the OAuth code_challenge_method parameter.
     /// This member is required.
     public var codeChallengeMethod: ContinuumClientTypes.OAuthCodeChallengeMethod?
-    /// The time after which CreateIntegration no longer accepts this authorization.
+    /// Time after which CreateIntegration no longer accepts this authorization. Uses the same date-time wire format as every other Continuum integration timestamp.
     /// This member is required.
     public var expiresAt: Foundation.Date?
-    /// An opaque value to send as the OAuth state parameter. Pass the value the provider returns in its callback to CreateIntegration as authorization.state.
+    /// Opaque value to send as the OAuth state parameter. Pass the value the provider returns in its callback to CreateIntegration as providerConfiguration.github.authorization.state.
     /// This member is required.
     public var state: Swift.String?
 
@@ -5922,6 +7897,157 @@ public struct StartIntegrationAuthorizationOutput: Swift.Sendable {
 extension StartIntegrationAuthorizationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "StartIntegrationAuthorizationOutput(codeChallenge: \(Swift.String(describing: codeChallenge)), codeChallengeMethod: \(Swift.String(describing: codeChallengeMethod)), expiresAt: \(Swift.String(describing: expiresAt)), state: \"CONTENT_REDACTED\")"}
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The ARN of the resource to tag.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The tags to add, as a map of tag keys to tag values.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tags = tags
+    }
+}
+
+public struct TagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The ARN of the resource to untag.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The keys of the tags to remove.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tagKeys = tagKeys
+    }
+}
+
+public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// Input for UpdateSupplyChainPolicy.
+public struct UpdateSupplyChainPolicyInput: Swift.Sendable {
+    /// The ID of the policy to update.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The updated policy. The name must match the existing name, and the rules must include every existing rule ID.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+
+    public init(
+        id: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil
+    ) {
+        self.id = id
+        self.policy = policy
+    }
+}
+
+/// Output for UpdateSupplyChainPolicy.
+public struct UpdateSupplyChainPolicyOutput: Swift.Sendable {
+    /// The ARN of the policy.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The ID of the policy.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The policy as stored after the update.
+    /// This member is required.
+    public var policy: ContinuumClientTypes.SupplyChainPolicy?
+    /// The time of this update.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        policy: ContinuumClientTypes.SupplyChainPolicy? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.id = id
+        self.policy = policy
+        self.updatedAt = updatedAt
+    }
+}
+
+/// Input for UpdateSupplyChainPolicyException.
+public struct UpdateSupplyChainPolicyExceptionInput: Swift.Sendable {
+    /// The updated policy exception. The name and policyArn must match the existing exception.
+    /// This member is required.
+    public var exception: ContinuumClientTypes.SupplyChainPolicyException?
+    /// The ID of the policy exception to update.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        exception: ContinuumClientTypes.SupplyChainPolicyException? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.exception = exception
+        self.id = id
+    }
+}
+
+/// Output for UpdateSupplyChainPolicyException.
+public struct UpdateSupplyChainPolicyExceptionOutput: Swift.Sendable {
+    /// The ARN of the policy exception.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time the policy exception was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The policy exception as stored after the update.
+    /// This member is required.
+    public var exception: ContinuumClientTypes.SupplyChainPolicyException?
+    /// The ID of the policy exception.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Computed from expiresAt at read time.
+    /// This member is required.
+    public var status: ContinuumClientTypes.ExceptionStatus?
+    /// The time of this update.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        exception: ContinuumClientTypes.SupplyChainPolicyException? = nil,
+        id: Swift.String? = nil,
+        status: ContinuumClientTypes.ExceptionStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.createdAt = createdAt
+        self.exception = exception
+        self.id = id
+        self.status = status
+        self.updatedAt = updatedAt
+    }
 }
 
 extension AssociateCollectorInput {
@@ -5975,6 +8101,27 @@ extension CreateIntegrationInput {
     }
 }
 
+extension CreatePackageDecisionInput {
+
+    static func urlPathProvider(_ value: CreatePackageDecisionInput) -> Swift.String? {
+        return "/supplychain/package-decisions"
+    }
+}
+
+extension CreateSupplyChainPolicyInput {
+
+    static func urlPathProvider(_ value: CreateSupplyChainPolicyInput) -> Swift.String? {
+        return "/supplychain/policies"
+    }
+}
+
+extension CreateSupplyChainPolicyExceptionInput {
+
+    static func urlPathProvider(_ value: CreateSupplyChainPolicyExceptionInput) -> Swift.String? {
+        return "/supplychain/policy-exceptions"
+    }
+}
+
 extension DeleteCollectorInput {
 
     static func urlPathProvider(_ value: DeleteCollectorInput) -> Swift.String? {
@@ -6002,6 +8149,26 @@ extension DeleteIntegrationInput {
             return nil
         }
         return "/integrations/\(integrationId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSupplyChainPolicyInput {
+
+    static func urlPathProvider(_ value: DeleteSupplyChainPolicyInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policies/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSupplyChainPolicyExceptionInput {
+
+    static func urlPathProvider(_ value: DeleteSupplyChainPolicyExceptionInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policy-exceptions/\(id.urlPercentEncoding())"
     }
 }
 
@@ -6128,6 +8295,16 @@ extension GetIntegrationInput {
     }
 }
 
+extension GetPackageDecisionInput {
+
+    static func urlPathProvider(_ value: GetPackageDecisionInput) -> Swift.String? {
+        guard let decisionId = value.decisionId else {
+            return nil
+        }
+        return "/supplychain/package-decisions/\(decisionId.urlPercentEncoding())"
+    }
+}
+
 extension GetResourcePolicyInput {
 
     static func urlPathProvider(_ value: GetResourcePolicyInput) -> Swift.String? {
@@ -6146,6 +8323,46 @@ extension GetResourcePolicyInput {
         let arnQueryItem = Smithy.URIQueryItem(name: "arn".urlPercentEncoding(), value: Swift.String(arn).urlPercentEncoding())
         items.append(arnQueryItem)
         return items
+    }
+}
+
+extension GetSupplyChainManagedPolicyInput {
+
+    static func urlPathProvider(_ value: GetSupplyChainManagedPolicyInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/managed-policies/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetSupplyChainPolicyInput {
+
+    static func urlPathProvider(_ value: GetSupplyChainPolicyInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policies/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetSupplyChainPolicyExceptionInput {
+
+    static func urlPathProvider(_ value: GetSupplyChainPolicyExceptionInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policy-exceptions/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetVulnerabilityInput {
+
+    static func urlPathProvider(_ value: GetVulnerabilityInput) -> Swift.String? {
+        guard let vulnerabilityId = value.vulnerabilityId else {
+            return nil
+        }
+        return "/supplychain/vulnerabilities/\(vulnerabilityId.urlPercentEncoding())"
     }
 }
 
@@ -6319,6 +8536,32 @@ extension ListCollectorsInput {
     }
 }
 
+extension ListDecisionEvidenceInput {
+
+    static func urlPathProvider(_ value: ListDecisionEvidenceInput) -> Swift.String? {
+        guard let decisionId = value.decisionId else {
+            return nil
+        }
+        return "/supplychain/package-decisions/\(decisionId.urlPercentEncoding())/evidence"
+    }
+}
+
+extension ListDecisionEvidenceInput {
+
+    static func queryItemProvider(_ value: ListDecisionEvidenceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListEnvironmentsInput {
 
     static func urlPathProvider(_ value: ListEnvironmentsInput) -> Swift.String? {
@@ -6365,6 +8608,97 @@ extension ListIntegrationsInput {
     }
 }
 
+extension ListPackageDecisionsInput {
+
+    static func urlPathProvider(_ value: ListPackageDecisionsInput) -> Swift.String? {
+        return "/supplychain/package-decisions"
+    }
+}
+
+extension ListPackageDecisionsInput {
+
+    static func queryItemProvider(_ value: ListPackageDecisionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let completedBefore = value.completedBefore {
+            let completedBeforeQueryItem = Smithy.URIQueryItem(name: "completedBefore".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: completedBefore)).urlPercentEncoding())
+            items.append(completedBeforeQueryItem)
+        }
+        if let completedAfter = value.completedAfter {
+            let completedAfterQueryItem = Smithy.URIQueryItem(name: "completedAfter".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: completedAfter)).urlPercentEncoding())
+            items.append(completedAfterQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSupplyChainPoliciesInput {
+
+    static func urlPathProvider(_ value: ListSupplyChainPoliciesInput) -> Swift.String? {
+        return "/supplychain/policies"
+    }
+}
+
+extension ListSupplyChainPoliciesInput {
+
+    static func queryItemProvider(_ value: ListSupplyChainPoliciesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let policyType = value.policyType {
+            let policyTypeQueryItem = Smithy.URIQueryItem(name: "policyType".urlPercentEncoding(), value: Swift.String(policyType.rawValue).urlPercentEncoding())
+            items.append(policyTypeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSupplyChainPolicyExceptionsInput {
+
+    static func urlPathProvider(_ value: ListSupplyChainPolicyExceptionsInput) -> Swift.String? {
+        return "/supplychain/policy-exceptions"
+    }
+}
+
+extension ListSupplyChainPolicyExceptionsInput {
+
+    static func queryItemProvider(_ value: ListSupplyChainPolicyExceptionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListTagsForResourceInput {
+
+    static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
 extension PutResourcePolicyInput {
 
     static func urlPathProvider(_ value: PutResourcePolicyInput) -> Swift.String? {
@@ -6376,6 +8710,42 @@ extension StartIntegrationAuthorizationInput {
 
     static func urlPathProvider(_ value: StartIntegrationAuthorizationInput) -> Swift.String? {
         return "/integration-authorizations"
+    }
+}
+
+extension TagResourceInput {
+
+    static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func urlPathProvider(_ value: UntagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func queryItemProvider(_ value: UntagResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let tagKeys = value.tagKeys else {
+            let message = "Creating a URL Query Item failed. tagKeys is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        tagKeys.forEach { queryItemValue in
+            let queryItem = Smithy.URIQueryItem(name: "tagKeys".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+            items.append(queryItem)
+        }
+        return items
     }
 }
 
@@ -6406,6 +8776,26 @@ extension UpdateIntegrationInput {
             return nil
         }
         return "/integrations/\(integrationId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateSupplyChainPolicyInput {
+
+    static func urlPathProvider(_ value: UpdateSupplyChainPolicyInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policies/\(id.urlPercentEncoding())"
+    }
+}
+
+extension UpdateSupplyChainPolicyExceptionInput {
+
+    static func urlPathProvider(_ value: UpdateSupplyChainPolicyExceptionInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/supplychain/policy-exceptions/\(id.urlPercentEncoding())"
     }
 }
 
@@ -6460,8 +8850,39 @@ extension CreateIntegrationInput {
     static func write(value: CreateIntegrationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
+        try writer["kmsKeyId"].write(value.kmsKeyId)
         try writer["name"].write(value.name)
         try writer["providerConfiguration"].write(value.providerConfiguration, with: ContinuumClientTypes.ProviderConfiguration.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreatePackageDecisionInput {
+
+    static func write(value: CreatePackageDecisionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["purl"].write(value.purl)
+    }
+}
+
+extension CreateSupplyChainPolicyInput {
+
+    static func write(value: CreateSupplyChainPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["policy"].write(value.policy, with: ContinuumClientTypes.SupplyChainPolicy.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateSupplyChainPolicyExceptionInput {
+
+    static func write(value: CreateSupplyChainPolicyExceptionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["exception"].write(value.exception, with: ContinuumClientTypes.SupplyChainPolicyException.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -6492,6 +8913,14 @@ extension StartIntegrationAuthorizationInput {
     }
 }
 
+extension TagResourceInput {
+
+    static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension UpdateCollectorInput {
 
     static func write(value: UpdateCollectorInput?, to writer: SmithyJSON.Writer) throws {
@@ -6515,6 +8944,22 @@ extension UpdateIntegrationInput {
     static func write(value: UpdateIntegrationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["providerConfiguration"].write(value.providerConfiguration, with: ContinuumClientTypes.UpdateProviderConfiguration.write(value:to:))
+    }
+}
+
+extension UpdateSupplyChainPolicyInput {
+
+    static func write(value: UpdateSupplyChainPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["policy"].write(value.policy, with: ContinuumClientTypes.SupplyChainPolicy.write(value:to:))
+    }
+}
+
+extension UpdateSupplyChainPolicyExceptionInput {
+
+    static func write(value: UpdateSupplyChainPolicyExceptionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exception"].write(value.exception, with: ContinuumClientTypes.SupplyChainPolicyException.write(value:to:))
     }
 }
 
@@ -6601,6 +9046,60 @@ extension CreateIntegrationOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
         value.integrationId = try reader["integrationId"].readIfPresent() ?? ""
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreatePackageDecisionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreatePackageDecisionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreatePackageDecisionOutput()
+        value.canonicalPurl = try reader["canonicalPurl"].readIfPresent() ?? ""
+        value.decisionId = try reader["decisionId"].readIfPresent() ?? ""
+        value.enforcementAction = try reader["enforcementAction"].readIfPresent() ?? .sdkUnknown("")
+        value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? .sdkUnknown("")
+        value.evaluatedAction = try reader["evaluatedAction"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CreateSupplyChainPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSupplyChainPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSupplyChainPolicyOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.policy = try reader["policy"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicy.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CreateSupplyChainPolicyExceptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSupplyChainPolicyExceptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSupplyChainPolicyExceptionOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.exception = try reader["exception"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicyException.read(from:))
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -6623,6 +9122,20 @@ extension DeleteIntegrationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteIntegrationOutput {
         return DeleteIntegrationOutput()
+    }
+}
+
+extension DeleteSupplyChainPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSupplyChainPolicyOutput {
+        return DeleteSupplyChainPolicyOutput()
+    }
+}
+
+extension DeleteSupplyChainPolicyExceptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSupplyChainPolicyExceptionOutput {
+        return DeleteSupplyChainPolicyExceptionOutput()
     }
 }
 
@@ -6662,6 +9175,7 @@ extension GetCodeFindingOutput {
         value.lineNumber = try reader["lineNumber"].readIfPresent()
         value.mitigation = try reader["mitigation"].readIfPresent()
         value.mitreTechniques = try reader["mitreTechniques"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notPursuedReason = try reader["notPursuedReason"].readIfPresent()
         value.ocsfClass = try reader["ocsfClass"].readIfPresent()
         value.ocsfSchemaVersion = try reader["ocsfSchemaVersion"].readIfPresent()
         value.owaspCategory = try reader["owaspCategory"].readIfPresent()
@@ -6810,9 +9324,30 @@ extension GetIntegrationOutput {
         value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
         value.integrationId = try reader["integrationId"].readIfPresent() ?? ""
         value.integrationType = try reader["integrationType"].readIfPresent() ?? .sdkUnknown("")
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.providerDetails = try reader["providerDetails"].readIfPresent(with: ContinuumClientTypes.ProviderDetails.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension GetPackageDecisionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPackageDecisionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPackageDecisionOutput()
+        value.canonicalPurl = try reader["canonicalPurl"].readIfPresent() ?? ""
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.decisionId = try reader["decisionId"].readIfPresent() ?? ""
+        value.enforcementAction = try reader["enforcementAction"].readIfPresent() ?? .sdkUnknown("")
+        value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? .sdkUnknown("")
+        value.evaluatedAction = try reader["evaluatedAction"].readIfPresent() ?? .sdkUnknown("")
+        value.evaluatedAt = try reader["evaluatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -6827,6 +9362,74 @@ extension GetResourcePolicyOutput {
         value.arn = try reader["arn"].readIfPresent() ?? ""
         value.policy = try reader["policy"].readIfPresent() ?? ""
         value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetSupplyChainManagedPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSupplyChainManagedPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSupplyChainManagedPolicyOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.managedBy = try reader["managedBy"].readIfPresent() ?? ""
+        value.policy = try reader["policy"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicy.read(from:))
+        return value
+    }
+}
+
+extension GetSupplyChainPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSupplyChainPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSupplyChainPolicyOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.policy = try reader["policy"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicy.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension GetSupplyChainPolicyExceptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSupplyChainPolicyExceptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSupplyChainPolicyExceptionOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.exception = try reader["exception"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicyException.read(from:))
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension GetVulnerabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetVulnerabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetVulnerabilityOutput()
+        value.advisoryUrls = try reader["advisoryUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.analysisState = try reader["analysisState"].readIfPresent()
+        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.malicious = try reader["malicious"].readIfPresent()
+        value.severity = try reader["severity"].readIfPresent()
         return value
     }
 }
@@ -6921,6 +9524,19 @@ extension ListCollectorsOutput {
     }
 }
 
+extension ListDecisionEvidenceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDecisionEvidenceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDecisionEvidenceOutput()
+        value.evidence = try reader["evidence"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.DecisionEvidence.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListEnvironmentsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListEnvironmentsOutput {
@@ -6943,6 +9559,57 @@ extension ListIntegrationsOutput {
         var value = ListIntegrationsOutput()
         value.items = try reader["items"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.IntegrationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListPackageDecisionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPackageDecisionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPackageDecisionsOutput()
+        value.decisions = try reader["decisions"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.PackageDecisionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListSupplyChainPoliciesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSupplyChainPoliciesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSupplyChainPoliciesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.PolicyListEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListSupplyChainPolicyExceptionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSupplyChainPolicyExceptionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSupplyChainPolicyExceptionsOutput()
+        value.exceptions = try reader["exceptions"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.PolicyExceptionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListTagsForResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTagsForResourceOutput()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -6973,6 +9640,20 @@ extension StartIntegrationAuthorizationOutput {
         value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.state = try reader["state"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension TagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
+        return TagResourceOutput()
+    }
+}
+
+extension UntagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
+        return UntagResourceOutput()
     }
 }
 
@@ -7032,6 +9713,48 @@ extension UpdateIntegrationOutput {
     }
 }
 
+extension UpdateSupplyChainPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSupplyChainPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSupplyChainPolicyOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.policy = try reader["policy"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicy.read(from:))
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension UpdateSupplyChainPolicyExceptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSupplyChainPolicyExceptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSupplyChainPolicyExceptionOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.exception = try reader["exception"].readIfPresent(with: ContinuumClientTypes.SupplyChainPolicyException.read(from:))
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+func httpServiceError(baseError: ClientRuntime.RestJSONError) throws -> Swift.Error? {
+    switch baseError.code {
+        case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+        case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+        case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+        default: return nil
+    }
+}
+
 enum AssociateCollectorOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -7039,6 +9762,7 @@ enum AssociateCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7058,6 +9782,7 @@ enum CreateCodeFindingOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7077,6 +9802,7 @@ enum CreateCodeScanOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7097,6 +9823,7 @@ enum CreateCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7116,6 +9843,7 @@ enum CreateEnvironmentOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7136,11 +9864,69 @@ enum CreateIntegrationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreatePackageDecisionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSupplyChainPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSupplyChainPolicyExceptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7155,6 +9941,7 @@ enum DeleteCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7174,6 +9961,7 @@ enum DeleteEnvironmentOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7193,11 +9981,50 @@ enum DeleteIntegrationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSupplyChainPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSupplyChainPolicyExceptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7212,6 +10039,7 @@ enum DisassociateCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7230,6 +10058,7 @@ enum GetCodeFindingOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7248,6 +10077,7 @@ enum GetCodeIssueOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7266,6 +10096,7 @@ enum GetCodeIssueArtifactOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7284,6 +10115,7 @@ enum GetCodeScanOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7302,6 +10134,7 @@ enum GetCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7320,6 +10153,7 @@ enum GetCollectorDataAccessAuthorizationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7337,6 +10171,7 @@ enum GetEnvironmentOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7355,6 +10190,26 @@ enum GetIntegrationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPackageDecisionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7373,6 +10228,83 @@ enum GetResourcePolicyOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSupplyChainManagedPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSupplyChainPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSupplyChainPolicyExceptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetVulnerabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7391,6 +10323,7 @@ enum ListAssociatedCollectorsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7409,6 +10342,7 @@ enum ListAssociatedEnvironmentsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7427,6 +10361,7 @@ enum ListCodeFindingsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7445,6 +10380,7 @@ enum ListCodeIssueArtifactsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7463,6 +10399,7 @@ enum ListCodeIssuesOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7481,6 +10418,7 @@ enum ListCodeScansOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7499,9 +10437,29 @@ enum ListCollectorsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDecisionEvidenceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7516,6 +10474,7 @@ enum ListEnvironmentsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7533,9 +10492,83 @@ enum ListIntegrationsOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPackageDecisionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSupplyChainPoliciesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSupplyChainPolicyExceptionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListTagsForResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7550,6 +10583,7 @@ enum PutResourcePolicyOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7569,10 +10603,49 @@ enum StartIntegrationAuthorizationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UntagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7587,6 +10660,7 @@ enum UpdateCollectorOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7606,6 +10680,7 @@ enum UpdateEnvironmentOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7625,6 +10700,47 @@ enum UpdateIntegrationOutputError {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateSupplyChainPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateSupplyChainPolicyExceptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7838,6 +10954,61 @@ extension ContinuumClientTypes.CollectorSummary {
     }
 }
 
+extension ContinuumClientTypes.Condition {
+
+    static func write(value: ContinuumClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["operator"].write(value.`operator`)
+        try writer["signal"].write(value.signal)
+        try writer["value"].write(value.value, with: ContinuumClientTypes.ConditionValue.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.Condition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.Condition()
+        value.signal = try reader["signal"].readIfPresent() ?? .sdkUnknown("")
+        value.`operator` = try reader["operator"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent(with: ContinuumClientTypes.ConditionValue.read(from:))
+        return value
+    }
+}
+
+extension ContinuumClientTypes.ConditionValue {
+
+    static func write(value: ContinuumClientTypes.ConditionValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .packageidentity(packageidentity):
+                try writer["packageIdentity"].write(packageidentity, with: ContinuumClientTypes.PackageIdentity.write(value:to:))
+            case let .severity(severity):
+                try writer["severity"].write(severity)
+            case let .stringset(stringset):
+                try writer["stringSet"].writeList(stringset, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .stringvalue(stringvalue):
+                try writer["stringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ConditionValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "packageIdentity":
+                return .packageidentity(try reader["packageIdentity"].read(with: ContinuumClientTypes.PackageIdentity.read(from:)))
+            case "severity":
+                return .severity(try reader["severity"].read())
+            case "stringValue":
+                return .stringvalue(try reader["stringValue"].read())
+            case "stringSet":
+                return .stringset(try reader["stringSet"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension ContinuumClientTypes.CreateCodeConfiguration {
 
     static func write(value: ContinuumClientTypes.CreateCodeConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -7855,6 +11026,52 @@ extension ContinuumClientTypes.CreateEnvironmentConfiguration {
     }
 }
 
+extension ContinuumClientTypes.DecisionEvidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.DecisionEvidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "mandatoryBaseline":
+                return .mandatorybaseline(try reader["mandatoryBaseline"].read(with: ContinuumClientTypes.MandatoryBaselineEvidence.read(from:)))
+            case "policyRuleMatch":
+                return .policyrulematch(try reader["policyRuleMatch"].read(with: ContinuumClientTypes.PolicyRuleMatchEvidence.read(from:)))
+            case "policyException":
+                return .policyexception(try reader["policyException"].read(with: ContinuumClientTypes.PolicyExceptionEvidence.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ContinuumClientTypes.DeliveredChangeRequest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.DeliveredChangeRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.DeliveredChangeRequest()
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.mergedAt = try reader["mergedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.closedAt = try reader["closedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.checkedAt = try reader["checkedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ContinuumClientTypes.DenyWhen {
+
+    static func write(value: ContinuumClientTypes.DenyWhen?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allOf"].writeList(value.allOf, memberWritingClosure: ContinuumClientTypes.Condition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.DenyWhen {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.DenyWhen()
+        value.allOf = try reader["allOf"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.Condition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ContinuumClientTypes.DestinationTarget {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.DestinationTarget {
@@ -7865,6 +11082,8 @@ extension ContinuumClientTypes.DestinationTarget {
                 return .s3(try reader["s3"].read(with: ContinuumClientTypes.S3Target.read(from:)))
             case "github":
                 return .github(try reader["github"].read(with: ContinuumClientTypes.GitHubTarget.read(from:)))
+            case "gitlab":
+                return .gitlab(try reader["gitlab"].read(with: ContinuumClientTypes.GitLabTarget.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -7875,6 +11094,8 @@ extension ContinuumClientTypes.EnvironmentConfiguration {
 
     static func write(value: ContinuumClientTypes.EnvironmentConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["focusMode"].write(value.focusMode)
+        try writer["issueBudget"].write(value.issueBudget, with: ContinuumClientTypes.IssueBudget.write(value:to:))
         try writer["network"].write(value.network, with: ContinuumClientTypes.EnvironmentNetworkConfiguration.write(value:to:))
         try writer["patchCreationPolicy"].write(value.patchCreationPolicy)
         try writer["scanFrequency"].write(value.scanFrequency)
@@ -7886,6 +11107,8 @@ extension ContinuumClientTypes.EnvironmentConfiguration {
         value.network = try reader["network"].readIfPresent(with: ContinuumClientTypes.EnvironmentNetworkConfiguration.read(from:))
         value.scanFrequency = try reader["scanFrequency"].readIfPresent()
         value.patchCreationPolicy = try reader["patchCreationPolicy"].readIfPresent()
+        value.focusMode = try reader["focusMode"].readIfPresent()
+        value.issueBudget = try reader["issueBudget"].readIfPresent(with: ContinuumClientTypes.IssueBudget.read(from:))
         return value
     }
 }
@@ -8080,6 +11303,7 @@ extension ContinuumClientTypes.FindingSummary {
         value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
         value.category = try reader["category"].readIfPresent()
         value.filePath = try reader["filePath"].readIfPresent()
+        value.notPursuedReason = try reader["notPursuedReason"].readIfPresent()
         return value
     }
 }
@@ -8205,6 +11429,19 @@ extension ContinuumClientTypes.GitLabDetails {
     }
 }
 
+extension ContinuumClientTypes.GitLabTarget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.GitLabTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.GitLabTarget()
+        value.projectPath = try reader["projectPath"].readIfPresent() ?? ""
+        value.mergeRequestNumber = try reader["mergeRequestNumber"].readIfPresent()
+        value.mergeRequestUri = try reader["mergeRequestUri"].readIfPresent()
+        value.headSha = try reader["headSha"].readIfPresent()
+        return value
+    }
+}
+
 extension ContinuumClientTypes.IntegrationSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.IntegrationSummary {
@@ -8217,6 +11454,7 @@ extension ContinuumClientTypes.IntegrationSummary {
         value.providerDetails = try reader["providerDetails"].readIfPresent(with: ContinuumClientTypes.ProviderDetails.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         return value
     }
 }
@@ -8268,6 +11506,21 @@ extension ContinuumClientTypes.IssueArtifactProducerSummary {
     }
 }
 
+extension ContinuumClientTypes.IssueBudget {
+
+    static func write(value: ContinuumClientTypes.IssueBudget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxIssuesPerScan"].write(value.maxIssuesPerScan)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.IssueBudget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.IssueBudget()
+        value.maxIssuesPerScan = try reader["maxIssuesPerScan"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension ContinuumClientTypes.IssuePatchDelivery {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.IssuePatchDelivery {
@@ -8278,6 +11531,7 @@ extension ContinuumClientTypes.IssuePatchDelivery {
         value.succeededCount = try reader["succeededCount"].readIfPresent() ?? 0
         value.failedCount = try reader["failedCount"].readIfPresent() ?? 0
         value.failureReasons = try reader["failureReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<ContinuumClientTypes.DeliveryReason>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.skippedReasons = try reader["skippedReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<ContinuumClientTypes.DeliveryReason>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -8327,6 +11581,69 @@ extension ContinuumClientTypes.KubernetesClusterRoleUpdate {
     }
 }
 
+extension ContinuumClientTypes.ManagedPolicySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ManagedPolicySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.ManagedPolicySummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.policyType = try reader["policyType"].readIfPresent() ?? .sdkUnknown("")
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.managedBy = try reader["managedBy"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ContinuumClientTypes.MandatoryBaselineEvidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.MandatoryBaselineEvidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.MandatoryBaselineEvidence()
+        value.baselineArn = try reader["baselineArn"].readIfPresent() ?? ""
+        value.vulnerabilityIds = try reader["vulnerabilityIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PackageDecisionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PackageDecisionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PackageDecisionSummary()
+        value.decisionId = try reader["decisionId"].readIfPresent() ?? ""
+        value.evaluatedAt = try reader["evaluatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.canonicalPurl = try reader["canonicalPurl"].readIfPresent() ?? ""
+        value.evaluatedAction = try reader["evaluatedAction"].readIfPresent() ?? .sdkUnknown("")
+        value.enforcementAction = try reader["enforcementAction"].readIfPresent() ?? .sdkUnknown("")
+        value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PackageIdentity {
+
+    static func write(value: ContinuumClientTypes.PackageIdentity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ecosystem"].write(value.ecosystem)
+        try writer["name"].write(value.name)
+        try writer["version"].write(value.version)
+        try writer["versionRange"].write(value.versionRange)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PackageIdentity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PackageIdentity()
+        value.ecosystem = try reader["ecosystem"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent()
+        value.versionRange = try reader["versionRange"].readIfPresent()
+        return value
+    }
+}
+
 extension ContinuumClientTypes.PatchBody {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PatchBody {
@@ -8350,6 +11667,7 @@ extension ContinuumClientTypes.PatchDelivery {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.target = try reader["target"].readIfPresent(with: ContinuumClientTypes.DestinationTarget.read(from:))
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.changeRequest = try reader["changeRequest"].readIfPresent(with: ContinuumClientTypes.DeliveredChangeRequest.read(from:))
         return value
     }
 }
@@ -8365,6 +11683,79 @@ extension ContinuumClientTypes.PerFindingResult {
         value.flowVerdicts = try reader["flowVerdicts"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.FlowVerdict.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.reasoningChain = try reader["reasoningChain"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.ReasoningStep.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.exploitArtifact = try reader["exploitArtifact"].readIfPresent(with: ContinuumClientTypes.ValidationExploitArtifact.read(from:))
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PolicyExceptionEvidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PolicyExceptionEvidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PolicyExceptionEvidence()
+        value.exceptionArn = try reader["exceptionArn"].readIfPresent() ?? ""
+        value.policyArn = try reader["policyArn"].readIfPresent() ?? ""
+        value.ruleIds = try reader["ruleIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PolicyExceptionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PolicyExceptionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PolicyExceptionSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.policyArn = try reader["policyArn"].readIfPresent() ?? ""
+        value.ruleIds = try reader["ruleIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PolicyListEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PolicyListEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "policy":
+                return .policy(try reader["policy"].read(with: ContinuumClientTypes.PolicySummary.read(from:)))
+            case "managedPolicy":
+                return .managedpolicy(try reader["managedPolicy"].read(with: ContinuumClientTypes.ManagedPolicySummary.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ContinuumClientTypes.PolicyRuleMatchEvidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PolicyRuleMatchEvidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PolicyRuleMatchEvidence()
+        value.policyArn = try reader["policyArn"].readIfPresent() ?? ""
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ContinuumClientTypes.PolicySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.PolicySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.PolicySummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.policyType = try reader["policyType"].readIfPresent() ?? .sdkUnknown("")
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -8467,6 +11858,25 @@ extension ContinuumClientTypes.RemoveKubernetesClusterRole {
     static func write(value: ContinuumClientTypes.RemoveKubernetesClusterRole?, to writer: SmithyJSON.Writer) throws {
         guard value != nil else { return }
         _ = writer[""]  // create an empty structure
+    }
+}
+
+extension ContinuumClientTypes.Rule {
+
+    static func write(value: ContinuumClientTypes.Rule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["denyWhen"].write(value.denyWhen, with: ContinuumClientTypes.DenyWhen.write(value:to:))
+        try writer["enforcementMode"].write(value.enforcementMode)
+        try writer["ruleId"].write(value.ruleId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.Rule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.Rule()
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? .sdkUnknown("")
+        value.denyWhen = try reader["denyWhen"].readIfPresent(with: ContinuumClientTypes.DenyWhen.read(from:))
+        return value
     }
 }
 
@@ -8631,6 +12041,50 @@ extension ContinuumClientTypes.SignalTargetValueDimension {
     }
 }
 
+extension ContinuumClientTypes.SupplyChainPolicy {
+
+    static func write(value: ContinuumClientTypes.SupplyChainPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["rules"].writeList(value.rules, memberWritingClosure: ContinuumClientTypes.Rule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.SupplyChainPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.SupplyChainPolicy()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.Rule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ContinuumClientTypes.SupplyChainPolicyException {
+
+    static func write(value: ContinuumClientTypes.SupplyChainPolicyException?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["expiresAt"].writeTimestamp(value.expiresAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["justification"].write(value.justification)
+        try writer["name"].write(value.name)
+        try writer["package"].write(value.`package`, with: ContinuumClientTypes.PackageIdentity.write(value:to:))
+        try writer["policyArn"].write(value.policyArn)
+        try writer["ruleIds"].writeList(value.ruleIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.SupplyChainPolicyException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.SupplyChainPolicyException()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.policyArn = try reader["policyArn"].readIfPresent() ?? ""
+        value.ruleIds = try reader["ruleIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.`package` = try reader["package"].readIfPresent(with: ContinuumClientTypes.PackageIdentity.read(from:))
+        value.justification = try reader["justification"].readIfPresent() ?? ""
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension ContinuumClientTypes.UpdateCodeConfiguration {
 
     static func write(value: ContinuumClientTypes.UpdateCodeConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -8706,6 +12160,8 @@ extension ContinuumClientTypes.ValidationExecutedProof {
         value.code = try reader["code"].readIfPresent(with: ContinuumClientTypes.ValidationProofCode.read(from:))
         value.output = try reader["output"].readIfPresent(with: ContinuumClientTypes.ValidationProofOutput.read(from:))
         value.observedEffect = try reader["observedEffect"].readIfPresent()
+        value.setting = try reader["setting"].readIfPresent(with: ContinuumClientTypes.ValidationProofSetting.read(from:))
+        value.resultMaterials = try reader["resultMaterials"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.ValidationProofResultMaterial.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -8732,6 +12188,8 @@ extension ContinuumClientTypes.ValidationProofCode {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ContinuumClientTypes.ValidationProofCode()
         value.proofCode = try reader["proofCode"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.ValidationProofMaterial.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.command = try reader["command"].readIfPresent()
+        value.workingDirectory = try reader["workingDirectory"].readIfPresent()
         return value
     }
 }
@@ -8742,6 +12200,7 @@ extension ContinuumClientTypes.ValidationProofMaterial {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ContinuumClientTypes.ValidationProofMaterial()
         value.content = try reader["content"].readIfPresent() ?? ""
+        value.path = try reader["path"].readIfPresent()
         return value
     }
 }
@@ -8756,6 +12215,31 @@ extension ContinuumClientTypes.ValidationProofOutput {
     }
 }
 
+extension ContinuumClientTypes.ValidationProofResultMaterial {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ValidationProofResultMaterial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.ValidationProofResultMaterial()
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.change = try reader["change"].readIfPresent() ?? .sdkUnknown("")
+        value.before = try reader["before"].readIfPresent()
+        value.after = try reader["after"].readIfPresent()
+        return value
+    }
+}
+
+extension ContinuumClientTypes.ValidationProofSetting {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ValidationProofSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.ValidationProofSetting()
+        value.testBoundary = try reader["testBoundary"].readIfPresent() ?? ""
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.substitutions = try reader["substitutions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ContinuumClientTypes.ValidationSourceAnalysis {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ValidationSourceAnalysis {
@@ -8763,6 +12247,22 @@ extension ContinuumClientTypes.ValidationSourceAnalysis {
         var value = ContinuumClientTypes.ValidationSourceAnalysis()
         value.summary = try reader["summary"].readIfPresent() ?? ""
         value.inferredEffect = try reader["inferredEffect"].readIfPresent()
+        value.diagram = try reader["diagram"].readIfPresent()
+        value.references = try reader["references"].readListIfPresent(memberReadingClosure: ContinuumClientTypes.ValidationSourceReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ContinuumClientTypes.ValidationSourceReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ContinuumClientTypes.ValidationSourceReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ContinuumClientTypes.ValidationSourceReference()
+        value.nodeId = try reader["nodeId"].readIfPresent() ?? ""
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.startLine = try reader["startLine"].readIfPresent() ?? 0
+        value.endLine = try reader["endLine"].readIfPresent()
+        value.excerpt = try reader["excerpt"].readIfPresent() ?? ""
         return value
     }
 }

@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# Cancel a pull request's in-progress run when a newer commit is pushed to it.
+# Runs on main are never cancelled, so every merged commit gets a CI result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   AWS_SWIFT_SDK_USE_LOCAL_DEPS: 1
 
@@ -42,7 +48,7 @@ jobs:
     runs-on: xcode-27
     steps:
       - name: Configure Xcode
-        run: sudo xcode-select -s /Applications/Xcode_27.0.app
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Checkout sources
         uses: actions/checkout@v6
         with:

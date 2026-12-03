@@ -134,6 +134,102 @@ extension PaginatorSequence where OperationStackInput == ListHealthChecksInput, 
     }
 }
 extension Route53Client {
+    /// Paginate over `[ListHealthChecksBySourceOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListHealthChecksBySourceInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListHealthChecksBySourceOutput`
+    public func listHealthChecksBySourcePaginated(input: ListHealthChecksBySourceInput) -> ClientRuntime.PaginatorSequence<ListHealthChecksBySourceInput, ListHealthChecksBySourceOutput> {
+        return ClientRuntime.PaginatorSequence<ListHealthChecksBySourceInput, ListHealthChecksBySourceOutput>(input: input, inputKey: \.marker, outputKey: \.nextMarker, paginationFunction: self.listHealthChecksBySource(input:))
+    }
+}
+
+extension ListHealthChecksBySourceInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListHealthChecksBySourceInput {
+        return ListHealthChecksBySourceInput(
+            healthCheckSourceId: self.healthCheckSourceId,
+            marker: token,
+            maxItems: self.maxItems
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListHealthChecksBySourceInput, OperationStackOutput == ListHealthChecksBySourceOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listHealthChecksBySourcePaginated`
+    /// to access the nested member `[Route53ClientTypes.HealthCheck]`
+    /// - Returns: `[Route53ClientTypes.HealthCheck]`
+    public func healthChecks() async throws -> [Route53ClientTypes.HealthCheck] {
+        return try await self.asyncCompactMap { item in item.healthChecks }
+    }
+}
+extension Route53Client {
+    /// Paginate over `[ListHealthCheckSourcesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListHealthCheckSourcesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListHealthCheckSourcesOutput`
+    public func listHealthCheckSourcesPaginated(input: ListHealthCheckSourcesInput) -> ClientRuntime.PaginatorSequence<ListHealthCheckSourcesInput, ListHealthCheckSourcesOutput> {
+        return ClientRuntime.PaginatorSequence<ListHealthCheckSourcesInput, ListHealthCheckSourcesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listHealthCheckSources(input:))
+    }
+}
+
+extension ListHealthCheckSourcesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListHealthCheckSourcesInput {
+        return ListHealthCheckSourcesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListHealthCheckSourcesInput, OperationStackOutput == ListHealthCheckSourcesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listHealthCheckSourcesPaginated`
+    /// to access the nested member `[Route53ClientTypes.HealthCheckSource]`
+    /// - Returns: `[Route53ClientTypes.HealthCheckSource]`
+    public func healthCheckSources() async throws -> [Route53ClientTypes.HealthCheckSource] {
+        return try await self.asyncCompactMap { item in item.healthCheckSources }
+    }
+}
+extension Route53Client {
+    /// Paginate over `[ListHostedZoneChangeBatchesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListHostedZoneChangeBatchesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListHostedZoneChangeBatchesOutput`
+    public func listHostedZoneChangeBatchesPaginated(input: ListHostedZoneChangeBatchesInput) -> ClientRuntime.PaginatorSequence<ListHostedZoneChangeBatchesInput, ListHostedZoneChangeBatchesOutput> {
+        return ClientRuntime.PaginatorSequence<ListHostedZoneChangeBatchesInput, ListHostedZoneChangeBatchesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listHostedZoneChangeBatches(input:))
+    }
+}
+
+extension ListHostedZoneChangeBatchesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListHostedZoneChangeBatchesInput {
+        return ListHostedZoneChangeBatchesInput(
+            hostedZoneId: self.hostedZoneId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortOrder: self.sortOrder,
+            startAfterChangeId: self.startAfterChangeId,
+            submittedAfter: self.submittedAfter,
+            submittedBefore: self.submittedBefore
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListHostedZoneChangeBatchesInput, OperationStackOutput == ListHostedZoneChangeBatchesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listHostedZoneChangeBatchesPaginated`
+    /// to access the nested member `[Route53ClientTypes.ChangeBatchSummary]`
+    /// - Returns: `[Route53ClientTypes.ChangeBatchSummary]`
+    public func changeBatchSummaries() async throws -> [Route53ClientTypes.ChangeBatchSummary] {
+        return try await self.asyncCompactMap { item in item.changeBatchSummaries }
+    }
+}
+extension Route53Client {
     /// Paginate over `[ListHostedZonesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -194,5 +290,74 @@ extension PaginatorSequence where OperationStackInput == ListQueryLoggingConfigs
     /// - Returns: `[Route53ClientTypes.QueryLoggingConfig]`
     public func queryLoggingConfigs() async throws -> [Route53ClientTypes.QueryLoggingConfig] {
         return try await self.asyncCompactMap { item in item.queryLoggingConfigs }
+    }
+}
+extension Route53Client {
+    /// Paginate over `[ListResourceRecordSetChangesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListResourceRecordSetChangesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListResourceRecordSetChangesOutput`
+    public func listResourceRecordSetChangesPaginated(input: ListResourceRecordSetChangesInput) -> ClientRuntime.PaginatorSequence<ListResourceRecordSetChangesInput, ListResourceRecordSetChangesOutput> {
+        return ClientRuntime.PaginatorSequence<ListResourceRecordSetChangesInput, ListResourceRecordSetChangesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listResourceRecordSetChanges(input:))
+    }
+}
+
+extension ListResourceRecordSetChangesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListResourceRecordSetChangesInput {
+        return ListResourceRecordSetChangesInput(
+            hostedZoneId: self.hostedZoneId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            recordName: self.recordName,
+            recordType: self.recordType,
+            sortOrder: self.sortOrder,
+            submittedAfter: self.submittedAfter,
+            submittedBefore: self.submittedBefore
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListResourceRecordSetChangesInput, OperationStackOutput == ListResourceRecordSetChangesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listResourceRecordSetChangesPaginated`
+    /// to access the nested member `[Route53ClientTypes.ResourceRecordSetChange]`
+    /// - Returns: `[Route53ClientTypes.ResourceRecordSetChange]`
+    public func resourceRecordSetChanges() async throws -> [Route53ClientTypes.ResourceRecordSetChange] {
+        return try await self.asyncCompactMap { item in item.resourceRecordSetChanges }
+    }
+}
+extension Route53Client {
+    /// Paginate over `[ListResourceRecordSetProtectionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListResourceRecordSetProtectionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListResourceRecordSetProtectionsOutput`
+    public func listResourceRecordSetProtectionsPaginated(input: ListResourceRecordSetProtectionsInput) -> ClientRuntime.PaginatorSequence<ListResourceRecordSetProtectionsInput, ListResourceRecordSetProtectionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListResourceRecordSetProtectionsInput, ListResourceRecordSetProtectionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listResourceRecordSetProtections(input:))
+    }
+}
+
+extension ListResourceRecordSetProtectionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListResourceRecordSetProtectionsInput {
+        return ListResourceRecordSetProtectionsInput(
+            hostedZoneId: self.hostedZoneId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            startRecordName: self.startRecordName,
+            startRecordType: self.startRecordType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListResourceRecordSetProtectionsInput, OperationStackOutput == ListResourceRecordSetProtectionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listResourceRecordSetProtectionsPaginated`
+    /// to access the nested member `[Route53ClientTypes.ResourceRecordSetProtection]`
+    /// - Returns: `[Route53ClientTypes.ResourceRecordSetProtection]`
+    public func resourceRecordSetProtections() async throws -> [Route53ClientTypes.ResourceRecordSetProtection] {
+        return try await self.asyncCompactMap { item in item.resourceRecordSetProtections }
     }
 }

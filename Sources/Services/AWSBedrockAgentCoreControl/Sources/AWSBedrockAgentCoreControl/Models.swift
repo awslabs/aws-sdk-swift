@@ -1078,6 +1078,42 @@ extension GetAgentRuntimeEndpointInput: Swift.CustomDebugStringConvertible {
         "GetAgentRuntimeEndpointInput(agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), endpointName: \"CONTENT_REDACTED\")"}
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The quarantine status of an AgentCore Runtime or endpoint.
+    public enum AgentRuntimeQuarantineStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The resource is quarantined and can't be invoked.
+        case quarantined
+        /// Quarantine is being applied.
+        case quarantining
+        /// The quarantine is being lifted.
+        case unquarantining
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentRuntimeQuarantineStatus] {
+            return [
+                .quarantined,
+                .quarantining,
+                .unquarantining
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .quarantined: return "QUARANTINED"
+            case .quarantining: return "QUARANTINING"
+            case .unquarantining: return "UNQUARANTINING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetAgentRuntimeEndpointOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the AgentCore Runtime.
     /// This member is required.
@@ -1103,6 +1139,8 @@ public struct GetAgentRuntimeEndpointOutput: Swift.Sendable {
     /// The name of the AgentCore Runtime endpoint.
     /// This member is required.
     public var name: Swift.String?
+    /// The quarantine status of the AgentCore Runtime endpoint. This field is present only when the endpoint is quarantined or its quarantine is being applied. Use GetAgentRuntime for the runtime's quarantine status.
+    public var quarantineStatus: BedrockAgentCoreControlClientTypes.AgentRuntimeQuarantineStatus?
     /// The current status of the AgentCore Runtime endpoint.
     /// This member is required.
     public var status: BedrockAgentCoreControlClientTypes.AgentRuntimeEndpointStatus?
@@ -1119,6 +1157,7 @@ public struct GetAgentRuntimeEndpointOutput: Swift.Sendable {
         lastUpdatedAt: Foundation.Date? = nil,
         liveVersion: Swift.String? = nil,
         name: Swift.String? = nil,
+        quarantineStatus: BedrockAgentCoreControlClientTypes.AgentRuntimeQuarantineStatus? = nil,
         status: BedrockAgentCoreControlClientTypes.AgentRuntimeEndpointStatus? = nil,
         targetVersion: Swift.String? = nil
     ) {
@@ -1131,6 +1170,7 @@ public struct GetAgentRuntimeEndpointOutput: Swift.Sendable {
         self.lastUpdatedAt = lastUpdatedAt
         self.liveVersion = liveVersion
         self.name = name
+        self.quarantineStatus = quarantineStatus
         self.status = status
         self.targetVersion = targetVersion
     }
@@ -1138,7 +1178,7 @@ public struct GetAgentRuntimeEndpointOutput: Swift.Sendable {
 
 extension GetAgentRuntimeEndpointOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetAgentRuntimeEndpointOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeEndpointArn: \(Swift.String(describing: agentRuntimeEndpointArn)), createdAt: \(Swift.String(describing: createdAt)), description: \(Swift.String(describing: description)), failureReason: \(Swift.String(describing: failureReason)), id: \(Swift.String(describing: id)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), liveVersion: \(Swift.String(describing: liveVersion)), status: \(Swift.String(describing: status)), targetVersion: \(Swift.String(describing: targetVersion)), name: \"CONTENT_REDACTED\")"}
+        "GetAgentRuntimeEndpointOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeEndpointArn: \(Swift.String(describing: agentRuntimeEndpointArn)), createdAt: \(Swift.String(describing: createdAt)), description: \(Swift.String(describing: description)), failureReason: \(Swift.String(describing: failureReason)), id: \(Swift.String(describing: id)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), liveVersion: \(Swift.String(describing: liveVersion)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), status: \(Swift.String(describing: status)), targetVersion: \(Swift.String(describing: targetVersion)), name: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListAgentRuntimeEndpointsInput: Swift.Sendable {
@@ -1314,6 +1354,328 @@ public struct UpdateAgentRuntimeEndpointOutput: Swift.Sendable {
     }
 }
 
+public struct GetAgentInsightStoreInput: Swift.Sendable {
+    /// Specifies the unique identifier of the Agent Insight Store to retrieve.
+    /// This member is required.
+    public var agentInsightStoreId: Swift.String?
+
+    public init(
+        agentInsightStoreId: Swift.String? = nil
+    ) {
+        self.agentInsightStoreId = agentInsightStoreId
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    public enum AgentInsightStoreEnablementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentInsightStoreEnablementStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Specifies the encryption mode used to protect new Agent Insights. Valid values: AWS_OWNED_KMS_KEY Uses an Amazon Web Services owned key. CUSTOMER_MANAGED_KMS Uses a customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key.
+    public enum AgentInsightStoreEncryptionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsOwnedKmsKey
+        case customerManagedKms
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentInsightStoreEncryptionMode] {
+            return [
+                .awsOwnedKmsKey,
+                .customerManagedKms
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsOwnedKmsKey: return "AWS_OWNED_KMS_KEY"
+            case .customerManagedKms: return "CUSTOMER_MANAGED_KMS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Contains the encryption mode and key configuration used to encrypt new Agent Insights in an Agent Insight Store.
+    public struct AgentInsightStoreEncryptionConfiguration: Swift.Sendable {
+        /// Specifies the Amazon Resource Name (ARN) of the customer managed Amazon Web Services KMS key that you use to encrypt new Agent Insights. This field is required when mode is CUSTOMER_MANAGED_KMS and cannot be specified when mode is AWS_OWNED_KMS_KEY.
+        public var kmsKeyArn: Swift.String?
+        /// Specifies the encryption mode used to protect new Agent Insights.
+        /// This member is required.
+        public var mode: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionMode?
+
+        public init(
+            kmsKeyArn: Swift.String? = nil,
+            mode: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionMode? = nil
+        ) {
+            self.kmsKeyArn = kmsKeyArn
+            self.mode = mode
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    public enum AgentInsightStoreStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        /// The Store requires customer intervention, and failureReason says what failed. After a failed encryption update, another encryption update retries it and a disable is also accepted; after a failed disable, a disable retries it.
+        case error
+        /// The Store is retained but accepts no eligible output, and Insight cleanup is complete.
+        case inactive
+        /// The Store is applying a requested change asynchronously. After an encryption update, its existing Insights are being re-encrypted under its key, and they stay readable.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentInsightStoreStatus] {
+            return [
+                .active,
+                .error,
+                .inactive,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .error: return "ERROR"
+            case .inactive: return "INACTIVE"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetAgentInsightStoreOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Agent Insight Store.
+    /// This member is required.
+    public var agentInsightStoreArn: Swift.String?
+    /// The unique identifier of the Agent Insight Store.
+    /// This member is required.
+    public var agentInsightStoreId: Swift.String?
+    /// The date and time when the Agent Insight Store was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// Specifies whether the Agent Insight Store accepts new Agent Insights. The default value is enabled.
+    /// This member is required.
+    public var enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus?
+    /// Specifies the encryption mode and key configuration that encrypts new Agent Insights and protects the data at rest.
+    /// This member is required.
+    public var encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration?
+    /// Describes the failure that prevented the Agent Insight Store from reaching its requested lifecycle status.
+    public var failureReason: Swift.String?
+    /// The current lifecycle status of the Agent Insight Store. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus?
+    /// The date and time when the Agent Insight Store was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        agentInsightStoreArn: Swift.String? = nil,
+        agentInsightStoreId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus? = nil,
+        encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration? = nil,
+        failureReason: Swift.String? = nil,
+        status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.agentInsightStoreArn = agentInsightStoreArn
+        self.agentInsightStoreId = agentInsightStoreId
+        self.createdAt = createdAt
+        self.enablementStatus = enablementStatus
+        self.encryptionConfiguration = encryptionConfiguration
+        self.failureReason = failureReason
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+extension GetAgentInsightStoreOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetAgentInsightStoreOutput(agentInsightStoreArn: \(Swift.String(describing: agentInsightStoreArn)), agentInsightStoreId: \(Swift.String(describing: agentInsightStoreId)), createdAt: \(Swift.String(describing: createdAt)), enablementStatus: \(Swift.String(describing: enablementStatus)), encryptionConfiguration: \(Swift.String(describing: encryptionConfiguration)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), failureReason: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListAgentInsightStoresInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+    public var maxResults: Swift.Int?
+    /// If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Contains summary information about an Agent Insight Store.
+    public struct AgentInsightStoreSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Agent Insight Store.
+        /// This member is required.
+        public var agentInsightStoreArn: Swift.String?
+        /// The unique identifier of the Agent Insight Store.
+        /// This member is required.
+        public var agentInsightStoreId: Swift.String?
+        /// The date and time when the Agent Insight Store was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// Specifies whether the Agent Insight Store accepts new Agent Insights. The default value is enabled.
+        /// This member is required.
+        public var enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus?
+        /// Specifies the encryption mode and key configuration that encrypts new Agent Insights and protects the data at rest.
+        /// This member is required.
+        public var encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration?
+        /// The current lifecycle status of the Agent Insight Store. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+        /// This member is required.
+        public var status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus?
+        /// The date and time when the Agent Insight Store was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            agentInsightStoreArn: Swift.String? = nil,
+            agentInsightStoreId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus? = nil,
+            encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration? = nil,
+            status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.agentInsightStoreArn = agentInsightStoreArn
+            self.agentInsightStoreId = agentInsightStoreId
+            self.createdAt = createdAt
+            self.enablementStatus = enablementStatus
+            self.encryptionConfiguration = encryptionConfiguration
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListAgentInsightStoresOutput: Swift.Sendable {
+    /// The Agent Insight Store summaries.
+    /// This member is required.
+    public var agentInsightStores: [BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary]?
+    /// If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        agentInsightStores: [BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agentInsightStores = agentInsightStores
+        self.nextToken = nextToken
+    }
+}
+
+public struct UpdateAgentInsightStoreInput: Swift.Sendable {
+    /// Specifies the unique identifier of the Agent Insight Store to update.
+    /// This member is required.
+    public var agentInsightStoreId: Swift.String?
+    /// A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If you don't specify this field, a value is randomly generated for you. If this token matches a previous request, the service ignores the request, but doesn't return an error. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
+    public var clientToken: Swift.String?
+    /// Specifies whether the Agent Insight Store accepts new Agent Insights. If you don't specify this parameter, the store's current enablement setting remains unchanged.
+    public var enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus?
+    /// Specifies the encryption mode and key configuration to use for new Agent Insights. If you don't specify this parameter, the store's current encryption configuration remains unchanged.
+    public var encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration?
+
+    public init(
+        agentInsightStoreId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus? = nil,
+        encryptionConfiguration: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration? = nil
+    ) {
+        self.agentInsightStoreId = agentInsightStoreId
+        self.clientToken = clientToken
+        self.enablementStatus = enablementStatus
+        self.encryptionConfiguration = encryptionConfiguration
+    }
+}
+
+public struct UpdateAgentInsightStoreOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the updated Agent Insight Store.
+    /// This member is required.
+    public var agentInsightStoreArn: Swift.String?
+    /// The unique identifier of the updated Agent Insight Store.
+    /// This member is required.
+    public var agentInsightStoreId: Swift.String?
+    /// Specifies whether the Agent Insight Store accepts new Agent Insights after the update request.
+    /// This member is required.
+    public var enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus?
+    /// Describes the failure that prevented the Agent Insight Store from reaching its requested lifecycle status.
+    public var failureReason: Swift.String?
+    /// The lifecycle status of the Agent Insight Store after the update request. Valid values: ACTIVE The store is available. UPDATING The service is applying a requested change. INACTIVE The store does not accept new Agent Insights. ERROR The store requires intervention.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus?
+    /// The date and time when the Agent Insight Store was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        agentInsightStoreArn: Swift.String? = nil,
+        agentInsightStoreId: Swift.String? = nil,
+        enablementStatus: BedrockAgentCoreControlClientTypes.AgentInsightStoreEnablementStatus? = nil,
+        failureReason: Swift.String? = nil,
+        status: BedrockAgentCoreControlClientTypes.AgentInsightStoreStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.agentInsightStoreArn = agentInsightStoreArn
+        self.agentInsightStoreId = agentInsightStoreId
+        self.enablementStatus = enablementStatus
+        self.failureReason = failureReason
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+extension UpdateAgentInsightStoreOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentInsightStoreOutput(agentInsightStoreArn: \(Swift.String(describing: agentInsightStoreArn)), agentInsightStoreId: \(Swift.String(describing: agentInsightStoreId)), enablementStatus: \(Swift.String(describing: enablementStatus)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), failureReason: \"CONTENT_REDACTED\")"}
+}
+
 extension BedrockAgentCoreControlClientTypes {
 
     public enum AgentManagedRuntimeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -1446,6 +1808,39 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// An inclusive range of ports. The value of from must be less than or equal to the value of to.
+    public struct PortRange: Swift.Sendable {
+        /// The first port in the inclusive range.
+        /// This member is required.
+        public var from: Swift.Int?
+        /// The last port in the inclusive range.
+        /// This member is required.
+        public var to: Swift.Int?
+
+        public init(
+            from: Swift.Int? = nil,
+            to: Swift.Int? = nil
+        ) {
+            self.from = from
+            self.to = to
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A port or port range that is reachable through the runtime's session URL. Specify exactly one of port or portRange.
+    public enum AllowedPort: Swift.Sendable {
+        /// A single port that is reachable through the runtime's session URL.
+        case port(Swift.Int)
+        /// An inclusive range of ports that are reachable through the runtime's session URL.
+        case portrange(BedrockAgentCoreControlClientTypes.PortRange)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// A hosting environment whose workloads are allowed to invoke the target. At launch, the only supported hosting environment is AgentCore Gateway.
     public struct HostingEnvironment: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the hosting environment.
@@ -1476,6 +1871,54 @@ extension BedrockAgentCoreControlClientTypes {
             self.hostingEnvironments = hostingEnvironments
             self.workloadIdentities = workloadIdentities
         }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A reference to a PEM-encoded private CA certificate stored as an Amazon S3 object.
+    public struct S3CertificateConfiguration: Swift.Sendable {
+        /// The account ID of the Amazon S3 bucket owner. This ID is used for cross-account access to the bucket.
+        public var bucketOwnerAccountId: Swift.String?
+        /// The URI of the Amazon S3 object that contains the PEM-encoded certificate.
+        /// This member is required.
+        public var uri: Swift.String?
+
+        public init(
+            bucketOwnerAccountId: Swift.String? = nil,
+            uri: Swift.String? = nil
+        ) {
+            self.bucketOwnerAccountId = bucketOwnerAccountId
+            self.uri = uri
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A reference to a PEM-encoded private CA certificate stored in an Amazon Web Services Secrets Manager secret.
+    public struct SecretsManagerCertificateConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that contains the PEM-encoded certificate.
+        /// This member is required.
+        public var secretArn: Swift.String?
+
+        public init(
+            secretArn: Swift.String? = nil
+        ) {
+            self.secretArn = secretArn
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A reference to a private certificate authority (CA) certificate that AgentCore uses to verify TLS connections to an endpoint, such as a gateway target or an identity provider, that presents a certificate issued by a private CA that is not trusted by default. Specify exactly one certificate source. The configuration is a reference only and never contains the certificate content.
+    public enum CertificateConfiguration: Swift.Sendable {
+        /// The Amazon S3 location of the PEM-encoded private CA certificate.
+        case s3(BedrockAgentCoreControlClientTypes.S3CertificateConfiguration)
+        /// The Amazon Web Services Secrets Manager location of the PEM-encoded private CA certificate.
+        case secretsmanager(BedrockAgentCoreControlClientTypes.SecretsManagerCertificateConfiguration)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -1735,6 +2178,8 @@ extension BedrockAgentCoreControlClientTypes {
         public var allowedScopes: [Swift.String]?
         /// The configuration that restricts which workloads in the request's identity chain are allowed to invoke the target, identified by their hosting environments and workload identities. At launch, this is supported only for AgentCore Runtime targets, and the allowed workloads are AgentCore Gateways.
         public var allowedWorkloadConfiguration: BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration?
+        /// The private certificate authority (CA) configurations for the identity provider. Use this to have AgentCore Identity trust a private CA when establishing TLS connections to identity provider endpoints. You can specify only one certificate authority configuration in this list. Provide the certificate by reference to an Amazon S3 object or an Amazon Web Services Secrets Manager secret. You can use this only together with privateEndpoint.
+        public var certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]?
         /// An array of objects that define a custom claim validation name, value, and operation
         public var customClaims: [BedrockAgentCoreControlClientTypes.CustomClaimValidationType]?
         /// This URL is used to fetch OpenID Connect configuration or authorization server metadata for validating incoming tokens.
@@ -1751,6 +2196,7 @@ extension BedrockAgentCoreControlClientTypes {
             allowedClients: [Swift.String]? = nil,
             allowedScopes: [Swift.String]? = nil,
             allowedWorkloadConfiguration: BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration? = nil,
+            certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]? = nil,
             customClaims: [BedrockAgentCoreControlClientTypes.CustomClaimValidationType]? = nil,
             discoveryUrl: Swift.String? = nil,
             privateEndpoint: BedrockAgentCoreControlClientTypes.PrivateEndpoint? = nil,
@@ -1761,6 +2207,7 @@ extension BedrockAgentCoreControlClientTypes {
             self.allowedClients = allowedClients
             self.allowedScopes = allowedScopes
             self.allowedWorkloadConfiguration = allowedWorkloadConfiguration
+            self.certificateConfigurations = certificateConfigurations
             self.customClaims = customClaims
             self.discoveryUrl = discoveryUrl
             self.privateEndpoint = privateEndpoint
@@ -1781,16 +2228,125 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// The privilege mode of the agents, either STANDARD (the default) or PRIVILEGED.
+    public enum PrivilegeMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case privileged
+        case standard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivilegeMode] {
+            return [
+                .privileged,
+                .standard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .privileged: return "PRIVILEGED"
+            case .standard: return "STANDARD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Contains the operating system configuration of agents that run on Linux instances, such as the privilege mode.
+    public struct LinuxOperatingSystemConfiguration: Swift.Sendable {
+        /// The privilege mode of the agents. If you omit this field, the agents run in STANDARD privilege mode. The following values are possible:
+        ///
+        /// * STANDARD – The agent runs without elevated privileges. This is the default.
+        ///
+        /// * PRIVILEGED – The agent runs with elevated privileges on its instance. Use this mode for agents that build container images, run containers, or install system packages. A session that runs a PRIVILEGED agent runs only that agent.
+        public var privilegeMode: BedrockAgentCoreControlClientTypes.PrivilegeMode?
+
+        public init(
+            privilegeMode: BedrockAgentCoreControlClientTypes.PrivilegeMode? = nil
+        ) {
+            self.privilegeMode = privilegeMode
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Contains the operating system configuration of the agents that AgentCore Runtime runs on a capacity provider. Specify the member for the operating system of the capacity provider.
+    public enum OperatingSystemConfiguration: Swift.Sendable {
+        /// The operating system configuration of agents that run on Linux instances.
+        case linux(BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// Configuration for customer-managed compute capacity for the AgentCore Runtime. A capacity provider runs the AgentCore Runtime on the Instances compute type, using Amazon Web Services managed compute in your account.
     public struct CapacityProviderConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the capacity provider to use for the AgentCore Runtime.
         /// This member is required.
         public var capacityProviderArn: Swift.String?
+        /// The operating system configuration of the agents that Amazon Bedrock AgentCore Runtime runs on the capacity provider.
+        public var operatingSystemConfiguration: BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration?
 
         public init(
-            capacityProviderArn: Swift.String? = nil
+            capacityProviderArn: Swift.String? = nil,
+            operatingSystemConfiguration: BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration? = nil
         ) {
             self.capacityProviderArn = capacityProviderArn
+            self.operatingSystemConfiguration = operatingSystemConfiguration
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The CPU architecture the AgentCore Runtime runs on. Immutable after creation. The X86_64 architecture is supported only with Runtime platform version V2.
+    public enum AgentRuntimeArchitecture: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arm64
+        case x8664
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentRuntimeArchitecture] {
+            return [
+                .arm64,
+                .x8664
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arm64: return "ARM64"
+            case .x8664: return "X86_64"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The CPU configuration for an AgentCore Runtime.
+    public struct CpuConfiguration: Swift.Sendable {
+        /// The CPU architecture for the AgentCore Runtime.
+        /// This member is required.
+        public var architecture: BedrockAgentCoreControlClientTypes.AgentRuntimeArchitecture?
+
+        public init(
+            architecture: BedrockAgentCoreControlClientTypes.AgentRuntimeArchitecture? = nil
+        ) {
+            self.architecture = architecture
         }
     }
 }
@@ -1833,6 +2389,39 @@ extension BedrockAgentCoreControlClientTypes {
         ) {
             self.accessPointArn = accessPointArn
             self.mountPath = mountPath
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Mounts an Amazon S3 bucket in the AgentCore Runtime with Mountpoint for Amazon S3. Files under the mount path map to objects in the bucket.
+    public struct S3BucketMountConfiguration: Swift.Sendable {
+        /// The name of the S3 bucket to mount. You can specify a general purpose bucket or a directory bucket.
+        /// This member is required.
+        public var bucket: Swift.String?
+        /// The mount path for the S3 bucket inside the AgentCore Runtime. The path must be under /mnt with exactly one subdirectory level (for example, /mnt/data).
+        /// This member is required.
+        public var mountPath: Swift.String?
+        /// The key prefix to mount. Only objects under this prefix are visible at the mount path. To give each session its own prefix, include {runtimeSessionId} (for example, data/{runtimeSessionId}/). If you omit the prefix, the whole bucket is mounted.
+        public var `prefix`: Swift.String?
+        /// The Amazon Web Services account ID that must own the bucket. If you omit it, the bucket must be owned by the account that owns the AgentCore Runtime.
+        public var s3BucketOwner: Swift.String?
+        /// The Amazon Web Services Region of the S3 bucket. If you omit it, the bucket must be in the same Region as the AgentCore Runtime.
+        public var s3BucketRegion: Swift.String?
+
+        public init(
+            bucket: Swift.String? = nil,
+            mountPath: Swift.String? = nil,
+            `prefix`: Swift.String? = nil,
+            s3BucketOwner: Swift.String? = nil,
+            s3BucketRegion: Swift.String? = nil
+        ) {
+            self.bucket = bucket
+            self.mountPath = mountPath
+            self.`prefix` = `prefix`
+            self.s3BucketOwner = s3BucketOwner
+            self.s3BucketRegion = s3BucketRegion
         }
     }
 }
@@ -1886,7 +2475,85 @@ extension BedrockAgentCoreControlClientTypes {
         case efsaccesspoint(BedrockAgentCoreControlClientTypes.EfsAccessPointConfiguration)
         /// Configuration for a capacity provider volume to mount into the AgentCore Runtime. This mounts a persistent volume that is defined on the capacity provider, referenced by its logical name.
         case capacityprovidervolume(BedrockAgentCoreControlClientTypes.CapacityProviderVolumeConfiguration)
+        /// Mounts an Amazon S3 bucket as a file system in the AgentCore Runtime.
+        case s3bucketmount(BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A lifecycle hook action that sends an HTTP POST request to the agent's container. The path and port can't conflict with a path that your agent already serves for AgentCore Runtime, such as the protocol's invocation path or the health check path.
+    public struct HttpPostLifecycleHookAction: Swift.Sendable {
+        /// The path in the agent's container that AgentCore Runtime sends the POST request to.
+        /// This member is required.
+        public var path: Swift.String?
+        /// The port in the agent's container that AgentCore Runtime sends the POST request to. If you don't specify a port, the default is the runtime's server port: the port in the protocol configuration if one is set, otherwise the protocol's default port.
+        public var port: Swift.Int?
+
+        public init(
+            path: Swift.String? = nil,
+            port: Swift.Int? = nil
+        ) {
+            self.path = path
+            self.port = port
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The action that a lifecycle hook runs. Specify exactly one member. Currently, httpPost is the only supported action.
+    public enum LifecycleHookAction: Swift.Sendable {
+        /// Sends an HTTP POST request to your agent's container on the specified port and path to run the hook. The hook succeeds if your container returns a 2xx response. The hook fails if your container returns any other response or doesn't respond before the hook times out.
+        case httppost(BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A lifecycle hook, which defines the action that AgentCore Runtime runs at a point in the runtime's lifecycle.
+    public struct LifecycleHook: Swift.Sendable {
+        /// The action that AgentCore Runtime runs for the hook. Specify exactly one action.
+        /// This member is required.
+        public var action: BedrockAgentCoreControlClientTypes.LifecycleHookAction?
+
+        public init(
+            action: BedrockAgentCoreControlClientTypes.LifecycleHookAction? = nil
+        ) {
+            self.action = action
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The lifecycle hooks that run when you create or update the AgentCore Runtime, before any sessions are created.
+    public struct BuildLifecycleHooks: Swift.Sendable {
+        /// The hook that warms up your agent before any sessions are created. Use this hook to load the resources that your sessions need, such as models, libraries, or caches. Your hook must complete within 120 seconds.
+        public var warmup: BedrockAgentCoreControlClientTypes.LifecycleHook?
+
+        public init(
+            warmup: BedrockAgentCoreControlClientTypes.LifecycleHook? = nil
+        ) {
+            self.warmup = warmup
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The lifecycle hooks that AgentCore Runtime runs at fixed points in the runtime's lifecycle.
+    public struct RuntimeHooksConfiguration: Swift.Sendable {
+        /// The hooks that run when you create or update the AgentCore Runtime, before any sessions are created.
+        public var build: BedrockAgentCoreControlClientTypes.BuildLifecycleHooks?
+
+        public init(
+            build: BedrockAgentCoreControlClientTypes.BuildLifecycleHooks? = nil
+        ) {
+            self.build = build
+        }
     }
 }
 
@@ -2022,13 +2689,21 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// The protocol configuration for an agent runtime. This structure defines how the agent runtime communicates with clients.
     public struct ProtocolConfiguration: Swift.Sendable {
+        /// The path on which the agent server accepts requests. The path must begin with /. When this field is omitted, the default is /invocations for HTTP and AGUI, /mcp for MCP, and / for A2A.
+        public var path: Swift.String?
+        /// The port on which the agent server listens. The port must be between 8000 and 12000, excluding the reserved port 8443. When this field is omitted, the default is 8080 for HTTP and AGUI, 8000 for MCP, and 9000 for A2A.
+        public var port: Swift.Int?
         /// The server protocol for the agent runtime. This field specifies which protocol the agent runtime uses to communicate with clients.
         /// This member is required.
         public var serverProtocol: BedrockAgentCoreControlClientTypes.ServerProtocol?
 
         public init(
+            path: Swift.String? = nil,
+            port: Swift.Int? = nil,
             serverProtocol: BedrockAgentCoreControlClientTypes.ServerProtocol? = nil
         ) {
+            self.path = path
+            self.port = port
             self.serverProtocol = serverProtocol
         }
     }
@@ -2044,6 +2719,22 @@ extension BedrockAgentCoreControlClientTypes {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The resource configuration for an AgentCore Runtime.
+    public struct ResourceConfiguration: Swift.Sendable {
+        /// The minimum amount of memory, in mebibytes, to allocate to the AgentCore Runtime.
+        /// This member is required.
+        public var minimumMemoryInMiB: Swift.Int?
+
+        public init(
+            minimumMemoryInMiB: Swift.Int? = nil
+        ) {
+            self.minimumMemoryInMiB = minimumMemoryInMiB
+        }
+    }
+}
+
 public struct CreateAgentRuntimeInput: Swift.Sendable {
     /// The artifact of the AgentCore Runtime.
     /// This member is required.
@@ -2051,72 +2742,92 @@ public struct CreateAgentRuntimeInput: Swift.Sendable {
     /// The name of the AgentCore Runtime.
     /// This member is required.
     public var agentRuntimeName: Swift.String?
+    /// The additional ports on the AgentCore Runtime that are reachable through the runtime's session URL. Specify one to five non-overlapping entries, each containing either a single port or an inclusive port range. Ports must be between 8000 and 12000, excluding the reserved port 8443.
+    public var allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]?
     /// The authorizer configuration for the AgentCore Runtime.
     public var authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration?
     /// The capacity provider configuration for the AgentCore Runtime. Use a capacity provider to run the AgentCore Runtime on the Instances compute type, which provisions Amazon Web Services managed compute in your account.
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
     /// A unique, case-sensitive identifier to ensure idempotency of the request.
     public var clientToken: Swift.String?
+    /// The CPU configurations for the AgentCore Runtime. Defaults to a single ARM64 configuration when omitted. At most one entry is permitted. Immutable after creation. Supported only with Runtime platform version V2.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The description of the AgentCore Runtime.
     public var description: Swift.String?
     /// Environment variables to set in the AgentCore Runtime environment.
     public var environmentVariables: [Swift.String: Swift.String]?
     /// The filesystem configurations to mount into the AgentCore Runtime. Use filesystem configurations to provide persistent storage to your AgentCore Runtime sessions.
     public var filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]?
+    /// The lifecycle hooks configuration for the AgentCore Runtime. Use lifecycle hooks to run actions in the agent's container at fixed points in the runtime's lifecycle, such as warming up the agent before sessions are created.
+    public var hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration?
     /// The life cycle configuration for the AgentCore Runtime.
     public var lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration?
     /// The network configuration for the AgentCore Runtime.
     public var networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration?
     /// The version of the runtime platform to use for the AgentCore Runtime.
     public var platformVersion: Swift.String?
-    /// The protocol configuration for an agent runtime. This structure defines how the agent runtime communicates with clients.
+    /// The protocol configuration for the AgentCore Runtime, including the protocol, port, and path on which the agent server is available.
     public var protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration?
     /// Configuration for HTTP request headers that will be passed through to the runtime.
     public var requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration?
+    /// The resource configurations for the AgentCore Runtime, such as the minimum amount of memory to allocate to the runtime. You can specify at most one resource configuration.
+    public var resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]?
     /// The IAM role ARN that provides permissions for the AgentCore Runtime.
     /// This member is required.
     public var roleArn: Swift.String?
     /// A map of tag keys and values to assign to the agent runtime. Tags enable you to categorize your resources in different ways, for example, by purpose, owner, or environment.
     public var tags: [Swift.String: Swift.String]?
+    /// The Amazon Resource Name (ARN) of a workload identity template that gives the AgentCore Runtime an identity, so that the agent's AWS calls carry that identity. The template must be in your own account or owned by your organization, and you need the iam:PassWorkloadIdentityTemplate permission to pass it. Supported only on a runtime that uses platform version V2 or the Instances compute type. Agent and workload identity is in preview.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         agentRuntimeArtifact: BedrockAgentCoreControlClientTypes.AgentRuntimeArtifact? = nil,
         agentRuntimeName: Swift.String? = nil,
+        allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]? = nil,
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
         clientToken: Swift.String? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]? = nil,
+        hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration? = nil,
         lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration? = nil,
         networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration? = nil,
         platformVersion: Swift.String? = nil,
         protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration? = nil,
         requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration? = nil,
+        resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]? = nil,
         roleArn: Swift.String? = nil,
-        tags: [Swift.String: Swift.String]? = nil
+        tags: [Swift.String: Swift.String]? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.agentRuntimeArtifact = agentRuntimeArtifact
         self.agentRuntimeName = agentRuntimeName
+        self.allowedPorts = allowedPorts
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
         self.clientToken = clientToken
+        self.cpuConfigurations = cpuConfigurations
         self.description = description
         self.environmentVariables = environmentVariables
         self.filesystemConfigurations = filesystemConfigurations
+        self.hooksConfiguration = hooksConfiguration
         self.lifecycleConfiguration = lifecycleConfiguration
         self.networkConfiguration = networkConfiguration
         self.platformVersion = platformVersion
         self.protocolConfiguration = protocolConfiguration
         self.requestHeaderConfiguration = requestHeaderConfiguration
+        self.resourceConfigurations = resourceConfigurations
         self.roleArn = roleArn
         self.tags = tags
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension CreateAgentRuntimeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "CreateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -2197,6 +2908,8 @@ public struct CreateAgentRuntimeOutput: Swift.Sendable {
     public var status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus?
     /// The workload identity details for the AgentCore Runtime.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the workload identity template that the AgentCore Runtime uses.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         agentRuntimeArn: Swift.String? = nil,
@@ -2204,7 +2917,8 @@ public struct CreateAgentRuntimeOutput: Swift.Sendable {
         agentRuntimeVersion: Swift.String? = nil,
         createdAt: Foundation.Date? = nil,
         status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.agentRuntimeArn = agentRuntimeArn
         self.agentRuntimeId = agentRuntimeId
@@ -2212,6 +2926,7 @@ public struct CreateAgentRuntimeOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.status = status
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
@@ -2302,10 +3017,14 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
     /// The version of the AgentCore Runtime.
     /// This member is required.
     public var agentRuntimeVersion: Swift.String?
+    /// The additional ports on the AgentCore Runtime that are reachable through the runtime's session URL.
+    public var allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]?
     /// The authorizer configuration for the AgentCore Runtime.
     public var authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration?
     /// The capacity provider configuration for the AgentCore Runtime.
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
+    /// The CPU configurations for the AgentCore Runtime.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The timestamp when the AgentCore Runtime was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
@@ -2317,6 +3036,8 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
     public var failureReason: Swift.String?
     /// The filesystem configurations mounted into the AgentCore Runtime.
     public var filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]?
+    /// The lifecycle hooks configuration for the AgentCore Runtime.
+    public var hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration?
     /// The timestamp when the AgentCore Runtime was last updated.
     /// This member is required.
     public var lastUpdatedAt: Foundation.Date?
@@ -2329,10 +3050,14 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
     public var networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration?
     /// The version of the runtime platform used by the AgentCore Runtime.
     public var platformVersion: Swift.String?
-    /// The protocol configuration for an agent runtime. This structure defines how the agent runtime communicates with clients.
+    /// The protocol configuration for the AgentCore Runtime, including the protocol, port, and path on which the agent server is available.
     public var protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration?
+    /// The quarantine status of the AgentCore Runtime. This field is present only when the runtime is quarantined or its quarantine is being applied or lifted. A quarantined AgentCore Runtime can't be invoked.
+    public var quarantineStatus: BedrockAgentCoreControlClientTypes.AgentRuntimeQuarantineStatus?
     /// Configuration for HTTP request headers that will be passed through to the runtime.
     public var requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration?
+    /// The resource configurations for the AgentCore Runtime.
+    public var resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]?
     /// The IAM role ARN that provides permissions for the AgentCore Runtime.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2341,6 +3066,8 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
     public var status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus?
     /// The workload identity details for the AgentCore Runtime.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the workload identity template that the AgentCore Runtime uses, if any. A runtime that uses a template doesn't have an AgentCore Identity workload identity, so workloadIdentityDetails isn't returned for it.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         agentRuntimeArn: Swift.String? = nil,
@@ -2348,52 +3075,64 @@ public struct GetAgentRuntimeOutput: Swift.Sendable {
         agentRuntimeId: Swift.String? = nil,
         agentRuntimeName: Swift.String? = nil,
         agentRuntimeVersion: Swift.String? = nil,
+        allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]? = nil,
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         failureReason: Swift.String? = nil,
         filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]? = nil,
+        hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration? = nil,
         metadataConfiguration: BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration? = nil,
         networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration? = nil,
         platformVersion: Swift.String? = nil,
         protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration? = nil,
+        quarantineStatus: BedrockAgentCoreControlClientTypes.AgentRuntimeQuarantineStatus? = nil,
         requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration? = nil,
+        resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]? = nil,
         roleArn: Swift.String? = nil,
         status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.agentRuntimeArn = agentRuntimeArn
         self.agentRuntimeArtifact = agentRuntimeArtifact
         self.agentRuntimeId = agentRuntimeId
         self.agentRuntimeName = agentRuntimeName
         self.agentRuntimeVersion = agentRuntimeVersion
+        self.allowedPorts = allowedPorts
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
+        self.cpuConfigurations = cpuConfigurations
         self.createdAt = createdAt
         self.description = description
         self.environmentVariables = environmentVariables
         self.failureReason = failureReason
         self.filesystemConfigurations = filesystemConfigurations
+        self.hooksConfiguration = hooksConfiguration
         self.lastUpdatedAt = lastUpdatedAt
         self.lifecycleConfiguration = lifecycleConfiguration
         self.metadataConfiguration = metadataConfiguration
         self.networkConfiguration = networkConfiguration
         self.platformVersion = platformVersion
         self.protocolConfiguration = protocolConfiguration
+        self.quarantineStatus = quarantineStatus
         self.requestHeaderConfiguration = requestHeaderConfiguration
+        self.resourceConfigurations = resourceConfigurations
         self.roleArn = roleArn
         self.status = status
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension GetAgentRuntimeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetAgentRuntimeOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), agentRuntimeVersion: \(Swift.String(describing: agentRuntimeVersion)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "GetAgentRuntimeOutput(agentRuntimeArn: \(Swift.String(describing: agentRuntimeArn)), agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), agentRuntimeName: \(Swift.String(describing: agentRuntimeName)), agentRuntimeVersion: \(Swift.String(describing: agentRuntimeVersion)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), quarantineStatus: \(Swift.String(describing: quarantineStatus)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListAgentRuntimesInput: Swift.Sendable {
@@ -2521,18 +3260,24 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
     /// The unique identifier of the AgentCore Runtime to update.
     /// This member is required.
     public var agentRuntimeId: Swift.String?
+    /// The updated additional ports on the AgentCore Runtime that are reachable through the runtime's session URL. Specify one to five non-overlapping entries, each containing either a single port or an inclusive port range. Ports must be between 8000 and 12000, excluding the reserved port 8443.
+    public var allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]?
     /// The updated authorizer configuration for the AgentCore Runtime.
     public var authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration?
     /// The updated capacity provider configuration for the AgentCore Runtime.
     public var capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?
     /// A unique, case-sensitive identifier to ensure idempotency of the request.
     public var clientToken: Swift.String?
+    /// The CPU configurations for the AgentCore Runtime. Immutable after creation. Supported only with Runtime platform version V2.
+    public var cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]?
     /// The updated description of the AgentCore Runtime.
     public var description: Swift.String?
     /// Updated environment variables to set in the AgentCore Runtime environment.
     public var environmentVariables: [Swift.String: Swift.String]?
     /// The updated filesystem configurations to mount into the AgentCore Runtime.
     public var filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]?
+    /// The updated lifecycle hooks configuration for the AgentCore Runtime.
+    public var hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration?
     /// The updated life cycle configuration for the AgentCore Runtime.
     public var lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration?
     /// The updated configuration for microVM Metadata Service (MMDS) settings for the AgentCore Runtime.
@@ -2541,52 +3286,66 @@ public struct UpdateAgentRuntimeInput: Swift.Sendable {
     public var networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration?
     /// The updated version of the runtime platform to use for the AgentCore Runtime.
     public var platformVersion: Swift.String?
-    /// The protocol configuration for an agent runtime. This structure defines how the agent runtime communicates with clients.
+    /// The updated protocol configuration for the AgentCore Runtime, including the protocol, port, and path on which the agent server is available.
     public var protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration?
     /// The updated configuration for HTTP request headers that will be passed through to the runtime.
     public var requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration?
+    /// The updated resource configurations for the AgentCore Runtime. You can specify at most one resource configuration.
+    public var resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]?
     /// The updated IAM role ARN that provides permissions for the AgentCore Runtime.
     /// This member is required.
     public var roleArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of a workload identity template to replace the runtime's current template. You can change the template only on a runtime that was created with one; a runtime created without a template can't have one added. Omit this field to keep the runtime's current template. The new template must be in your own account or owned by your organization, and you need the iam:PassWorkloadIdentityTemplate permission to pass it.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         agentRuntimeArtifact: BedrockAgentCoreControlClientTypes.AgentRuntimeArtifact? = nil,
         agentRuntimeId: Swift.String? = nil,
+        allowedPorts: [BedrockAgentCoreControlClientTypes.AllowedPort]? = nil,
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         capacityProviderConfiguration: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration? = nil,
         clientToken: Swift.String? = nil,
+        cpuConfigurations: [BedrockAgentCoreControlClientTypes.CpuConfiguration]? = nil,
         description: Swift.String? = nil,
         environmentVariables: [Swift.String: Swift.String]? = nil,
         filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]? = nil,
+        hooksConfiguration: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration? = nil,
         lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration? = nil,
         metadataConfiguration: BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration? = nil,
         networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration? = nil,
         platformVersion: Swift.String? = nil,
         protocolConfiguration: BedrockAgentCoreControlClientTypes.ProtocolConfiguration? = nil,
         requestHeaderConfiguration: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration? = nil,
-        roleArn: Swift.String? = nil
+        resourceConfigurations: [BedrockAgentCoreControlClientTypes.ResourceConfiguration]? = nil,
+        roleArn: Swift.String? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.agentRuntimeArtifact = agentRuntimeArtifact
         self.agentRuntimeId = agentRuntimeId
+        self.allowedPorts = allowedPorts
         self.authorizerConfiguration = authorizerConfiguration
         self.capacityProviderConfiguration = capacityProviderConfiguration
         self.clientToken = clientToken
+        self.cpuConfigurations = cpuConfigurations
         self.description = description
         self.environmentVariables = environmentVariables
         self.filesystemConfigurations = filesystemConfigurations
+        self.hooksConfiguration = hooksConfiguration
         self.lifecycleConfiguration = lifecycleConfiguration
         self.metadataConfiguration = metadataConfiguration
         self.networkConfiguration = networkConfiguration
         self.platformVersion = platformVersion
         self.protocolConfiguration = protocolConfiguration
         self.requestHeaderConfiguration = requestHeaderConfiguration
+        self.resourceConfigurations = resourceConfigurations
         self.roleArn = roleArn
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension UpdateAgentRuntimeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), roleArn: \(Swift.String(describing: roleArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
+        "UpdateAgentRuntimeInput(agentRuntimeArtifact: \(Swift.String(describing: agentRuntimeArtifact)), agentRuntimeId: \(Swift.String(describing: agentRuntimeId)), allowedPorts: \(Swift.String(describing: allowedPorts)), authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), capacityProviderConfiguration: \(Swift.String(describing: capacityProviderConfiguration)), clientToken: \(Swift.String(describing: clientToken)), cpuConfigurations: \(Swift.String(describing: cpuConfigurations)), filesystemConfigurations: \(Swift.String(describing: filesystemConfigurations)), hooksConfiguration: \(Swift.String(describing: hooksConfiguration)), lifecycleConfiguration: \(Swift.String(describing: lifecycleConfiguration)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), networkConfiguration: \(Swift.String(describing: networkConfiguration)), platformVersion: \(Swift.String(describing: platformVersion)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), requestHeaderConfiguration: \(Swift.String(describing: requestHeaderConfiguration)), resourceConfigurations: \(Swift.String(describing: resourceConfigurations)), roleArn: \(Swift.String(describing: roleArn)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\", environmentVariables: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateAgentRuntimeOutput: Swift.Sendable {
@@ -2610,6 +3369,8 @@ public struct UpdateAgentRuntimeOutput: Swift.Sendable {
     public var status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus?
     /// The workload identity details for the updated AgentCore Runtime.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the workload identity template that the updated AgentCore Runtime uses.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         agentRuntimeArn: Swift.String? = nil,
@@ -2618,7 +3379,8 @@ public struct UpdateAgentRuntimeOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         status: BedrockAgentCoreControlClientTypes.AgentRuntimeStatus? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.agentRuntimeArn = agentRuntimeArn
         self.agentRuntimeId = agentRuntimeId
@@ -2627,6 +3389,7 @@ public struct UpdateAgentRuntimeOutput: Swift.Sendable {
         self.lastUpdatedAt = lastUpdatedAt
         self.status = status
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
@@ -4170,6 +4933,54 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    public enum NestedVirtualization: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NestedVirtualization] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The CPU configuration for capacity provider instances, including nested virtualization.
+    public struct CpuOptions: Swift.Sendable {
+        /// Specifies whether your agents can use hardware virtualization on their instances. The following values are possible:
+        ///
+        /// * ENABLED – Your agents can use hardware virtualization on their instances. To use this value, choose the LINUX_X86_64 operating system and instance types that support nested virtualization.
+        ///
+        /// * DISABLED – Your agents can't use hardware virtualization on their instances. This is the default.
+        public var nestedVirtualization: BedrockAgentCoreControlClientTypes.NestedVirtualization?
+
+        public init(
+            nestedVirtualization: BedrockAgentCoreControlClientTypes.NestedVirtualization? = nil
+        ) {
+            self.nestedVirtualization = nestedVirtualization
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// The type of Amazon EBS volume.
     public enum EbsVolumeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case gp2
@@ -4380,6 +5191,8 @@ extension BedrockAgentCoreControlClientTypes {
     public struct LaunchParameters: Swift.Sendable {
         /// The Capacity Reservation targeting option for the instances.
         public var capacityReservationSpecification: BedrockAgentCoreControlClientTypes.CapacityReservationSpecification?
+        /// The central processing unit (CPU) options for the instances that the capacity provider launches.
+        public var cpuOptions: BedrockAgentCoreControlClientTypes.CpuOptions?
         /// The block device mappings for instance store (ephemeral) volumes. You can specify up to five mappings.
         public var ephemeralVolumes: [BedrockAgentCoreControlClientTypes.EphemeralBlockDeviceMapping]?
         /// The Amazon Resource Name (ARN) of the IAM instance profile to associate with launched instances. If provided, this overrides the default instance profile.
@@ -4401,6 +5214,7 @@ extension BedrockAgentCoreControlClientTypes {
 
         public init(
             capacityReservationSpecification: BedrockAgentCoreControlClientTypes.CapacityReservationSpecification? = nil,
+            cpuOptions: BedrockAgentCoreControlClientTypes.CpuOptions? = nil,
             ephemeralVolumes: [BedrockAgentCoreControlClientTypes.EphemeralBlockDeviceMapping]? = nil,
             instanceProfileArn: Swift.String? = nil,
             instanceRequirements: BedrockAgentCoreControlClientTypes.InstanceRequirements? = nil,
@@ -4411,6 +5225,7 @@ extension BedrockAgentCoreControlClientTypes {
             sshKeyName: Swift.String? = nil
         ) {
             self.capacityReservationSpecification = capacityReservationSpecification
+            self.cpuOptions = cpuOptions
             self.ephemeralVolumes = ephemeralVolumes
             self.instanceProfileArn = instanceProfileArn
             self.instanceRequirements = instanceRequirements
@@ -6598,10 +7413,8 @@ public struct CreateDatasetInput: Swift.Sendable {
     /// Optional KMS key ARN for server-side encryption on service Amazon S3 writes.
     public var kmsKeyArn: Swift.String?
     /// Versioned schema type governing the structure of examples. Immutable after creation.
-    /// This member is required.
     public var schemaType: BedrockAgentCoreControlClientTypes.DatasetSchemaType?
     /// Source of initial examples. Provide either inline examples or an S3 URI pointing to a JSONL file.
-    /// This member is required.
     public var source: BedrockAgentCoreControlClientTypes.DataSourceType?
     /// A map of tag keys and values to assign to the dataset.
     public var tags: [Swift.String: Swift.String]?
@@ -6849,6 +7662,32 @@ extension BedrockAgentCoreControlClientTypes {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The number of examples that have each field. An example can have more than one of these fields, so the counts can add up to more than exampleCount.
+    public struct ExampleCountByField: Swift.Sendable {
+        /// The number of examples that have actor_profile.
+        /// This member is required.
+        public var actorProfile: Swift.Int?
+        /// The number of examples that have input.
+        /// This member is required.
+        public var input: Swift.Int?
+        /// The number of examples that have turns.
+        /// This member is required.
+        public var turns: Swift.Int?
+
+        public init(
+            actorProfile: Swift.Int? = nil,
+            input: Swift.Int? = nil,
+            turns: Swift.Int? = nil
+        ) {
+            self.actorProfile = actorProfile
+            self.input = input
+            self.turns = turns
+        }
+    }
+}
+
 public struct GetDatasetOutput: Swift.Sendable {
     /// The timestamp when the dataset was created.
     /// This member is required.
@@ -6876,12 +7715,13 @@ public struct GetDatasetOutput: Swift.Sendable {
     /// The number of examples in the DRAFT.
     /// This member is required.
     public var exampleCount: Swift.Int?
+    /// The number of examples that have each field, for the resolved version. Absent when the counts are unknown.
+    public var exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField?
     /// Populated when status is CREATE_FAILED, UPDATE_FAILED, or DELETE_FAILED. Describes the reason for the failure.
     public var failureReason: Swift.String?
     /// KMS key ARN used for server-side encryption on service Amazon S3 writes, if configured.
     public var kmsKeyArn: Swift.String?
     /// The schema type declared at create time. Immutable after creation.
-    /// This member is required.
     public var schemaType: BedrockAgentCoreControlClientTypes.DatasetSchemaType?
     /// The current status of the dataset.
     /// This member is required.
@@ -6903,6 +7743,7 @@ public struct GetDatasetOutput: Swift.Sendable {
         downloadUrlExpiresAt: Foundation.Date? = nil,
         draftStatus: BedrockAgentCoreControlClientTypes.DraftStatus? = nil,
         exampleCount: Swift.Int? = nil,
+        exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField? = nil,
         failureReason: Swift.String? = nil,
         kmsKeyArn: Swift.String? = nil,
         schemaType: BedrockAgentCoreControlClientTypes.DatasetSchemaType? = nil,
@@ -6920,6 +7761,7 @@ public struct GetDatasetOutput: Swift.Sendable {
         self.downloadUrlExpiresAt = downloadUrlExpiresAt
         self.draftStatus = draftStatus
         self.exampleCount = exampleCount
+        self.exampleCountByField = exampleCountByField
         self.failureReason = failureReason
         self.kmsKeyArn = kmsKeyArn
         self.schemaType = schemaType
@@ -6931,15 +7773,87 @@ public struct GetDatasetOutput: Swift.Sendable {
 
 extension GetDatasetOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetDatasetOutput(createdAt: \(Swift.String(describing: createdAt)), datasetArn: \(Swift.String(describing: datasetArn)), datasetId: \(Swift.String(describing: datasetId)), datasetName: \(Swift.String(describing: datasetName)), datasetVersion: \(Swift.String(describing: datasetVersion)), description: \(Swift.String(describing: description)), downloadUrlExpiresAt: \(Swift.String(describing: downloadUrlExpiresAt)), draftStatus: \(Swift.String(describing: draftStatus)), exampleCount: \(Swift.String(describing: exampleCount)), failureReason: \(Swift.String(describing: failureReason)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), schemaType: \(Swift.String(describing: schemaType)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), updatedAt: \(Swift.String(describing: updatedAt)), downloadUrl: \"CONTENT_REDACTED\")"}
+        "GetDatasetOutput(createdAt: \(Swift.String(describing: createdAt)), datasetArn: \(Swift.String(describing: datasetArn)), datasetId: \(Swift.String(describing: datasetId)), datasetName: \(Swift.String(describing: datasetName)), datasetVersion: \(Swift.String(describing: datasetVersion)), description: \(Swift.String(describing: description)), downloadUrlExpiresAt: \(Swift.String(describing: downloadUrlExpiresAt)), draftStatus: \(Swift.String(describing: draftStatus)), exampleCount: \(Swift.String(describing: exampleCount)), exampleCountByField: \(Swift.String(describing: exampleCountByField)), failureReason: \(Swift.String(describing: failureReason)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), schemaType: \(Swift.String(describing: schemaType)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), updatedAt: \(Swift.String(describing: updatedAt)), downloadUrl: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A field that a dataset example can have.
+    public enum ExampleField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The example has actor_profile.
+        case actorProfile
+        /// The example has input.
+        case input
+        /// The example has turns.
+        case turns
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExampleField] {
+            return [
+                .actorProfile,
+                .input,
+                .turns
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .actorProfile: return "ACTOR_PROFILE"
+            case .input: return "INPUT"
+            case .turns: return "TURNS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A condition on the fields of an example.
+    public struct ExampleFieldCondition: Swift.Sendable {
+        /// Matches examples that have at least one of these fields. Required.
+        public var anyOf: [BedrockAgentCoreControlClientTypes.ExampleField]?
+
+        public init(
+            anyOf: [BedrockAgentCoreControlClientTypes.ExampleField]? = nil
+        ) {
+            self.anyOf = anyOf
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A filter for ListDatasetExamples.
+    public struct ListDatasetExamplesFilter: Swift.Sendable {
+        /// Returns only examples that meet at least one of these conditions. Examples last written before example field filtering was available never match.
+        public var exampleFields: [BedrockAgentCoreControlClientTypes.ExampleFieldCondition]?
+        /// Returns only examples created by this dataset generation. Specify one ID.
+        public var generationIds: [Swift.String]?
+
+        public init(
+            exampleFields: [BedrockAgentCoreControlClientTypes.ExampleFieldCondition]? = nil,
+            generationIds: [Swift.String]? = nil
+        ) {
+            self.exampleFields = exampleFields
+            self.generationIds = generationIds
+        }
+    }
 }
 
 public struct ListDatasetExamplesInput: Swift.Sendable {
     /// The unique identifier of the dataset.
     /// This member is required.
     public var datasetId: Swift.String?
-    /// Version to paginate: "DRAFT" or a version number. Defaults to DRAFT if absent. Only used on the first request; for subsequent pages, the version is extracted from the pagination token.
+    /// Version to paginate: "DRAFT" or a version number. Defaults to DRAFT if absent on the first request. With a pagination token, the version comes from the token: you can omit this member, and a value that differs from the token's version is rejected with a ValidationException.
     public var datasetVersion: Swift.String?
+    /// A filter to apply to the examples.
+    public var filter: BedrockAgentCoreControlClientTypes.ListDatasetExamplesFilter?
     /// Maximum number of examples to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next page of results.
@@ -6948,11 +7862,13 @@ public struct ListDatasetExamplesInput: Swift.Sendable {
     public init(
         datasetId: Swift.String? = nil,
         datasetVersion: Swift.String? = nil,
+        filter: BedrockAgentCoreControlClientTypes.ListDatasetExamplesFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.datasetId = datasetId
         self.datasetVersion = datasetVersion
+        self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6994,16 +7910,58 @@ extension ListDatasetExamplesOutput: Swift.CustomDebugStringConvertible {
         "ListDatasetExamplesOutput(datasetArn: \(Swift.String(describing: datasetArn)), datasetId: \(Swift.String(describing: datasetId)), datasetVersion: \(Swift.String(describing: datasetVersion)), nextToken: \(Swift.String(describing: nextToken)), examples: \"CONTENT_REDACTED\")"}
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A condition on the number of examples that have the given fields. The count includes each example that has at least one of the fields in anyOf.
+    public struct ExampleCountByFieldCondition: Swift.Sendable {
+        /// The fields to count. An example counts if it has at least one of these fields. Required.
+        public var anyOf: [BedrockAgentCoreControlClientTypes.ExampleField]?
+        /// The maximum count, inclusive.
+        public var max: Swift.Int?
+        /// The minimum count, inclusive.
+        public var min: Swift.Int?
+
+        public init(
+            anyOf: [BedrockAgentCoreControlClientTypes.ExampleField]? = nil,
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.anyOf = anyOf
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A filter for ListDatasets.
+    public struct ListDatasetsFilter: Swift.Sendable {
+        /// Returns only datasets whose DRAFT example counts meet at least one of these conditions.
+        public var exampleCountByField: [BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition]?
+
+        public init(
+            exampleCountByField: [BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition]? = nil
+        ) {
+            self.exampleCountByField = exampleCountByField
+        }
+    }
+}
+
 public struct ListDatasetsInput: Swift.Sendable {
+    /// A filter to apply to the datasets.
+    public var filter: BedrockAgentCoreControlClientTypes.ListDatasetsFilter?
     /// The maximum number of datasets to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next page of results.
     public var nextToken: Swift.String?
 
     public init(
+        filter: BedrockAgentCoreControlClientTypes.ListDatasetsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
     ) {
+        self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7032,8 +7990,9 @@ extension BedrockAgentCoreControlClientTypes {
         /// The number of examples in the dataset.
         /// This member is required.
         public var exampleCount: Swift.Int?
+        /// The number of examples that have each field, for the DRAFT. Absent when the counts are unknown.
+        public var exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField?
         /// The schema type of the dataset.
-        /// This member is required.
         public var schemaType: BedrockAgentCoreControlClientTypes.DatasetSchemaType?
         /// The current status of the dataset.
         /// This member is required.
@@ -7050,6 +8009,7 @@ extension BedrockAgentCoreControlClientTypes {
             description: Swift.String? = nil,
             draftStatus: BedrockAgentCoreControlClientTypes.DraftStatus? = nil,
             exampleCount: Swift.Int? = nil,
+            exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField? = nil,
             schemaType: BedrockAgentCoreControlClientTypes.DatasetSchemaType? = nil,
             status: BedrockAgentCoreControlClientTypes.DatasetStatus? = nil,
             updatedAt: Foundation.Date? = nil
@@ -7061,6 +8021,7 @@ extension BedrockAgentCoreControlClientTypes {
             self.description = description
             self.draftStatus = draftStatus
             self.exampleCount = exampleCount
+            self.exampleCountByField = exampleCountByField
             self.schemaType = schemaType
             self.status = status
             self.updatedAt = updatedAt
@@ -7084,10 +8045,27 @@ public struct ListDatasetsOutput: Swift.Sendable {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A filter for ListDatasetVersions.
+    public struct ListDatasetVersionsFilter: Swift.Sendable {
+        /// Returns only versions whose example counts meet at least one of these conditions.
+        public var exampleCountByField: [BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition]?
+
+        public init(
+            exampleCountByField: [BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition]? = nil
+        ) {
+            self.exampleCountByField = exampleCountByField
+        }
+    }
+}
+
 public struct ListDatasetVersionsInput: Swift.Sendable {
     /// The unique identifier of the dataset.
     /// This member is required.
     public var datasetId: Swift.String?
+    /// A filter to apply to the dataset versions.
+    public var filter: BedrockAgentCoreControlClientTypes.ListDatasetVersionsFilter?
     /// The maximum number of versions to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next page of results.
@@ -7095,10 +8073,12 @@ public struct ListDatasetVersionsInput: Swift.Sendable {
 
     public init(
         datasetId: Swift.String? = nil,
+        filter: BedrockAgentCoreControlClientTypes.ListDatasetVersionsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
     ) {
         self.datasetId = datasetId
+        self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7117,15 +8097,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The number of examples in this version.
         /// This member is required.
         public var exampleCount: Swift.Int?
+        /// The number of examples that have each field, for this version. Absent when the counts are unknown.
+        public var exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField?
 
         public init(
             createdAt: Foundation.Date? = nil,
             datasetVersion: Swift.String? = nil,
-            exampleCount: Swift.Int? = nil
+            exampleCount: Swift.Int? = nil,
+            exampleCountByField: BedrockAgentCoreControlClientTypes.ExampleCountByField? = nil
         ) {
             self.createdAt = createdAt
             self.datasetVersion = datasetVersion
             self.exampleCount = exampleCount
+            self.exampleCountByField = exampleCountByField
         }
     }
 }
@@ -7483,6 +8467,12 @@ extension BedrockAgentCoreControlClientTypes {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.DimensionRatingScale: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes {
 
     /// A single dimension of an LLM-as-a-judge evaluator, defining what the evaluator model should judge for that dimension and how it should be scored.
@@ -7525,6 +8515,12 @@ extension BedrockAgentCoreControlClientTypes {
         /// A list of dimensions that lets an LLM-as-a-judge evaluator score several dimensions of the same target in a single evaluation. Each dimension has its own instruction and rating scale, and produces its own result.
         case multidimensional([BedrockAgentCoreControlClientTypes.EvaluationDimension])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.RatingScale: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -8672,6 +9668,26 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// The public domain names for a gateway that clients reach through your own proxy or custom domain. When you configure a domain override, the gateway advertises these domains instead of the inbound Host header in the URLs that it returns for OAuth discovery, such as the protected resource metadata and the WWW-Authenticate challenge.
+    public struct DomainOverride: Swift.Sendable {
+        /// Additional public domain names for the gateway, up to 10. Don't repeat the default domain or list a domain more than once. A request can select one of these domains, or the default domain, with the x-amzn-bedrock-agentcore-gateway-domain header. The gateway rejects a request that selects a domain that isn't configured.
+        public var alternateDomains: [Swift.String]?
+        /// The default public domain name for the gateway. The gateway advertises this domain when a request doesn't select a specific domain.
+        /// This member is required.
+        public var defaultDomain: Swift.String?
+
+        public init(
+            alternateDomains: [Swift.String]? = nil,
+            defaultDomain: Swift.String? = nil
+        ) {
+            self.alternateDomains = alternateDomains
+            self.defaultDomain = defaultDomain
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     public enum ExceptionLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case debug
         case sdkUnknown(Swift.String)
@@ -8825,6 +9841,50 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    public enum ResponseInterceptionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case buffered
+        case stream
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResponseInterceptionMode] {
+            return [
+                .buffered,
+                .stream
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .buffered: return "BUFFERED"
+            case .stream: return "STREAM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Specifies the settings that the gateway uses to send a streamed target response to the interceptor in batches.
+    public struct ResponseStreamingConfiguration: Swift.Sendable {
+        /// Specifies the maximum number of response events that the gateway sends to the interceptor in one invocation. The interceptor's output for the first batch determines the status code and headers of the response. The gateway ignores the status code and headers that the interceptor returns for later batches.
+        public var maxEventsPerInvocation: Swift.Int?
+
+        public init(
+            maxEventsPerInvocation: Swift.Int? = nil
+        ) {
+            self.maxEventsPerInvocation = maxEventsPerInvocation
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// The configuration for an interceptor on a gateway. This structure defines settings for an interceptor that will be invoked during the invocation of the gateway.
     public struct GatewayInterceptorConfiguration: Swift.Sendable {
         /// The configuration for the input of the interceptor. This field specifies how the input to the interceptor is constructed
@@ -8835,15 +9895,27 @@ extension BedrockAgentCoreControlClientTypes {
         /// The infrastructure settings of an interceptor configuration. This structure defines how the interceptor can be invoked.
         /// This member is required.
         public var interceptor: BedrockAgentCoreControlClientTypes.InterceptorConfiguration?
+        /// Specifies how the interceptor processes streamed target responses. You can set this field only on an interceptor that includes the RESPONSE interception point. Valid values include:
+        ///
+        /// * BUFFERED - The gateway collects the complete target response and then invokes the interceptor once. This is the default.
+        ///
+        /// * STREAM - The gateway sends a streamed target response to the interceptor in batches of events and returns each processed batch to the client as soon as it's ready. Non-streamed responses still use BUFFERED processing. If you specify STREAM, you must also specify responseStreamingConfiguration, and the input configuration can't exclude the response body.
+        public var responseInterceptionMode: BedrockAgentCoreControlClientTypes.ResponseInterceptionMode?
+        /// Specifies the batching settings for a streamed response. Specify this field only when responseInterceptionMode is STREAM. You must specify it for STREAM.
+        public var responseStreamingConfiguration: BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration?
 
         public init(
             inputConfiguration: BedrockAgentCoreControlClientTypes.InterceptorInputConfiguration? = nil,
             interceptionPoints: [BedrockAgentCoreControlClientTypes.GatewayInterceptionPoint]? = nil,
-            interceptor: BedrockAgentCoreControlClientTypes.InterceptorConfiguration? = nil
+            interceptor: BedrockAgentCoreControlClientTypes.InterceptorConfiguration? = nil,
+            responseInterceptionMode: BedrockAgentCoreControlClientTypes.ResponseInterceptionMode? = nil,
+            responseStreamingConfiguration: BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration? = nil
         ) {
             self.inputConfiguration = inputConfiguration
             self.interceptionPoints = interceptionPoints
             self.interceptor = interceptor
+            self.responseInterceptionMode = responseInterceptionMode
+            self.responseStreamingConfiguration = responseStreamingConfiguration
         }
     }
 }
@@ -9050,6 +10122,8 @@ public struct CreateGatewayInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The description of the gateway.
     public var description: Swift.String?
+    /// The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header. Specify this when clients reach the gateway through your own proxy or custom domain.
+    public var domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride?
     /// The level of detail in error messages returned when invoking the gateway.
     ///
     /// * If the value is DEBUG, granular exception messages are returned to help a user debug the gateway.
@@ -9074,12 +10148,15 @@ public struct CreateGatewayInput: Swift.Sendable {
     public var roleArn: Swift.String?
     /// A map of key-value pairs to associate with the gateway as metadata tags.
     public var tags: [Swift.String: Swift.String]?
+    /// The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         authorizerType: BedrockAgentCoreControlClientTypes.AuthorizerType? = nil,
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
+        domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride? = nil,
         exceptionLevel: BedrockAgentCoreControlClientTypes.ExceptionLevel? = nil,
         interceptorConfigurations: [BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration]? = nil,
         kmsKeyArn: Swift.String? = nil,
@@ -9088,12 +10165,14 @@ public struct CreateGatewayInput: Swift.Sendable {
         protocolConfiguration: BedrockAgentCoreControlClientTypes.GatewayProtocolConfiguration? = nil,
         protocolType: BedrockAgentCoreControlClientTypes.GatewayProtocolType? = nil,
         roleArn: Swift.String? = nil,
-        tags: [Swift.String: Swift.String]? = nil
+        tags: [Swift.String: Swift.String]? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.authorizerConfiguration = authorizerConfiguration
         self.authorizerType = authorizerType
         self.clientToken = clientToken
         self.description = description
+        self.domainOverride = domainOverride
         self.exceptionLevel = exceptionLevel
         self.interceptorConfigurations = interceptorConfigurations
         self.kmsKeyArn = kmsKeyArn
@@ -9103,12 +10182,13 @@ public struct CreateGatewayInput: Swift.Sendable {
         self.protocolType = protocolType
         self.roleArn = roleArn
         self.tags = tags
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension CreateGatewayInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateGatewayInput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), clientToken: \(Swift.String(describing: clientToken)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+        "CreateGatewayInput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), clientToken: \(Swift.String(describing: clientToken)), domainOverride: \(Swift.String(describing: domainOverride)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -9243,6 +10323,8 @@ public struct CreateGatewayOutput: Swift.Sendable {
     public var customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration?
     /// The description of the gateway.
     public var description: Swift.String?
+    /// The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
+    public var domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride?
     /// The level of detail in error messages returned when invoking the gateway.
     ///
     /// * If the value is DEBUG, granular exception messages are returned to help a user debug the gateway.
@@ -9286,6 +10368,8 @@ public struct CreateGatewayOutput: Swift.Sendable {
     public var webAclArn: Swift.String?
     /// The workload identity details for the created gateway.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
@@ -9293,6 +10377,7 @@ public struct CreateGatewayOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration? = nil,
         description: Swift.String? = nil,
+        domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride? = nil,
         exceptionLevel: BedrockAgentCoreControlClientTypes.ExceptionLevel? = nil,
         gatewayArn: Swift.String? = nil,
         gatewayId: Swift.String? = nil,
@@ -9309,13 +10394,15 @@ public struct CreateGatewayOutput: Swift.Sendable {
         updatedAt: Foundation.Date? = nil,
         wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration? = nil,
         webAclArn: Swift.String? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.authorizerConfiguration = authorizerConfiguration
         self.authorizerType = authorizerType
         self.createdAt = createdAt
         self.customTransformConfiguration = customTransformConfiguration
         self.description = description
+        self.domainOverride = domainOverride
         self.exceptionLevel = exceptionLevel
         self.gatewayArn = gatewayArn
         self.gatewayId = gatewayId
@@ -9333,12 +10420,13 @@ public struct CreateGatewayOutput: Swift.Sendable {
         self.wafConfiguration = wafConfiguration
         self.webAclArn = webAclArn
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension CreateGatewayOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\")"}
+        "CreateGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), domainOverride: \(Swift.String(describing: domainOverride)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct DeleteGatewayInput: Swift.Sendable {
@@ -9399,6 +10487,8 @@ public struct GetGatewayOutput: Swift.Sendable {
     public var customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration?
     /// The description of the gateway.
     public var description: Swift.String?
+    /// The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
+    public var domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride?
     /// The level of detail in error messages returned when invoking the gateway.
     ///
     /// * If the value is DEBUG, granular exception messages are returned to help a user debug the gateway.
@@ -9442,6 +10532,8 @@ public struct GetGatewayOutput: Swift.Sendable {
     public var webAclArn: Swift.String?
     /// The workload identity details for the gateway.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
@@ -9449,6 +10541,7 @@ public struct GetGatewayOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration? = nil,
         description: Swift.String? = nil,
+        domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride? = nil,
         exceptionLevel: BedrockAgentCoreControlClientTypes.ExceptionLevel? = nil,
         gatewayArn: Swift.String? = nil,
         gatewayId: Swift.String? = nil,
@@ -9465,13 +10558,15 @@ public struct GetGatewayOutput: Swift.Sendable {
         updatedAt: Foundation.Date? = nil,
         wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration? = nil,
         webAclArn: Swift.String? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.authorizerConfiguration = authorizerConfiguration
         self.authorizerType = authorizerType
         self.createdAt = createdAt
         self.customTransformConfiguration = customTransformConfiguration
         self.description = description
+        self.domainOverride = domainOverride
         self.exceptionLevel = exceptionLevel
         self.gatewayArn = gatewayArn
         self.gatewayId = gatewayId
@@ -9489,12 +10584,13 @@ public struct GetGatewayOutput: Swift.Sendable {
         self.wafConfiguration = wafConfiguration
         self.webAclArn = webAclArn
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension GetGatewayOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\")"}
+        "GetGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), domainOverride: \(Swift.String(describing: domainOverride)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListGatewaysInput: Swift.Sendable {
@@ -9538,6 +10634,8 @@ extension BedrockAgentCoreControlClientTypes {
         /// The timestamp when the gateway was last updated.
         /// This member is required.
         public var updatedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+        public var workloadIdentityTemplateArn: Swift.String?
 
         public init(
             authorizerType: BedrockAgentCoreControlClientTypes.AuthorizerType? = nil,
@@ -9547,7 +10645,8 @@ extension BedrockAgentCoreControlClientTypes {
             name: Swift.String? = nil,
             protocolType: BedrockAgentCoreControlClientTypes.GatewayProtocolType? = .mcp,
             status: BedrockAgentCoreControlClientTypes.GatewayStatus? = nil,
-            updatedAt: Foundation.Date? = nil
+            updatedAt: Foundation.Date? = nil,
+            workloadIdentityTemplateArn: Swift.String? = nil
         ) {
             self.authorizerType = authorizerType
             self.createdAt = createdAt
@@ -9557,13 +10656,14 @@ extension BedrockAgentCoreControlClientTypes {
             self.protocolType = protocolType
             self.status = status
             self.updatedAt = updatedAt
+            self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
         }
     }
 }
 
 extension BedrockAgentCoreControlClientTypes.GatewaySummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GatewaySummary(authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), gatewayId: \(Swift.String(describing: gatewayId)), name: \(Swift.String(describing: name)), protocolType: \(Swift.String(describing: protocolType)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+        "GatewaySummary(authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), gatewayId: \(Swift.String(describing: gatewayId)), name: \(Swift.String(describing: name)), protocolType: \(Swift.String(describing: protocolType)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListGatewaysOutput: Swift.Sendable {
@@ -9592,6 +10692,8 @@ public struct UpdateGatewayInput: Swift.Sendable {
     public var customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration?
     /// The updated description for the gateway.
     public var description: Swift.String?
+    /// The updated public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header. Specify this when clients reach the gateway through your own proxy or custom domain.
+    public var domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride?
     /// The level of detail in error messages returned when invoking the gateway.
     ///
     /// * If the value is DEBUG, granular exception messages are returned to help a user debug the gateway.
@@ -9619,12 +10721,15 @@ public struct UpdateGatewayInput: Swift.Sendable {
     public var roleArn: Swift.String?
     /// The updated Amazon Web Services WAF configuration for the gateway.
     public var wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration?
+    /// The updated Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
         authorizerType: BedrockAgentCoreControlClientTypes.AuthorizerType? = nil,
         customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration? = nil,
         description: Swift.String? = nil,
+        domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride? = nil,
         exceptionLevel: BedrockAgentCoreControlClientTypes.ExceptionLevel? = nil,
         gatewayIdentifier: Swift.String? = nil,
         interceptorConfigurations: [BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration]? = nil,
@@ -9634,12 +10739,14 @@ public struct UpdateGatewayInput: Swift.Sendable {
         protocolConfiguration: BedrockAgentCoreControlClientTypes.GatewayProtocolConfiguration? = nil,
         protocolType: BedrockAgentCoreControlClientTypes.GatewayProtocolType? = nil,
         roleArn: Swift.String? = nil,
-        wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration? = nil
+        wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.authorizerConfiguration = authorizerConfiguration
         self.authorizerType = authorizerType
         self.customTransformConfiguration = customTransformConfiguration
         self.description = description
+        self.domainOverride = domainOverride
         self.exceptionLevel = exceptionLevel
         self.gatewayIdentifier = gatewayIdentifier
         self.interceptorConfigurations = interceptorConfigurations
@@ -9650,12 +10757,13 @@ public struct UpdateGatewayInput: Swift.Sendable {
         self.protocolType = protocolType
         self.roleArn = roleArn
         self.wafConfiguration = wafConfiguration
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension UpdateGatewayInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateGatewayInput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayIdentifier: \(Swift.String(describing: gatewayIdentifier)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), description: \"CONTENT_REDACTED\")"}
+        "UpdateGatewayInput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), domainOverride: \(Swift.String(describing: domainOverride)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayIdentifier: \(Swift.String(describing: gatewayIdentifier)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateGatewayOutput: Swift.Sendable {
@@ -9671,6 +10779,8 @@ public struct UpdateGatewayOutput: Swift.Sendable {
     public var customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration?
     /// The updated description of the gateway.
     public var description: Swift.String?
+    /// The public domain names that the gateway advertises in its OAuth discovery URLs instead of the inbound Host header.
+    public var domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride?
     /// The level of detail in error messages returned when invoking the gateway.
     ///
     /// * If the value is DEBUG, granular exception messages are returned to help a user debug the gateway.
@@ -9714,6 +10824,8 @@ public struct UpdateGatewayOutput: Swift.Sendable {
     public var webAclArn: Swift.String?
     /// The workload identity details for the updated gateway.
     public var workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails?
+    /// The Amazon Resource Name (ARN) of the IAM workload identity template for the gateway. The template defines the workload identity format of the gateway and grants permission for the gateway to render the workload identity.
+    public var workloadIdentityTemplateArn: Swift.String?
 
     public init(
         authorizerConfiguration: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration? = nil,
@@ -9721,6 +10833,7 @@ public struct UpdateGatewayOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         customTransformConfiguration: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration? = nil,
         description: Swift.String? = nil,
+        domainOverride: BedrockAgentCoreControlClientTypes.DomainOverride? = nil,
         exceptionLevel: BedrockAgentCoreControlClientTypes.ExceptionLevel? = nil,
         gatewayArn: Swift.String? = nil,
         gatewayId: Swift.String? = nil,
@@ -9737,13 +10850,15 @@ public struct UpdateGatewayOutput: Swift.Sendable {
         updatedAt: Foundation.Date? = nil,
         wafConfiguration: BedrockAgentCoreControlClientTypes.WafConfiguration? = nil,
         webAclArn: Swift.String? = nil,
-        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil
+        workloadIdentityDetails: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
     ) {
         self.authorizerConfiguration = authorizerConfiguration
         self.authorizerType = authorizerType
         self.createdAt = createdAt
         self.customTransformConfiguration = customTransformConfiguration
         self.description = description
+        self.domainOverride = domainOverride
         self.exceptionLevel = exceptionLevel
         self.gatewayArn = gatewayArn
         self.gatewayId = gatewayId
@@ -9761,12 +10876,13 @@ public struct UpdateGatewayOutput: Swift.Sendable {
         self.wafConfiguration = wafConfiguration
         self.webAclArn = webAclArn
         self.workloadIdentityDetails = workloadIdentityDetails
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
 extension UpdateGatewayOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), description: \"CONTENT_REDACTED\")"}
+        "UpdateGatewayOutput(authorizerConfiguration: \(Swift.String(describing: authorizerConfiguration)), authorizerType: \(Swift.String(describing: authorizerType)), createdAt: \(Swift.String(describing: createdAt)), customTransformConfiguration: \(Swift.String(describing: customTransformConfiguration)), domainOverride: \(Swift.String(describing: domainOverride)), exceptionLevel: \(Swift.String(describing: exceptionLevel)), gatewayArn: \(Swift.String(describing: gatewayArn)), gatewayId: \(Swift.String(describing: gatewayId)), gatewayUrl: \(Swift.String(describing: gatewayUrl)), interceptorConfigurations: \(Swift.String(describing: interceptorConfigurations)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), name: \(Swift.String(describing: name)), policyEngineConfiguration: \(Swift.String(describing: policyEngineConfiguration)), protocolConfiguration: \(Swift.String(describing: protocolConfiguration)), protocolType: \(Swift.String(describing: protocolType)), roleArn: \(Swift.String(describing: roleArn)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), wafConfiguration: \(Swift.String(describing: wafConfiguration)), webAclArn: \(Swift.String(describing: webAclArn)), workloadIdentityDetails: \(Swift.String(describing: workloadIdentityDetails)), workloadIdentityTemplateArn: \(Swift.String(describing: workloadIdentityTemplateArn)), description: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -10364,54 +11480,6 @@ public struct UpdateGatewayRuleOutput: Swift.Sendable {
 
 extension BedrockAgentCoreControlClientTypes {
 
-    /// A reference to a PEM-encoded private CA certificate stored as an Amazon S3 object.
-    public struct S3CertificateConfiguration: Swift.Sendable {
-        /// The account ID of the Amazon S3 bucket owner. This ID is used for cross-account access to the bucket.
-        public var bucketOwnerAccountId: Swift.String?
-        /// The URI of the Amazon S3 object that contains the PEM-encoded certificate.
-        /// This member is required.
-        public var uri: Swift.String?
-
-        public init(
-            bucketOwnerAccountId: Swift.String? = nil,
-            uri: Swift.String? = nil
-        ) {
-            self.bucketOwnerAccountId = bucketOwnerAccountId
-            self.uri = uri
-        }
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes {
-
-    /// A reference to a PEM-encoded private CA certificate stored in an Amazon Web Services Secrets Manager secret.
-    public struct SecretsManagerCertificateConfiguration: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that contains the PEM-encoded certificate.
-        /// This member is required.
-        public var secretArn: Swift.String?
-
-        public init(
-            secretArn: Swift.String? = nil
-        ) {
-            self.secretArn = secretArn
-        }
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes {
-
-    /// A reference to a private certificate authority (CA) certificate that the gateway uses to verify TLS connections to the target endpoint. Use this when the target presents a certificate issued by a private CA that is not trusted by default. Specify exactly one certificate source. The configuration is a reference only and never contains the certificate content.
-    public enum CertificateConfiguration: Swift.Sendable {
-        /// The Amazon S3 location of the PEM-encoded private CA certificate.
-        case s3(BedrockAgentCoreControlClientTypes.S3CertificateConfiguration)
-        /// The Amazon Web Services Secrets Manager location of the PEM-encoded private CA certificate.
-        case secretsmanager(BedrockAgentCoreControlClientTypes.SecretsManagerCertificateConfiguration)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes {
-
     public enum ApiKeyCredentialLocation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case header
         case queryParameter
@@ -10565,6 +11633,58 @@ extension BedrockAgentCoreControlClientTypes.OAuthCredentialProvider: Swift.Cust
 
 extension BedrockAgentCoreControlClientTypes {
 
+    public enum SvidSigningAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case es384
+        case rs256
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SvidSigningAlgorithm] {
+            return [
+                .es384,
+                .rs256
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .es384: return "ES384"
+            case .rs256: return "RS256"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A JSON Web Token SVID (JWT-SVID) credential provider for gateway authentication. This structure contains the configuration for authenticating with the target endpoint using a JWT-SVID that represents the gateway's workload identity, scoped to the audience that you specify.
+    public struct SvidCredentialProvider: Swift.Sendable {
+        /// The intended recipient of the web identity token. This value populates the aud claim in the JWT and should identify the service or application that will validate and use the token. The external service should verify this claim to ensure the token was intended for their use. Currently, you can specify only one audience.
+        public var audiences: [Swift.String]?
+        /// The cryptographic algorithm to use for signing the JSON Web Token (JWT). Valid values:
+        ///
+        /// * RS256 - RSA with SHA-256
+        ///
+        /// * ES384 - ECDSA using the P-384 curve with SHA-384
+        public var signingAlgorithm: BedrockAgentCoreControlClientTypes.SvidSigningAlgorithm?
+
+        public init(
+            audiences: [Swift.String]? = nil,
+            signingAlgorithm: BedrockAgentCoreControlClientTypes.SvidSigningAlgorithm? = nil
+        ) {
+            self.audiences = audiences
+            self.signingAlgorithm = signingAlgorithm
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// A credential provider for gateway authentication. This structure contains the configuration for authenticating with the target endpoint.
     public enum CredentialProvider: Swift.Sendable {
         /// The OAuth credential provider. This provider uses OAuth authentication to access the target endpoint.
@@ -10573,6 +11693,8 @@ extension BedrockAgentCoreControlClientTypes {
         case apikeycredentialprovider(BedrockAgentCoreControlClientTypes.GatewayApiKeyCredentialProvider)
         /// The IAM credential provider. This provider uses IAM authentication with SigV4 signing to access the target endpoint.
         case iamcredentialprovider(BedrockAgentCoreControlClientTypes.IamCredentialProvider)
+        /// The JSON Web Token SVID (JWT-SVID) credential provider. This provider uses a JWT-SVID to authenticate with the target endpoint.
+        case svidcredentialprovider(BedrockAgentCoreControlClientTypes.SvidCredentialProvider)
         case sdkUnknown(Swift.String)
     }
 }
@@ -10584,6 +11706,7 @@ extension BedrockAgentCoreControlClientTypes {
         case callerIamCredentials
         case gatewayIamRole
         case jwtPassthrough
+        case jwtSvid
         case oauth
         case sdkUnknown(Swift.String)
 
@@ -10593,6 +11716,7 @@ extension BedrockAgentCoreControlClientTypes {
                 .callerIamCredentials,
                 .gatewayIamRole,
                 .jwtPassthrough,
+                .jwtSvid,
                 .oauth
             ]
         }
@@ -10608,6 +11732,7 @@ extension BedrockAgentCoreControlClientTypes {
             case .callerIamCredentials: return "CALLER_IAM_CREDENTIALS"
             case .gatewayIamRole: return "GATEWAY_IAM_ROLE"
             case .jwtPassthrough: return "JWT_PASSTHROUGH"
+            case .jwtSvid: return "JWT_SVID"
             case .oauth: return "OAUTH"
             case let .sdkUnknown(s): return s
             }
@@ -10686,6 +11811,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The inline payload containing the API schema definition.
         case inlinepayload(Swift.String)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ApiSchemaConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3(let value):
+            return "ApiSchemaConfiguration.s3(\(Swift.String(describing: value)))"
+        case .inlinepayload:
+            return "ApiSchemaConfiguration.inlinepayload(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "ApiSchemaConfiguration.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -11384,6 +12522,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The inline payload containing the MCP tool schema definition.
         case inlinepayload(Swift.String)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.McpToolSchemaConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3(let value):
+            return "McpToolSchemaConfiguration.s3(\(Swift.String(describing: value)))"
+        case .inlinepayload:
+            return "McpToolSchemaConfiguration.inlinepayload(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "McpToolSchemaConfiguration.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -12185,7 +13336,7 @@ extension BedrockAgentCoreControlClientTypes {
     public struct HarnessAgentCoreRuntimeEnvironmentRequest: Swift.Sendable {
         /// The filesystem configurations for the runtime environment.
         public var filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]?
-        /// LifecycleConfiguration lets you manage the lifecycle of runtime sessions and resources in AgentCore Runtime. This configuration helps optimize resource utilization by automatically cleaning up idle sessions and preventing long-running instances from consuming resources indefinitely.
+        /// The lifecycle configuration for the harness's runtime environment. For a harness, idleRuntimeSessionTimeout and maxLifetime each accept a value between 60 and 28800 seconds (8 hours), and idleRuntimeSessionTimeout must be less than or equal to maxLifetime. Values above 28800 seconds are rejected with a ValidationException.
         public var lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration?
         /// SecurityConfig for the Agent.
         public var networkConfiguration: BedrockAgentCoreControlClientTypes.NetworkConfiguration?
@@ -12915,6 +14066,17 @@ extension BedrockAgentCoreControlClientTypes {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.HarnessSystemContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text:
+            return "HarnessSystemContentBlock.text(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "HarnessSystemContentBlock.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes {
 
     /// Configuration for AgentCore Browser.
@@ -13015,19 +14177,35 @@ extension BedrockAgentCoreControlClientTypes.HarnessInlineFunctionConfig: Swift.
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// Authentication method for calling a remote MCP server.
+    public enum HarnessRemoteMcpOutboundAuth: Swift.Sendable {
+        /// Sign requests to the remote MCP server with Signature Version 4 (SigV4) using the harness execution role. If you don't specify a Region, the harness Region is used.
+        case awsiam(BedrockAgentCoreControlClientTypes.IamCredentialProvider)
+        /// No authentication.
+        case `none`(BedrockAgentCoreControlClientTypes.Unit)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// Configuration for connecting to a remote MCP server.
     public struct HarnessRemoteMcpConfig: Swift.Sendable {
         /// Custom headers to include when connecting to the remote MCP server.
         public var headers: [Swift.String: Swift.String]?
+        /// How the harness authenticates to this MCP server. Defaults to no authentication.
+        public var outboundAuth: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth?
         /// URL of the MCP endpoint.
         /// This member is required.
         public var url: Swift.String?
 
         public init(
             headers: [Swift.String: Swift.String]? = nil,
+            outboundAuth: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth? = nil,
             url: Swift.String? = nil
         ) {
             self.headers = headers
+            self.outboundAuth = outboundAuth
             self.url = url
         }
     }
@@ -13035,7 +14213,7 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes.HarnessRemoteMcpConfig: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "HarnessRemoteMcpConfig(headers: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+        "HarnessRemoteMcpConfig(outboundAuth: \(Swift.String(describing: outboundAuth)), headers: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -13325,7 +14503,7 @@ extension BedrockAgentCoreControlClientTypes {
         public var agentRuntimeName: Swift.String?
         /// The filesystem configurations for the runtime environment.
         public var filesystemConfigurations: [BedrockAgentCoreControlClientTypes.FilesystemConfiguration]?
-        /// LifecycleConfiguration lets you manage the lifecycle of runtime sessions and resources in AgentCore Runtime. This configuration helps optimize resource utilization by automatically cleaning up idle sessions and preventing long-running instances from consuming resources indefinitely.
+        /// The lifecycle configuration for the harness's runtime environment. For a harness, idleRuntimeSessionTimeout and maxLifetime each accept a value between 60 and 28800 seconds (8 hours), and idleRuntimeSessionTimeout must be less than or equal to maxLifetime.
         /// This member is required.
         public var lifecycleConfiguration: BedrockAgentCoreControlClientTypes.LifecycleConfiguration?
         /// SecurityConfig for the Agent.
@@ -15093,7 +16271,7 @@ public struct CreateMemoryInput: Swift.Sendable {
     public var description: Swift.String?
     /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the memory data.
     public var encryptionKeyArn: Swift.String?
-    /// The duration after which memory events expire. Specified as an ISO 8601 duration.
+    /// The number of days after which memory events expire, between 7 and 3650 days.
     /// This member is required.
     public var eventExpiryDuration: Swift.Int?
     /// Metadata keys to index for filtering. Once declared, indexed keys cannot be removed.
@@ -16305,7 +17483,7 @@ public struct UpdateMemoryInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The updated description of the AgentCore Memory resource.
     public var description: Swift.String?
-    /// The number of days after which memory events will expire, between 7 and 365 days.
+    /// The number of days after which memory events expire, between 7 and 3650 days.
     public var eventExpiryDuration: Swift.Int?
     /// The ARN of the IAM role that provides permissions for the AgentCore Memory resource.
     public var memoryExecutionRoleArn: Swift.String?
@@ -16781,6 +17959,8 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Input configuration for a custom OAuth2 provider.
     public struct CustomOauth2ProviderConfigInput: Swift.Sendable {
+        /// The private certificate authority (CA) configurations for the identity provider. Use this to have AgentCore Identity trust a private CA when establishing TLS connections to identity provider endpoints. You can specify only one certificate authority configuration in this list. Provide the certificate by reference to an Amazon S3 object or an Amazon Web Services Secrets Manager secret. You can use this only together with privateEndpoint.
+        public var certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]?
         /// The client authentication method to use when authenticating with the token endpoint.
         public var clientAuthenticationMethod: BedrockAgentCoreControlClientTypes.ClientAuthenticationMethodType?
         /// The client ID for the custom OAuth2 provider.
@@ -16804,6 +17984,7 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
 
         public init(
+            certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]? = nil,
             clientAuthenticationMethod: BedrockAgentCoreControlClientTypes.ClientAuthenticationMethodType? = nil,
             clientId: Swift.String? = "",
             clientSecret: Swift.String? = "",
@@ -16815,6 +17996,7 @@ extension BedrockAgentCoreControlClientTypes {
             privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]? = nil,
             privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil
         ) {
+            self.certificateConfigurations = certificateConfigurations
             self.clientAuthenticationMethod = clientAuthenticationMethod
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -16831,7 +18013,7 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CustomOauth2ProviderConfigInput(clientAuthenticationMethod: \(Swift.String(describing: clientAuthenticationMethod)), clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), oauthDiscovery: \(Swift.String(describing: oauthDiscovery)), onBehalfOfTokenExchangeConfig: \(Swift.String(describing: onBehalfOfTokenExchangeConfig)), privateEndpoint: \(Swift.String(describing: privateEndpoint)), privateEndpointOverrides: \(Swift.String(describing: privateEndpointOverrides)), privateKeyJwtConfig: \(Swift.String(describing: privateKeyJwtConfig)), clientSecret: \"CONTENT_REDACTED\")"}
+        "CustomOauth2ProviderConfigInput(certificateConfigurations: \(Swift.String(describing: certificateConfigurations)), clientAuthenticationMethod: \(Swift.String(describing: clientAuthenticationMethod)), clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), oauthDiscovery: \(Swift.String(describing: oauthDiscovery)), onBehalfOfTokenExchangeConfig: \(Swift.String(describing: onBehalfOfTokenExchangeConfig)), privateEndpoint: \(Swift.String(describing: privateEndpoint)), privateEndpointOverrides: \(Swift.String(describing: privateEndpointOverrides)), privateKeyJwtConfig: \(Swift.String(describing: privateKeyJwtConfig)), clientSecret: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -17157,6 +18339,8 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Output configuration for a custom OAuth2 provider.
     public struct CustomOauth2ProviderConfigOutput: Swift.Sendable {
+        /// The private certificate authority (CA) configurations for the identity provider. Use this to have AgentCore Identity trust a private CA when establishing TLS connections to identity provider endpoints. You can specify only one certificate authority configuration in this list. Provide the certificate by reference to an Amazon S3 object or an Amazon Web Services Secrets Manager secret. You can use this only together with privateEndpoint.
+        public var certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]?
         /// The client authentication method used when authenticating with the token endpoint.
         public var clientAuthenticationMethod: BedrockAgentCoreControlClientTypes.ClientAuthenticationMethodType?
         /// The client ID for the custom OAuth2 provider.
@@ -17174,6 +18358,7 @@ extension BedrockAgentCoreControlClientTypes {
         public var privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig?
 
         public init(
+            certificateConfigurations: [BedrockAgentCoreControlClientTypes.CertificateConfiguration]? = nil,
             clientAuthenticationMethod: BedrockAgentCoreControlClientTypes.ClientAuthenticationMethodType? = nil,
             clientId: Swift.String? = nil,
             oauthDiscovery: BedrockAgentCoreControlClientTypes.Oauth2Discovery? = nil,
@@ -17182,6 +18367,7 @@ extension BedrockAgentCoreControlClientTypes {
             privateEndpointOverrides: [BedrockAgentCoreControlClientTypes.PrivateEndpointOverride]? = nil,
             privateKeyJwtConfig: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig? = nil
         ) {
+            self.certificateConfigurations = certificateConfigurations
             self.clientAuthenticationMethod = clientAuthenticationMethod
             self.clientId = clientId
             self.oauthDiscovery = oauthDiscovery
@@ -18511,15 +19697,24 @@ extension BedrockAgentCoreControlClientTypes {
 
     /// Supported vendor types for payment providers using non-standard auth protocols.
     public enum PaymentCredentialProviderVendorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Amazon Pay - AgentCore is a hosted Solution Provider (SP). The merchant grants SP access in Seller Central and shares merchantId, storeId, and its MWSAuthToken (or the delegated token from the V2 authorization-token exchange). AgentCore exchanges an MWSAuthToken, signs each API call with its own SP key (AMZN-PAY-RSASSA-PSS-V2), and sends the delegated token in the X-Amz-Pay-AuthToken header. https://developer.amazon.com/docs/amazon-pay-registration/token-exchange.html
+        case amazonpay
         /// Coinbase Developer Platform.
         case coinbasecdp
+        /// PayPal - the merchant's own PayPal REST app, called with a clientId/clientSecret the merchant creates in the PayPal Developer Dashboard. AgentCore mints a short-lived OAuth2 access token from these credentials when you request a token. https://developer.paypal.com/api/rest/
+        case paypal
+        /// Stripe - the merchant's own Stripe account, called with a restricted key the merchant creates in the Stripe Dashboard. https://docs.stripe.com/keys/restricted-api-keys
+        case stripe
         /// Stripe and Privy.
         case stripeprivy
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentCredentialProviderVendorType] {
             return [
+                .amazonpay,
                 .coinbasecdp,
+                .paypal,
+                .stripe,
                 .stripeprivy
             ]
         }
@@ -18531,12 +19726,127 @@ extension BedrockAgentCoreControlClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amazonpay: return "AmazonPay"
             case .coinbasecdp: return "CoinbaseCDP"
+            case .paypal: return "PayPal"
+            case .stripe: return "Stripe"
             case .stripeprivy: return "StripePrivy"
             case let .sdkUnknown(s): return s
             }
         }
     }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay region. Picks the API host and the x-amz-pay-region value.
+    public enum AmazonPayRegionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Europe (pay-api.amazon.eu).
+        case eu
+        /// North America (pay-api.amazon.com).
+        case na
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AmazonPayRegionType] {
+            return [
+                .eu,
+                .na
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eu: return "EU"
+            case .na: return "NA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay API environment. LIVE for production (pay-api.amazon.com) and SANDBOX for test (pay-api.amazon.com/sandbox). The mode is not encoded in the delegated token, so the merchant declares it.
+    public enum AmazonPayEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Production (pay-api.amazon.com).
+        case live
+        /// Test (pay-api.amazon.com/sandbox).
+        case sandbox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AmazonPayEnvironmentType] {
+            return [
+                .live,
+                .sandbox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .sandbox: return "SANDBOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay configuration - AgentCore is a hosted Solution Provider (SP). The merchant grants SP access in Seller Central out of band, then shares merchantId, storeId, and authorizationToken: either the MWSAuthToken (amzn.mws.) from the grant, or the delegated token from the V2 authorization-token exchange. The vend exchanges an MWSAuthToken with the AgentCore Payments live SP key, signs each call (AMZN-PAY-RSASSA-PSS-V2) with the SP KMS key named on the vend request, and sends the delegated token in the X-Amz-Pay-AuthToken header. https://developer.amazon.com/docs/amazon-pay-registration/token-exchange.html
+    public struct AmazonPayConfigurationInput: Swift.Sendable {
+        /// The Amazon Pay region the merchant's authorization token belongs to (NA or EU). AgentCore uses it to pick the Amazon Pay API host and the x-amz-pay-region value.
+        /// This member is required.
+        public var amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType?
+        /// Inline MWSAuthToken or delegated authorization token (MANAGED). Mutually exclusive with authorizationTokenConfig. AgentCore stores it as given and exchanges an MWSAuthToken at vend.
+        public var authorizationToken: Swift.String?
+        /// Reference to your Secrets Manager secret that holds the authorization token (EXTERNAL). Mutually exclusive with authorizationToken.
+        public var authorizationTokenConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        public var authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// Amazon Pay environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType?
+        /// Amazon Pay merchant ID (Seller ID) of the merchant account.
+        /// This member is required.
+        public var merchantId: Swift.String?
+        /// Amazon Pay client store ID of the merchant's store.
+        /// This member is required.
+        public var storeId: Swift.String?
+
+        public init(
+            amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType? = nil,
+            authorizationToken: Swift.String? = "",
+            authorizationTokenConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType? = nil,
+            merchantId: Swift.String? = nil,
+            storeId: Swift.String? = nil
+        ) {
+            self.amazonPayRegion = amazonPayRegion
+            self.authorizationToken = authorizationToken
+            self.authorizationTokenConfig = authorizationTokenConfig
+            self.authorizationTokenSource = authorizationTokenSource
+            self.environment = environment
+            self.merchantId = merchantId
+            self.storeId = storeId
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AmazonPayConfigurationInput(amazonPayRegion: \(Swift.String(describing: amazonPayRegion)), authorizationTokenConfig: \(Swift.String(describing: authorizationTokenConfig)), authorizationTokenSource: \(Swift.String(describing: authorizationTokenSource)), environment: \(Swift.String(describing: environment)), merchantId: \(Swift.String(describing: merchantId)), storeId: \(Swift.String(describing: storeId)), authorizationToken: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -18582,6 +19892,106 @@ extension BedrockAgentCoreControlClientTypes {
 extension BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CoinbaseCdpConfigurationInput(apiKeyId: \(Swift.String(describing: apiKeyId)), apiKeySecretConfig: \(Swift.String(describing: apiKeySecretConfig)), apiKeySecretSource: \(Swift.String(describing: apiKeySecretSource)), walletSecretConfig: \(Swift.String(describing: walletSecretConfig)), walletSecretSource: \(Swift.String(describing: walletSecretSource)), apiKeySecret: \"CONTENT_REDACTED\", walletSecret: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal API environment. LIVE for production (api-m.paypal.com), SANDBOX for test (api-m.sandbox.paypal.com).
+    public enum PayPalEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case live
+        case sandbox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PayPalEnvironmentType] {
+            return [
+                .live,
+                .sandbox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .sandbox: return "SANDBOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal configuration - the merchant's own PayPal REST app (clientId/clientSecret created in the PayPal Developer Dashboard). AgentCore mints a short-lived OAuth2 access token from these credentials when you request a token. https://developer.paypal.com/api/rest/
+    public struct PayPalConfigurationInput: Swift.Sendable {
+        /// PayPal REST app client ID.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// Inline client secret. AgentCore stores it for you (clientSecretSource MANAGED). Mutually exclusive with clientSecretConfig.
+        public var clientSecret: Swift.String?
+        /// Reference to your Secrets Manager secret that holds the client secret (EXTERNAL). Mutually exclusive with clientSecret.
+        public var clientSecretConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// PayPal environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType?
+
+        public init(
+            clientId: Swift.String? = nil,
+            clientSecret: Swift.String? = "",
+            clientSecretConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType? = nil
+        ) {
+            self.clientId = clientId
+            self.clientSecret = clientSecret
+            self.clientSecretConfig = clientSecretConfig
+            self.clientSecretSource = clientSecretSource
+            self.environment = environment
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PayPalConfigurationInput(clientId: \(Swift.String(describing: clientId)), clientSecretConfig: \(Swift.String(describing: clientSecretConfig)), clientSecretSource: \(Swift.String(describing: clientSecretSource)), environment: \(Swift.String(describing: environment)), clientSecret: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Stripe configuration - a restricted key the merchant creates in the Stripe Dashboard. Stripe documents these as restricted API keys: https://docs.stripe.com/keys/restricted-api-keys The key is supplied only as a Secrets Manager reference. AgentCore accepts a restricted key (rk_live_* or rk_test_*) and rejects a secret key (sk_*) or a publishable key (pk_*). Rotate by pointing restrictedKeyConfig at a new secret version.
+    public struct StripeConfigurationInput: Swift.Sendable {
+        /// Stripe publishable key (pk_live_* or pk_test_*). Optional. Public by Stripe's design, so it is stored as a plain attribute on the provider record, never in Secrets Manager. Its mode must match the restricted key's (pk_test_ with rk_test_, pk_live_ with rk_live_).
+        public var publishableKey: Swift.String?
+        /// The restricted key value, supplied inline. Use this when AgentCore should own the secret (MANAGED): the service stores the value in a service-linked Secrets Manager secret. Mutually exclusive with restrictedKeyConfig.
+        public var restrictedKey: Swift.String?
+        /// Secrets Manager reference to a restricted key the merchant owns (EXTERNAL). Preferred over restrictedKey: the value never travels through this API, so it stays out of the CloudTrail request body and out of shell history. Mutually exclusive with restrictedKey.
+        public var restrictedKeyConfig: BedrockAgentCoreControlClientTypes.SecretReference?
+        /// Who owns the Secrets Manager secret: MANAGED for AgentCore, EXTERNAL for the merchant. Optional — supply restrictedKey inline and MANAGED is implied, matching CoinbaseCDP and StripePrivy.
+        public var restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+
+        public init(
+            publishableKey: Swift.String? = nil,
+            restrictedKey: Swift.String? = "",
+            restrictedKeyConfig: BedrockAgentCoreControlClientTypes.SecretReference? = nil,
+            restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil
+        ) {
+            self.publishableKey = publishableKey
+            self.restrictedKey = restrictedKey
+            self.restrictedKeyConfig = restrictedKeyConfig
+            self.restrictedKeySource = restrictedKeySource
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StripeConfigurationInput(publishableKey: \(Swift.String(describing: publishableKey)), restrictedKeyConfig: \(Swift.String(describing: restrictedKeyConfig)), restrictedKeySource: \(Swift.String(describing: restrictedKeySource)), restrictedKey: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -18642,6 +20052,12 @@ extension BedrockAgentCoreControlClientTypes {
         case coinbasecdpconfiguration(BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput)
         /// The Stripe Privy configuration.
         case stripeprivyconfiguration(BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput)
+        /// Configuration for a Stripe payment credential provider.
+        case stripeconfiguration(BedrockAgentCoreControlClientTypes.StripeConfigurationInput)
+        /// Configuration for a PayPal payment credential provider.
+        case paypalconfiguration(BedrockAgentCoreControlClientTypes.PayPalConfigurationInput)
+        /// Configuration for an Amazon Pay payment credential provider.
+        case amazonpayconfiguration(BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -18669,6 +20085,49 @@ public struct CreatePaymentCredentialProviderInput: Swift.Sendable {
         self.name = name
         self.providerConfigurationInput = providerConfigurationInput
         self.tags = tags
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Amazon Pay configuration output with secret ARNs. No SP key pair (service-owned) and no raw token value.
+    public struct AmazonPayConfigurationOutput: Swift.Sendable {
+        /// The Amazon Pay region the merchant's authorization token belongs to (NA or EU).
+        public var amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType?
+        /// ARN of the secret that holds the authorization token.
+        /// This member is required.
+        public var authorizationTokenArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// JSON key of the authorization token inside the secret value, for an EXTERNAL secret.
+        public var authorizationTokenJsonKey: Swift.String?
+        /// Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your Secrets Manager secret.
+        public var authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// Amazon Pay environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType?
+        /// Amazon Pay merchant ID (Seller ID) of the merchant account.
+        /// This member is required.
+        public var merchantId: Swift.String?
+        /// Amazon Pay client store ID of the merchant's store.
+        /// This member is required.
+        public var storeId: Swift.String?
+
+        public init(
+            amazonPayRegion: BedrockAgentCoreControlClientTypes.AmazonPayRegionType? = nil,
+            authorizationTokenArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            authorizationTokenJsonKey: Swift.String? = nil,
+            authorizationTokenSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.AmazonPayEnvironmentType? = nil,
+            merchantId: Swift.String? = nil,
+            storeId: Swift.String? = nil
+        ) {
+            self.amazonPayRegion = amazonPayRegion
+            self.authorizationTokenArn = authorizationTokenArn
+            self.authorizationTokenJsonKey = authorizationTokenJsonKey
+            self.authorizationTokenSource = authorizationTokenSource
+            self.environment = environment
+            self.merchantId = merchantId
+            self.storeId = storeId
+        }
     }
 }
 
@@ -18710,6 +20169,72 @@ extension BedrockAgentCoreControlClientTypes {
             self.walletSecretArn = walletSecretArn
             self.walletSecretJsonKey = walletSecretJsonKey
             self.walletSecretSource = walletSecretSource
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// PayPal configuration output with secret ARNs
+    public struct PayPalConfigurationOutput: Swift.Sendable {
+        /// PayPal REST app client ID.
+        /// This member is required.
+        public var clientId: Swift.String?
+        /// ARN of the secret that holds the client secret.
+        /// This member is required.
+        public var clientSecretArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// The key within the Secrets Manager secret's JSON payload that holds the client secret. Present only when the secret stores the value under a named key rather than as the whole payload.
+        public var clientSecretJsonKey: Swift.String?
+        /// Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+        /// PayPal environment: LIVE or SANDBOX.
+        /// This member is required.
+        public var environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType?
+
+        public init(
+            clientId: Swift.String? = nil,
+            clientSecretArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            clientSecretJsonKey: Swift.String? = nil,
+            clientSecretSource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil,
+            environment: BedrockAgentCoreControlClientTypes.PayPalEnvironmentType? = nil
+        ) {
+            self.clientId = clientId
+            self.clientSecretArn = clientSecretArn
+            self.clientSecretJsonKey = clientSecretJsonKey
+            self.clientSecretSource = clientSecretSource
+            self.environment = environment
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Stripe configuration output with secret ARNs Stripe configuration output for a MANUAL provider. Scoped to MANUAL on purpose. A QUICK_CREATE provider holds an OAuth access and refresh token and no restricted key, so it needs its own output shape rather than reusing this one — sharing it would leave a caller unable to tell which credential members to expect, since neither shape carries a mode discriminator.
+    public struct StripeConfigurationOutput: Swift.Sendable {
+        /// The Stripe account the restricted key belongs to. Reserved, and not populated yet: resolving it needs a Stripe GET /v1/account call the service does not make. Treat it as server-written and immutable — no request member sets it, and an update carries the stored value forward untouched. The check that a rotated key still belongs to the same Stripe account is NOT implemented, so do not rely on this field as a control.
+        public var connectedAccountId: Swift.String?
+        /// Stripe publishable key stored on the provider record. Present only when the merchant supplied one at create/update. Public by design, so it is echoed in plaintext, not as a secret ARN.
+        public var publishableKey: Swift.String?
+        /// Secrets Manager ARN of the restricted key. Always present: a MANUAL provider either points at the merchant's own secret (EXTERNAL) or at the service-linked secret AgentCore wrote (MANAGED).
+        /// This member is required.
+        public var restrictedKeyArn: BedrockAgentCoreControlClientTypes.Secret?
+        /// The key within the Secrets Manager secret's JSON payload that holds the restricted key. Present only when the secret stores the value under a named key rather than as the whole payload.
+        public var restrictedKeyJsonKey: Swift.String?
+        /// Where the restricted key is stored: MANAGED (inline) or EXTERNAL (Secrets Manager reference).
+        public var restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType?
+
+        public init(
+            connectedAccountId: Swift.String? = nil,
+            publishableKey: Swift.String? = nil,
+            restrictedKeyArn: BedrockAgentCoreControlClientTypes.Secret? = nil,
+            restrictedKeyJsonKey: Swift.String? = nil,
+            restrictedKeySource: BedrockAgentCoreControlClientTypes.SecretSourceType? = nil
+        ) {
+            self.connectedAccountId = connectedAccountId
+            self.publishableKey = publishableKey
+            self.restrictedKeyArn = restrictedKeyArn
+            self.restrictedKeyJsonKey = restrictedKeyJsonKey
+            self.restrictedKeySource = restrictedKeySource
         }
     }
 }
@@ -18769,6 +20294,12 @@ extension BedrockAgentCoreControlClientTypes {
         case coinbasecdpconfiguration(BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationOutput)
         /// The Stripe Privy configuration.
         case stripeprivyconfiguration(BedrockAgentCoreControlClientTypes.StripePrivyConfigurationOutput)
+        /// Configuration of a Stripe payment credential provider.
+        case stripeconfiguration(BedrockAgentCoreControlClientTypes.StripeConfigurationOutput)
+        /// Configuration of a PayPal payment credential provider.
+        case paypalconfiguration(BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput)
+        /// Configuration of an Amazon Pay payment credential provider.
+        case amazonpayconfiguration(BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput)
         case sdkUnknown(Swift.String)
     }
 }
@@ -19431,12 +20962,36 @@ extension BedrockAgentCoreControlClientTypes {
 
 extension BedrockAgentCoreControlClientTypes {
 
-    /// The credential provider configuration for a payment connector. Specifies the payment provider type and its associated credential provider.
+    /// The configuration for an Amazon Web Services Billing payment connector. Payments made through an Amazon Web Services Billing payment connector are charged to the Amazon Web Services account that owns the payment manager, and appear on that account's Amazon Web Services bill as Amazon Web Services Marketplace charges.
+    public struct AwsBillingConnectorConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Marketplace service-linked role in the account that owns the payment manager. The service sets this value when it creates the connector.
+        /// This member is required.
+        public var iamRoleArn: Swift.String?
+
+        public init(
+            iamRoleArn: Swift.String? = nil
+        ) {
+            self.iamRoleArn = iamRoleArn
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// The configuration for a payment connector. Specifies the payment provider type and either its associated credential provider or, for an Amazon Web Services Billing payment connector, its billing configuration.
     public enum CredentialsProviderConfiguration: Swift.Sendable {
         /// The credential provider configuration for a Coinbase CDP payment connector.
         case coinbasecdp(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
         /// The credential provider configuration for a Stripe Privy payment connector.
         case stripeprivy(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case stripe(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case paypal(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// Configuration for a payment credential provider that stores authentication credentials for a payment provider.
+        case amazonpay(BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration)
+        /// The configuration for an Amazon Web Services Billing payment connector. The service sets this configuration when it creates the connector and returns it in responses. Don't specify it when you create an Amazon Web Services Billing payment connector.
+        case awsbilling(BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration)
         case sdkUnknown(Swift.String)
     }
 }
@@ -19473,13 +21028,21 @@ extension BedrockAgentCoreControlClientTypes {
 extension BedrockAgentCoreControlClientTypes {
 
     public enum PaymentConnectorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonPay
+        case awsBilling
         case coinbaseCdp
+        case paypal
+        case stripe
         case stripePrivy
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentConnectorType] {
             return [
+                .amazonPay,
+                .awsBilling,
                 .coinbaseCdp,
+                .paypal,
+                .stripe,
                 .stripePrivy
             ]
         }
@@ -19491,7 +21054,11 @@ extension BedrockAgentCoreControlClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amazonPay: return "AmazonPay"
+            case .awsBilling: return "AwsBilling"
             case .coinbaseCdp: return "CoinbaseCDP"
+            case .paypal: return "PayPal"
+            case .stripe: return "Stripe"
             case .stripePrivy: return "StripePrivy"
             case let .sdkUnknown(s): return s
             }
@@ -19502,8 +21069,7 @@ extension BedrockAgentCoreControlClientTypes {
 public struct CreatePaymentConnectorInput: Swift.Sendable {
     /// A unique, case-sensitive identifier to ensure that the API request completes no more than one time. If you don't specify this field, a value is randomly generated for you. If this token matches a previous request, the service ignores the request, but doesn't return an error. For more information, see [Ensuring idempotency](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/Run_Instance_Idempotency.html).
     public var clientToken: Swift.String?
-    /// The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider.
-    /// This member is required.
+    /// The credential provider configurations for the payment connector. These configurations specify how the connector authenticates with the payment provider. For an AwsBilling payment connector, omit this parameter or specify an empty list. The service uses the Amazon Web Services Marketplace service-linked role in your account, which must exist before you create the connector, and you must have permission to call iam:GetRole on it.
     public var credentialProviderConfigurations: [BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration]?
     /// A description of the payment connector.
     public var description: Swift.String?
@@ -20120,6 +21686,63 @@ public struct UpdatePaymentManagerOutput: Swift.Sendable {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Identifies the API key credential provider in AgentCore Identity that stores the API key for a third-party guardrail provider.
+    public struct PolicyInformationProviderApiKeyCredentialProvider: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the API key credential provider in AgentCore Identity that stores your provider API key.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Represents the IAM credential type, which only the built-in BedrockGuardrails provider uses. The structure has no fields because the policy engine calls the provider with Amazon Web Services credentials instead of a credential provider.
+    public struct PolicyInformationProviderIamCredentials: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Specifies the credential provider that a policy engine uses to call a guardrail provider.
+    public enum PolicyInformationProviderCredentialProvider: Swift.Sendable {
+        /// An API key credential provider in AgentCore Identity that stores your provider API key. Use it for every third-party provider.
+        case apikey(BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider)
+        /// The policy engine calls the provider with Amazon Web Services credentials instead of a credential provider. Only the built-in BedrockGuardrails provider reports this value, and you can't specify it in a request.
+        case iam(BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Specifies a third-party guardrail provider to register when you create a policy engine. It includes the API key credential provider that stores your provider API key and, optionally, the URL of your provider endpoint.
+    public struct CreatePolicyInformationProviderConfiguration: Swift.Sendable {
+        /// The credential provider that the policy engine uses to call the provider. Specify the API key credential provider in AgentCore Identity that stores your provider API key.
+        /// This member is required.
+        public var credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider?
+        /// The URL of your provider endpoint. If you omit it, CheckPoint, PromptSecurity, and Zscaler use their default URL. Netskope and Rubrik have no default URL, so you must specify it. The URL must use HTTPS and must not include a port. Its host name must match the provider: CheckPoint https://api.lakera.ai, which is also the default. Netskope The API URL of your Netskope tenant, https://tenant.goskope.com/api/v2. Required. PromptSecurity The regional host name of your Prompt Security tenant, https://region.prompt.security. The default is https://useast.prompt.security. Rubrik The moderation webhook URL of your Rubrik Agent Cloud tenant, on a host name such as webhooks.air-prod.predibase.com. Required. Zscaler https://api.zseclipse.net, which is the default, or a regional host name such as https://api.us1.zseclipse.net.
+        public var url: Swift.String?
+
+        public init(
+            credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.credentialProvider = credentialProvider
+            self.url = url
+        }
+    }
+}
+
 public struct CreatePolicyEngineInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request with the same client token, the service returns the same response without creating a duplicate policy engine.
     public var clientToken: Swift.String?
@@ -20130,6 +21753,8 @@ public struct CreatePolicyEngineInput: Swift.Sendable {
     /// The customer-assigned immutable name for the policy engine. This name identifies the policy engine and cannot be changed after creation.
     /// This member is required.
     public var name: Swift.String?
+    /// The third-party guardrail providers to register on the policy engine, keyed by provider ID. After you register a provider, the policies in the policy engine can call its checks in a guardrails condition block (when guardrails or unless guardrails). Valid provider IDs: CheckPoint Check Point AI Guardrails Netskope Netskope AI Guardrails PromptSecurity Prompt Security Rubrik Rubrik Agent Cloud Zscaler Zscaler AI Guard For more information about each provider, see [Supported providers](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-third-party-guardrails.html#policy-3p-supported-providers). Amazon Bedrock Guardrails (BedrockGuardrails) is a built-in provider on every policy engine. You can't include it in this map.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.CreatePolicyInformationProviderConfiguration]?
     /// A map of tag keys and values to assign to an AgentCore Policy. Tags enable you to categorize your resources in different ways, for example, by purpose, owner, or environment.
     public var tags: [Swift.String: Swift.String]?
 
@@ -20138,19 +21763,65 @@ public struct CreatePolicyEngineInput: Swift.Sendable {
         description: Swift.String? = nil,
         encryptionKeyArn: Swift.String? = nil,
         name: Swift.String? = nil,
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.CreatePolicyInformationProviderConfiguration]? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
         self.clientToken = clientToken
         self.description = description
         self.encryptionKeyArn = encryptionKeyArn
         self.name = name
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
         self.tags = tags
     }
 }
 
 extension CreatePolicyEngineInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreatePolicyEngineInput(clientToken: \(Swift.String(describing: clientToken)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+        "CreatePolicyEngineInput(clientToken: \(Swift.String(describing: clientToken)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    public enum PolicyInformationProviderParameterTypeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bool
+        case decimal
+        case integer
+        case long
+        case record
+        case `set`
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PolicyInformationProviderParameterTypeName] {
+            return [
+                .bool,
+                .decimal,
+                .integer,
+                .long,
+                .record,
+                .set,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bool: return "bool"
+            case .decimal: return "decimal"
+            case .integer: return "integer"
+            case .long: return "long"
+            case .record: return "record"
+            case .set: return "set"
+            case .string: return "string"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
 }
 
 extension BedrockAgentCoreControlClientTypes {
@@ -20197,61 +21868,6 @@ extension BedrockAgentCoreControlClientTypes {
     }
 }
 
-public struct CreatePolicyEngineOutput: Swift.Sendable {
-    /// The timestamp when the policy engine was created. This is automatically set by the service and used for auditing and lifecycle management.
-    /// This member is required.
-    public var createdAt: Foundation.Date?
-    /// A human-readable description of the policy engine's purpose.
-    public var description: Swift.String?
-    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-    public var encryptionKeyArn: Swift.String?
-    /// The customer-assigned name of the created policy engine. This matches the name provided in the request and serves as the human-readable identifier.
-    /// This member is required.
-    public var name: Swift.String?
-    /// The Amazon Resource Name (ARN) of the created policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-    /// This member is required.
-    public var policyEngineArn: Swift.String?
-    /// The unique identifier for the created policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and is used for all subsequent policy engine operations.
-    /// This member is required.
-    public var policyEngineId: Swift.String?
-    /// The current status of the policy engine. A status of ACTIVE indicates the policy engine is ready for use.
-    /// This member is required.
-    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
-    /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine creation process.
-    /// This member is required.
-    public var statusReasons: [Swift.String]?
-    /// The timestamp when the policy engine was last updated. For newly created policy engines, this matches the createdAt timestamp.
-    /// This member is required.
-    public var updatedAt: Foundation.Date?
-
-    public init(
-        createdAt: Foundation.Date? = nil,
-        description: Swift.String? = nil,
-        encryptionKeyArn: Swift.String? = nil,
-        name: Swift.String? = nil,
-        policyEngineArn: Swift.String? = nil,
-        policyEngineId: Swift.String? = nil,
-        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
-        statusReasons: [Swift.String]? = nil,
-        updatedAt: Foundation.Date? = nil
-    ) {
-        self.createdAt = createdAt
-        self.description = description
-        self.encryptionKeyArn = encryptionKeyArn
-        self.name = name
-        self.policyEngineArn = policyEngineArn
-        self.policyEngineId = policyEngineId
-        self.status = status
-        self.statusReasons = statusReasons
-        self.updatedAt = updatedAt
-    }
-}
-
-extension CreatePolicyEngineOutput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CreatePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
-}
-
 public struct DeletePolicyEngineInput: Swift.Sendable {
     /// The unique identifier of the policy engine to be deleted. This must be a valid policy engine ID that exists within the account.
     /// This member is required.
@@ -20264,61 +21880,6 @@ public struct DeletePolicyEngineInput: Swift.Sendable {
     }
 }
 
-public struct DeletePolicyEngineOutput: Swift.Sendable {
-    /// The timestamp when the deleted policy engine was originally created.
-    /// This member is required.
-    public var createdAt: Foundation.Date?
-    /// The human-readable description of the deleted policy engine.
-    public var description: Swift.String?
-    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-    public var encryptionKeyArn: Swift.String?
-    /// The customer-assigned name of the deleted policy engine.
-    /// This member is required.
-    public var name: Swift.String?
-    /// The Amazon Resource Name (ARN) of the deleted policy engine. This globally unique identifier confirms which policy engine resource was successfully removed.
-    /// This member is required.
-    public var policyEngineArn: Swift.String?
-    /// The unique identifier of the policy engine being deleted. This confirms which policy engine the deletion operation targets.
-    /// This member is required.
-    public var policyEngineId: Swift.String?
-    /// The status of the policy engine deletion operation. This provides status about any issues that occurred during the deletion process.
-    /// This member is required.
-    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
-    /// Additional information about the deletion status. This provides details about the deletion process or any issues that may have occurred.
-    /// This member is required.
-    public var statusReasons: [Swift.String]?
-    /// The timestamp when the deleted policy engine was last modified before deletion. This tracks the final state of the policy engine before it was removed from the system.
-    /// This member is required.
-    public var updatedAt: Foundation.Date?
-
-    public init(
-        createdAt: Foundation.Date? = nil,
-        description: Swift.String? = nil,
-        encryptionKeyArn: Swift.String? = nil,
-        name: Swift.String? = nil,
-        policyEngineArn: Swift.String? = nil,
-        policyEngineId: Swift.String? = nil,
-        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
-        statusReasons: [Swift.String]? = nil,
-        updatedAt: Foundation.Date? = nil
-    ) {
-        self.createdAt = createdAt
-        self.description = description
-        self.encryptionKeyArn = encryptionKeyArn
-        self.name = name
-        self.policyEngineArn = policyEngineArn
-        self.policyEngineId = policyEngineId
-        self.status = status
-        self.statusReasons = statusReasons
-        self.updatedAt = updatedAt
-    }
-}
-
-extension DeletePolicyEngineOutput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "DeletePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
-}
-
 public struct GetPolicyEngineInput: Swift.Sendable {
     /// The unique identifier of the policy engine to be retrieved. This must be a valid policy engine ID that exists within the account.
     /// This member is required.
@@ -20329,61 +21890,6 @@ public struct GetPolicyEngineInput: Swift.Sendable {
     ) {
         self.policyEngineId = policyEngineId
     }
-}
-
-public struct GetPolicyEngineOutput: Swift.Sendable {
-    /// The timestamp when the policy engine was originally created.
-    /// This member is required.
-    public var createdAt: Foundation.Date?
-    /// The human-readable description of the policy engine's purpose and scope. This helps administrators understand the policy engine's role in governance.
-    public var description: Swift.String?
-    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-    public var encryptionKeyArn: Swift.String?
-    /// The customer-assigned name of the policy engine. This is the human-readable identifier that was specified when the policy engine was created.
-    /// This member is required.
-    public var name: Swift.String?
-    /// The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-    /// This member is required.
-    public var policyEngineArn: Swift.String?
-    /// The unique identifier of the retrieved policy engine. This matches the policy engine ID provided in the request and serves as the system identifier.
-    /// This member is required.
-    public var policyEngineId: Swift.String?
-    /// The current status of the policy engine.
-    /// This member is required.
-    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
-    /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine.
-    /// This member is required.
-    public var statusReasons: [Swift.String]?
-    /// The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration.
-    /// This member is required.
-    public var updatedAt: Foundation.Date?
-
-    public init(
-        createdAt: Foundation.Date? = nil,
-        description: Swift.String? = nil,
-        encryptionKeyArn: Swift.String? = nil,
-        name: Swift.String? = nil,
-        policyEngineArn: Swift.String? = nil,
-        policyEngineId: Swift.String? = nil,
-        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
-        statusReasons: [Swift.String]? = nil,
-        updatedAt: Foundation.Date? = nil
-    ) {
-        self.createdAt = createdAt
-        self.description = description
-        self.encryptionKeyArn = encryptionKeyArn
-        self.name = name
-        self.policyEngineArn = policyEngineArn
-        self.policyEngineId = policyEngineId
-        self.status = status
-        self.statusReasons = statusReasons
-        self.updatedAt = updatedAt
-    }
-}
-
-extension GetPolicyEngineOutput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "GetPolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetPolicyEngineSummaryInput: Swift.Sendable {
@@ -20451,81 +21957,6 @@ public struct ListPolicyEnginesInput: Swift.Sendable {
     ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes {
-
-    /// Represents a policy engine resource within the AgentCore Policy system. Policy engines serve as containers for grouping related policies and provide the execution context for policy evaluation and management. Each policy engine can be associated with one Gateway (one engine per Gateway), where it intercepts all agent tool calls and evaluates them against the contained policies before allowing tools to execute. The policy engine maintains the Cedar schema generated from the Gateway's tool manifest, ensuring that policies are validated against the actual tools and parameters available. Policy engines support two enforcement modes that can be configured when associating with a Gateway: log-only mode for testing (evaluates decisions without blocking) and enforce mode for production (actively allows or denies based on policy evaluation).
-    public struct PolicyEngine: Swift.Sendable {
-        /// The timestamp when the policy engine was originally created. This is automatically set by the service and used for auditing and lifecycle management.
-        /// This member is required.
-        public var createdAt: Foundation.Date?
-        /// A human-readable description of the policy engine's purpose and scope. Limited to 4,096 characters, this helps administrators understand the policy engine's role in the overall governance strategy.
-        public var description: Swift.String?
-        /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-        public var encryptionKeyArn: Swift.String?
-        /// The customer-assigned immutable name for the policy engine. This human-readable identifier must be unique within the account and cannot exceed 48 characters.
-        /// This member is required.
-        public var name: Swift.String?
-        /// The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
-        /// This member is required.
-        public var policyEngineArn: Swift.String?
-        /// The unique identifier for the policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and serves as the primary key for policy engine operations.
-        /// This member is required.
-        public var policyEngineId: Swift.String?
-        /// The current status of the policy engine.
-        /// This member is required.
-        public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
-        /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine lifecycle.
-        /// This member is required.
-        public var statusReasons: [Swift.String]?
-        /// The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration or metadata.
-        /// This member is required.
-        public var updatedAt: Foundation.Date?
-
-        public init(
-            createdAt: Foundation.Date? = nil,
-            description: Swift.String? = nil,
-            encryptionKeyArn: Swift.String? = nil,
-            name: Swift.String? = nil,
-            policyEngineArn: Swift.String? = nil,
-            policyEngineId: Swift.String? = nil,
-            status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
-            statusReasons: [Swift.String]? = nil,
-            updatedAt: Foundation.Date? = nil
-        ) {
-            self.createdAt = createdAt
-            self.description = description
-            self.encryptionKeyArn = encryptionKeyArn
-            self.name = name
-            self.policyEngineArn = policyEngineArn
-            self.policyEngineId = policyEngineId
-            self.status = status
-            self.statusReasons = statusReasons
-            self.updatedAt = updatedAt
-        }
-    }
-}
-
-extension BedrockAgentCoreControlClientTypes.PolicyEngine: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "PolicyEngine(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
-}
-
-public struct ListPolicyEnginesOutput: Swift.Sendable {
-    /// A pagination token that can be used in subsequent [ListPolicyEngines](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_ListPolicyEngines.html) calls to retrieve additional results. This token is only present when there are more results available.
-    public var nextToken: Swift.String?
-    /// An array of policy engine objects that exist in the account. Each policy engine object contains the engine metadata, status, and key identifiers for further operations.
-    /// This member is required.
-    public var policyEngines: [BedrockAgentCoreControlClientTypes.PolicyEngine]?
-
-    public init(
-        nextToken: Swift.String? = nil,
-        policyEngines: [BedrockAgentCoreControlClientTypes.PolicyEngine]? = nil
-    ) {
-        self.nextToken = nextToken
-        self.policyEngines = policyEngines
     }
 }
 
@@ -20605,75 +22036,80 @@ public struct ListPolicyEngineSummariesOutput: Swift.Sendable {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// A new URL for a third-party guardrail provider. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), send an empty object to return to the default URL.
+    public struct UpdatedPolicyInformationProviderUrl: Swift.Sendable {
+        /// The URL of your provider endpoint. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), omit this field to return to the default URL. The URL must use HTTPS and must not include a port, and its host name must match the provider: CheckPoint api.lakera.ai Netskope A subdomain of goskope.com PromptSecurity A subdomain of prompt.security Rubrik A Rubrik Agent Cloud webhook host name, such as webhooks.air-prod.predibase.com Zscaler api.zseclipse.net or a regional host name such as api.us1.zseclipse.net
+        public var optionalValue: Swift.String?
+
+        public init(
+            optionalValue: Swift.String? = nil
+        ) {
+            self.optionalValue = optionalValue
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Specifies the configuration fields to change for a third-party guardrail provider. Fields that you omit keep their current values. To register a provider that isn't on the policy engine yet, specify credentialProvider in this object.
+    public struct UpdatePolicyInformationProviderConfiguration: Swift.Sendable {
+        /// The credential provider that the policy engine uses to call the provider. Specify the API key credential provider in AgentCore Identity that stores your provider API key.
+        public var credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider?
+        /// The provider URL to set. For a provider with a default URL (CheckPoint, PromptSecurity, or Zscaler), send an empty object to return to the default URL.
+        public var url: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderUrl?
+
+        public init(
+            credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider? = nil,
+            url: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderUrl? = nil
+        ) {
+            self.credentialProvider = credentialProvider
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// An update to one third-party guardrail provider on a policy engine. To register the provider or change its configuration, set the providerConfiguration field of this object. To remove the provider from the policy engine, send an empty object.
+    public struct UpdatedPolicyInformationProviderConfiguration: Swift.Sendable {
+        /// The configuration fields to set for the provider. Omit this field to remove the provider from the policy engine.
+        public var providerConfiguration: BedrockAgentCoreControlClientTypes.UpdatePolicyInformationProviderConfiguration?
+
+        public init(
+            providerConfiguration: BedrockAgentCoreControlClientTypes.UpdatePolicyInformationProviderConfiguration? = nil
+        ) {
+            self.providerConfiguration = providerConfiguration
+        }
+    }
+}
+
 public struct UpdatePolicyEngineInput: Swift.Sendable {
     /// The new description for the policy engine.
     public var description: BedrockAgentCoreControlClientTypes.UpdatedDescription?
     /// The unique identifier of the policy engine to be updated.
     /// This member is required.
     public var policyEngineId: Swift.String?
+    /// Specifies the changes to make to the third-party guardrail providers registered on the policy engine, keyed by provider ID. Only the providers and fields that you include change. For each provider ID, do one of the following:
+    ///
+    /// * To register the provider or change its configuration, set the providerConfiguration field of the entry.
+    ///
+    /// * To remove the provider from the policy engine, send an empty object as the entry. You can't remove a provider while a policy in the policy engine depends on it.
+    ///
+    ///
+    /// Valid provider IDs are CheckPoint, Netskope, PromptSecurity, Rubrik, and Zscaler. You can't include the built-in BedrockGuardrails provider in this map.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderConfiguration]?
 
     public init(
         description: BedrockAgentCoreControlClientTypes.UpdatedDescription? = nil,
-        policyEngineId: Swift.String? = nil
-    ) {
-        self.description = description
-        self.policyEngineId = policyEngineId
-    }
-}
-
-public struct UpdatePolicyEngineOutput: Swift.Sendable {
-    /// The original creation timestamp of the policy engine.
-    /// This member is required.
-    public var createdAt: Foundation.Date?
-    /// The updated description of the policy engine.
-    public var description: Swift.String?
-    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
-    public var encryptionKeyArn: Swift.String?
-    /// The name of the updated policy engine.
-    /// This member is required.
-    public var name: Swift.String?
-    /// The ARN of the updated policy engine.
-    /// This member is required.
-    public var policyEngineArn: Swift.String?
-    /// The unique identifier of the updated policy engine.
-    /// This member is required.
-    public var policyEngineId: Swift.String?
-    /// The current status of the updated policy engine.
-    /// This member is required.
-    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
-    /// Additional information about the update status.
-    /// This member is required.
-    public var statusReasons: [Swift.String]?
-    /// The timestamp when the policy engine was last updated.
-    /// This member is required.
-    public var updatedAt: Foundation.Date?
-
-    public init(
-        createdAt: Foundation.Date? = nil,
-        description: Swift.String? = nil,
-        encryptionKeyArn: Swift.String? = nil,
-        name: Swift.String? = nil,
-        policyEngineArn: Swift.String? = nil,
         policyEngineId: Swift.String? = nil,
-        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
-        statusReasons: [Swift.String]? = nil,
-        updatedAt: Foundation.Date? = nil
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderConfiguration]? = nil
     ) {
-        self.createdAt = createdAt
         self.description = description
-        self.encryptionKeyArn = encryptionKeyArn
-        self.name = name
-        self.policyEngineArn = policyEngineArn
         self.policyEngineId = policyEngineId
-        self.status = status
-        self.statusReasons = statusReasons
-        self.updatedAt = updatedAt
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
     }
-}
-
-extension UpdatePolicyEngineOutput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "UpdatePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetPolicyGenerationInput: Swift.Sendable {
@@ -24067,6 +25503,34 @@ public struct UpdateWorkloadIdentityOutput: Swift.Sendable {
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// Describes the type of an argument or result of a guardrail check or method.
+    public struct PolicyInformationProviderParameterType: Swift.Sendable {
+        /// The fields and their types, keyed by field name, when parameterType is record.
+        public var fields: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]?
+        /// The type of the elements, when parameterType is set.
+        @Indirect public var items: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType?
+        /// The kind of value. Valid values: string A string. integer An integer. long A long integer. bool A Boolean value. decimal A decimal number. set A set of values of the type in items. record A record with the fields in fields.
+        /// This member is required.
+        public var parameterType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterTypeName?
+        /// The names of the fields that are always present, when parameterType is record.
+        public var `required`: [Swift.String]?
+
+        public init(
+            fields: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]? = nil,
+            items: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType? = nil,
+            parameterType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterTypeName? = nil,
+            `required`: [Swift.String]? = nil
+        ) {
+            self.fields = fields
+            self.items = items
+            self.parameterType = parameterType
+            self.`required` = `required`
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// A schema definition for a gateway target. This structure defines the structure of the API that the target exposes.
     public struct SchemaDefinition: Swift.Sendable {
         /// The description of the schema definition. This description provides information about the purpose and usage of the schema.
@@ -24135,6 +25599,32 @@ extension BedrockAgentCoreControlClientTypes.ToolDefinition: Swift.CustomDebugSt
 
 extension BedrockAgentCoreControlClientTypes {
 
+    /// Describes a method that you can call on the result of a guardrail check. Methods include allowed, which reports whether a profile check allows the content, and the aggregations maxConfidenceScore, minConfidenceScore, count, and categories. For more information, see [Aggregations](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-third-party-guardrails-policies.html#policy-3p-aggregations).
+    public struct PolicyInformationProviderMethod: Swift.Sendable {
+        /// The types of the arguments that the method takes, in order. The list is empty when the method takes no arguments.
+        /// This member is required.
+        public var argumentTypes: [BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]?
+        /// The type of the value that the method is called on.
+        /// This member is required.
+        public var inputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType?
+        /// The type of the value that the method returns.
+        /// This member is required.
+        public var outputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType?
+
+        public init(
+            argumentTypes: [BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]? = nil,
+            inputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType? = nil,
+            outputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType? = nil
+        ) {
+            self.argumentTypes = argumentTypes
+            self.inputType = inputType
+            self.outputType = outputType
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
     /// A tool schema for a gateway target. This structure defines the schema for a tool that the target exposes through the Model Context Protocol.
     public indirect enum ToolSchema: Swift.Sendable {
         /// The Amazon S3 location of the tool schema. This location contains the schema definition file.
@@ -24142,6 +25632,19 @@ extension BedrockAgentCoreControlClientTypes {
         /// The inline payload of the tool schema. This payload contains the schema definition directly in the request.
         case inlinepayload([BedrockAgentCoreControlClientTypes.ToolDefinition])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ToolSchema: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3(let value):
+            return "ToolSchema.s3(\(Swift.String(describing: value)))"
+        case .inlinepayload:
+            return "ToolSchema.inlinepayload(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "ToolSchema.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -24657,6 +26160,31 @@ extension UpdateGatewayTargetOutput: Swift.CustomDebugStringConvertible {
         "UpdateGatewayTargetOutput(authorizationData: \(Swift.String(describing: authorizationData)), certificateConfigurations: \(Swift.String(describing: certificateConfigurations)), createdAt: \(Swift.String(describing: createdAt)), credentialProviderConfigurations: \(Swift.String(describing: credentialProviderConfigurations)), gatewayArn: \(Swift.String(describing: gatewayArn)), lastSynchronizedAt: \(Swift.String(describing: lastSynchronizedAt)), metadataConfiguration: \(Swift.String(describing: metadataConfiguration)), privateEndpoint: \(Swift.String(describing: privateEndpoint)), privateEndpointManagedResources: \(Swift.String(describing: privateEndpointManagedResources)), protocolType: \(Swift.String(describing: protocolType)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), targetConfiguration: \(Swift.String(describing: targetConfiguration)), targetId: \(Swift.String(describing: targetId)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Describes a check that a guardrail provider offers: the arguments that it takes, the type of its result, and the methods that you can call on the result.
+    public struct PolicyInformationProviderCapability: Swift.Sendable {
+        /// The types of the arguments that the check takes, in order. For example, CheckPoint::Custom takes a profile name as a string, followed by the content to assess as a set.
+        /// This member is required.
+        public var argumentTypes: [BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]?
+        /// The methods that you can call on the result of the check, keyed by method name. For example, CheckPoint::Custom offers allowed, and checks with categories offer aggregations such as maxConfidenceScore and count.
+        public var availableMethods: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod]?
+        /// The type of the result that the check returns.
+        /// This member is required.
+        public var outputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType?
+
+        public init(
+            argumentTypes: [BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType]? = nil,
+            availableMethods: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod]? = nil,
+            outputType: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType? = nil
+        ) {
+            self.argumentTypes = argumentTypes
+            self.availableMethods = availableMethods
+            self.outputType = outputType
+        }
+    }
+}
+
 public struct SynchronizeGatewayTargetsOutput: Swift.Sendable {
     /// The gateway targets for synchronization.
     public var targets: [BedrockAgentCoreControlClientTypes.GatewayTarget]?
@@ -24665,6 +26193,356 @@ public struct SynchronizeGatewayTargetsOutput: Swift.Sendable {
         targets: [BedrockAgentCoreControlClientTypes.GatewayTarget]? = nil
     ) {
         self.targets = targets
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Describes a guardrail provider registered on a policy engine. It includes the credential provider, the URL through which the policy engine calls the provider, the provider settings, and the checks that the provider offers.
+    public struct PolicyInformationProviderConfiguration: Swift.Sendable {
+        /// The credential provider that the policy engine uses to call the provider. It is one of the following:
+        ///
+        /// * For a third-party provider, the API key credential provider that stores your provider API key.
+        ///
+        /// * For the built-in BedrockGuardrails provider, IAM. The policy engine calls Amazon Bedrock Guardrails with Amazon Web Services credentials instead of a credential provider.
+        /// This member is required.
+        public var credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider?
+        /// The checks that the provider offers, keyed by check name, such as CheckPoint::PromptAttack. Policies call these checks in a guardrails condition block.
+        /// This member is required.
+        public var providerCapabilities: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability]?
+        /// The provider settings, keyed by setting name, including windowSize. You can't change these settings.
+        /// This member is required.
+        public var settings: [Swift.String: Smithy.Document]?
+        /// The URL through which the policy engine calls the provider. If you didn't specify a URL, the policy engine uses the provider's default URL.
+        /// This member is required.
+        public var url: Swift.String?
+
+        public init(
+            credentialProvider: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider? = nil,
+            providerCapabilities: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability]? = nil,
+            settings: [Swift.String: Smithy.Document]? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.credentialProvider = credentialProvider
+            self.providerCapabilities = providerCapabilities
+            self.settings = settings
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes {
+
+    /// Represents a policy engine resource within the AgentCore Policy system. Policy engines serve as containers for grouping related policies and provide the execution context for policy evaluation and management. Each policy engine can be associated with one Gateway (one engine per Gateway), where it intercepts all agent tool calls and evaluates them against the contained policies before allowing tools to execute. The policy engine maintains the Cedar schema generated from the Gateway's tool manifest, ensuring that policies are validated against the actual tools and parameters available. Policy engines support two enforcement modes that can be configured when associating with a Gateway: log-only mode for testing (evaluates decisions without blocking) and enforce mode for production (actively allows or denies based on policy evaluation).
+    public struct PolicyEngine: Swift.Sendable {
+        /// The timestamp when the policy engine was originally created. This is automatically set by the service and used for auditing and lifecycle management.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A human-readable description of the policy engine's purpose and scope. Limited to 4,096 characters, this helps administrators understand the policy engine's role in the overall governance strategy.
+        public var description: Swift.String?
+        /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+        public var encryptionKeyArn: Swift.String?
+        /// The customer-assigned immutable name for the policy engine. This human-readable identifier must be unique within the account and cannot exceed 48 characters.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+        /// This member is required.
+        public var policyEngineArn: Swift.String?
+        /// The unique identifier for the policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and serves as the primary key for policy engine operations.
+        /// This member is required.
+        public var policyEngineId: Swift.String?
+        /// The guardrail providers registered on this policy engine, keyed by provider ID, including the built-in BedrockGuardrails provider.
+        public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]?
+        /// The current status of the policy engine.
+        /// This member is required.
+        public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
+        /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine lifecycle.
+        /// This member is required.
+        public var statusReasons: [Swift.String]?
+        /// The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration or metadata.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            encryptionKeyArn: Swift.String? = nil,
+            name: Swift.String? = nil,
+            policyEngineArn: Swift.String? = nil,
+            policyEngineId: Swift.String? = nil,
+            policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]? = nil,
+            status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
+            statusReasons: [Swift.String]? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.encryptionKeyArn = encryptionKeyArn
+            self.name = name
+            self.policyEngineArn = policyEngineArn
+            self.policyEngineId = policyEngineId
+            self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
+            self.status = status
+            self.statusReasons = statusReasons
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyEngine: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PolicyEngine(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreatePolicyEngineOutput: Swift.Sendable {
+    /// The timestamp when the policy engine was created. This is automatically set by the service and used for auditing and lifecycle management.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// A human-readable description of the policy engine's purpose.
+    public var description: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+    public var encryptionKeyArn: Swift.String?
+    /// The customer-assigned name of the created policy engine. This matches the name provided in the request and serves as the human-readable identifier.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the created policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+    /// This member is required.
+    public var policyEngineArn: Swift.String?
+    /// The unique identifier for the created policy engine. This system-generated identifier consists of the user name plus a 10-character generated suffix and is used for all subsequent policy engine operations.
+    /// This member is required.
+    public var policyEngineId: Swift.String?
+    /// The guardrail providers registered on the new policy engine, keyed by provider ID. They include the third-party providers from the request and the built-in BedrockGuardrails provider.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]?
+    /// The current status of the policy engine. A status of ACTIVE indicates the policy engine is ready for use.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
+    /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine creation process.
+    /// This member is required.
+    public var statusReasons: [Swift.String]?
+    /// The timestamp when the policy engine was last updated. For newly created policy engines, this matches the createdAt timestamp.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyEngineArn: Swift.String? = nil,
+        policyEngineId: Swift.String? = nil,
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]? = nil,
+        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
+        statusReasons: [Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKeyArn = encryptionKeyArn
+        self.name = name
+        self.policyEngineArn = policyEngineArn
+        self.policyEngineId = policyEngineId
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
+        self.status = status
+        self.statusReasons = statusReasons
+        self.updatedAt = updatedAt
+    }
+}
+
+extension CreatePolicyEngineOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreatePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct DeletePolicyEngineOutput: Swift.Sendable {
+    /// The timestamp when the deleted policy engine was originally created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The human-readable description of the deleted policy engine.
+    public var description: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+    public var encryptionKeyArn: Swift.String?
+    /// The customer-assigned name of the deleted policy engine.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the deleted policy engine. This globally unique identifier confirms which policy engine resource was successfully removed.
+    /// This member is required.
+    public var policyEngineArn: Swift.String?
+    /// The unique identifier of the policy engine being deleted. This confirms which policy engine the deletion operation targets.
+    /// This member is required.
+    public var policyEngineId: Swift.String?
+    /// The guardrail providers that were registered on the deleted policy engine, keyed by provider ID.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]?
+    /// The status of the policy engine deletion operation. This provides status about any issues that occurred during the deletion process.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
+    /// Additional information about the deletion status. This provides details about the deletion process or any issues that may have occurred.
+    /// This member is required.
+    public var statusReasons: [Swift.String]?
+    /// The timestamp when the deleted policy engine was last modified before deletion. This tracks the final state of the policy engine before it was removed from the system.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyEngineArn: Swift.String? = nil,
+        policyEngineId: Swift.String? = nil,
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]? = nil,
+        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
+        statusReasons: [Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKeyArn = encryptionKeyArn
+        self.name = name
+        self.policyEngineArn = policyEngineArn
+        self.policyEngineId = policyEngineId
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
+        self.status = status
+        self.statusReasons = statusReasons
+        self.updatedAt = updatedAt
+    }
+}
+
+extension DeletePolicyEngineOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DeletePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetPolicyEngineOutput: Swift.Sendable {
+    /// The timestamp when the policy engine was originally created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The human-readable description of the policy engine's purpose and scope. This helps administrators understand the policy engine's role in governance.
+    public var description: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+    public var encryptionKeyArn: Swift.String?
+    /// The customer-assigned name of the policy engine. This is the human-readable identifier that was specified when the policy engine was created.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the policy engine. This globally unique identifier can be used for cross-service references and IAM policy statements.
+    /// This member is required.
+    public var policyEngineArn: Swift.String?
+    /// The unique identifier of the retrieved policy engine. This matches the policy engine ID provided in the request and serves as the system identifier.
+    /// This member is required.
+    public var policyEngineId: Swift.String?
+    /// The guardrail providers registered on the policy engine, keyed by provider ID, including the built-in BedrockGuardrails provider. For each provider, the entry shows the credential provider, the URL through which the policy engine calls the provider, the provider settings, and the checks that the provider offers.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]?
+    /// The current status of the policy engine.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
+    /// Additional information about the policy engine status. This provides details about any failures or the current state of the policy engine.
+    /// This member is required.
+    public var statusReasons: [Swift.String]?
+    /// The timestamp when the policy engine was last modified. This tracks the most recent changes to the policy engine configuration.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyEngineArn: Swift.String? = nil,
+        policyEngineId: Swift.String? = nil,
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]? = nil,
+        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
+        statusReasons: [Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKeyArn = encryptionKeyArn
+        self.name = name
+        self.policyEngineArn = policyEngineArn
+        self.policyEngineId = policyEngineId
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
+        self.status = status
+        self.statusReasons = statusReasons
+        self.updatedAt = updatedAt
+    }
+}
+
+extension GetPolicyEngineOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetPolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdatePolicyEngineOutput: Swift.Sendable {
+    /// The original creation timestamp of the policy engine.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The updated description of the policy engine.
+    public var description: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine data.
+    public var encryptionKeyArn: Swift.String?
+    /// The name of the updated policy engine.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The ARN of the updated policy engine.
+    /// This member is required.
+    public var policyEngineArn: Swift.String?
+    /// The unique identifier of the updated policy engine.
+    /// This member is required.
+    public var policyEngineId: Swift.String?
+    /// The guardrail providers registered on the policy engine after the update, keyed by provider ID, including the built-in BedrockGuardrails provider.
+    public var policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]?
+    /// The current status of the updated policy engine.
+    /// This member is required.
+    public var status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus?
+    /// Additional information about the update status.
+    /// This member is required.
+    public var statusReasons: [Swift.String]?
+    /// The timestamp when the policy engine was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyEngineArn: Swift.String? = nil,
+        policyEngineId: Swift.String? = nil,
+        policyInformationProviderConfiguration: [Swift.String: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration]? = nil,
+        status: BedrockAgentCoreControlClientTypes.PolicyEngineStatus? = nil,
+        statusReasons: [Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKeyArn = encryptionKeyArn
+        self.name = name
+        self.policyEngineArn = policyEngineArn
+        self.policyEngineId = policyEngineId
+        self.policyInformationProviderConfiguration = policyInformationProviderConfiguration
+        self.status = status
+        self.statusReasons = statusReasons
+        self.updatedAt = updatedAt
+    }
+}
+
+extension UpdatePolicyEngineOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdatePolicyEngineOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), name: \(Swift.String(describing: name)), policyEngineArn: \(Swift.String(describing: policyEngineArn)), policyEngineId: \(Swift.String(describing: policyEngineId)), policyInformationProviderConfiguration: \(Swift.String(describing: policyInformationProviderConfiguration)), status: \(Swift.String(describing: status)), statusReasons: \(Swift.String(describing: statusReasons)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListPolicyEnginesOutput: Swift.Sendable {
+    /// A pagination token that can be used in subsequent [ListPolicyEngines](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_ListPolicyEngines.html) calls to retrieve additional results. This token is only present when there are more results available.
+    public var nextToken: Swift.String?
+    /// An array of policy engine objects that exist in the account. Each policy engine object contains the engine metadata, status, and key identifiers for further operations.
+    /// This member is required.
+    public var policyEngines: [BedrockAgentCoreControlClientTypes.PolicyEngine]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        policyEngines: [BedrockAgentCoreControlClientTypes.PolicyEngine]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.policyEngines = policyEngines
     }
 }
 
@@ -25379,6 +27257,16 @@ extension DeleteWorkloadIdentityInput {
     }
 }
 
+extension GetAgentInsightStoreInput {
+
+    static func urlPathProvider(_ value: GetAgentInsightStoreInput) -> Swift.String? {
+        guard let agentInsightStoreId = value.agentInsightStoreId else {
+            return nil
+        }
+        return "/agent-insight-stores/\(agentInsightStoreId.urlPercentEncoding())"
+    }
+}
+
 extension GetAgentRuntimeInput {
 
     static func urlPathProvider(_ value: GetAgentRuntimeInput) -> Swift.String? {
@@ -25819,6 +27707,29 @@ extension GetWorkloadIdentityInput {
     }
 }
 
+extension ListAgentInsightStoresInput {
+
+    static func urlPathProvider(_ value: ListAgentInsightStoresInput) -> Swift.String? {
+        return "/agent-insight-stores"
+    }
+}
+
+extension ListAgentInsightStoresInput {
+
+    static func queryItemProvider(_ value: ListAgentInsightStoresInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListAgentRuntimeEndpointsInput {
 
     static func urlPathProvider(_ value: ListAgentRuntimeEndpointsInput) -> Swift.String? {
@@ -26089,50 +28000,14 @@ extension ListDatasetExamplesInput {
         guard let datasetId = value.datasetId else {
             return nil
         }
-        return "/datasets/\(datasetId.urlPercentEncoding())/examples"
-    }
-}
-
-extension ListDatasetExamplesInput {
-
-    static func queryItemProvider(_ value: ListDatasetExamplesInput) throws -> [Smithy.URIQueryItem] {
-        var items = [Smithy.URIQueryItem]()
-        if let datasetVersion = value.datasetVersion {
-            let datasetVersionQueryItem = Smithy.URIQueryItem(name: "datasetVersion".urlPercentEncoding(), value: Swift.String(datasetVersion).urlPercentEncoding())
-            items.append(datasetVersionQueryItem)
-        }
-        if let maxResults = value.maxResults {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
-            items.append(maxResultsQueryItem)
-        }
-        if let nextToken = value.nextToken {
-            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
-            items.append(nextTokenQueryItem)
-        }
-        return items
+        return "/datasets/\(datasetId.urlPercentEncoding())/examples/list"
     }
 }
 
 extension ListDatasetsInput {
 
     static func urlPathProvider(_ value: ListDatasetsInput) -> Swift.String? {
-        return "/datasets"
-    }
-}
-
-extension ListDatasetsInput {
-
-    static func queryItemProvider(_ value: ListDatasetsInput) throws -> [Smithy.URIQueryItem] {
-        var items = [Smithy.URIQueryItem]()
-        if let nextToken = value.nextToken {
-            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
-            items.append(nextTokenQueryItem)
-        }
-        if let maxResults = value.maxResults {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
-            items.append(maxResultsQueryItem)
-        }
-        return items
+        return "/datasets/list"
     }
 }
 
@@ -26142,23 +28017,7 @@ extension ListDatasetVersionsInput {
         guard let datasetId = value.datasetId else {
             return nil
         }
-        return "/datasets/\(datasetId.urlPercentEncoding())/versions"
-    }
-}
-
-extension ListDatasetVersionsInput {
-
-    static func queryItemProvider(_ value: ListDatasetVersionsInput) throws -> [Smithy.URIQueryItem] {
-        var items = [Smithy.URIQueryItem]()
-        if let nextToken = value.nextToken {
-            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
-            items.append(nextTokenQueryItem)
-        }
-        if let maxResults = value.maxResults {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
-            items.append(maxResultsQueryItem)
-        }
-        return items
+        return "/datasets/\(datasetId.urlPercentEncoding())/versions/list"
     }
 }
 
@@ -26833,6 +28692,16 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateAgentInsightStoreInput {
+
+    static func urlPathProvider(_ value: UpdateAgentInsightStoreInput) -> Swift.String? {
+        guard let agentInsightStoreId = value.agentInsightStoreId else {
+            return nil
+        }
+        return "/agent-insight-stores/\(agentInsightStoreId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateAgentRuntimeInput {
 
     static func urlPathProvider(_ value: UpdateAgentRuntimeInput) -> Swift.String? {
@@ -27139,19 +29008,24 @@ extension CreateAgentRuntimeInput {
         guard let value else { return }
         try writer["agentRuntimeArtifact"].write(value.agentRuntimeArtifact, with: BedrockAgentCoreControlClientTypes.AgentRuntimeArtifact.write(value:to:))
         try writer["agentRuntimeName"].write(value.agentRuntimeName)
+        try writer["allowedPorts"].writeList(value.allowedPorts, memberWritingClosure: BedrockAgentCoreControlClientTypes.AllowedPort.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["authorizerConfiguration"].write(value.authorizerConfiguration, with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.write(value:to:))
         try writer["capacityProviderConfiguration"].write(value.capacityProviderConfiguration, with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["cpuConfigurations"].writeList(value.cpuConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["filesystemConfigurations"].writeList(value.filesystemConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.FilesystemConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["hooksConfiguration"].write(value.hooksConfiguration, with: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration.write(value:to:))
         try writer["lifecycleConfiguration"].write(value.lifecycleConfiguration, with: BedrockAgentCoreControlClientTypes.LifecycleConfiguration.write(value:to:))
         try writer["networkConfiguration"].write(value.networkConfiguration, with: BedrockAgentCoreControlClientTypes.NetworkConfiguration.write(value:to:))
         try writer["platformVersion"].write(value.platformVersion)
         try writer["protocolConfiguration"].write(value.protocolConfiguration, with: BedrockAgentCoreControlClientTypes.ProtocolConfiguration.write(value:to:))
         try writer["requestHeaderConfiguration"].write(value.requestHeaderConfiguration, with: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration.write(value:to:))
+        try writer["resourceConfigurations"].writeList(value.resourceConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.ResourceConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 }
 
@@ -27309,6 +29183,7 @@ extension CreateGatewayInput {
         try writer["authorizerType"].write(value.authorizerType)
         try writer["clientToken"].write(value.clientToken)
         try writer["description"].write(value.description)
+        try writer["domainOverride"].write(value.domainOverride, with: BedrockAgentCoreControlClientTypes.DomainOverride.write(value:to:))
         try writer["exceptionLevel"].write(value.exceptionLevel)
         try writer["interceptorConfigurations"].writeList(value.interceptorConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
@@ -27318,6 +29193,7 @@ extension CreateGatewayInput {
         try writer["protocolType"].write(value.protocolType)
         try writer["roleArn"].write(value.roleArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 }
 
@@ -27506,6 +29382,7 @@ extension CreatePolicyEngineInput {
         try writer["description"].write(value.description)
         try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
         try writer["name"].write(value.name)
+        try writer["policyInformationProviderConfiguration"].writeMap(value.policyInformationProviderConfiguration, valueWritingClosure: BedrockAgentCoreControlClientTypes.CreatePolicyInformationProviderConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -27679,6 +29556,37 @@ extension ListConsentPortalsInput {
     }
 }
 
+extension ListDatasetExamplesInput {
+
+    static func write(value: ListDatasetExamplesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasetVersion"].write(value.datasetVersion)
+        try writer["filter"].write(value.filter, with: BedrockAgentCoreControlClientTypes.ListDatasetExamplesFilter.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListDatasetsInput {
+
+    static func write(value: ListDatasetsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: BedrockAgentCoreControlClientTypes.ListDatasetsFilter.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListDatasetVersionsInput {
+
+    static func write(value: ListDatasetVersionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: BedrockAgentCoreControlClientTypes.ListDatasetVersionsFilter.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension ListMemoriesInput {
 
     static func write(value: ListMemoriesInput?, to writer: SmithyJSON.Writer) throws {
@@ -27776,24 +29684,39 @@ extension TagResourceInput {
     }
 }
 
+extension UpdateAgentInsightStoreInput {
+
+    static func write(value: UpdateAgentInsightStoreInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["enablementStatus"].write(value.enablementStatus)
+        try writer["encryptionConfiguration"].write(value.encryptionConfiguration, with: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration.write(value:to:))
+    }
+}
+
 extension UpdateAgentRuntimeInput {
 
     static func write(value: UpdateAgentRuntimeInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["agentRuntimeArtifact"].write(value.agentRuntimeArtifact, with: BedrockAgentCoreControlClientTypes.AgentRuntimeArtifact.write(value:to:))
+        try writer["allowedPorts"].writeList(value.allowedPorts, memberWritingClosure: BedrockAgentCoreControlClientTypes.AllowedPort.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["authorizerConfiguration"].write(value.authorizerConfiguration, with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.write(value:to:))
         try writer["capacityProviderConfiguration"].write(value.capacityProviderConfiguration, with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["cpuConfigurations"].writeList(value.cpuConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["filesystemConfigurations"].writeList(value.filesystemConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.FilesystemConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["hooksConfiguration"].write(value.hooksConfiguration, with: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration.write(value:to:))
         try writer["lifecycleConfiguration"].write(value.lifecycleConfiguration, with: BedrockAgentCoreControlClientTypes.LifecycleConfiguration.write(value:to:))
         try writer["metadataConfiguration"].write(value.metadataConfiguration, with: BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration.write(value:to:))
         try writer["networkConfiguration"].write(value.networkConfiguration, with: BedrockAgentCoreControlClientTypes.NetworkConfiguration.write(value:to:))
         try writer["platformVersion"].write(value.platformVersion)
         try writer["protocolConfiguration"].write(value.protocolConfiguration, with: BedrockAgentCoreControlClientTypes.ProtocolConfiguration.write(value:to:))
         try writer["requestHeaderConfiguration"].write(value.requestHeaderConfiguration, with: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration.write(value:to:))
+        try writer["resourceConfigurations"].writeList(value.resourceConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.ResourceConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 }
 
@@ -27892,6 +29815,7 @@ extension UpdateGatewayInput {
         try writer["authorizerType"].write(value.authorizerType)
         try writer["customTransformConfiguration"].write(value.customTransformConfiguration, with: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration.write(value:to:))
         try writer["description"].write(value.description)
+        try writer["domainOverride"].write(value.domainOverride, with: BedrockAgentCoreControlClientTypes.DomainOverride.write(value:to:))
         try writer["exceptionLevel"].write(value.exceptionLevel)
         try writer["interceptorConfigurations"].writeList(value.interceptorConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
@@ -27901,6 +29825,7 @@ extension UpdateGatewayInput {
         try writer["protocolType"].write(value.protocolType)
         try writer["roleArn"].write(value.roleArn)
         try writer["wafConfiguration"].write(value.wafConfiguration, with: BedrockAgentCoreControlClientTypes.WafConfiguration.write(value:to:))
+        try writer["workloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
     }
 }
 
@@ -28064,6 +29989,7 @@ extension UpdatePolicyEngineInput {
     static func write(value: UpdatePolicyEngineInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["description"].write(value.description, with: BedrockAgentCoreControlClientTypes.UpdatedDescription.write(value:to:))
+        try writer["policyInformationProviderConfiguration"].writeMap(value.policyInformationProviderConfiguration, valueWritingClosure: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -28153,6 +30079,7 @@ extension CreateAgentRuntimeOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -28347,6 +30274,7 @@ extension CreateGatewayOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.customTransformConfiguration = try reader["customTransformConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration.read(from:))
         value.description = try reader["description"].readIfPresent()
+        value.domainOverride = try reader["domainOverride"].readIfPresent(with: BedrockAgentCoreControlClientTypes.DomainOverride.read(from:))
         value.exceptionLevel = try reader["exceptionLevel"].readIfPresent()
         value.gatewayArn = try reader["gatewayArn"].readIfPresent() ?? ""
         value.gatewayId = try reader["gatewayId"].readIfPresent() ?? ""
@@ -28364,6 +30292,7 @@ extension CreateGatewayOutput {
         value.wafConfiguration = try reader["wafConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WafConfiguration.read(from:))
         value.webAclArn = try reader["webAclArn"].readIfPresent()
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -28599,6 +30528,7 @@ extension CreatePolicyEngineOutput {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.policyEngineArn = try reader["policyEngineArn"].readIfPresent() ?? ""
         value.policyEngineId = try reader["policyEngineId"].readIfPresent() ?? ""
+        value.policyInformationProviderConfiguration = try reader["policyInformationProviderConfiguration"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -28985,6 +30915,7 @@ extension DeletePolicyEngineOutput {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.policyEngineArn = try reader["policyEngineArn"].readIfPresent() ?? ""
         value.policyEngineId = try reader["policyEngineId"].readIfPresent() ?? ""
+        value.policyInformationProviderConfiguration = try reader["policyInformationProviderConfiguration"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -29025,6 +30956,25 @@ extension DeleteWorkloadIdentityOutput {
     }
 }
 
+extension GetAgentInsightStoreOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentInsightStoreOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentInsightStoreOutput()
+        value.agentInsightStoreArn = try reader["agentInsightStoreArn"].readIfPresent() ?? ""
+        value.agentInsightStoreId = try reader["agentInsightStoreId"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.enablementStatus = try reader["enablementStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.encryptionConfiguration = try reader["encryptionConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration.read(from:))
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension GetAgentRuntimeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentRuntimeOutput {
@@ -29037,23 +30987,29 @@ extension GetAgentRuntimeOutput {
         value.agentRuntimeId = try reader["agentRuntimeId"].readIfPresent() ?? ""
         value.agentRuntimeName = try reader["agentRuntimeName"].readIfPresent() ?? ""
         value.agentRuntimeVersion = try reader["agentRuntimeVersion"].readIfPresent() ?? ""
+        value.allowedPorts = try reader["allowedPorts"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.AllowedPort.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.authorizerConfiguration = try reader["authorizerConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.AuthorizerConfiguration.read(from:))
         value.capacityProviderConfiguration = try reader["capacityProviderConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration.read(from:))
+        value.cpuConfigurations = try reader["cpuConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.CpuConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.description = try reader["description"].readIfPresent()
         value.environmentVariables = try reader["environmentVariables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.failureReason = try reader["failureReason"].readIfPresent()
         value.filesystemConfigurations = try reader["filesystemConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.FilesystemConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.hooksConfiguration = try reader["hooksConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration.read(from:))
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lifecycleConfiguration = try reader["lifecycleConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.LifecycleConfiguration.read(from:))
         value.metadataConfiguration = try reader["metadataConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration.read(from:))
         value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.NetworkConfiguration.read(from:))
         value.platformVersion = try reader["platformVersion"].readIfPresent()
         value.protocolConfiguration = try reader["protocolConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.ProtocolConfiguration.read(from:))
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent()
         value.requestHeaderConfiguration = try reader["requestHeaderConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.RequestHeaderConfiguration.read(from:))
+        value.resourceConfigurations = try reader["resourceConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.ResourceConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -29074,6 +31030,7 @@ extension GetAgentRuntimeEndpointOutput {
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.liveVersion = try reader["liveVersion"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.quarantineStatus = try reader["quarantineStatus"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.targetVersion = try reader["targetVersion"].readIfPresent()
         return value
@@ -29272,9 +31229,10 @@ extension GetDatasetOutput {
         value.downloadUrlExpiresAt = try reader["downloadUrlExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.draftStatus = try reader["draftStatus"].readIfPresent()
         value.exampleCount = try reader["exampleCount"].readIfPresent() ?? 0
+        value.exampleCountByField = try reader["exampleCountByField"].readIfPresent(with: BedrockAgentCoreControlClientTypes.ExampleCountByField.read(from:))
         value.failureReason = try reader["failureReason"].readIfPresent()
         value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        value.schemaType = try reader["schemaType"].readIfPresent() ?? .sdkUnknown("")
+        value.schemaType = try reader["schemaType"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -29318,6 +31276,7 @@ extension GetGatewayOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.customTransformConfiguration = try reader["customTransformConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration.read(from:))
         value.description = try reader["description"].readIfPresent()
+        value.domainOverride = try reader["domainOverride"].readIfPresent(with: BedrockAgentCoreControlClientTypes.DomainOverride.read(from:))
         value.exceptionLevel = try reader["exceptionLevel"].readIfPresent()
         value.gatewayArn = try reader["gatewayArn"].readIfPresent() ?? ""
         value.gatewayId = try reader["gatewayId"].readIfPresent() ?? ""
@@ -29335,6 +31294,7 @@ extension GetGatewayOutput {
         value.wafConfiguration = try reader["wafConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WafConfiguration.read(from:))
         value.webAclArn = try reader["webAclArn"].readIfPresent()
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -29592,6 +31552,7 @@ extension GetPolicyEngineOutput {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.policyEngineArn = try reader["policyEngineArn"].readIfPresent() ?? ""
         value.policyEngineId = try reader["policyEngineId"].readIfPresent() ?? ""
+        value.policyInformationProviderConfiguration = try reader["policyInformationProviderConfiguration"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -29762,6 +31723,19 @@ extension GetWorkloadIdentityOutput {
         value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.name = try reader["name"].readIfPresent() ?? ""
         value.workloadIdentityArn = try reader["workloadIdentityArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ListAgentInsightStoresOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentInsightStoresOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentInsightStoresOutput()
+        value.agentInsightStores = try reader["agentInsightStores"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -30406,6 +32380,23 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateAgentInsightStoreOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentInsightStoreOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAgentInsightStoreOutput()
+        value.agentInsightStoreArn = try reader["agentInsightStoreArn"].readIfPresent() ?? ""
+        value.agentInsightStoreId = try reader["agentInsightStoreId"].readIfPresent() ?? ""
+        value.enablementStatus = try reader["enablementStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension UpdateAgentRuntimeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentRuntimeOutput {
@@ -30420,6 +32411,7 @@ extension UpdateAgentRuntimeOutput {
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -30572,6 +32564,7 @@ extension UpdateGatewayOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.customTransformConfiguration = try reader["customTransformConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CustomTransformConfiguration.read(from:))
         value.description = try reader["description"].readIfPresent()
+        value.domainOverride = try reader["domainOverride"].readIfPresent(with: BedrockAgentCoreControlClientTypes.DomainOverride.read(from:))
         value.exceptionLevel = try reader["exceptionLevel"].readIfPresent()
         value.gatewayArn = try reader["gatewayArn"].readIfPresent() ?? ""
         value.gatewayId = try reader["gatewayId"].readIfPresent() ?? ""
@@ -30589,6 +32582,7 @@ extension UpdateGatewayOutput {
         value.wafConfiguration = try reader["wafConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WafConfiguration.read(from:))
         value.webAclArn = try reader["webAclArn"].readIfPresent()
         value.workloadIdentityDetails = try reader["workloadIdentityDetails"].readIfPresent(with: BedrockAgentCoreControlClientTypes.WorkloadIdentityDetails.read(from:))
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -30827,6 +32821,7 @@ extension UpdatePolicyEngineOutput {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.policyEngineArn = try reader["policyEngineArn"].readIfPresent() ?? ""
         value.policyEngineId = try reader["policyEngineId"].readIfPresent() ?? ""
+        value.policyInformationProviderConfiguration = try reader["policyInformationProviderConfiguration"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -31469,6 +33464,7 @@ enum CreatePolicyEngineOutputError {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -32100,6 +34096,24 @@ enum DeleteWorkloadIdentityOutputError {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentInsightStoreOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -32741,6 +34755,23 @@ enum GetWorkloadIdentityOutputError {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentInsightStoresOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -33629,6 +35660,26 @@ enum UntagResourceOutputError {
     }
 }
 
+enum UpdateAgentInsightStoreOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateAgentRuntimeOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -34087,6 +36138,7 @@ enum UpdatePolicyEngineOutputError {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -34444,6 +36496,39 @@ extension BedrockAgentCoreControlClientTypes.AgentCardDefinition {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["mode"].write(value.mode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration()
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.AgentInsightStoreSummary()
+        value.agentInsightStoreArn = try reader["agentInsightStoreArn"].readIfPresent() ?? ""
+        value.agentInsightStoreId = try reader["agentInsightStoreId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.enablementStatus = try reader["enablementStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.encryptionConfiguration = try reader["encryptionConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.AgentInsightStoreEncryptionConfiguration.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.AgentRuntime {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AgentRuntime {
@@ -34536,6 +36621,34 @@ extension BedrockAgentCoreControlClientTypes.AgentSkillsDescriptor {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.AllowedPort {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.AllowedPort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .port(port):
+                try writer["port"].write(port)
+            case let .portrange(portrange):
+                try writer["portRange"].write(portrange, with: BedrockAgentCoreControlClientTypes.PortRange.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AllowedPort {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "port":
+                return .port(try reader["port"].read())
+            case "portRange":
+                return .portrange(try reader["portRange"].read(with: BedrockAgentCoreControlClientTypes.PortRange.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration {
 
     static func write(value: BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -34549,6 +36662,36 @@ extension BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration {
         var value = BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration()
         value.hostingEnvironments = try reader["hostingEnvironments"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.HostingEnvironment.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.workloadIdentities = try reader["workloadIdentities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amazonPayRegion"].write(value.amazonPayRegion)
+        try writer["authorizationToken"].write(value.authorizationToken)
+        try writer["authorizationTokenConfig"].write(value.authorizationTokenConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["authorizationTokenSource"].write(value.authorizationTokenSource)
+        try writer["environment"].write(value.environment)
+        try writer["merchantId"].write(value.merchantId)
+        try writer["storeId"].write(value.storeId)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput()
+        value.merchantId = try reader["merchantId"].readIfPresent() ?? ""
+        value.storeId = try reader["storeId"].readIfPresent() ?? ""
+        value.authorizationTokenArn = try reader["authorizationTokenArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.authorizationTokenJsonKey = try reader["authorizationTokenJsonKey"].readIfPresent()
+        value.authorizationTokenSource = try reader["authorizationTokenSource"].readIfPresent()
+        value.environment = try reader["environment"].readIfPresent() ?? .sdkUnknown("")
+        value.amazonPayRegion = try reader["amazonPayRegion"].readIfPresent()
         return value
     }
 }
@@ -34760,6 +36903,21 @@ extension BedrockAgentCoreControlClientTypes.AuthorizingClaimMatchValueType {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["iamRoleArn"].write(value.iamRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration()
+        value.iamRoleArn = try reader["iamRoleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.BatchPutLimitEntry {
 
     static func write(value: BedrockAgentCoreControlClientTypes.BatchPutLimitEntry?, to writer: SmithyJSON.Writer) throws {
@@ -34877,17 +37035,34 @@ extension BedrockAgentCoreControlClientTypes.BrowserSummary {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.BuildLifecycleHooks {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.BuildLifecycleHooks?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["warmup"].write(value.warmup, with: BedrockAgentCoreControlClientTypes.LifecycleHook.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.BuildLifecycleHooks {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.BuildLifecycleHooks()
+        value.warmup = try reader["warmup"].readIfPresent(with: BedrockAgentCoreControlClientTypes.LifecycleHook.read(from:))
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration {
 
     static func write(value: BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["capacityProviderArn"].write(value.capacityProviderArn)
+        try writer["operatingSystemConfiguration"].write(value.operatingSystemConfiguration, with: BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BedrockAgentCoreControlClientTypes.CapacityProviderConfiguration()
         value.capacityProviderArn = try reader["capacityProviderArn"].readIfPresent() ?? ""
+        value.operatingSystemConfiguration = try reader["operatingSystemConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration.read(from:))
         return value
     }
 }
@@ -35623,6 +37798,45 @@ extension BedrockAgentCoreControlClientTypes.ContentConfiguration {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.CpuConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.CpuConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["architecture"].write(value.architecture)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.CpuConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.CpuConfiguration()
+        value.architecture = try reader["architecture"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.CpuOptions {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.CpuOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["nestedVirtualization"].write(value.nestedVirtualization)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.CpuOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.CpuOptions()
+        value.nestedVirtualization = try reader["nestedVirtualization"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.CreatePolicyInformationProviderConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.CreatePolicyInformationProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["credentialProvider"].write(value.credentialProvider, with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider.write(value:to:))
+        try writer["url"].write(value.url)
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.CredentialProvider {
 
     static func write(value: BedrockAgentCoreControlClientTypes.CredentialProvider?, to writer: SmithyJSON.Writer) throws {
@@ -35634,6 +37848,8 @@ extension BedrockAgentCoreControlClientTypes.CredentialProvider {
                 try writer["iamCredentialProvider"].write(iamcredentialprovider, with: BedrockAgentCoreControlClientTypes.IamCredentialProvider.write(value:to:))
             case let .oauthcredentialprovider(oauthcredentialprovider):
                 try writer["oauthCredentialProvider"].write(oauthcredentialprovider, with: BedrockAgentCoreControlClientTypes.OAuthCredentialProvider.write(value:to:))
+            case let .svidcredentialprovider(svidcredentialprovider):
+                try writer["svidCredentialProvider"].write(svidcredentialprovider, with: BedrockAgentCoreControlClientTypes.SvidCredentialProvider.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -35649,6 +37865,8 @@ extension BedrockAgentCoreControlClientTypes.CredentialProvider {
                 return .apikeycredentialprovider(try reader["apiKeyCredentialProvider"].read(with: BedrockAgentCoreControlClientTypes.GatewayApiKeyCredentialProvider.read(from:)))
             case "iamCredentialProvider":
                 return .iamcredentialprovider(try reader["iamCredentialProvider"].read(with: BedrockAgentCoreControlClientTypes.IamCredentialProvider.read(from:)))
+            case "svidCredentialProvider":
+                return .svidcredentialprovider(try reader["svidCredentialProvider"].read(with: BedrockAgentCoreControlClientTypes.SvidCredentialProvider.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -35690,8 +37908,16 @@ extension BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration {
     static func write(value: BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .amazonpay(amazonpay):
+                try writer["amazonPay"].write(amazonpay, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
+            case let .awsbilling(awsbilling):
+                try writer["awsBilling"].write(awsbilling, with: BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration.write(value:to:))
             case let .coinbasecdp(coinbasecdp):
                 try writer["coinbaseCDP"].write(coinbasecdp, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
+            case let .paypal(paypal):
+                try writer["payPal"].write(paypal, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
+            case let .stripe(stripe):
+                try writer["stripe"].write(stripe, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
             case let .stripeprivy(stripeprivy):
                 try writer["stripePrivy"].write(stripeprivy, with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -35707,6 +37933,14 @@ extension BedrockAgentCoreControlClientTypes.CredentialsProviderConfiguration {
                 return .coinbasecdp(try reader["coinbaseCDP"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
             case "stripePrivy":
                 return .stripeprivy(try reader["stripePrivy"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "stripe":
+                return .stripe(try reader["stripe"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "payPal":
+                return .paypal(try reader["payPal"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "amazonPay":
+                return .amazonpay(try reader["amazonPay"].read(with: BedrockAgentCoreControlClientTypes.PaymentCredentialProviderConfiguration.read(from:)))
+            case "awsBilling":
+                return .awsbilling(try reader["awsBilling"].read(with: BedrockAgentCoreControlClientTypes.AwsBillingConnectorConfiguration.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -35851,6 +38085,7 @@ extension BedrockAgentCoreControlClientTypes.CustomJWTAuthorizerConfiguration {
         try writer["allowedClients"].writeList(value.allowedClients, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["allowedScopes"].writeList(value.allowedScopes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["allowedWorkloadConfiguration"].write(value.allowedWorkloadConfiguration, with: BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration.write(value:to:))
+        try writer["certificateConfigurations"].writeList(value.certificateConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CertificateConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["customClaims"].writeList(value.customClaims, memberWritingClosure: BedrockAgentCoreControlClientTypes.CustomClaimValidationType.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["discoveryUrl"].write(value.discoveryUrl)
         try writer["privateEndpoint"].write(value.privateEndpoint, with: BedrockAgentCoreControlClientTypes.PrivateEndpoint.write(value:to:))
@@ -35868,6 +38103,7 @@ extension BedrockAgentCoreControlClientTypes.CustomJWTAuthorizerConfiguration {
         value.customClaims = try reader["customClaims"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.CustomClaimValidationType.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.privateEndpoint = try reader["privateEndpoint"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PrivateEndpoint.read(from:))
         value.privateEndpointOverrides = try reader["privateEndpointOverrides"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.PrivateEndpointOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.certificateConfigurations = try reader["certificateConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.CertificateConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.allowedWorkloadConfiguration = try reader["allowedWorkloadConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.AllowedWorkloadConfiguration.read(from:))
         return value
     }
@@ -35891,6 +38127,7 @@ extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigInput {
 
     static func write(value: BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["certificateConfigurations"].writeList(value.certificateConfigurations, memberWritingClosure: BedrockAgentCoreControlClientTypes.CertificateConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["clientAuthenticationMethod"].write(value.clientAuthenticationMethod)
         try writer["clientId"].write(value.clientId)
         try writer["clientSecret"].write(value.clientSecret)
@@ -35915,6 +38152,7 @@ extension BedrockAgentCoreControlClientTypes.CustomOauth2ProviderConfigOutput {
         value.clientAuthenticationMethod = try reader["clientAuthenticationMethod"].readIfPresent()
         value.privateEndpoint = try reader["privateEndpoint"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PrivateEndpoint.read(from:))
         value.privateEndpointOverrides = try reader["privateEndpointOverrides"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.PrivateEndpointOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.certificateConfigurations = try reader["certificateConfigurations"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.CertificateConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.privateKeyJwtConfig = try reader["privateKeyJwtConfig"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PrivateKeyJwtConfig.read(from:))
         return value
     }
@@ -35973,8 +38211,9 @@ extension BedrockAgentCoreControlClientTypes.DatasetSummary {
         value.description = try reader["description"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.draftStatus = try reader["draftStatus"].readIfPresent()
-        value.schemaType = try reader["schemaType"].readIfPresent() ?? .sdkUnknown("")
+        value.schemaType = try reader["schemaType"].readIfPresent()
         value.exampleCount = try reader["exampleCount"].readIfPresent() ?? 0
+        value.exampleCountByField = try reader["exampleCountByField"].readIfPresent(with: BedrockAgentCoreControlClientTypes.ExampleCountByField.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
@@ -35988,6 +38227,7 @@ extension BedrockAgentCoreControlClientTypes.DatasetVersionSummary {
         var value = BedrockAgentCoreControlClientTypes.DatasetVersionSummary()
         value.datasetVersion = try reader["datasetVersion"].readIfPresent() ?? ""
         value.exampleCount = try reader["exampleCount"].readIfPresent() ?? 0
+        value.exampleCountByField = try reader["exampleCountByField"].readIfPresent(with: BedrockAgentCoreControlClientTypes.ExampleCountByField.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
@@ -36103,6 +38343,23 @@ extension BedrockAgentCoreControlClientTypes.DimensionRatingScale {
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.DomainOverride {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.DomainOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["alternateDomains"].writeList(value.alternateDomains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["default"].write(value.defaultDomain)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.DomainOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.DomainOverride()
+        value.defaultDomain = try reader["default"].readIfPresent() ?? ""
+        value.alternateDomains = try reader["alternateDomains"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
@@ -36480,6 +38737,36 @@ extension BedrockAgentCoreControlClientTypes.EvaluatorSummary {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.ExampleCountByField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.ExampleCountByField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.ExampleCountByField()
+        value.turns = try reader["turns"].readIfPresent() ?? 0
+        value.input = try reader["input"].readIfPresent() ?? 0
+        value.actorProfile = try reader["actorProfile"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["anyOf"].writeList(value.anyOf, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BedrockAgentCoreControlClientTypes.ExampleField>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["max"].write(value.max)
+        try writer["min"].write(value.min)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ExampleFieldCondition {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ExampleFieldCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["anyOf"].writeList(value.anyOf, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BedrockAgentCoreControlClientTypes.ExampleField>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.ExtractionConfig {
 
     static func write(value: BedrockAgentCoreControlClientTypes.ExtractionConfig?, to writer: SmithyJSON.Writer) throws {
@@ -36586,6 +38873,8 @@ extension BedrockAgentCoreControlClientTypes.FilesystemConfiguration {
                 try writer["capacityProviderVolume"].write(capacityprovidervolume, with: BedrockAgentCoreControlClientTypes.CapacityProviderVolumeConfiguration.write(value:to:))
             case let .efsaccesspoint(efsaccesspoint):
                 try writer["efsAccessPoint"].write(efsaccesspoint, with: BedrockAgentCoreControlClientTypes.EfsAccessPointConfiguration.write(value:to:))
+            case let .s3bucketmount(s3bucketmount):
+                try writer["s3BucketMount"].write(s3bucketmount, with: BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration.write(value:to:))
             case let .s3filesaccesspoint(s3filesaccesspoint):
                 try writer["s3FilesAccessPoint"].write(s3filesaccesspoint, with: BedrockAgentCoreControlClientTypes.S3FilesAccessPointConfiguration.write(value:to:))
             case let .sessionstorage(sessionstorage):
@@ -36607,6 +38896,8 @@ extension BedrockAgentCoreControlClientTypes.FilesystemConfiguration {
                 return .efsaccesspoint(try reader["efsAccessPoint"].read(with: BedrockAgentCoreControlClientTypes.EfsAccessPointConfiguration.read(from:)))
             case "capacityProviderVolume":
                 return .capacityprovidervolume(try reader["capacityProviderVolume"].read(with: BedrockAgentCoreControlClientTypes.CapacityProviderVolumeConfiguration.read(from:)))
+            case "s3BucketMount":
+                return .s3bucketmount(try reader["s3BucketMount"].read(with: BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -36720,6 +39011,8 @@ extension BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration {
         try writer["inputConfiguration"].write(value.inputConfiguration, with: BedrockAgentCoreControlClientTypes.InterceptorInputConfiguration.write(value:to:))
         try writer["interceptionPoints"].writeList(value.interceptionPoints, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BedrockAgentCoreControlClientTypes.GatewayInterceptionPoint>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["interceptor"].write(value.interceptor, with: BedrockAgentCoreControlClientTypes.InterceptorConfiguration.write(value:to:))
+        try writer["responseInterceptionMode"].write(value.responseInterceptionMode)
+        try writer["responseStreamingConfiguration"].write(value.responseStreamingConfiguration, with: BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration {
@@ -36728,6 +39021,8 @@ extension BedrockAgentCoreControlClientTypes.GatewayInterceptorConfiguration {
         value.interceptor = try reader["interceptor"].readIfPresent(with: BedrockAgentCoreControlClientTypes.InterceptorConfiguration.read(from:))
         value.interceptionPoints = try reader["interceptionPoints"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BedrockAgentCoreControlClientTypes.GatewayInterceptionPoint>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.inputConfiguration = try reader["inputConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.InterceptorInputConfiguration.read(from:))
+        value.responseInterceptionMode = try reader["responseInterceptionMode"].readIfPresent()
+        value.responseStreamingConfiguration = try reader["responseStreamingConfiguration"].readIfPresent(with: BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration.read(from:))
         return value
     }
 }
@@ -36822,6 +39117,7 @@ extension BedrockAgentCoreControlClientTypes.GatewaySummary {
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.authorizerType = try reader["authorizerType"].readIfPresent() ?? .sdkUnknown("")
         value.protocolType = try reader["protocolType"].readIfPresent() ?? BedrockAgentCoreControlClientTypes.GatewayProtocolType.mcp
+        value.workloadIdentityTemplateArn = try reader["workloadIdentityTemplateArn"].readIfPresent()
         return value
     }
 }
@@ -37561,6 +39857,7 @@ extension BedrockAgentCoreControlClientTypes.HarnessRemoteMcpConfig {
     static func write(value: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["outboundAuth"].write(value.outboundAuth, with: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth.write(value:to:))
         try writer["url"].write(value.url)
     }
 
@@ -37569,7 +39866,36 @@ extension BedrockAgentCoreControlClientTypes.HarnessRemoteMcpConfig {
         var value = BedrockAgentCoreControlClientTypes.HarnessRemoteMcpConfig()
         value.url = try reader["url"].readIfPresent() ?? ""
         value.headers = try reader["headers"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.outboundAuth = try reader["outboundAuth"].readIfPresent(with: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth.read(from:))
         return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .awsiam(awsiam):
+                try writer["awsIam"].write(awsiam, with: BedrockAgentCoreControlClientTypes.IamCredentialProvider.write(value:to:))
+            case let .`none`(`none`):
+                try writer["none"].write(`none`, with: BedrockAgentCoreControlClientTypes.Unit.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.HarnessRemoteMcpOutboundAuth {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "awsIam":
+                return .awsiam(try reader["awsIam"].read(with: BedrockAgentCoreControlClientTypes.IamCredentialProvider.read(from:)))
+            case "none":
+                return .`none`(try reader["none"].read(with: BedrockAgentCoreControlClientTypes.Unit.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -37928,6 +40254,23 @@ extension BedrockAgentCoreControlClientTypes.HttpConnectorTargetConfiguration {
         var value = BedrockAgentCoreControlClientTypes.HttpConnectorTargetConfiguration()
         value.source = try reader["source"].readIfPresent(with: BedrockAgentCoreControlClientTypes.HttpConnectorSource.read(from:))
         value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["path"].write(value.path)
+        try writer["port"].write(value.port)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction()
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.port = try reader["port"].readIfPresent()
         return value
     }
 }
@@ -38413,6 +40756,7 @@ extension BedrockAgentCoreControlClientTypes.LaunchParameters {
     static func write(value: BedrockAgentCoreControlClientTypes.LaunchParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["capacityReservationSpecification"].write(value.capacityReservationSpecification, with: BedrockAgentCoreControlClientTypes.CapacityReservationSpecification.write(value:to:))
+        try writer["cpuOptions"].write(value.cpuOptions, with: BedrockAgentCoreControlClientTypes.CpuOptions.write(value:to:))
         try writer["ephemeralVolumes"].writeList(value.ephemeralVolumes, memberWritingClosure: BedrockAgentCoreControlClientTypes.EphemeralBlockDeviceMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["instanceProfileArn"].write(value.instanceProfileArn)
         try writer["instanceRequirements"].write(value.instanceRequirements, with: BedrockAgentCoreControlClientTypes.InstanceRequirements.write(value:to:))
@@ -38435,6 +40779,7 @@ extension BedrockAgentCoreControlClientTypes.LaunchParameters {
         value.sshKeyName = try reader["sshKeyName"].readIfPresent()
         value.instanceProfileArn = try reader["instanceProfileArn"].readIfPresent()
         value.propagatedTags = try reader["propagatedTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.cpuOptions = try reader["cpuOptions"].readIfPresent(with: BedrockAgentCoreControlClientTypes.CpuOptions.read(from:))
         return value
     }
 }
@@ -38495,6 +40840,45 @@ extension BedrockAgentCoreControlClientTypes.LifecycleConfiguration {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.LifecycleHook {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.LifecycleHook?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action, with: BedrockAgentCoreControlClientTypes.LifecycleHookAction.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.LifecycleHook {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.LifecycleHook()
+        value.action = try reader["action"].readIfPresent(with: BedrockAgentCoreControlClientTypes.LifecycleHookAction.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.LifecycleHookAction {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.LifecycleHookAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .httppost(httppost):
+                try writer["httpPost"].write(httppost, with: BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.LifecycleHookAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "httpPost":
+                return .httppost(try reader["httpPost"].read(with: BedrockAgentCoreControlClientTypes.HttpPostLifecycleHookAction.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.LimitEntry {
 
     static func write(value: BedrockAgentCoreControlClientTypes.LimitEntry?, to writer: SmithyJSON.Writer) throws {
@@ -38535,6 +40919,46 @@ extension BedrockAgentCoreControlClientTypes.LinkedinOauth2ProviderConfigOutput 
         value.oauthDiscovery = try reader["oauthDiscovery"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Oauth2Discovery.read(from:))
         value.clientId = try reader["clientId"].readIfPresent()
         return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["privilegeMode"].write(value.privilegeMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration()
+        value.privilegeMode = try reader["privilegeMode"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ListDatasetExamplesFilter {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ListDatasetExamplesFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exampleFields"].writeList(value.exampleFields, memberWritingClosure: BedrockAgentCoreControlClientTypes.ExampleFieldCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["generationIds"].writeList(value.generationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ListDatasetsFilter {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ListDatasetsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exampleCountByField"].writeList(value.exampleCountByField, memberWritingClosure: BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ListDatasetVersionsFilter {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ListDatasetVersionsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exampleCountByField"].writeList(value.exampleCountByField, memberWritingClosure: BedrockAgentCoreControlClientTypes.ExampleCountByFieldCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -39476,6 +41900,30 @@ extension BedrockAgentCoreControlClientTypes.OpenResponsesEvaluatorModelConfig {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .linux(linux):
+                try writer["linux"].write(linux, with: BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.OperatingSystemConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "linux":
+                return .linux(try reader["linux"].read(with: BedrockAgentCoreControlClientTypes.LinuxOperatingSystemConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.OutputConfig {
 
     static func write(value: BedrockAgentCoreControlClientTypes.OutputConfig?, to writer: SmithyJSON.Writer) throws {
@@ -39584,8 +42032,14 @@ extension BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationInput {
     static func write(value: BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .amazonpayconfiguration(amazonpayconfiguration):
+                try writer["amazonPayConfiguration"].write(amazonpayconfiguration, with: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationInput.write(value:to:))
             case let .coinbasecdpconfiguration(coinbasecdpconfiguration):
                 try writer["coinbaseCdpConfiguration"].write(coinbasecdpconfiguration, with: BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationInput.write(value:to:))
+            case let .paypalconfiguration(paypalconfiguration):
+                try writer["payPalConfiguration"].write(paypalconfiguration, with: BedrockAgentCoreControlClientTypes.PayPalConfigurationInput.write(value:to:))
+            case let .stripeconfiguration(stripeconfiguration):
+                try writer["stripeConfiguration"].write(stripeconfiguration, with: BedrockAgentCoreControlClientTypes.StripeConfigurationInput.write(value:to:))
             case let .stripeprivyconfiguration(stripeprivyconfiguration):
                 try writer["stripePrivyConfiguration"].write(stripeprivyconfiguration, with: BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
@@ -39604,9 +42058,41 @@ extension BedrockAgentCoreControlClientTypes.PaymentProviderConfigurationOutput 
                 return .coinbasecdpconfiguration(try reader["coinbaseCdpConfiguration"].read(with: BedrockAgentCoreControlClientTypes.CoinbaseCdpConfigurationOutput.read(from:)))
             case "stripePrivyConfiguration":
                 return .stripeprivyconfiguration(try reader["stripePrivyConfiguration"].read(with: BedrockAgentCoreControlClientTypes.StripePrivyConfigurationOutput.read(from:)))
+            case "stripeConfiguration":
+                return .stripeconfiguration(try reader["stripeConfiguration"].read(with: BedrockAgentCoreControlClientTypes.StripeConfigurationOutput.read(from:)))
+            case "payPalConfiguration":
+                return .paypalconfiguration(try reader["payPalConfiguration"].read(with: BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput.read(from:)))
+            case "amazonPayConfiguration":
+                return .amazonpayconfiguration(try reader["amazonPayConfiguration"].read(with: BedrockAgentCoreControlClientTypes.AmazonPayConfigurationOutput.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PayPalConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["clientSecretConfig"].write(value.clientSecretConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["clientSecretSource"].write(value.clientSecretSource)
+        try writer["environment"].write(value.environment)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PayPalConfigurationOutput()
+        value.clientId = try reader["clientId"].readIfPresent() ?? ""
+        value.clientSecretArn = try reader["clientSecretArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.clientSecretJsonKey = try reader["clientSecretJsonKey"].readIfPresent()
+        value.clientSecretSource = try reader["clientSecretSource"].readIfPresent()
+        value.environment = try reader["environment"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -39691,6 +42177,7 @@ extension BedrockAgentCoreControlClientTypes.PolicyEngine {
         value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.policyInformationProviderConfiguration = try reader["policyInformationProviderConfiguration"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -39778,6 +42265,112 @@ extension BedrockAgentCoreControlClientTypes.PolicyGenerationSummary {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability()
+        value.argumentTypes = try reader["argumentTypes"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.outputType = try reader["outputType"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:))
+        value.availableMethods = try reader["availableMethods"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PolicyInformationProviderConfiguration()
+        value.credentialProvider = try reader["credentialProvider"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider.read(from:))
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.settings = try reader["settings"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.providerCapabilities = try reader["providerCapabilities"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCapability.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .apikey(apikey):
+                try writer["apiKey"].write(apikey, with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider.write(value:to:))
+            case let .iam(iam):
+                try writer["iam"].write(iam, with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "apiKey":
+                return .apikey(try reader["apiKey"].read(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderApiKeyCredentialProvider.read(from:)))
+            case "iam":
+                return .iam(try reader["iam"].read(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return BedrockAgentCoreControlClientTypes.PolicyInformationProviderIamCredentials()
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PolicyInformationProviderMethod()
+        value.inputType = try reader["inputType"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:))
+        value.argumentTypes = try reader["argumentTypes"].readListIfPresent(memberReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.outputType = try reader["outputType"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType()
+        value.parameterType = try reader["paramType"].readIfPresent() ?? .sdkUnknown("")
+        value.items = try reader["items"].readIfPresent(with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:))
+        value.fields = try reader["fields"].readMapIfPresent(valueReadingClosure: BedrockAgentCoreControlClientTypes.PolicyInformationProviderParameterType.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.`required` = try reader["required"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.PolicyStatement {
 
     static func write(value: BedrockAgentCoreControlClientTypes.PolicyStatement?, to writer: SmithyJSON.Writer) throws {
@@ -39806,6 +42399,23 @@ extension BedrockAgentCoreControlClientTypes.PolicySummary {
         value.policyArn = try reader["policyArn"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.enforcementMode = try reader["enforcementMode"].readIfPresent() ?? BedrockAgentCoreControlClientTypes.EnforcementMode.active
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.PortRange {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.PortRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["from"].write(value.from)
+        try writer["to"].write(value.to)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.PortRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.PortRange()
+        value.from = try reader["from"].readIfPresent() ?? 0
+        value.to = try reader["to"].readIfPresent() ?? 0
         return value
     }
 }
@@ -39904,6 +42514,8 @@ extension BedrockAgentCoreControlClientTypes.ProtocolConfiguration {
 
     static func write(value: BedrockAgentCoreControlClientTypes.ProtocolConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["path"].write(value.path)
+        try writer["port"].write(value.port)
         try writer["serverProtocol"].write(value.serverProtocol)
     }
 
@@ -39911,6 +42523,8 @@ extension BedrockAgentCoreControlClientTypes.ProtocolConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BedrockAgentCoreControlClientTypes.ProtocolConfiguration()
         value.serverProtocol = try reader["serverProtocol"].readIfPresent() ?? .sdkUnknown("")
+        value.port = try reader["port"].readIfPresent()
+        value.path = try reader["path"].readIfPresent()
         return value
     }
 }
@@ -40214,6 +42828,21 @@ extension BedrockAgentCoreControlClientTypes.Resource {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.ResourceConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ResourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["minimumMemoryInMiB"].write(value.minimumMemoryInMiB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.ResourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.ResourceConfiguration()
+        value.minimumMemoryInMiB = try reader["minimumMemoryInMiB"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.ResourceLocation {
 
     static func write(value: BedrockAgentCoreControlClientTypes.ResourceLocation?, to writer: SmithyJSON.Writer) throws {
@@ -40235,6 +42864,21 @@ extension BedrockAgentCoreControlClientTypes.ResourceLocation {
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxEventsPerInvocation"].write(value.maxEventsPerInvocation)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.ResponseStreamingConfiguration()
+        value.maxEventsPerInvocation = try reader["maxEventsPerInvocation"].readIfPresent()
+        return value
     }
 }
 
@@ -40310,6 +42954,21 @@ extension BedrockAgentCoreControlClientTypes.Rule {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["build"].write(value.build, with: BedrockAgentCoreControlClientTypes.BuildLifecycleHooks.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.RuntimeHooksConfiguration()
+        value.build = try reader["build"].readIfPresent(with: BedrockAgentCoreControlClientTypes.BuildLifecycleHooks.read(from:))
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration {
 
     static func write(value: BedrockAgentCoreControlClientTypes.RuntimeMetadataConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -40340,6 +42999,29 @@ extension BedrockAgentCoreControlClientTypes.RuntimeTargetConfiguration {
         value.arn = try reader["arn"].readIfPresent() ?? ""
         value.qualifier = try reader["qualifier"].readIfPresent()
         value.schema = try reader["schema"].readIfPresent(with: BedrockAgentCoreControlClientTypes.HttpApiSchemaConfiguration.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["mountPath"].write(value.mountPath)
+        try writer["prefix"].write(value.`prefix`)
+        try writer["s3BucketOwner"].write(value.s3BucketOwner)
+        try writer["s3BucketRegion"].write(value.s3BucketRegion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.S3BucketMountConfiguration()
+        value.bucket = try reader["bucket"].readIfPresent() ?? ""
+        value.mountPath = try reader["mountPath"].readIfPresent() ?? ""
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        value.s3BucketOwner = try reader["s3BucketOwner"].readIfPresent()
+        value.s3BucketRegion = try reader["s3BucketRegion"].readIfPresent()
         return value
     }
 }
@@ -40929,6 +43611,31 @@ extension BedrockAgentCoreControlClientTypes.StringValidation {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationInput {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.StripeConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["publishableKey"].write(value.publishableKey)
+        try writer["restrictedKey"].write(value.restrictedKey)
+        try writer["restrictedKeyConfig"].write(value.restrictedKeyConfig, with: BedrockAgentCoreControlClientTypes.SecretReference.write(value:to:))
+        try writer["restrictedKeySource"].write(value.restrictedKeySource)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.StripeConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.StripeConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.StripeConfigurationOutput()
+        value.restrictedKeyArn = try reader["restrictedKeyArn"].readIfPresent(with: BedrockAgentCoreControlClientTypes.Secret.read(from:))
+        value.restrictedKeyJsonKey = try reader["restrictedKeyJsonKey"].readIfPresent()
+        value.restrictedKeySource = try reader["restrictedKeySource"].readIfPresent()
+        value.connectedAccountId = try reader["connectedAccountId"].readIfPresent()
+        value.publishableKey = try reader["publishableKey"].readIfPresent()
+        return value
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput {
 
     static func write(value: BedrockAgentCoreControlClientTypes.StripePrivyConfigurationInput?, to writer: SmithyJSON.Writer) throws {
@@ -40999,6 +43706,23 @@ extension BedrockAgentCoreControlClientTypes.SummaryOverrideConsolidationConfigu
         guard let value else { return }
         try writer["appendToPrompt"].write(value.appendToPrompt)
         try writer["modelId"].write(value.modelId)
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.SvidCredentialProvider {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.SvidCredentialProvider?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audiences"].writeList(value.audiences, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["signingAlgorithm"].write(value.signingAlgorithm)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentCoreControlClientTypes.SvidCredentialProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentCoreControlClientTypes.SvidCredentialProvider()
+        value.audiences = try reader["audiences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.signingAlgorithm = try reader["signingAlgorithm"].readIfPresent()
+        return value
     }
 }
 
@@ -41420,6 +44144,22 @@ extension BedrockAgentCoreControlClientTypes.UpdatedMcpDescriptorFields {
     }
 }
 
+extension BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["providerConfiguration"].write(value.providerConfiguration, with: BedrockAgentCoreControlClientTypes.UpdatePolicyInformationProviderConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderUrl {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderUrl?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["optionalValue"].write(value.optionalValue)
+    }
+}
+
 extension BedrockAgentCoreControlClientTypes.UpdatedServerDefinition {
 
     static func write(value: BedrockAgentCoreControlClientTypes.UpdatedServerDefinition?, to writer: SmithyJSON.Writer) throws {
@@ -41465,6 +44205,15 @@ extension BedrockAgentCoreControlClientTypes.UpdatedToolsDefinition {
     static func write(value: BedrockAgentCoreControlClientTypes.UpdatedToolsDefinition?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["optionalValue"].write(value.optionalValue, with: BedrockAgentCoreControlClientTypes.ToolsDefinition.write(value:to:))
+    }
+}
+
+extension BedrockAgentCoreControlClientTypes.UpdatePolicyInformationProviderConfiguration {
+
+    static func write(value: BedrockAgentCoreControlClientTypes.UpdatePolicyInformationProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["credentialProvider"].write(value.credentialProvider, with: BedrockAgentCoreControlClientTypes.PolicyInformationProviderCredentialProvider.write(value:to:))
+        try writer["url"].write(value.url, with: BedrockAgentCoreControlClientTypes.UpdatedPolicyInformationProviderUrl.write(value:to:))
     }
 }
 

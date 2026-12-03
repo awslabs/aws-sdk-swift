@@ -2861,6 +2861,70 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
+    /// Encryption settings for the tables in a service-managed Amazon S3 Tables catalog.
+    public struct S3TablesEncryptionConfiguration: Swift.Sendable {
+        /// Whether to encrypt the tables with the AWS KMS key specified in KmsKeyArn.
+        public var enabled: Swift.Bool?
+        /// The ARN of the AWS KMS key to encrypt the tables with. Takes the form arn:aws:kms:region:account-id:key/key-id.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration for an Amazon S3 Tables catalog that OpenSearch Service creates and manages for the domain.
+    public struct ServiceManagedS3TablesCatalog: Swift.Sendable {
+        /// Encryption settings for the tables in the catalog.
+        public var encryptionConfiguration: OpenSearchClientTypes.S3TablesEncryptionConfiguration?
+
+        public init(
+            encryptionConfiguration: OpenSearchClientTypes.S3TablesEncryptionConfiguration? = nil
+        ) {
+            self.encryptionConfiguration = encryptionConfiguration
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The catalog that a domain publishes to. Specify exactly one catalog type.
+    public enum CatalogConfiguration: Swift.Sendable {
+        /// An Amazon S3 Tables catalog that OpenSearch Service creates and manages for the domain.
+        case servicemanageds3tables(OpenSearchClientTypes.ServiceManagedS3TablesCatalog)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Container for the parameters that configure the domain's integration with a data catalog, so that the domain can publish its data as tables. The only supported catalog is an Amazon S3 Tables catalog that OpenSearch Service creates and manages for the domain.
+    public struct CatalogOptions: Swift.Sendable {
+        /// The catalog that the domain publishes to.
+        public var catalog: OpenSearchClientTypes.CatalogConfiguration?
+        /// Whether the domain publishes data to the catalog.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            catalog: OpenSearchClientTypes.CatalogConfiguration? = nil,
+            enabled: Swift.Bool? = nil
+        ) {
+            self.catalog = catalog
+            self.enabled = enabled
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
     /// Container for the parameters required to enable cold storage for an OpenSearch Service domain. For more information, see [Cold storage for Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/cold-storage.html).
     public struct ColdStorageOptions: Swift.Sendable {
         /// Whether to enable or disable cold storage on the domain. You must enable UltraWarm storage to enable cold storage.
@@ -4058,6 +4122,8 @@ public struct CreateDomainInput: Swift.Sendable {
     public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsInput?
     /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
     public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions?
+    /// Options for publishing the domain's data to a data catalog, such as a service-managed Amazon S3 Tables catalog.
+    public var catalogOptions: OpenSearchClientTypes.CatalogOptions?
     /// Container for the cluster configuration of a domain.
     public var clusterConfig: OpenSearchClientTypes.ClusterConfig?
     /// Key-value pairs to configure Amazon Cognito authentication. For more information, see [Configuring Amazon Cognito authentication for OpenSearch Dashboards](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/cognito-auth.html).
@@ -4105,6 +4171,7 @@ public struct CreateDomainInput: Swift.Sendable {
         aimlOptions: OpenSearchClientTypes.AIMLOptionsInput? = nil,
         autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsInput? = nil,
         automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
+        catalogOptions: OpenSearchClientTypes.CatalogOptions? = nil,
         clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
         cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
         deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
@@ -4131,6 +4198,7 @@ public struct CreateDomainInput: Swift.Sendable {
         self.aimlOptions = aimlOptions
         self.autoTuneOptions = autoTuneOptions
         self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
+        self.catalogOptions = catalogOptions
         self.clusterConfig = clusterConfig
         self.cognitoOptions = cognitoOptions
         self.deploymentStrategyOptions = deploymentStrategyOptions
@@ -4595,6 +4663,8 @@ extension OpenSearchClientTypes {
         public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsOutput?
         /// The current status of the domain's automated snapshot pause options.
         public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptions?
+        /// The catalog options for the domain.
+        public var catalogOptions: OpenSearchClientTypes.CatalogOptions?
         /// Information about a configuration change happening on the domain.
         public var changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails?
         /// Container for the cluster configuration of the domain.
@@ -4673,6 +4743,7 @@ extension OpenSearchClientTypes {
             arn: Swift.String? = nil,
             autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsOutput? = nil,
             automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptions? = nil,
+            catalogOptions: OpenSearchClientTypes.CatalogOptions? = nil,
             changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails? = nil,
             clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
             cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
@@ -4712,6 +4783,7 @@ extension OpenSearchClientTypes {
             self.arn = arn
             self.autoTuneOptions = autoTuneOptions
             self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
+            self.catalogOptions = catalogOptions
             self.changeProgressDetails = changeProgressDetails
             self.clusterConfig = clusterConfig
             self.cognitoOptions = cognitoOptions
@@ -6169,6 +6241,99 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
+    /// AutomaticCutoverToPrimaryCluster cuts the domain back over to the primary cluster if you haven't cut over by the scheduled time. DeletePrimaryCluster deletes the primary cluster when the retention period ends.
+    public enum ClonedBlueGreenScheduledActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case automaticCutoverToPrimary
+        case deletePrimaryCluster
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ClonedBlueGreenScheduledActionType] {
+            return [
+                .automaticCutoverToPrimary,
+                .deletePrimaryCluster
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .automaticCutoverToPrimary: return "AutomaticCutoverToPrimaryCluster"
+            case .deletePrimaryCluster: return "DeletePrimaryCluster"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// An action that the service takes automatically at a scheduled time during a cloned blue/green upgrade.
+    public struct ClonedBlueGreenScheduledAction: Swift.Sendable {
+        /// The action that the service takes.
+        public var action: OpenSearchClientTypes.ClonedBlueGreenScheduledActionType?
+        /// The time at which the service takes the action.
+        public var scheduledTime: Foundation.Date?
+
+        public init(
+            action: OpenSearchClientTypes.ClonedBlueGreenScheduledActionType? = nil,
+            scheduledTime: Foundation.Date? = nil
+        ) {
+            self.action = action
+            self.scheduledTime = scheduledTime
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The split of search traffic between the primary and cloned clusters.
+    public struct TrafficPercents: Swift.Sendable {
+        /// The percentage of search traffic sent to the cloned cluster.
+        /// This member is required.
+        public var cloneReadTrafficPercent: Swift.Int
+        /// The percentage of search traffic sent to the primary cluster.
+        /// This member is required.
+        public var primaryReadTrafficPercent: Swift.Int
+
+        public init(
+            cloneReadTrafficPercent: Swift.Int = 0,
+            primaryReadTrafficPercent: Swift.Int = 0
+        ) {
+            self.cloneReadTrafficPercent = cloneReadTrafficPercent
+            self.primaryReadTrafficPercent = primaryReadTrafficPercent
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The state of a cloned blue/green upgrade. Members that don't apply are omitted.
+    public struct ClonedBlueGreenUpgradeDetails: Swift.Sendable {
+        /// The retention period, in hours, for the cluster that you cut over from.
+        public var retentionInHours: Swift.Int?
+        /// The action that the service takes automatically if you don't act before the scheduled time.
+        public var scheduledAction: OpenSearchClientTypes.ClonedBlueGreenScheduledAction?
+        /// The current split of search traffic between the primary and cloned clusters.
+        public var trafficSplit: OpenSearchClientTypes.TrafficPercents?
+
+        public init(
+            retentionInHours: Swift.Int? = nil,
+            scheduledAction: OpenSearchClientTypes.ClonedBlueGreenScheduledAction? = nil,
+            trafficSplit: OpenSearchClientTypes.TrafficPercents? = nil
+        ) {
+            self.retentionInHours = retentionInHours
+            self.scheduledAction = scheduledAction
+            self.trafficSplit = trafficSplit
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
     /// The overall status value of the domain configuration change.
     public enum OverallChangeStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case completed
@@ -6265,6 +6430,8 @@ extension OpenSearchClientTypes {
         public var changeId: Swift.String?
         /// The specific stages that the domain is going through to perform the configuration change.
         public var changeProgressStages: [OpenSearchClientTypes.ChangeProgressStage]?
+        /// Details about a cloned blue/green upgrade, when the change is one.
+        public var clonedBlueGreenUpgradeDetails: OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails?
         /// The list of properties in the domain configuration change that have completed.
         public var completedProperties: [Swift.String]?
         /// The current status of the configuration change.
@@ -6288,6 +6455,7 @@ extension OpenSearchClientTypes {
             acceptedWarnings: [Swift.String]? = nil,
             changeId: Swift.String? = nil,
             changeProgressStages: [OpenSearchClientTypes.ChangeProgressStage]? = nil,
+            clonedBlueGreenUpgradeDetails: OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails? = nil,
             completedProperties: [Swift.String]? = nil,
             configChangeStatus: OpenSearchClientTypes.ConfigChangeStatus? = nil,
             initiatedBy: OpenSearchClientTypes.InitiatedBy? = nil,
@@ -6301,6 +6469,7 @@ extension OpenSearchClientTypes {
             self.acceptedWarnings = acceptedWarnings
             self.changeId = changeId
             self.changeProgressStages = changeProgressStages
+            self.clonedBlueGreenUpgradeDetails = clonedBlueGreenUpgradeDetails
             self.completedProperties = completedProperties
             self.configChangeStatus = configChangeStatus
             self.initiatedBy = initiatedBy
@@ -6467,6 +6636,25 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.AutoTuneOptions? = nil,
             status: OpenSearchClientTypes.AutoTuneStatus? = nil
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configured catalog options for the domain and their current status.
+    public struct CatalogOptionsStatus: Swift.Sendable {
+        /// The catalog options configured for the domain.
+        public var options: OpenSearchClientTypes.CatalogOptions?
+        /// The status of the catalog options for the domain.
+        public var status: OpenSearchClientTypes.OptionStatus?
+
+        public init(
+            options: OpenSearchClientTypes.CatalogOptions? = nil,
+            status: OpenSearchClientTypes.OptionStatus? = nil
         ) {
             self.options = options
             self.status = status
@@ -6841,6 +7029,8 @@ extension OpenSearchClientTypes {
         public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsStatus?
         /// Specifies AutomatedSnapshotPauseOptions for the domain.
         public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus?
+        /// The catalog options configured for the domain and their current status.
+        public var catalogOptions: OpenSearchClientTypes.CatalogOptionsStatus?
         /// Container for information about the progress of an existing configuration change.
         public var changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails?
         /// Container for the cluster configuration of a the domain.
@@ -6887,6 +7077,7 @@ extension OpenSearchClientTypes {
             aimlOptions: OpenSearchClientTypes.AIMLOptionsStatus? = nil,
             autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsStatus? = nil,
             automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus? = nil,
+            catalogOptions: OpenSearchClientTypes.CatalogOptionsStatus? = nil,
             changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails? = nil,
             clusterConfig: OpenSearchClientTypes.ClusterConfigStatus? = nil,
             cognitoOptions: OpenSearchClientTypes.CognitoOptionsStatus? = nil,
@@ -6913,6 +7104,7 @@ extension OpenSearchClientTypes {
             self.aimlOptions = aimlOptions
             self.autoTuneOptions = autoTuneOptions
             self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
+            self.catalogOptions = catalogOptions
             self.changeProgressDetails = changeProgressDetails
             self.clusterConfig = clusterConfig
             self.cognitoOptions = cognitoOptions
@@ -11392,6 +11584,310 @@ public struct UpdateApplicationOutput: Swift.Sendable {
     }
 }
 
+extension OpenSearchClientTypes {
+
+    /// The cluster to cut over to in a cloned blue/green upgrade.
+    public enum CutoverTarget: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case clonedCluster
+        case primaryCluster
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CutoverTarget] {
+            return [
+                .clonedCluster,
+                .primaryCluster
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .clonedCluster: return "ClonedCluster"
+            case .primaryCluster: return "PrimaryCluster"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The cutover to perform for a cloned blue/green upgrade.
+    public struct CutoverRequestOptions: Swift.Sendable {
+        /// The cluster to cut over to. ClonedCluster makes the cloned cluster serve the domain. PrimaryCluster keeps the primary cluster and ends the upgrade.
+        /// This member is required.
+        public var target: OpenSearchClientTypes.CutoverTarget?
+
+        public init(
+            target: OpenSearchClientTypes.CutoverTarget? = nil
+        ) {
+            self.target = target
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The action that ends the retention period. RollbackToPrimaryCluster moves the domain back to the primary cluster. DeletePrimaryCluster deletes the primary cluster.
+    public enum RetentionAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deletePrimaryCluster
+        case rollbackToPrimaryCluster
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetentionAction] {
+            return [
+                .deletePrimaryCluster,
+                .rollbackToPrimaryCluster
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deletePrimaryCluster: return "DeletePrimaryCluster"
+            case .rollbackToPrimaryCluster: return "RollbackToPrimaryCluster"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Controls how long the cluster that you cut over from is kept after cutover completes. Specify exactly one of RetentionInHours or RetentionAction.
+    public enum RetentionOptions: Swift.Sendable {
+        /// The number of hours to keep the cluster that you cut over from. The retention period starts when cutover completes. The minimum is 1 hour. In an UpdateClone response after cutover completes, this value is the number of hours remaining in the retention period, rounded up.
+        case retentioninhours(Swift.Int)
+        /// Ends the retention period now. Valid only after cutover completes.
+        case retentionaction(OpenSearchClientTypes.RetentionAction)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The strategy used to shift traffic between the primary and cloned clusters.
+    public enum TrafficStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case shiftReadTrafficPercent
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrafficStrategy] {
+            return [
+                .shiftReadTrafficPercent
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .shiftReadTrafficPercent: return "ShiftReadTrafficPercent"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The traffic shift to perform for a cloned blue/green upgrade.
+    public struct TrafficSplitRequestOptions: Swift.Sendable {
+        /// The percentage of search traffic, from 0 to 100, to send to the cloned cluster. The rest goes to the primary cluster.
+        /// This member is required.
+        public var cloneReadTrafficPercent: Swift.Int
+        /// The traffic shifting strategy. The only valid value is ShiftReadTrafficPercent.
+        /// This member is required.
+        public var strategy: OpenSearchClientTypes.TrafficStrategy?
+
+        public init(
+            cloneReadTrafficPercent: Swift.Int = 0,
+            strategy: OpenSearchClientTypes.TrafficStrategy? = nil
+        ) {
+            self.cloneReadTrafficPercent = cloneReadTrafficPercent
+            self.strategy = strategy
+        }
+    }
+}
+
+/// Container for the request parameters to the UpdateClone operation.
+public struct UpdateCloneInput: Swift.Sendable {
+    /// Cuts the domain over to the cloned cluster or back to the primary cluster.
+    public var cutoverOptions: OpenSearchClientTypes.CutoverRequestOptions?
+    /// The name of the domain that has a cloned blue/green upgrade in progress.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// Changes the retention period, or ends it after cutover completes.
+    public var retentionOptions: OpenSearchClientTypes.RetentionOptions?
+    /// Shifts a percentage of search traffic from the primary cluster to the cloned cluster.
+    public var trafficSplitOptions: OpenSearchClientTypes.TrafficSplitRequestOptions?
+
+    public init(
+        cutoverOptions: OpenSearchClientTypes.CutoverRequestOptions? = nil,
+        domainName: Swift.String? = nil,
+        retentionOptions: OpenSearchClientTypes.RetentionOptions? = nil,
+        trafficSplitOptions: OpenSearchClientTypes.TrafficSplitRequestOptions? = nil
+    ) {
+        self.cutoverOptions = cutoverOptions
+        self.domainName = domainName
+        self.retentionOptions = retentionOptions
+        self.trafficSplitOptions = trafficSplitOptions
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of a cutover.
+    public enum CutoverStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CutoverStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "Completed"
+            case .failed: return "Failed"
+            case .inProgress: return "InProgress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The cutover target and status for a cloned blue/green upgrade.
+    public struct CutoverOptions: Swift.Sendable {
+        /// The status of the cutover.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.CutoverStatus?
+        /// The cluster that the domain is cutting over to.
+        /// This member is required.
+        public var target: OpenSearchClientTypes.CutoverTarget?
+
+        public init(
+            status: OpenSearchClientTypes.CutoverStatus? = nil,
+            target: OpenSearchClientTypes.CutoverTarget? = nil
+        ) {
+            self.status = status
+            self.target = target
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of a traffic shift.
+    public enum TrafficSplitStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrafficSplitStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "Completed"
+            case .failed: return "Failed"
+            case .inProgress: return "InProgress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The traffic split and status for a cloned blue/green upgrade.
+    public struct TrafficSplitOptions: Swift.Sendable {
+        /// The traffic split currently in effect.
+        /// This member is required.
+        public var current: OpenSearchClientTypes.TrafficPercents?
+        /// The status of the traffic shift.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.TrafficSplitStatus?
+        /// The requested traffic split.
+        /// This member is required.
+        public var target: OpenSearchClientTypes.TrafficPercents?
+
+        public init(
+            current: OpenSearchClientTypes.TrafficPercents? = nil,
+            status: OpenSearchClientTypes.TrafficSplitStatus? = nil,
+            target: OpenSearchClientTypes.TrafficPercents? = nil
+        ) {
+            self.current = current
+            self.status = status
+            self.target = target
+        }
+    }
+}
+
+/// Container for the response returned by the UpdateClone operation.
+public struct UpdateCloneOutput: Swift.Sendable {
+    /// The unique identifier of the configuration change. Use it with DescribeDomainChangeProgress to track the change.
+    /// This member is required.
+    public var changeId: Swift.String?
+    /// The requested cutover target and the status of the cutover.
+    public var cutoverOptions: OpenSearchClientTypes.CutoverOptions?
+    /// The name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The retention settings for the upgrade.
+    public var retentionOptions: OpenSearchClientTypes.RetentionOptions?
+    /// The current and requested traffic split, and the status of the traffic shift.
+    public var trafficSplitOptions: OpenSearchClientTypes.TrafficSplitOptions?
+
+    public init(
+        changeId: Swift.String? = nil,
+        cutoverOptions: OpenSearchClientTypes.CutoverOptions? = nil,
+        domainName: Swift.String? = nil,
+        retentionOptions: OpenSearchClientTypes.RetentionOptions? = nil,
+        trafficSplitOptions: OpenSearchClientTypes.TrafficSplitOptions? = nil
+    ) {
+        self.changeId = changeId
+        self.cutoverOptions = cutoverOptions
+        self.domainName = domainName
+        self.retentionOptions = retentionOptions
+        self.trafficSplitOptions = trafficSplitOptions
+    }
+}
+
 /// Container for the parameters to the UpdateDataSource operation.
 public struct UpdateDataSourceInput: Swift.Sendable {
     /// The type of data source.
@@ -11529,6 +12025,8 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
     public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptions?
     /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
     public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions?
+    /// Options for publishing the domain's data to a data catalog, such as a service-managed Amazon S3 Tables catalog.
+    public var catalogOptions: OpenSearchClientTypes.CatalogOptions?
     /// Changes that you want to make to the cluster configuration, such as the instance type and number of EC2 instances.
     public var clusterConfig: OpenSearchClientTypes.ClusterConfig?
     /// Key-value pairs to configure Amazon Cognito authentication for OpenSearch Dashboards.
@@ -11581,6 +12079,7 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
         aimlOptions: OpenSearchClientTypes.AIMLOptionsInput? = nil,
         autoTuneOptions: OpenSearchClientTypes.AutoTuneOptions? = nil,
         automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
+        catalogOptions: OpenSearchClientTypes.CatalogOptions? = nil,
         clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
         cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
         deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
@@ -11608,6 +12107,7 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
         self.aimlOptions = aimlOptions
         self.autoTuneOptions = autoTuneOptions
         self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
+        self.catalogOptions = catalogOptions
         self.clusterConfig = clusterConfig
         self.cognitoOptions = cognitoOptions
         self.deploymentStrategyOptions = deploymentStrategyOptions
@@ -11909,10 +12409,74 @@ public struct UpdateVpcEndpointOutput: Swift.Sendable {
     }
 }
 
+extension OpenSearchClientTypes {
+
+    /// Options for a cloned blue/green upgrade.
+    public struct ClonedBlueGreenOptions: Swift.Sendable {
+        /// How long to keep the cluster that you cut over from after cutover completes. When you start the upgrade, only RetentionInHours is accepted.
+        public var retentionOptions: OpenSearchClientTypes.RetentionOptions?
+
+        public init(
+            retentionOptions: OpenSearchClientTypes.RetentionOptions? = nil
+        ) {
+            self.retentionOptions = retentionOptions
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The deployment strategy override for an operation. The only valid value is ClonedBlueGreen.
+    public enum DeploymentStrategyOverride: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case clonedBlueGreen
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentStrategyOverride] {
+            return [
+                .clonedBlueGreen
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .clonedBlueGreen: return "ClonedBlueGreen"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Overrides the deployment strategy for a single operation, such as a version upgrade.
+    public struct DeploymentStrategyOverrideOptions: Swift.Sendable {
+        /// Options that apply when DeploymentStrategy is ClonedBlueGreen.
+        public var clonedBlueGreenOptions: OpenSearchClientTypes.ClonedBlueGreenOptions?
+        /// The deployment strategy to use for this operation. The only valid value is ClonedBlueGreen, which creates a cloned cluster on the target version next to the primary cluster so that you can validate it and shift traffic to it before you cut over.
+        /// This member is required.
+        public var deploymentStrategy: OpenSearchClientTypes.DeploymentStrategyOverride?
+
+        public init(
+            clonedBlueGreenOptions: OpenSearchClientTypes.ClonedBlueGreenOptions? = nil,
+            deploymentStrategy: OpenSearchClientTypes.DeploymentStrategyOverride? = nil
+        ) {
+            self.clonedBlueGreenOptions = clonedBlueGreenOptions
+            self.deploymentStrategy = deploymentStrategy
+        }
+    }
+}
+
 /// Container for the request parameters to the UpgradeDomain operation.
 public struct UpgradeDomainInput: Swift.Sendable {
     /// Only supports the override_main_response_version parameter and not other advanced options. You can only include this option when upgrading to an OpenSearch version. Specifies whether the domain reports its version as 7.10 so that it continues to work with Elasticsearch OSS clients and plugins.
     public var advancedOptions: [Swift.String: Swift.String]?
+    /// Overrides the deployment strategy for this upgrade. To run a cloned blue/green upgrade, set DeploymentStrategy to ClonedBlueGreen.
+    public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOverrideOptions?
     /// Name of the OpenSearch Service domain that you want to upgrade.
     /// This member is required.
     public var domainName: Swift.String?
@@ -11924,11 +12488,13 @@ public struct UpgradeDomainInput: Swift.Sendable {
 
     public init(
         advancedOptions: [Swift.String: Swift.String]? = nil,
+        deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOverrideOptions? = nil,
         domainName: Swift.String? = nil,
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil
     ) {
         self.advancedOptions = advancedOptions
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainName = domainName
         self.performCheckOnly = performCheckOnly
         self.targetVersion = targetVersion
@@ -11941,6 +12507,8 @@ public struct UpgradeDomainOutput: Swift.Sendable {
     public var advancedOptions: [Swift.String: Swift.String]?
     /// Container for information about a configuration change happening on a domain.
     public var changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails?
+    /// The deployment strategy override used for the upgrade.
+    public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOverrideOptions?
     /// The name of the domain that was upgraded.
     public var domainName: Swift.String?
     /// When true, indicates that an upgrade eligibility check was performed.
@@ -11953,6 +12521,7 @@ public struct UpgradeDomainOutput: Swift.Sendable {
     public init(
         advancedOptions: [Swift.String: Swift.String]? = nil,
         changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails? = nil,
+        deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOverrideOptions? = nil,
         domainName: Swift.String? = nil,
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil,
@@ -11960,6 +12529,7 @@ public struct UpgradeDomainOutput: Swift.Sendable {
     ) {
         self.advancedOptions = advancedOptions
         self.changeProgressDetails = changeProgressDetails
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainName = domainName
         self.performCheckOnly = performCheckOnly
         self.targetVersion = targetVersion
@@ -13208,6 +13778,16 @@ extension UpdateApplicationInput {
     }
 }
 
+extension UpdateCloneInput {
+
+    static func urlPathProvider(_ value: UpdateCloneInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/clone"
+    }
+}
+
 extension UpdateDataSourceInput {
 
     static func urlPathProvider(_ value: UpdateDataSourceInput) -> Swift.String? {
@@ -13422,6 +14002,7 @@ extension CreateDomainInput {
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: OpenSearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: OpenSearchClientTypes.AutoTuneOptionsInput.write(value:to:))
         try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
+        try writer["CatalogOptions"].write(value.catalogOptions, with: OpenSearchClientTypes.CatalogOptions.write(value:to:))
         try writer["ClusterConfig"].write(value.clusterConfig, with: OpenSearchClientTypes.ClusterConfig.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: OpenSearchClientTypes.CognitoOptions.write(value:to:))
         try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: OpenSearchClientTypes.DeploymentStrategyOptions.write(value:to:))
@@ -13722,6 +14303,16 @@ extension UpdateApplicationInput {
     }
 }
 
+extension UpdateCloneInput {
+
+    static func write(value: UpdateCloneInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CutoverOptions"].write(value.cutoverOptions, with: OpenSearchClientTypes.CutoverRequestOptions.write(value:to:))
+        try writer["RetentionOptions"].write(value.retentionOptions, with: OpenSearchClientTypes.RetentionOptions.write(value:to:))
+        try writer["TrafficSplitOptions"].write(value.trafficSplitOptions, with: OpenSearchClientTypes.TrafficSplitRequestOptions.write(value:to:))
+    }
+}
+
 extension UpdateDataSourceInput {
 
     static func write(value: UpdateDataSourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -13754,6 +14345,7 @@ extension UpdateDomainConfigInput {
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: OpenSearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: OpenSearchClientTypes.AutoTuneOptions.write(value:to:))
         try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
+        try writer["CatalogOptions"].write(value.catalogOptions, with: OpenSearchClientTypes.CatalogOptions.write(value:to:))
         try writer["ClusterConfig"].write(value.clusterConfig, with: OpenSearchClientTypes.ClusterConfig.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: OpenSearchClientTypes.CognitoOptions.write(value:to:))
         try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: OpenSearchClientTypes.DeploymentStrategyOptions.write(value:to:))
@@ -13831,6 +14423,7 @@ extension UpgradeDomainInput {
     static func write(value: UpgradeDomainInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AdvancedOptions"].writeMap(value.advancedOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: OpenSearchClientTypes.DeploymentStrategyOverrideOptions.write(value:to:))
         try writer["DomainName"].write(value.domainName)
         try writer["PerformCheckOnly"].write(value.performCheckOnly)
         try writer["TargetVersion"].write(value.targetVersion)
@@ -15049,6 +15642,22 @@ extension UpdateApplicationOutput {
     }
 }
 
+extension UpdateCloneOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCloneOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCloneOutput()
+        value.changeId = try reader["ChangeId"].readIfPresent() ?? ""
+        value.cutoverOptions = try reader["CutoverOptions"].readIfPresent(with: OpenSearchClientTypes.CutoverOptions.read(from:))
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.retentionOptions = try reader["RetentionOptions"].readIfPresent(with: OpenSearchClientTypes.RetentionOptions.read(from:))
+        value.trafficSplitOptions = try reader["TrafficSplitOptions"].readIfPresent(with: OpenSearchClientTypes.TrafficSplitOptions.read(from:))
+        return value
+    }
+}
+
 extension UpdateDataSourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDataSourceOutput {
@@ -15158,6 +15767,7 @@ extension UpgradeDomainOutput {
         var value = UpgradeDomainOutput()
         value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: OpenSearchClientTypes.ChangeProgressDetails.read(from:))
+        value.deploymentStrategyOptions = try reader["DeploymentStrategyOptions"].readIfPresent(with: OpenSearchClientTypes.DeploymentStrategyOverrideOptions.read(from:))
         value.domainName = try reader["DomainName"].readIfPresent()
         value.performCheckOnly = try reader["PerformCheckOnly"].readIfPresent()
         value.targetVersion = try reader["TargetVersion"].readIfPresent()
@@ -16831,6 +17441,24 @@ enum UpdateApplicationOutputError {
     }
 }
 
+enum UpdateCloneOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateDataSourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17605,6 +18233,58 @@ extension OpenSearchClientTypes.CapabilityFailure {
     }
 }
 
+extension OpenSearchClientTypes.CatalogConfiguration {
+
+    static func write(value: OpenSearchClientTypes.CatalogConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .servicemanageds3tables(servicemanageds3tables):
+                try writer["ServiceManagedS3Tables"].write(servicemanageds3tables, with: OpenSearchClientTypes.ServiceManagedS3TablesCatalog.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CatalogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "ServiceManagedS3Tables":
+                return .servicemanageds3tables(try reader["ServiceManagedS3Tables"].read(with: OpenSearchClientTypes.ServiceManagedS3TablesCatalog.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension OpenSearchClientTypes.CatalogOptions {
+
+    static func write(value: OpenSearchClientTypes.CatalogOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Catalog"].write(value.catalog, with: OpenSearchClientTypes.CatalogConfiguration.write(value:to:))
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CatalogOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.CatalogOptions()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.catalog = try reader["Catalog"].readIfPresent(with: OpenSearchClientTypes.CatalogConfiguration.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.CatalogOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CatalogOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.CatalogOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.CatalogOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
 extension OpenSearchClientTypes.CategoryDiffResult {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CategoryDiffResult {
@@ -17664,8 +18344,47 @@ extension OpenSearchClientTypes.ChangeProgressStatusDetails {
         value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
         value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
+        value.clonedBlueGreenUpgradeDetails = try reader["ClonedBlueGreenUpgradeDetails"].readIfPresent(with: OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails.read(from:))
         value.validationFailures = try reader["ValidationFailures"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ValidationFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.acceptedWarnings = try reader["AcceptedWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ClonedBlueGreenOptions {
+
+    static func write(value: OpenSearchClientTypes.ClonedBlueGreenOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RetentionOptions"].write(value.retentionOptions, with: OpenSearchClientTypes.RetentionOptions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ClonedBlueGreenOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ClonedBlueGreenOptions()
+        value.retentionOptions = try reader["RetentionOptions"].readIfPresent(with: OpenSearchClientTypes.RetentionOptions.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ClonedBlueGreenScheduledAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ClonedBlueGreenScheduledAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ClonedBlueGreenScheduledAction()
+        value.action = try reader["Action"].readIfPresent()
+        value.scheduledTime = try reader["ScheduledTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ClonedBlueGreenUpgradeDetails()
+        value.trafficSplit = try reader["TrafficSplit"].readIfPresent(with: OpenSearchClientTypes.TrafficPercents.read(from:))
+        value.scheduledAction = try reader["ScheduledAction"].readIfPresent(with: OpenSearchClientTypes.ClonedBlueGreenScheduledAction.read(from:))
+        value.retentionInHours = try reader["RetentionInHours"].readIfPresent()
         return value
     }
 }
@@ -17825,6 +18544,25 @@ extension OpenSearchClientTypes.CrossClusterSearchConnectionProperties {
     }
 }
 
+extension OpenSearchClientTypes.CutoverOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CutoverOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.CutoverOptions()
+        value.target = try reader["Target"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.CutoverRequestOptions {
+
+    static func write(value: OpenSearchClientTypes.CutoverRequestOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Target"].write(value.target)
+    }
+}
+
 extension OpenSearchClientTypes.DataSource {
 
     static func write(value: OpenSearchClientTypes.DataSource?, to writer: SmithyJSON.Writer) throws {
@@ -17915,6 +18653,23 @@ extension OpenSearchClientTypes.DeploymentStrategyOptionsStatus {
         var value = OpenSearchClientTypes.DeploymentStrategyOptionsStatus()
         value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.DeploymentStrategyOptions.read(from:))
         value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.DeploymentStrategyOverrideOptions {
+
+    static func write(value: OpenSearchClientTypes.DeploymentStrategyOverrideOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClonedBlueGreenOptions"].write(value.clonedBlueGreenOptions, with: OpenSearchClientTypes.ClonedBlueGreenOptions.write(value:to:))
+        try writer["DeploymentStrategy"].write(value.deploymentStrategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DeploymentStrategyOverrideOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.DeploymentStrategyOverrideOptions()
+        value.deploymentStrategy = try reader["DeploymentStrategy"].readIfPresent() ?? .sdkUnknown("")
+        value.clonedBlueGreenOptions = try reader["ClonedBlueGreenOptions"].readIfPresent(with: OpenSearchClientTypes.ClonedBlueGreenOptions.read(from:))
         return value
     }
 }
@@ -18028,6 +18783,7 @@ extension OpenSearchClientTypes.DomainConfig {
         value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus.read(from:))
         value.advancedOptions = try reader["AdvancedOptions"].readIfPresent(with: OpenSearchClientTypes.AdvancedOptionsStatus.read(from:))
         value.logPublishingOptions = try reader["LogPublishingOptions"].readIfPresent(with: OpenSearchClientTypes.LogPublishingOptionsStatus.read(from:))
+        value.catalogOptions = try reader["CatalogOptions"].readIfPresent(with: OpenSearchClientTypes.CatalogOptionsStatus.read(from:))
         value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: OpenSearchClientTypes.DomainEndpointOptionsStatus.read(from:))
         value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptionsStatus.read(from:))
         value.identityCenterOptions = try reader["IdentityCenterOptions"].readIfPresent(with: OpenSearchClientTypes.IdentityCenterOptionsStatus.read(from:))
@@ -18187,6 +18943,7 @@ extension OpenSearchClientTypes.DomainStatus {
         value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
         value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.logPublishingOptions = try reader["LogPublishingOptions"].readMapIfPresent(valueReadingClosure: OpenSearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.catalogOptions = try reader["CatalogOptions"].readIfPresent(with: OpenSearchClientTypes.CatalogOptions.read(from:))
         value.serviceSoftwareOptions = try reader["ServiceSoftwareOptions"].readIfPresent(with: OpenSearchClientTypes.ServiceSoftwareOptions.read(from:))
         value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: OpenSearchClientTypes.DomainEndpointOptions.read(from:))
         value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptions.read(from:))
@@ -19136,6 +19893,34 @@ extension OpenSearchClientTypes.ReservedInstanceOffering {
     }
 }
 
+extension OpenSearchClientTypes.RetentionOptions {
+
+    static func write(value: OpenSearchClientTypes.RetentionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .retentionaction(retentionaction):
+                try writer["RetentionAction"].write(retentionaction)
+            case let .retentioninhours(retentioninhours):
+                try writer["RetentionInHours"].write(retentioninhours)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.RetentionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "RetentionInHours":
+                return .retentioninhours(try reader["RetentionInHours"].read())
+            case "RetentionAction":
+                return .retentionaction(try reader["RetentionAction"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension OpenSearchClientTypes.RollbackServiceSoftwareOptions {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.RollbackServiceSoftwareOptions {
@@ -19160,6 +19945,23 @@ extension OpenSearchClientTypes.S3GlueDataCatalog {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = OpenSearchClientTypes.S3GlueDataCatalog()
         value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.S3TablesEncryptionConfiguration {
+
+    static func write(value: OpenSearchClientTypes.S3TablesEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.S3TablesEncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.S3TablesEncryptionConfiguration()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
         return value
     }
 }
@@ -19294,6 +20096,21 @@ extension OpenSearchClientTypes.ServerlessVectorAcceleration {
     }
 }
 
+extension OpenSearchClientTypes.ServiceManagedS3TablesCatalog {
+
+    static func write(value: OpenSearchClientTypes.ServiceManagedS3TablesCatalog?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EncryptionConfiguration"].write(value.encryptionConfiguration, with: OpenSearchClientTypes.S3TablesEncryptionConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ServiceManagedS3TablesCatalog {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ServiceManagedS3TablesCatalog()
+        value.encryptionConfiguration = try reader["EncryptionConfiguration"].readIfPresent(with: OpenSearchClientTypes.S3TablesEncryptionConfiguration.read(from:))
+        return value
+    }
+}
+
 extension OpenSearchClientTypes.ServiceOptions {
 
     static func write(value: OpenSearchClientTypes.ServiceOptions?, to writer: SmithyJSON.Writer) throws {
@@ -19417,6 +20234,38 @@ extension OpenSearchClientTypes.Tag {
         value.key = try reader["Key"].readIfPresent() ?? ""
         value.value = try reader["Value"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension OpenSearchClientTypes.TrafficPercents {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.TrafficPercents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.TrafficPercents()
+        value.primaryReadTrafficPercent = try reader["PrimaryReadTrafficPercent"].readIfPresent() ?? 0
+        value.cloneReadTrafficPercent = try reader["CloneReadTrafficPercent"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.TrafficSplitOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.TrafficSplitOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.TrafficSplitOptions()
+        value.current = try reader["Current"].readIfPresent(with: OpenSearchClientTypes.TrafficPercents.read(from:))
+        value.target = try reader["Target"].readIfPresent(with: OpenSearchClientTypes.TrafficPercents.read(from:))
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.TrafficSplitRequestOptions {
+
+    static func write(value: OpenSearchClientTypes.TrafficSplitRequestOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CloneReadTrafficPercent"].write(value.cloneReadTrafficPercent)
+        try writer["Strategy"].write(value.strategy)
     }
 }
 

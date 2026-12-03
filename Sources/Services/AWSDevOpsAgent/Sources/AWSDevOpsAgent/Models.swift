@@ -72,6 +72,22 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
 
 extension DevOpsAgentClientTypes {
 
+    /// Contains the configuration details for a service of type AgentSpace that has been registered.
+    public struct RegisteredAgentSpaceServiceDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        /// This member is required.
+        public var assumableRoleArn: Swift.String?
+
+        public init(
+            assumableRoleArn: Swift.String? = nil
+        ) {
+            self.assumableRoleArn = assumableRoleArn
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
     /// Details specific to a registered Azure DevOps service.
     public struct RegisteredAzureDevOpsServiceDetails: Swift.Sendable {
         /// The Azure DevOps Organization name associated with the service.
@@ -662,6 +678,8 @@ extension DevOpsAgentClientTypes {
         case remoteagent(DevOpsAgentClientTypes.RegisteredRemoteAgentDetails)
         /// Remote A2A agent-specific service details (SigV4 auth).
         case remoteagentsigv4(DevOpsAgentClientTypes.RegisteredRemoteAgentSigV4Details)
+        /// The registered AgentSpace service details. This member is present when the associated or registered service is of type AgentSpace.
+        case agentspace(DevOpsAgentClientTypes.RegisteredAgentSpaceServiceDetails)
         case sdkUnknown(Swift.String)
     }
 }
@@ -689,6 +707,35 @@ extension DevOpsAgentClientTypes {
         /// OAuth authorization step required.
         case oauth(DevOpsAgentClientTypes.OAuthAdditionalStepDetails)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    public enum AwsSourceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case organization
+        case standalone
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsSourceMode] {
+            return [
+                .organization,
+                .standalone
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .organization: return "organization"
+            case .standalone: return "standalone"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -726,6 +773,8 @@ extension DevOpsAgentClientTypes {
         /// The unique identifier of the AgentSpace
         /// This member is required.
         public var agentSpaceId: Swift.String?
+        /// The Amazon Web Services source mode for the AgentSpace, indicating whether its Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization.
+        public var awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode?
         /// The timestamp when the resource was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
@@ -746,6 +795,7 @@ extension DevOpsAgentClientTypes {
 
         public init(
             agentSpaceId: Swift.String? = nil,
+            awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode? = nil,
             createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
             kmsKeyArn: Swift.String? = nil,
@@ -755,6 +805,7 @@ extension DevOpsAgentClientTypes {
             updatedAt: Foundation.Date? = nil
         ) {
             self.agentSpaceId = agentSpaceId
+            self.awsSourceMode = awsSourceMode
             self.createdAt = createdAt
             self.description = description
             self.kmsKeyArn = kmsKeyArn
@@ -768,7 +819,102 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes.AgentSpace: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AgentSpace(agentSpaceId: \(Swift.String(describing: agentSpaceId)), createdAt: \(Swift.String(describing: createdAt)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+        "AgentSpace(agentSpaceId: \(Swift.String(describing: agentSpaceId)), awsSourceMode: \(Swift.String(describing: awsSourceMode)), createdAt: \(Swift.String(describing: createdAt)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), updatedAt: \(Swift.String(describing: updatedAt)), description: \"CONTENT_REDACTED\")"}
+}
+
+extension DevOpsAgentClientTypes {
+
+    public enum AgentSpaceRelationshipType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case consumer
+        case dependency
+        case lead
+        case member
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentSpaceRelationshipType] {
+            return [
+                .consumer,
+                .dependency,
+                .lead,
+                .member
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .consumer: return "consumer"
+            case .dependency: return "dependency"
+            case .lead: return "lead"
+            case .member: return "member"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Configuration for linking this AgentSpace to another AgentSpace. Specify the target AgentSpace and the type of relationship to establish.
+    public struct AgentSpaceConfiguration: Swift.Sendable {
+        /// The type of relationship to establish with the target AgentSpace.
+        /// This member is required.
+        public var relationshipType: DevOpsAgentClientTypes.AgentSpaceRelationshipType?
+        /// The Amazon Resource Name (ARN) of the target AgentSpace resource to associate.
+        /// This member is required.
+        public var targetAgentSpaceArn: Swift.String?
+        /// The description of the target AgentSpace resource.
+        public var targetAgentSpaceDescription: Swift.String?
+        /// The name of the target AgentSpace resource.
+        public var targetAgentSpaceName: Swift.String?
+
+        public init(
+            relationshipType: DevOpsAgentClientTypes.AgentSpaceRelationshipType? = nil,
+            targetAgentSpaceArn: Swift.String? = nil,
+            targetAgentSpaceDescription: Swift.String? = nil,
+            targetAgentSpaceName: Swift.String? = nil
+        ) {
+            self.relationshipType = relationshipType
+            self.targetAgentSpaceArn = targetAgentSpaceArn
+            self.targetAgentSpaceDescription = targetAgentSpaceDescription
+            self.targetAgentSpaceName = targetAgentSpaceName
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes.AgentSpaceConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentSpaceConfiguration(relationshipType: \(Swift.String(describing: relationshipType)), targetAgentSpaceArn: \(Swift.String(describing: targetAgentSpaceArn)), targetAgentSpaceName: \(Swift.String(describing: targetAgentSpaceName)), targetAgentSpaceDescription: \"CONTENT_REDACTED\")"}
+}
+
+extension DevOpsAgentClientTypes {
+
+    public enum ConflictExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case chatArchived
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConflictExceptionReason] {
+            return [
+                .chatArchived
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .chatArchived: return "CHAT_ARCHIVED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
 }
 
 /// The request conflicts with the current state of the resource.
@@ -778,6 +924,8 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
         /// Detailed error message describing the conflict.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
+        /// A machine-readable reason code that explains why the request conflicted with the current state of the resource. For example, CHAT_ARCHIVED indicates that the request acted on a chat that is archived. This field is absent when no specific reason applies.
+        public internal(set) var reason: DevOpsAgentClientTypes.ConflictExceptionReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -790,9 +938,11 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        reason: DevOpsAgentClientTypes.ConflictExceptionReason? = nil
     ) {
         self.properties.message = message
+        self.properties.reason = reason
     }
 }
 
@@ -949,6 +1099,8 @@ extension DevOpsAgentClientTypes {
 
     /// AWS DevOps Agent capability types representing the set of automated capabilities that can be enabled per association.
     public enum CapabilityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case codeChangeRiskAnalysis
+        case codeChangeRiskAnalysisAutomatedTesting
         /// Release readiness review auto-trigger capability.
         case releaseReadinessReview
         /// Release readiness review automated testing capability.
@@ -957,6 +1109,8 @@ extension DevOpsAgentClientTypes {
 
         public static var allCases: [CapabilityType] {
             return [
+                .codeChangeRiskAnalysis,
+                .codeChangeRiskAnalysisAutomatedTesting,
                 .releaseReadinessReview,
                 .releaseReadinessReviewAutomatedTesting
             ]
@@ -969,6 +1123,8 @@ extension DevOpsAgentClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .codeChangeRiskAnalysis: return "CODE_CHANGE_RISK_ANALYSIS"
+            case .codeChangeRiskAnalysisAutomatedTesting: return "CODE_CHANGE_RISK_ANALYSIS_AUTOMATED_TESTING"
             case .releaseReadinessReview: return "RELEASE_READINESS_REVIEW"
             case .releaseReadinessReviewAutomatedTesting: return "RELEASE_READINESS_REVIEW_AUTOMATED_TESTING"
             case let .sdkUnknown(s): return s
@@ -1143,19 +1299,23 @@ extension DevOpsAgentClientTypes {
         /// Role ARN to be assumed by AIDevOps to operate on behalf of customer.
         /// This member is required.
         public var assumableRoleArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the Organizations service-managed role that AIDevOps uses to deploy and manage resources across the accounts in your Amazon Web Services Organization.
+        public var serviceManagementRoleArn: Swift.String?
 
         public init(
             accountId: Swift.String? = nil,
             accountType: DevOpsAgentClientTypes.MonitorAccountType? = nil,
             agentElevatedRoleArn: Swift.String? = nil,
             agentElevatedRoleArnStatus: DevOpsAgentClientTypes.ValidationStatus? = nil,
-            assumableRoleArn: Swift.String? = nil
+            assumableRoleArn: Swift.String? = nil,
+            serviceManagementRoleArn: Swift.String? = nil
         ) {
             self.accountId = accountId
             self.accountType = accountType
             self.agentElevatedRoleArn = agentElevatedRoleArn
             self.agentElevatedRoleArnStatus = agentElevatedRoleArnStatus
             self.assumableRoleArn = assumableRoleArn
+            self.serviceManagementRoleArn = serviceManagementRoleArn
         }
     }
 }
@@ -1476,6 +1636,26 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
+    /// Configuration for bidirectional communication with a Microsoft Teams channel. When enabled, the agent receives and responds to mentions in the configured channel in addition to sending notifications.
+    public struct MSTeamsBidirectionalConfiguration: Swift.Sendable {
+        /// Specifies whether bidirectional communication is enabled for this association. If you set this value to true, you can mention the agent in the configured Microsoft Teams channel and it responds in that channel. If you omit this parameter or set it to false, the agent only sends one-way notifications.
+        public var enabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the IAM role that the agent assumes to exchange messages with the Microsoft Teams team for this association.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            roleArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
     /// Represents a channel in a Microsoft Teams team that the DevOps Agent service can send notifications to.
     public struct MSTeamsChannel: Swift.Sendable {
         /// The unique identifier of the Microsoft Teams channel, for example 19:abc123def456@thread.tacv2.
@@ -1518,6 +1698,8 @@ extension DevOpsAgentClientTypes {
 
     /// Configuration for connecting a Microsoft Teams team to the DevOps Agent service. Use this configuration to specify which team to connect and how to route agent notifications to channels within that team.
     public struct MSTeamsConfiguration: Swift.Sendable {
+        /// The bidirectional communication configuration for the Microsoft Teams integration. Provide this configuration with enabled set to true to allow users to interact with the agent directly from Microsoft Teams.
+        public var bidirectional: DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration?
         /// The identifier of the Microsoft Teams team to connect to the DevOps Agent service.
         /// This member is required.
         public var teamId: Swift.String?
@@ -1529,10 +1711,12 @@ extension DevOpsAgentClientTypes {
         public var transmissionTarget: DevOpsAgentClientTypes.MSTeamsTransmissionTarget?
 
         public init(
+            bidirectional: DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration? = nil,
             teamId: Swift.String? = nil,
             teamName: Swift.String? = nil,
             transmissionTarget: DevOpsAgentClientTypes.MSTeamsTransmissionTarget? = nil
         ) {
+            self.bidirectional = bidirectional
             self.teamId = teamId
             self.teamName = teamName
             self.transmissionTarget = transmissionTarget
@@ -1812,10 +1996,159 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
+    public enum OrgSourceAccountReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case accountNotInScope
+        case accountSuspended
+        case deploymentFailed
+        case managementAccountNotSupported
+        case secondaryAccountLimitExceeded
+        case stackInstanceInoperable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OrgSourceAccountReasonCode] {
+            return [
+                .accessDenied,
+                .accountNotInScope,
+                .accountSuspended,
+                .deploymentFailed,
+                .managementAccountNotSupported,
+                .secondaryAccountLimitExceeded,
+                .stackInstanceInoperable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "accessDenied"
+            case .accountNotInScope: return "accountNotInScope"
+            case .accountSuspended: return "accountSuspended"
+            case .deploymentFailed: return "deploymentFailed"
+            case .managementAccountNotSupported: return "managementAccountNotSupported"
+            case .secondaryAccountLimitExceeded: return "secondaryAccountLimitExceeded"
+            case .stackInstanceInoperable: return "stackInstanceInoperable"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Describes an issue encountered while deploying or evaluating an Amazon Web Services Organization source configuration.
+    public struct OrgSourceIssue: Swift.Sendable {
+        /// The number of accounts affected by this issue.
+        /// This member is required.
+        public var accountCount: Swift.Int?
+        /// The Amazon Web Services account IDs affected by this issue.
+        /// This member is required.
+        public var accountIds: [Swift.String]?
+        /// A description of the issue.
+        public var message: Swift.String?
+        /// A code that identifies the reason for the issue.
+        /// This member is required.
+        public var reasonCode: DevOpsAgentClientTypes.OrgSourceAccountReasonCode?
+
+        public init(
+            accountCount: Swift.Int? = nil,
+            accountIds: [Swift.String]? = nil,
+            message: Swift.String? = nil,
+            reasonCode: DevOpsAgentClientTypes.OrgSourceAccountReasonCode? = nil
+        ) {
+            self.accountCount = accountCount
+            self.accountIds = accountIds
+            self.message = message
+            self.reasonCode = reasonCode
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes.OrgSourceIssue: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OrgSourceIssue(accountCount: \(Swift.String(describing: accountCount)), accountIds: \(Swift.String(describing: accountIds)), reasonCode: \(Swift.String(describing: reasonCode)), message: \"CONTENT_REDACTED\")"}
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Describes the current rollout state of an Amazon Web Services Organization source configuration, including the number of accounts that have been deployed to and any issues encountered during deployment.
+    public struct OrgSourceDeploymentState: Swift.Sendable {
+        /// The number of accounts in the targeted Amazon Web Services Organization or organizational unit that have successfully been deployed to.
+        public var deployedAccountCount: Swift.Int?
+        /// The issues encountered while deploying the source configuration across the accounts in the Amazon Web Services Organization.
+        public var issues: [DevOpsAgentClientTypes.OrgSourceIssue]?
+        /// The timestamp of the most recent evaluation of the organization-wide deployment state.
+        public var lastEvaluatedAt: Foundation.Date?
+
+        public init(
+            deployedAccountCount: Swift.Int? = nil,
+            issues: [DevOpsAgentClientTypes.OrgSourceIssue]? = nil,
+            lastEvaluatedAt: Foundation.Date? = nil
+        ) {
+            self.deployedAccountCount = deployedAccountCount
+            self.issues = issues
+            self.lastEvaluatedAt = lastEvaluatedAt
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Identifies an Organizations organizational unit and its member accounts that are targeted for source monitoring.
+    public struct SourceAwsOrgUnit: Swift.Sendable {
+        /// The Amazon Web Services account IDs that belong to this organizational unit and are targeted for source monitoring.
+        public var accountIds: [Swift.String]?
+        /// The identifier of the Organizations organizational unit.
+        /// This member is required.
+        public var organizationalUnitId: Swift.String?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            organizationalUnitId: Swift.String? = nil
+        ) {
+            self.accountIds = accountIds
+            self.organizationalUnitId = organizationalUnitId
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Configuration for Amazon Web Services Organization-wide source account integration. Use this configuration to monitor Amazon Web Services resources across multiple accounts within an organization or within targeted organizational units.
+    public struct SourceAwsOrgConfiguration: Swift.Sendable {
+        /// The account type for this configuration. For Amazon Web Services Organization-level configurations, this value is source.
+        /// This member is required.
+        public var accountType: DevOpsAgentClientTypes.SourceAccountType?
+        /// The current deployment state of the Amazon Web Services Organization-wide source configuration.
+        public var deploymentState: DevOpsAgentClientTypes.OrgSourceDeploymentState?
+        /// The organizational units within the Amazon Web Services Organization that are targeted for source monitoring.
+        /// This member is required.
+        public var organizationalUnit: DevOpsAgentClientTypes.SourceAwsOrgUnit?
+
+        public init(
+            accountType: DevOpsAgentClientTypes.SourceAccountType? = nil,
+            deploymentState: DevOpsAgentClientTypes.OrgSourceDeploymentState? = nil,
+            organizationalUnit: DevOpsAgentClientTypes.SourceAwsOrgUnit? = nil
+        ) {
+            self.accountType = accountType
+            self.deploymentState = deploymentState
+            self.organizationalUnit = organizationalUnit
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
     /// Union of all supported service configuration types. Each service has its own specific configuration structure.
     public enum ServiceConfiguration: Swift.Sendable {
         /// AWS source account configuration for monitoring resources.
         case sourceaws(DevOpsAgentClientTypes.SourceAwsConfiguration)
+        /// The Amazon Web Services Organization source configuration used to monitor resources across an entire Amazon Web Services Organization or specified organizational units.
+        case sourceawsorg(DevOpsAgentClientTypes.SourceAwsOrgConfiguration)
         /// AWS monitor account configuration.
         case aws(DevOpsAgentClientTypes.AWSConfiguration)
         /// GitHub repository integration configuration.
@@ -1854,6 +2187,8 @@ extension DevOpsAgentClientTypes {
         case remoteagentsigv4(DevOpsAgentClientTypes.RemoteAgentSigV4Configuration)
         /// The configuration for connecting a Microsoft Teams team to the DevOps Agent service.
         case msteams(DevOpsAgentClientTypes.MSTeamsConfiguration)
+        /// The configuration for a service of type AgentSpace. Specify this configuration when associating or registering another AgentSpace as a service.
+        case agentspace(DevOpsAgentClientTypes.AgentSpaceConfiguration)
         /// Release management network environment configuration
         case releasemanagement(DevOpsAgentClientTypes.ReleaseManagementConfiguration)
         case sdkUnknown(Swift.String)
@@ -2247,6 +2582,8 @@ public struct ValidateAwsAssociationsOutput: Swift.Sendable {
 
 /// Input for creating a new AgentSpace.
 public struct CreateAgentSpaceInput: Swift.Sendable {
+    /// Specifies whether the AgentSpace's Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization.
+    public var awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode?
     /// Client-provided token to ensure request idempotency. When the same token is provided in subsequent calls, the same response is returned within a 8-hour window.
     public var clientToken: Swift.String?
     /// The description of the AgentSpace.
@@ -2264,6 +2601,7 @@ public struct CreateAgentSpaceInput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode? = nil,
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
         kmsKeyArn: Swift.String? = nil,
@@ -2272,6 +2610,7 @@ public struct CreateAgentSpaceInput: Swift.Sendable {
         preferences: [Swift.String: Swift.Bool]? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
+        self.awsSourceMode = awsSourceMode
         self.clientToken = clientToken
         self.description = description
         self.kmsKeyArn = kmsKeyArn
@@ -2284,7 +2623,7 @@ public struct CreateAgentSpaceInput: Swift.Sendable {
 
 extension CreateAgentSpaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateAgentSpaceInput(clientToken: \(Swift.String(describing: clientToken)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+        "CreateAgentSpaceInput(awsSourceMode: \(Swift.String(describing: awsSourceMode)), clientToken: \(Swift.String(describing: clientToken)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
 }
 
 /// Output containing the newly created AgentSpace.
@@ -2724,6 +3063,8 @@ public struct UpdateAgentSpaceInput: Swift.Sendable {
     /// The unique identifier of the AgentSpace
     /// This member is required.
     public var agentSpaceId: Swift.String?
+    /// Specifies whether the AgentSpace's Amazon Web Services source configuration targets an individual Amazon Web Services account or an Amazon Web Services Organization. Use this parameter to switch an existing AgentSpace between source modes.
+    public var awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode?
     /// The updated description of the AgentSpace.
     public var description: Swift.String?
     /// The updated locale for the AgentSpace, which determines the language used in agent responses.
@@ -2735,12 +3076,14 @@ public struct UpdateAgentSpaceInput: Swift.Sendable {
 
     public init(
         agentSpaceId: Swift.String? = nil,
+        awsSourceMode: DevOpsAgentClientTypes.AwsSourceMode? = nil,
         description: Swift.String? = nil,
         locale: Swift.String? = nil,
         name: Swift.String? = nil,
         preferences: [Swift.String: Swift.Bool]? = nil
     ) {
         self.agentSpaceId = agentSpaceId
+        self.awsSourceMode = awsSourceMode
         self.description = description
         self.locale = locale
         self.name = name
@@ -2750,7 +3093,7 @@ public struct UpdateAgentSpaceInput: Swift.Sendable {
 
 extension UpdateAgentSpaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateAgentSpaceInput(agentSpaceId: \(Swift.String(describing: agentSpaceId)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), description: \"CONTENT_REDACTED\")"}
+        "UpdateAgentSpaceInput(agentSpaceId: \(Swift.String(describing: agentSpaceId)), awsSourceMode: \(Swift.String(describing: awsSourceMode)), locale: \(Swift.String(describing: locale)), name: \(Swift.String(describing: name)), preferences: \(Swift.String(describing: preferences)), description: \"CONTENT_REDACTED\")"}
 }
 
 /// Output containing the updated AgentSpace.
@@ -2803,6 +3146,22 @@ public struct UpdateOperatorAppIdpConfigOutput: Swift.Sendable {
     ) {
         self.agentSpaceId = agentSpaceId
         self.idp = idp
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
+    /// Contains the service details for an AgentSpace integration, including the role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+    public struct AgentSpaceServiceDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM role that AWS DevOps Agent assumes as this AgentSpace's identity when it calls linked AgentSpaces.
+        /// This member is required.
+        public var assumableRoleArn: Swift.String?
+
+        public init(
+            assumableRoleArn: Swift.String? = nil
+        ) {
+            self.assumableRoleArn = assumableRoleArn
+        }
     }
 }
 
@@ -3194,8 +3553,39 @@ extension DevOpsAgentClientTypes {
 
 extension DevOpsAgentClientTypes {
 
+    public enum ChatArchiveStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case archived
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChatArchiveStatus] {
+            return [
+                .active,
+                .archived
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .archived: return "ARCHIVED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DevOpsAgentClientTypes {
+
     /// A single chat execution summary
     public struct ChatExecution: Swift.Sendable {
+        /// Indicates whether the chat execution is archived or active.
+        public var archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus?
         /// Timestamp when the chat was created
         /// This member is required.
         public var createdAt: Foundation.Date?
@@ -3208,11 +3598,13 @@ extension DevOpsAgentClientTypes {
         public var updatedAt: Foundation.Date?
 
         public init(
+            archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus? = nil,
             createdAt: Foundation.Date? = nil,
             executionId: Swift.String? = nil,
             summary: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
         ) {
+            self.archiveStatus = archiveStatus
             self.createdAt = createdAt
             self.executionId = executionId
             self.summary = summary
@@ -3446,6 +3838,7 @@ extension DevOpsAgentClientTypes {
 
     /// Types of tasks that can be created in the backlog
     public enum TaskType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case codeChangeRiskAnalysis
         /// Task for evaluating options or solutions (not in use)
         case evaluation
         /// Task for investigating issues or requirements
@@ -3458,6 +3851,7 @@ extension DevOpsAgentClientTypes {
 
         public static var allCases: [TaskType] {
             return [
+                .codeChangeRiskAnalysis,
                 .evaluation,
                 .investigation,
                 .releaseReadinessReview,
@@ -3472,6 +3866,7 @@ extension DevOpsAgentClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .codeChangeRiskAnalysis: return "CODE_CHANGE_RISK_ANALYSIS"
             case .evaluation: return "EVALUATION"
             case .investigation: return "INVESTIGATION"
             case .releaseReadinessReview: return "RELEASE_READINESS_REVIEW"
@@ -4842,6 +5237,54 @@ public struct GetBacklogTaskOutput: Swift.Sendable {
     }
 }
 
+public struct GetChatInput: Swift.Sendable {
+    /// The unique identifier of the agent space that contains the chat execution.
+    /// This member is required.
+    public var agentSpaceId: Swift.String?
+    /// The unique identifier of the chat execution to retrieve.
+    /// This member is required.
+    public var executionId: Swift.String?
+
+    public init(
+        agentSpaceId: Swift.String? = nil,
+        executionId: Swift.String? = nil
+    ) {
+        self.agentSpaceId = agentSpaceId
+        self.executionId = executionId
+    }
+}
+
+public struct GetChatOutput: Swift.Sendable {
+    /// Indicates whether the chat execution is archived or active.
+    /// This member is required.
+    public var archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus?
+    /// The date and time at which the chat execution was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The unique identifier of the chat execution.
+    /// This member is required.
+    public var executionId: Swift.String?
+    /// The summary of the chat execution.
+    public var summary: Swift.String?
+    /// The date and time at which the chat execution was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus? = nil,
+        createdAt: Foundation.Date? = nil,
+        executionId: Swift.String? = nil,
+        summary: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.archiveStatus = archiveStatus
+        self.createdAt = createdAt
+        self.executionId = executionId
+        self.summary = summary
+        self.updatedAt = updatedAt
+    }
+}
+
 /// Request structure for retrieving a specific recommendation
 public struct GetRecommendationInput: Swift.Sendable {
     /// The unique identifier for the agent space containing the recommendation
@@ -5420,6 +5863,8 @@ public struct ListChatsInput: Swift.Sendable {
     /// The unique identifier for the agent space to list chats from.
     /// This member is required.
     public var agentSpaceId: Swift.String?
+    /// The archive status to filter by. Use this parameter to list only archived chat executions or only active ones.
+    public var archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus?
     /// Maximum number of results to return
     public var maxResults: Swift.Int?
     /// Token for pagination
@@ -5430,11 +5875,13 @@ public struct ListChatsInput: Swift.Sendable {
 
     public init(
         agentSpaceId: Swift.String? = nil,
+        archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         userId: Swift.String? = nil
     ) {
         self.agentSpaceId = agentSpaceId
+        self.archiveStatus = archiveStatus
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.userId = userId
@@ -6751,6 +7198,7 @@ extension DevOpsAgentClientTypes {
 
     /// Enumeration of all supported service types, combining OAuth 3-legged, client credentials, and simple token authentication methods.
     public enum Service: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case agentspace
         case azure
         case azureDevops
         /// Azure Service with AWS Outbound Identity Federation.
@@ -6783,6 +7231,7 @@ extension DevOpsAgentClientTypes {
 
         public static var allCases: [Service] {
             return [
+                .agentspace,
                 .azure,
                 .azureDevops,
                 .azureIdentity,
@@ -6812,6 +7261,7 @@ extension DevOpsAgentClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .agentspace: return "agentspace"
             case .azure: return "azure"
             case .azureDevops: return "azuredevops"
             case .azureIdentity: return "azureidentity"
@@ -6946,6 +7396,7 @@ extension DevOpsAgentClientTypes {
 
     /// Services that can be registered via the post-registration API (excludes OAuth 3LO services).
     public enum PostRegisterServiceSupportedService: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case agentspace
         /// Azure Service with AWS Outbound Identity Federation.
         case azureIdentity
         case dynatrace
@@ -6973,6 +7424,7 @@ extension DevOpsAgentClientTypes {
 
         public static var allCases: [PostRegisterServiceSupportedService] {
             return [
+                .agentspace,
                 .azureIdentity,
                 .dynatrace,
                 .eventchannel,
@@ -6997,6 +7449,7 @@ extension DevOpsAgentClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .agentspace: return "agentspace"
             case .azureIdentity: return "azureidentity"
             case .dynatrace: return "dynatrace"
             case .eventchannel: return "eventChannel"
@@ -7058,6 +7511,12 @@ extension DevOpsAgentClientTypes {
         /// OAuth client credentials configuration.
         case oauthclientcredentials(DevOpsAgentClientTypes.DynatraceOAuthClientCredentialsConfig)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension DevOpsAgentClientTypes.DynatraceServiceAuthorizationConfig: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -7952,6 +8411,8 @@ extension DevOpsAgentClientTypes {
         case remoteagent(DevOpsAgentClientTypes.RemoteAgentServiceDetails)
         /// Remote A2A agent service details (SigV4 auth).
         case remoteagentsigv4(DevOpsAgentClientTypes.RemoteAgentSigV4ServiceDetails)
+        /// The service-specific configuration details to use when registering a service of type AgentSpace.
+        case agentspace(DevOpsAgentClientTypes.AgentSpaceServiceDetails)
         case sdkUnknown(Swift.String)
     }
 }
@@ -8254,6 +8715,61 @@ public struct UpdateBacklogTaskOutput: Swift.Sendable {
         task: DevOpsAgentClientTypes.Task? = nil
     ) {
         self.task = task
+    }
+}
+
+public struct UpdateChatInput: Swift.Sendable {
+    /// The unique identifier of the agent space that contains the chat execution to update.
+    /// This member is required.
+    public var agentSpaceId: Swift.String?
+    /// The archive status to set for the chat execution. Use this parameter to archive the chat execution, hiding it from the default chat list, or to unarchive it, restoring it to the default chat list.
+    public var archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus?
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+    public var clientToken: Swift.String?
+    /// The unique identifier of the chat execution to update.
+    /// This member is required.
+    public var executionId: Swift.String?
+    /// The new summary to set for the chat execution.
+    public var summary: Swift.String?
+
+    public init(
+        agentSpaceId: Swift.String? = nil,
+        archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus? = nil,
+        clientToken: Swift.String? = nil,
+        executionId: Swift.String? = nil,
+        summary: Swift.String? = nil
+    ) {
+        self.agentSpaceId = agentSpaceId
+        self.archiveStatus = archiveStatus
+        self.clientToken = clientToken
+        self.executionId = executionId
+        self.summary = summary
+    }
+}
+
+public struct UpdateChatOutput: Swift.Sendable {
+    /// The archive status of the chat execution after the update.
+    /// This member is required.
+    public var archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus?
+    /// The unique identifier of the updated chat execution.
+    /// This member is required.
+    public var executionId: Swift.String?
+    /// The summary of the chat execution after the update.
+    public var summary: Swift.String?
+    /// The date and time at which the chat execution was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        archiveStatus: DevOpsAgentClientTypes.ChatArchiveStatus? = nil,
+        executionId: Swift.String? = nil,
+        summary: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.archiveStatus = archiveStatus
+        self.executionId = executionId
+        self.summary = summary
+        self.updatedAt = updatedAt
     }
 }
 
@@ -8749,6 +9265,19 @@ extension GetBacklogTaskInput {
     }
 }
 
+extension GetChatInput {
+
+    static func urlPathProvider(_ value: GetChatInput) -> Swift.String? {
+        guard let agentSpaceId = value.agentSpaceId else {
+            return nil
+        }
+        guard let executionId = value.executionId else {
+            return nil
+        }
+        return "/agents/agent-space/\(agentSpaceId.urlPercentEncoding())/chat/get/\(executionId.urlPercentEncoding())"
+    }
+}
+
 extension GetOperatorAppInput {
 
     static func urlPathProvider(_ value: GetOperatorAppInput) -> Swift.String? {
@@ -9018,6 +9547,10 @@ extension ListChatsInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        if let archiveStatus = value.archiveStatus {
+            let archiveStatusQueryItem = Smithy.URIQueryItem(name: "archiveStatus".urlPercentEncoding(), value: Swift.String(archiveStatus.rawValue).urlPercentEncoding())
+            items.append(archiveStatusQueryItem)
         }
         if let userId = value.userId {
             let userIdQueryItem = Smithy.URIQueryItem(name: "userId".urlPercentEncoding(), value: Swift.String(userId).urlPercentEncoding())
@@ -9298,6 +9831,19 @@ extension UpdateBacklogTaskInput {
     }
 }
 
+extension UpdateChatInput {
+
+    static func urlPathProvider(_ value: UpdateChatInput) -> Swift.String? {
+        guard let agentSpaceId = value.agentSpaceId else {
+            return nil
+        }
+        guard let executionId = value.executionId else {
+            return nil
+        }
+        return "/agents/agent-space/\(agentSpaceId.urlPercentEncoding())/chat/\(executionId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateGoalInput {
 
     static func urlPathProvider(_ value: UpdateGoalInput) -> Swift.String? {
@@ -9381,6 +9927,7 @@ extension CreateAgentSpaceInput {
 
     static func write(value: CreateAgentSpaceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["awsSourceMode"].write(value.awsSourceMode)
         try writer["clientToken"].write(value.clientToken)
         try writer["description"].write(value.description)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
@@ -9566,6 +10113,7 @@ extension UpdateAgentSpaceInput {
 
     static func write(value: UpdateAgentSpaceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["awsSourceMode"].write(value.awsSourceMode)
         try writer["description"].write(value.description)
         try writer["locale"].write(value.locale)
         try writer["name"].write(value.name)
@@ -9620,6 +10168,16 @@ extension UpdateBacklogTaskInput {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
         try writer["taskStatus"].write(value.taskStatus)
+    }
+}
+
+extension UpdateChatInput {
+
+    static func write(value: UpdateChatInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["archiveStatus"].write(value.archiveStatus)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["summary"].write(value.summary)
     }
 }
 
@@ -9964,6 +10522,22 @@ extension GetBacklogTaskOutput {
         let reader = responseReader
         var value = GetBacklogTaskOutput()
         value.task = try reader["task"].readIfPresent(with: DevOpsAgentClientTypes.Task.read(from:))
+        return value
+    }
+}
+
+extension GetChatOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetChatOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetChatOutput()
+        value.archiveStatus = try reader["archiveStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.executionId = try reader["executionId"].readIfPresent() ?? ""
+        value.summary = try reader["summary"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -10366,6 +10940,21 @@ extension UpdateBacklogTaskOutput {
         let reader = responseReader
         var value = UpdateBacklogTaskOutput()
         value.task = try reader["task"].readIfPresent(with: DevOpsAgentClientTypes.Task.read(from:))
+        return value
+    }
+}
+
+extension UpdateChatOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateChatOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateChatOutput()
+        value.archiveStatus = try reader["archiveStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.executionId = try reader["executionId"].readIfPresent() ?? ""
+        value.summary = try reader["summary"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -10928,6 +11517,25 @@ enum GetBacklogTaskOutputError {
     }
 }
 
+enum GetChatOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetOperatorAppOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -11133,6 +11741,7 @@ enum ListChatsOutputError {
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -11350,6 +11959,7 @@ enum SendMessageOutputError {
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
@@ -11515,6 +12125,26 @@ enum UpdateBacklogTaskOutputError {
     }
 }
 
+enum UpdateChatOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateGoalOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -11632,6 +12262,7 @@ extension ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -11850,6 +12481,8 @@ extension DevOpsAgentClientTypes.AdditionalServiceDetails {
                 return .remoteagent(try reader["remoteagent"].read(with: DevOpsAgentClientTypes.RegisteredRemoteAgentDetails.read(from:)))
             case "remoteagentsigv4":
                 return .remoteagentsigv4(try reader["remoteagentsigv4"].read(with: DevOpsAgentClientTypes.RegisteredRemoteAgentSigV4Details.read(from:)))
+            case "agentspace":
+                return .agentspace(try reader["agentspace"].read(with: DevOpsAgentClientTypes.RegisteredAgentSpaceServiceDetails.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -11883,7 +12516,37 @@ extension DevOpsAgentClientTypes.AgentSpace {
         value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
         value.agentSpaceId = try reader["agentSpaceId"].readIfPresent() ?? ""
         value.preferences = try reader["preferences"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.awsSourceMode = try reader["awsSourceMode"].readIfPresent()
         return value
+    }
+}
+
+extension DevOpsAgentClientTypes.AgentSpaceConfiguration {
+
+    static func write(value: DevOpsAgentClientTypes.AgentSpaceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["relationshipType"].write(value.relationshipType)
+        try writer["targetAgentSpaceArn"].write(value.targetAgentSpaceArn)
+        try writer["targetAgentSpaceDescription"].write(value.targetAgentSpaceDescription)
+        try writer["targetAgentSpaceName"].write(value.targetAgentSpaceName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.AgentSpaceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.AgentSpaceConfiguration()
+        value.targetAgentSpaceArn = try reader["targetAgentSpaceArn"].readIfPresent() ?? ""
+        value.relationshipType = try reader["relationshipType"].readIfPresent() ?? .sdkUnknown("")
+        value.targetAgentSpaceName = try reader["targetAgentSpaceName"].readIfPresent()
+        value.targetAgentSpaceDescription = try reader["targetAgentSpaceDescription"].readIfPresent()
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.AgentSpaceServiceDetails {
+
+    static func write(value: DevOpsAgentClientTypes.AgentSpaceServiceDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["assumableRoleArn"].write(value.assumableRoleArn)
     }
 }
 
@@ -12095,6 +12758,7 @@ extension DevOpsAgentClientTypes.AWSConfiguration {
         try writer["agentElevatedRoleArn"].write(value.agentElevatedRoleArn)
         try writer["agentElevatedRoleArnStatus"].write(value.agentElevatedRoleArnStatus)
         try writer["assumableRoleArn"].write(value.assumableRoleArn)
+        try writer["serviceManagementRoleArn"].write(value.serviceManagementRoleArn)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.AWSConfiguration {
@@ -12105,6 +12769,7 @@ extension DevOpsAgentClientTypes.AWSConfiguration {
         value.accountType = try reader["accountType"].readIfPresent() ?? .sdkUnknown("")
         value.agentElevatedRoleArn = try reader["agentElevatedRoleArn"].readIfPresent()
         value.agentElevatedRoleArnStatus = try reader["agentElevatedRoleArnStatus"].readIfPresent()
+        value.serviceManagementRoleArn = try reader["serviceManagementRoleArn"].readIfPresent()
         return value
     }
 }
@@ -12169,6 +12834,7 @@ extension DevOpsAgentClientTypes.ChatExecution {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.summary = try reader["summary"].readIfPresent()
+        value.archiveStatus = try reader["archiveStatus"].readIfPresent()
         return value
     }
 }
@@ -12779,6 +13445,23 @@ extension DevOpsAgentClientTypes.MonthlyRecurrence {
     }
 }
 
+extension DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration {
+
+    static func write(value: DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.enabled = try reader["enabled"].readIfPresent()
+        return value
+    }
+}
+
 extension DevOpsAgentClientTypes.MSTeamsChannel {
 
     static func write(value: DevOpsAgentClientTypes.MSTeamsChannel?, to writer: SmithyJSON.Writer) throws {
@@ -12800,6 +13483,7 @@ extension DevOpsAgentClientTypes.MSTeamsConfiguration {
 
     static func write(value: DevOpsAgentClientTypes.MSTeamsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["bidirectional"].write(value.bidirectional, with: DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration.write(value:to:))
         try writer["teamId"].write(value.teamId)
         try writer["teamName"].write(value.teamName)
         try writer["transmissionTarget"].write(value.transmissionTarget, with: DevOpsAgentClientTypes.MSTeamsTransmissionTarget.write(value:to:))
@@ -12811,6 +13495,7 @@ extension DevOpsAgentClientTypes.MSTeamsConfiguration {
         value.teamId = try reader["teamId"].readIfPresent() ?? ""
         value.teamName = try reader["teamName"].readIfPresent() ?? ""
         value.transmissionTarget = try reader["transmissionTarget"].readIfPresent(with: DevOpsAgentClientTypes.MSTeamsTransmissionTarget.read(from:))
+        value.bidirectional = try reader["bidirectional"].readIfPresent(with: DevOpsAgentClientTypes.MSTeamsBidirectionalConfiguration.read(from:))
         return value
     }
 }
@@ -12896,6 +13581,46 @@ extension DevOpsAgentClientTypes.OAuthAdditionalStepDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = DevOpsAgentClientTypes.OAuthAdditionalStepDetails()
         value.authorizationUrl = try reader["authorizationUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.OrgSourceDeploymentState {
+
+    static func write(value: DevOpsAgentClientTypes.OrgSourceDeploymentState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deployedAccountCount"].write(value.deployedAccountCount)
+        try writer["issues"].writeList(value.issues, memberWritingClosure: DevOpsAgentClientTypes.OrgSourceIssue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lastEvaluatedAt"].writeTimestamp(value.lastEvaluatedAt, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.OrgSourceDeploymentState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.OrgSourceDeploymentState()
+        value.deployedAccountCount = try reader["deployedAccountCount"].readIfPresent()
+        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: DevOpsAgentClientTypes.OrgSourceIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastEvaluatedAt = try reader["lastEvaluatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.OrgSourceIssue {
+
+    static func write(value: DevOpsAgentClientTypes.OrgSourceIssue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountCount"].write(value.accountCount)
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["message"].write(value.message)
+        try writer["reasonCode"].write(value.reasonCode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.OrgSourceIssue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.OrgSourceIssue()
+        value.reasonCode = try reader["reasonCode"].readIfPresent() ?? .sdkUnknown("")
+        value.accountCount = try reader["accountCount"].readIfPresent() ?? 0
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -13116,6 +13841,16 @@ extension DevOpsAgentClientTypes.ReferenceOutput {
         value.referenceId = try reader["referenceId"].readIfPresent() ?? ""
         value.referenceUrl = try reader["referenceUrl"].readIfPresent() ?? ""
         value.associationId = try reader["associationId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.RegisteredAgentSpaceServiceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.RegisteredAgentSpaceServiceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.RegisteredAgentSpaceServiceDetails()
+        value.assumableRoleArn = try reader["assumableRoleArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -13657,6 +14392,8 @@ extension DevOpsAgentClientTypes.ServiceConfiguration {
     static func write(value: DevOpsAgentClientTypes.ServiceConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .agentspace(agentspace):
+                try writer["agentspace"].write(agentspace, with: DevOpsAgentClientTypes.AgentSpaceConfiguration.write(value:to:))
             case let .aws(aws):
                 try writer["aws"].write(aws, with: DevOpsAgentClientTypes.AWSConfiguration.write(value:to:))
             case let .azure(azure):
@@ -13699,6 +14436,8 @@ extension DevOpsAgentClientTypes.ServiceConfiguration {
                 try writer["slack"].write(slack, with: DevOpsAgentClientTypes.SlackConfiguration.write(value:to:))
             case let .sourceaws(sourceaws):
                 try writer["sourceAws"].write(sourceaws, with: DevOpsAgentClientTypes.SourceAwsConfiguration.write(value:to:))
+            case let .sourceawsorg(sourceawsorg):
+                try writer["sourceAwsOrg"].write(sourceawsorg, with: DevOpsAgentClientTypes.SourceAwsOrgConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -13710,6 +14449,8 @@ extension DevOpsAgentClientTypes.ServiceConfiguration {
         switch name {
             case "sourceAws":
                 return .sourceaws(try reader["sourceAws"].read(with: DevOpsAgentClientTypes.SourceAwsConfiguration.read(from:)))
+            case "sourceAwsOrg":
+                return .sourceawsorg(try reader["sourceAwsOrg"].read(with: DevOpsAgentClientTypes.SourceAwsOrgConfiguration.read(from:)))
             case "aws":
                 return .aws(try reader["aws"].read(with: DevOpsAgentClientTypes.AWSConfiguration.read(from:)))
             case "github":
@@ -13748,6 +14489,8 @@ extension DevOpsAgentClientTypes.ServiceConfiguration {
                 return .remoteagentsigv4(try reader["remoteagentsigv4"].read(with: DevOpsAgentClientTypes.RemoteAgentSigV4Configuration.read(from:)))
             case "msteams":
                 return .msteams(try reader["msteams"].read(with: DevOpsAgentClientTypes.MSTeamsConfiguration.read(from:)))
+            case "agentspace":
+                return .agentspace(try reader["agentspace"].read(with: DevOpsAgentClientTypes.AgentSpaceConfiguration.read(from:)))
             case "releaseManagement":
                 return .releasemanagement(try reader["releaseManagement"].read(with: DevOpsAgentClientTypes.ReleaseManagementConfiguration.read(from:)))
             default:
@@ -13761,6 +14504,8 @@ extension DevOpsAgentClientTypes.ServiceDetails {
     static func write(value: DevOpsAgentClientTypes.ServiceDetails?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
+            case let .agentspace(agentspace):
+                try writer["agentspace"].write(agentspace, with: DevOpsAgentClientTypes.AgentSpaceServiceDetails.write(value:to:))
             case let .azureidentity(azureidentity):
                 try writer["azureidentity"].write(azureidentity, with: DevOpsAgentClientTypes.RegisteredAzureIdentityDetails.write(value:to:))
             case let .dynatrace(dynatrace):
@@ -13954,6 +14699,42 @@ extension DevOpsAgentClientTypes.SourceAwsConfiguration {
         value.externalId = try reader["externalId"].readIfPresent()
         value.agentElevatedRoleArn = try reader["agentElevatedRoleArn"].readIfPresent()
         value.agentElevatedRoleArnStatus = try reader["agentElevatedRoleArnStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.SourceAwsOrgConfiguration {
+
+    static func write(value: DevOpsAgentClientTypes.SourceAwsOrgConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountType"].write(value.accountType)
+        try writer["deploymentState"].write(value.deploymentState, with: DevOpsAgentClientTypes.OrgSourceDeploymentState.write(value:to:))
+        try writer["organizationalUnit"].write(value.organizationalUnit, with: DevOpsAgentClientTypes.SourceAwsOrgUnit.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.SourceAwsOrgConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.SourceAwsOrgConfiguration()
+        value.accountType = try reader["accountType"].readIfPresent() ?? .sdkUnknown("")
+        value.organizationalUnit = try reader["organizationalUnit"].readIfPresent(with: DevOpsAgentClientTypes.SourceAwsOrgUnit.read(from:))
+        value.deploymentState = try reader["deploymentState"].readIfPresent(with: DevOpsAgentClientTypes.OrgSourceDeploymentState.read(from:))
+        return value
+    }
+}
+
+extension DevOpsAgentClientTypes.SourceAwsOrgUnit {
+
+    static func write(value: DevOpsAgentClientTypes.SourceAwsOrgUnit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["organizationalUnitId"].write(value.organizationalUnitId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DevOpsAgentClientTypes.SourceAwsOrgUnit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DevOpsAgentClientTypes.SourceAwsOrgUnit()
+        value.organizationalUnitId = try reader["organizationalUnitId"].readIfPresent() ?? ""
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }

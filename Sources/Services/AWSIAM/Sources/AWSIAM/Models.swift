@@ -364,6 +364,16 @@ public struct TagUserOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct TagWorkloadIdentityProviderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct TagWorkloadIdentityTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UntagInstanceProfileOutput: Swift.Sendable {
 
     public init() { }
@@ -404,6 +414,16 @@ public struct UntagUserOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UntagWorkloadIdentityProviderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagWorkloadIdentityTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateAccessKeyOutput: Swift.Sendable {
 
     public init() { }
@@ -430,6 +450,11 @@ public struct UpdateGroupOutput: Swift.Sendable {
 }
 
 public struct UpdateLoginProfileOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateOpenIDConnectProviderOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1098,6 +1123,8 @@ extension IAMClientTypes {
         public var description: Swift.String?
         /// The maximum session duration (in seconds) for the specified role. Anyone who uses the CLI, or API to assume the role can specify the duration using the optional DurationSeconds API parameter or duration-seconds CLI parameter.
         public var maxSessionDuration: Swift.Int?
+        /// The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the specified role through OAuth-based flows (signin:CreateOAuth2Token), such as the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting is independent of MaxSessionDuration. If this setting is not set, the existing session duration behavior applies.
+        public var maxSigninSessionDuration: Swift.Int?
         /// The path to the role. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
         /// This member is required.
         public var path: Swift.String?
@@ -1122,6 +1149,7 @@ extension IAMClientTypes {
             createDate: Foundation.Date? = nil,
             description: Swift.String? = nil,
             maxSessionDuration: Swift.Int? = nil,
+            maxSigninSessionDuration: Swift.Int? = nil,
             path: Swift.String? = nil,
             permissionsBoundary: IAMClientTypes.AttachedPermissionsBoundary? = nil,
             roleId: Swift.String? = nil,
@@ -1135,6 +1163,7 @@ extension IAMClientTypes {
             self.createDate = createDate
             self.description = description
             self.maxSessionDuration = maxSessionDuration
+            self.maxSigninSessionDuration = maxSigninSessionDuration
             self.path = path
             self.permissionsBoundary = permissionsBoundary
             self.roleId = roleId
@@ -1849,6 +1878,8 @@ public struct CreateInstanceProfileOutput: Swift.Sendable {
 }
 
 public struct CreateLoginProfileInput: Swift.Sendable {
+    /// The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login profile, which is the IAM user's user name and password. This setting can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive. If you do not specify a value, the setting remains unset and the existing sign-in session behavior applies. This setting applies only to sessions created through OAuth-based flows (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting is not supported for the root user.
+    public var maxSigninSessionDuration: Swift.Int?
     /// The new password for the user. This parameter must be omitted when you make the request with an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session. It is required in all other cases. The [regex pattern](http://wikipedia.org/wiki/regex) that is used to validate this parameter is a string of characters. That string can include almost any printable ASCII character from the space (\u0020) through the end of the ASCII character range (\u00FF). You can also include the tab (\u0009), line feed (\u000A), and carriage return (\u000D) characters. Any of these characters are valid in a password. However, many tools, such as the Amazon Web Services Management Console, might restrict the ability to type certain characters because they have special meaning within that tool.
     public var password: Swift.String?
     /// Specifies whether the user is required to set a new password on next sign-in.
@@ -1857,10 +1888,12 @@ public struct CreateLoginProfileInput: Swift.Sendable {
     public var userName: Swift.String?
 
     public init(
+        maxSigninSessionDuration: Swift.Int? = nil,
         password: Swift.String? = nil,
         passwordResetRequired: Swift.Bool? = false,
         userName: Swift.String? = nil
     ) {
+        self.maxSigninSessionDuration = maxSigninSessionDuration
         self.password = password
         self.passwordResetRequired = passwordResetRequired
         self.userName = userName
@@ -1869,7 +1902,7 @@ public struct CreateLoginProfileInput: Swift.Sendable {
 
 extension CreateLoginProfileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateLoginProfileInput(passwordResetRequired: \(Swift.String(describing: passwordResetRequired)), userName: \(Swift.String(describing: userName)), password: \"CONTENT_REDACTED\")"}
+        "CreateLoginProfileInput(maxSigninSessionDuration: \(Swift.String(describing: maxSigninSessionDuration)), passwordResetRequired: \(Swift.String(describing: passwordResetRequired)), userName: \(Swift.String(describing: userName)), password: \"CONTENT_REDACTED\")"}
 }
 
 extension IAMClientTypes {
@@ -1879,6 +1912,8 @@ extension IAMClientTypes {
         /// The date when the password for the user was created.
         /// This member is required.
         public var createDate: Foundation.Date?
+        /// The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login profile (the user name and password). This setting applies only to sessions created through OAuth-based flows (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. If no value is configured, the existing sign-in session behavior applies.
+        public var maxSigninSessionDuration: Swift.Int?
         /// Specifies whether the user is required to set a new password on next sign-in.
         public var passwordResetRequired: Swift.Bool
         /// The name of the user, which can be used for signing in to the Amazon Web Services Management Console.
@@ -1887,10 +1922,12 @@ extension IAMClientTypes {
 
         public init(
             createDate: Foundation.Date? = nil,
+            maxSigninSessionDuration: Swift.Int? = nil,
             passwordResetRequired: Swift.Bool = false,
             userName: Swift.String? = nil
         ) {
             self.createDate = createDate
+            self.maxSigninSessionDuration = maxSigninSessionDuration
             self.passwordResetRequired = passwordResetRequired
             self.userName = userName
         }
@@ -1933,9 +1970,61 @@ public struct OpenIdIdpCommunicationErrorException: ClientRuntime.ModeledError, 
     }
 }
 
+extension IAMClientTypes {
+
+    /// Defines a single mapping from a source key in the external identity provider's assertion or token to a target trusted context key. This data type is used as a member of the [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html) data type.
+    public struct ContextProviderKeyDefinition: Swift.Sendable {
+        /// The key in the external identity provider's assertion or token to read the value from. The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the following characters: _ . : / = + - @ #. It can't start or end with a space or contain two spaces in a row.
+        /// This member is required.
+        public var sourceKey: Swift.String?
+        /// The trusted context key to map the source value into. The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the following characters: _ . : / = + - @ #. It can't start or end with a space or contain two spaces in a row.
+        public var targetKey: Swift.String?
+
+        public init(
+            sourceKey: Swift.String? = nil,
+            targetKey: Swift.String? = nil
+        ) {
+            self.sourceKey = sourceKey
+            self.targetKey = targetKey
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the trusted identity propagation context provider configuration for a SAML or OpenID Connect (OIDC) identity provider. The context provider defines how the subject is derived and how keys from the external identity provider's assertion or token are mapped into trusted context keys. This data type is used as a request parameter in the [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html), [UpdateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateOpenIDConnectProvider.html), [CreateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateSAMLProvider.html), and [UpdateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateSAMLProvider.html) operations, and as a response element in the [GetOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOpenIDConnectProvider.html) and [GetSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSAMLProvider.html) operations.
+    public struct ContextProvider: Swift.Sendable {
+        /// A list of source-to-target key mappings that define how keys from the external identity provider's assertion or token are mapped into trusted context keys. You can specify from 0 to 10 mappings.
+        public var keyDefinitionList: [IAMClientTypes.ContextProviderKeyDefinition]?
+        /// The source key that is used to derive the subject for the injected trusted context. This value identifies the claim or attribute in the external identity provider's assertion or token that supplies the subject. The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the following characters: _ . : / = + - @ #. It can't start or end with a space or contain two spaces in a row.
+        /// This member is required.
+        public var subjectSourceKey: Swift.String?
+        /// The source key that supplies the subject type from the external identity provider's assertion or token. The key can contain only ASCII letters (A-Z, a-z), numbers (0-9), single spaces, and the following characters: _ . : / = + - @ #. It can't start or end with a space or contain two spaces in a row. This parameter is mutually exclusive with SubjectTypeValue. Specify either SubjectTypeSourceKey or SubjectTypeValue, but not both.
+        public var subjectTypeSourceKey: Swift.String?
+        /// A static value for the subject type, such as user or workload. This parameter is optional and is mutually exclusive with SubjectTypeSourceKey. Specify either SubjectTypeValue or SubjectTypeSourceKey, but not both.
+        public var subjectTypeValue: Swift.String?
+
+        public init(
+            keyDefinitionList: [IAMClientTypes.ContextProviderKeyDefinition]? = nil,
+            subjectSourceKey: Swift.String? = nil,
+            subjectTypeSourceKey: Swift.String? = nil,
+            subjectTypeValue: Swift.String? = nil
+        ) {
+            self.keyDefinitionList = keyDefinitionList
+            self.subjectSourceKey = subjectSourceKey
+            self.subjectTypeSourceKey = subjectTypeSourceKey
+            self.subjectTypeValue = subjectTypeValue
+        }
+    }
+}
+
 public struct CreateOpenIDConnectProviderInput: Swift.Sendable {
     /// Provides a list of client IDs, also known as audiences. When a mobile or web app registers with an OpenID Connect provider, they establish a value that identifies the application. This is the value that's sent as the client_id parameter on OAuth requests. You can register multiple client IDs with the same provider. For example, you might have multiple applications that use the same OIDC provider. You cannot register more than 100 client IDs with a single IAM OIDC provider. There is no defined format for a client ID. The CreateOpenIDConnectProviderRequest operation accepts client IDs up to 255 characters long.
     public var clientIDList: [Swift.String]?
+    /// The trusted identity propagation context provider configuration to associate with the OpenID Connect (OIDC) provider. The context provider defines how the subject is derived and how keys from the provider's token are mapped into trusted context keys. Specifying a context provider enables trusted identity propagation for the provider. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html).
+    public var contextProvider: IAMClientTypes.ContextProvider?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the OpenID Connect (OIDC) provider. If you specify this parameter, you must also specify ContextProvider. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference.
+    public var identityCenterInstanceArn: Swift.String?
     /// A list of tags that you want to attach to the new IAM OpenID Connect (OIDC) provider. Each tag consists of a key name and an associated value. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
     public var tags: [IAMClientTypes.Tag]?
     /// A list of server certificate thumbprints for the OpenID Connect (OIDC) identity provider's server certificates. Typically this list includes only one entry. However, IAM lets you have up to five thumbprints for an OIDC provider. This lets you maintain multiple thumbprints if the identity provider is rotating certificates. This parameter is optional. If it is not included, IAM will retrieve and use the top intermediate certificate authority (CA) thumbprint of the OpenID Connect identity provider server certificate. The server certificate thumbprint is the hex-encoded SHA-1 hash value of the X.509 certificate used by the domain where the OpenID Connect provider makes its keys available. It is always a 40-character string. For example, assume that the OIDC provider is server.example.com and the provider stores its keys at https://keys.server.example.com/openid-connect. In that case, the thumbprint string would be the hex-encoded SHA-1 hash value of the certificate used by https://keys.server.example.com. For more information about obtaining the OIDC provider thumbprint, see [Obtaining the thumbprint for an OpenID Connect provider](https://docs.aws.amazon.com/IAM/latest/UserGuide/identity-providers-oidc-obtain-thumbprint.html) in the IAM user Guide. If your OIDC provider's discovery endpoint and JWKS endpoint (jwks_uri) use different certificates or hosts, include the thumbprints for both endpoints in this list.
@@ -1946,11 +2035,15 @@ public struct CreateOpenIDConnectProviderInput: Swift.Sendable {
 
     public init(
         clientIDList: [Swift.String]? = nil,
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         thumbprintList: [Swift.String]? = nil,
         url: Swift.String? = nil
     ) {
         self.clientIDList = clientIDList
+        self.contextProvider = contextProvider
+        self.identityCenterInstanceArn = identityCenterInstanceArn
         self.tags = tags
         self.thumbprintList = thumbprintList
         self.url = url
@@ -2162,6 +2255,8 @@ public struct CreateRoleInput: Swift.Sendable {
     public var description: Swift.String?
     /// The maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default value of one hour is applied. This setting can have a value from 1 hour to 12 hours. Anyone who assumes the role from the CLI or API can use the DurationSeconds API parameter or the duration-seconds CLI parameter to request a longer session. The MaxSessionDuration setting determines the maximum duration that can be requested using the DurationSeconds parameter. If users don't specify a value for the DurationSeconds parameter, their security credentials are valid for one hour by default. This applies when you use the AssumeRole* API operations or the assume-role* CLI operations but does not apply when you use those operations to create a console URL. For more information, see [Using IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html) in the IAM User Guide.
     public var maxSessionDuration: Swift.Int?
+    /// The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the specified role through OAuth-based flows (signin:CreateOAuth2Token), such as the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive. This setting is independent of MaxSessionDuration. If this parameter is not set, the default session duration equals the role's MaxSessionDuration.
+    public var maxSigninSessionDuration: Swift.Int?
     /// The path to the role. For more information about paths, see [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. This parameter is optional. If it is not included, it defaults to a slash (/). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes. In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F), including most punctuation characters, digits, and upper and lowercased letters.
     public var path: Swift.String?
     /// The ARN of the managed policy that is used to set the permissions boundary for the role. A permissions boundary policy defines the maximum permissions that identity-based policies can grant to an entity, but does not grant permissions. Permissions boundaries do not define the maximum permissions that a resource-based policy can grant to an entity. To learn more, see [Permissions boundaries for IAM entities](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) in the IAM User Guide. For more information about policy types, see [Policy types ](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#access_policy-types) in the IAM User Guide.
@@ -2176,6 +2271,7 @@ public struct CreateRoleInput: Swift.Sendable {
         assumeRolePolicyDocument: Swift.String? = nil,
         description: Swift.String? = nil,
         maxSessionDuration: Swift.Int? = nil,
+        maxSigninSessionDuration: Swift.Int? = nil,
         path: Swift.String? = nil,
         permissionsBoundary: Swift.String? = nil,
         roleName: Swift.String? = nil,
@@ -2184,6 +2280,7 @@ public struct CreateRoleInput: Swift.Sendable {
         self.assumeRolePolicyDocument = assumeRolePolicyDocument
         self.description = description
         self.maxSessionDuration = maxSessionDuration
+        self.maxSigninSessionDuration = maxSigninSessionDuration
         self.path = path
         self.permissionsBoundary = permissionsBoundary
         self.roleName = roleName
@@ -2209,6 +2306,10 @@ public struct CreateSAMLProviderInput: Swift.Sendable {
     public var addPrivateKey: Swift.String?
     /// Specifies the encryption setting for the SAML provider.
     public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
+    /// The trusted identity propagation context provider configuration to associate with the SAML provider. The context provider defines how the subject is derived and how keys from the provider's SAML assertion are mapped into trusted context keys. Specifying a context provider enables trusted identity propagation for the provider. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html).
+    public var contextProvider: IAMClientTypes.ContextProvider?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider. If you specify this parameter, you must also specify ContextProvider. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference.
+    public var identityCenterInstanceArn: Swift.String?
     /// The name of the provider to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     /// This member is required.
     public var name: Swift.String?
@@ -2221,12 +2322,16 @@ public struct CreateSAMLProviderInput: Swift.Sendable {
     public init(
         addPrivateKey: Swift.String? = nil,
         assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
         name: Swift.String? = nil,
         samlMetadataDocument: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
     ) {
         self.addPrivateKey = addPrivateKey
         self.assertionEncryptionMode = assertionEncryptionMode
+        self.contextProvider = contextProvider
+        self.identityCenterInstanceArn = identityCenterInstanceArn
         self.name = name
         self.samlMetadataDocument = samlMetadataDocument
         self.tags = tags
@@ -2235,7 +2340,7 @@ public struct CreateSAMLProviderInput: Swift.Sendable {
 
 extension CreateSAMLProviderInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), name: \(Swift.String(describing: name)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), tags: \(Swift.String(describing: tags)), addPrivateKey: \"CONTENT_REDACTED\")"}
+        "CreateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), contextProvider: \(Swift.String(describing: contextProvider)), identityCenterInstanceArn: \(Swift.String(describing: identityCenterInstanceArn)), name: \(Swift.String(describing: name)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), tags: \(Swift.String(describing: tags)), addPrivateKey: \"CONTENT_REDACTED\")"}
 }
 
 /// Contains the response to a successful [CreateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateSAMLProvider.html) request.
@@ -2572,6 +2677,518 @@ public struct CreateVirtualMFADeviceOutput: Swift.Sendable {
     }
 }
 
+extension IAMClientTypes {
+
+    /// Contains the scope a workload identity provider is created at, which is fixed at creation. ACCOUNT is your account and ORGANIZATION is your organization.
+    public enum WorkloadIdentityProviderScopeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case organization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityProviderScopeType] {
+            return [
+                .account,
+                .organization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "ACCOUNT"
+            case .organization: return "ORGANIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the naming scheme of the identifiers minted under a workload identity provider.
+    ///
+    /// * SPIFFE – Renders the identifier in the form defined by SPIFFE (Secure Production Identity Framework For Everyone), an open standard for workload identity, rooted at the provider's WorkloadIdentityDomain.
+    ///
+    /// * NONE – Renders the path alone, with neither the spiffe:// prefix nor the domain.
+    public enum WorkloadIdentityProviderSchemeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case spiffe
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityProviderSchemeType] {
+            return [
+                .none,
+                .spiffe
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "NONE"
+            case .spiffe: return "SPIFFE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateWorkloadIdentityProviderInput: Swift.Sendable {
+    /// A description of the provider. If you omit it, the provider carries no description and responses omit the Description element.
+    public var description: Swift.String?
+    /// The friendly name of the provider to create. The name must be unique within the collection the provider is created in, and it becomes the resource name segment of the provider's ARN.
+    /// This member is required.
+    public var providerName: Swift.String?
+    /// The scope the provider is created at, which is fixed at creation. ACCOUNT creates the provider in your account and ORGANIZATION creates it in your organization. If you do not include this parameter, it defaults to ACCOUNT.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType?
+    /// The naming scheme of the identifiers minted under the provider.
+    ///
+    /// * SPIFFE – Renders the identifier in the form defined by SPIFFE (Secure Production Identity Framework For Everyone), an open standard for workload identity, rooted at the provider's WorkloadIdentityDomain.
+    ///
+    /// * NONE – Renders the path alone, with neither the spiffe:// prefix nor the domain.
+    /// This member is required.
+    public var scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType?
+    /// A list of tags that you want to attach to the new provider. Each tag consists of a key name and an associated value. Both members of a tag are required. Tag keys are case sensitive, and two tag keys that differ only in case are rejected with InvalidInputException. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The domain that roots the identifiers minted under the provider. Use lowercase characters only. This parameter is required when Scheme is SPIFFE, because the domain is the naming root rendered into every identifier. Do not include it when Scheme is NONE.
+    public var workloadIdentityDomain: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        providerName: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType? = nil,
+        scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        workloadIdentityDomain: Swift.String? = nil
+    ) {
+        self.description = description
+        self.providerName = providerName
+        self.resourceScope = resourceScope
+        self.scheme = scheme
+        self.tags = tags
+        self.workloadIdentityDomain = workloadIdentityDomain
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the configuration of an IAM-managed JWT signing key.
+    public struct WorkloadIdentityJwtSignerConfiguration: Swift.Sendable {
+        /// The key's algorithm, for example ECC_NIST_P384.
+        /// This member is required.
+        public var keyAlgorithm: Swift.String?
+
+        public init(
+            keyAlgorithm: Swift.String? = nil
+        ) {
+            self.keyAlgorithm = keyAlgorithm
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the read-only form of one JWT outbound signer, as reported in the Jwt member of a [WorkloadIdentityOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityOutboundSigners.html) object. IAM creates these keys with the provider and rotates them on its own schedule, so you attach nothing here. What you read back is which algorithm each key signs under, and since when. This data type carries no status and no retirement times, unlike the X.509 signer detail, because these keys are never disabled, deleted or scheduled to stop. Every key reported is signing.
+    public struct WorkloadIdentityJwtOutboundSignerDetail: Swift.Sendable {
+        /// The key's own configuration.
+        public var configuration: IAMClientTypes.WorkloadIdentityJwtSignerConfiguration?
+        /// The JSON Web Signature (JWS) algorithm, alg, that the key signs under. It matches both the alg header of the credentials this key issues and the alg of its JWKS entry.
+        public var signingAlgorithm: Swift.String?
+        /// The date and time, in ISO 8601 date-time format, when the provider was created. These keys sign from the moment the provider exists, with no propagation wait.
+        public var startSigningTime: Foundation.Date?
+
+        public init(
+            configuration: IAMClientTypes.WorkloadIdentityJwtSignerConfiguration? = nil,
+            signingAlgorithm: Swift.String? = nil,
+            startSigningTime: Foundation.Date? = nil
+        ) {
+            self.configuration = configuration
+            self.signingAlgorithm = signingAlgorithm
+            self.startSigningTime = startSigningTime
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains an Amazon Web Services Private CA certificate authority, identified by its ID and its owning account.
+    public struct WorkloadIdentityPrivateCa: Swift.Sendable {
+        /// The account that owns the certificate authority. You must specify it even when the certificate authority is in your own account.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The certificate authority's ID, which is the last segment of its Amazon Resource Name (ARN), for example a1b2c3d4-5678-90ab-cdef-EXAMPLE11111. IAM looks the certificate authority up in the Amazon Web Services Region of the IAM endpoint you call.
+        /// This member is required.
+        public var certificateAuthorityId: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            certificateAuthorityId: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.certificateAuthorityId = certificateAuthorityId
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum WorkloadIdentityOutboundSignerStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case inactive
+        case inTransition
+        case validating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityOutboundSignerStatusType] {
+            return [
+                .active,
+                .inactive,
+                .inTransition,
+                .validating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .inactive: return "INACTIVE"
+            case .inTransition: return "IN_TRANSITION"
+            case .validating: return "VALIDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the read-only form of one X.509 outbound signer, as reported in the X509 member of a [WorkloadIdentityOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityOutboundSigners.html) object. The times and the status say the same thing two ways. The times are authoritative, so you can always reconstruct the state by comparing them to the current time. Status is IAM's own reading of those times, so the common question of whether a signer is signing does not require the arithmetic.
+    public struct WorkloadIdentityX509OutboundSignerDetail: Swift.Sendable {
+        /// The certificate authority that you attached, read back.
+        public var configuration: IAMClientTypes.WorkloadIdentityPrivateCa?
+        /// The date and time, in ISO 8601 date-time format, when the signer's trust material stops being published. Absent while the trust material stays published. Once set, it is later than EndSigningTime, because the trust material outlives the signing window so that credentials the signer already issued keep verifying until they expire.
+        public var discoveryExpirationTime: Foundation.Date?
+        /// The date and time, in ISO 8601 date-time format, when the signer stops or stopped signing. Absent while the signer has no scheduled end, which is the steady state. It is set once a rotation, a disable or a delete takes the signer out of service.
+        public var endSigningTime: Foundation.Date?
+        /// The date and time, in ISO 8601 date-time format, when the signer begins or began signing.
+        public var startSigningTime: Foundation.Date?
+        /// The signer's status, which IAM derives from the signer's times rather than storing. For what each value means, see [WorkloadIdentityOutboundSignerSummary](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityOutboundSignerSummary.html).
+        public var status: IAMClientTypes.WorkloadIdentityOutboundSignerStatusType?
+
+        public init(
+            configuration: IAMClientTypes.WorkloadIdentityPrivateCa? = nil,
+            discoveryExpirationTime: Foundation.Date? = nil,
+            endSigningTime: Foundation.Date? = nil,
+            startSigningTime: Foundation.Date? = nil,
+            status: IAMClientTypes.WorkloadIdentityOutboundSignerStatusType? = nil
+        ) {
+            self.configuration = configuration
+            self.discoveryExpirationTime = discoveryExpirationTime
+            self.endSigningTime = endSigningTime
+            self.startSigningTime = startSigningTime
+            self.status = status
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains a workload identity provider's outbound signing material. An outbound signer is the signing authority a provider uses to issue credentials of one format. This data type is used as a response element in the [CreateWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProvider.html) and [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html) operations. None of the outbound signer operations returns it. The two format members are named X509 and Jwt, after the credential the signers under them issue, and they are spelled the way the SignerType enumeration spells them. A format with no signer reports an empty list, a format in the middle of a rotation reports both entries, and retired entries are omitted. There is one OidcIssuerUri and one BundleEndpointUrl per provider, covering every signer reported here.
+    public struct WorkloadIdentityOutboundSigners: Swift.Sendable {
+        /// The SPIFFE trust bundle endpoint for the provider's trust domain.
+        public var bundleEndpointUrl: Swift.String?
+        /// The provider's JSON Web Token (JWT) outbound signers, one for each supported signing algorithm, created with the provider.
+        public var jwt: [IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail]?
+        /// The issuer URI of the provider. It matches the iss claim of the JWT SPIFFE Verifiable Identity Document (SVID) credentials that the provider issues, and it is the OpenID Connect (OIDC) discovery root for the provider's JSON Web Key Set (JWKS).
+        public var oidcIssuerUri: Swift.String?
+        /// The provider's X.509 outbound signers. The list is empty until a certificate authority is attached.
+        public var x509: [IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail]?
+
+        public init(
+            bundleEndpointUrl: Swift.String? = nil,
+            jwt: [IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail]? = nil,
+            oidcIssuerUri: Swift.String? = nil,
+            x509: [IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail]? = nil
+        ) {
+            self.bundleEndpointUrl = bundleEndpointUrl
+            self.jwt = jwt
+            self.oidcIssuerUri = oidcIssuerUri
+            self.x509 = x509
+        }
+    }
+}
+
+/// Contains the response to a successful [CreateWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProvider.html) request.
+public struct CreateWorkloadIdentityProviderOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) specifying the provider, for example arn:aws:iam::111122223333:workload-identity-provider/PaymentsProd. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The date and time, in ISO 8601 date-time format, when the provider was created.
+    /// This member is required.
+    public var createDate: Foundation.Date?
+    /// The description of the provider. Present only when the provider carries one.
+    public var description: Swift.String?
+    /// The provider's outbound signing material. On a create this carries the JWT signers only, one for each supported signing algorithm, plus the publishing endpoints. The X509 list is empty, because you attach a certificate authority after the provider exists. Present only when the provider holds signing material.
+    public var outboundSigners: IAMClientTypes.WorkloadIdentityOutboundSigners?
+    /// The unique identifier of the provider, which does not change for the life of the provider. IAM prefixes it with AWPA for an account-scoped provider and AWPO for an organization-scoped provider.
+    /// This member is required.
+    public var providerId: Swift.String?
+    /// The friendly name of the provider, as supplied on the request.
+    /// This member is required.
+    public var providerName: Swift.String?
+    /// The resolved scope of the provider, so ACCOUNT is reported when the request omitted it.
+    /// This member is required.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType?
+    /// The naming scheme of the provider. SPIFFE roots every identifier at the provider's domain, and NONE renders the path alone.
+    /// This member is required.
+    public var scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType?
+    /// The tags attached to the provider. Present only when the provider carries tags. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The domain that roots the identifiers minted under the provider. Present only when a domain is claimed.
+    public var workloadIdentityDomain: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        createDate: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        outboundSigners: IAMClientTypes.WorkloadIdentityOutboundSigners? = nil,
+        providerId: Swift.String? = nil,
+        providerName: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType? = nil,
+        scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        workloadIdentityDomain: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.createDate = createDate
+        self.description = description
+        self.outboundSigners = outboundSigners
+        self.providerId = providerId
+        self.providerName = providerName
+        self.resourceScope = resourceScope
+        self.scheme = scheme
+        self.tags = tags
+        self.workloadIdentityDomain = workloadIdentityDomain
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the certificate authority of an X.509 outbound signer, as you specify it on the [CreateWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProviderOutboundSigner.html), [UpdateWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateWorkloadIdentityProviderOutboundSigner.html) and [DeleteWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProviderOutboundSigner.html) operations. This data type is a union, and X509 is its only member. There is no JWT member, because IAM manages JWT signing keys itself.
+    public enum WorkloadIdentityOutboundSignerConfiguration: Swift.Sendable {
+        /// The Amazon Web Services Private CA certificate authority of the X.509 signer.
+        case x509(IAMClientTypes.WorkloadIdentityPrivateCa)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateWorkloadIdentityProviderOutboundSignerInput: Swift.Sendable {
+    /// The certificate authority to attach. Specify the X509 member.
+    /// This member is required.
+    public var outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration?
+    /// The number of hours before the new signer starts signing. During that time IAM publishes the signer's trust material, so verifiers can obtain it before the signer starts signing. Default: 1.
+    public var signingDelayInHours: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration? = nil,
+        signingDelayInHours: Swift.Int? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.outboundSigner = outboundSigner
+        self.signingDelayInHours = signingDelayInHours
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct CreateWorkloadIdentityProviderOutboundSignerOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the scope a workload identity or a workload identity template is created at. ACCOUNT is your account and ORGANIZATION is your organization.
+    public enum WorkloadIdentityResourceScopeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case organization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityResourceScopeType] {
+            return [
+                .account,
+                .organization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "ACCOUNT"
+            case .organization: return "ORGANIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains one entry of the ReplacementValues map of a [WorkloadIdentityTemplateDefinitionType](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityTemplateDefinitionType.html) object.
+    public struct WorkloadIdentityReplacementValueEntry: Swift.Sendable {
+        /// The values this entry supplies to the template definition. The value is a list rather than a single string because a policy condition routinely takes several values.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            values: [Swift.String]? = nil
+        ) {
+            self.values = values
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Names a service-owned template definition and carries only the values that definition leaves open. This data type is used as a request parameter in the [CreateWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityTemplate.html) operation, where supplying it selects the template definition mode. In that mode the service renders PathPattern and AttestationPolicy from the definition, so you author neither. There is no Tags member here. Tags are the request's top-level Tags parameter in both modes, as on every other create operation, so a definition carries only the values it leaves open and ReplacementValues is never a channel for tags.
+    public struct WorkloadIdentityTemplateDefinitionType: Swift.Sendable {
+        /// The values the definition leaves open, keyed by the name the definition gives each one.
+        public var replacementValues: [Swift.String: IAMClientTypes.WorkloadIdentityReplacementValueEntry]?
+        /// The Amazon Resource Name (ARN) of the service-owned template definition to render from.
+        /// This member is required.
+        public var templateDefinitionArn: Swift.String?
+
+        public init(
+            replacementValues: [Swift.String: IAMClientTypes.WorkloadIdentityReplacementValueEntry]? = nil,
+            templateDefinitionArn: Swift.String? = nil
+        ) {
+            self.replacementValues = replacementValues
+            self.templateDefinitionArn = templateDefinitionArn
+        }
+    }
+}
+
+public struct CreateWorkloadIdentityTemplateInput: Swift.Sendable {
+    /// The attestation policy that decides which workloads can be attested through the template. A policy supplied here is equivalent to one supplied later by [PutWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_PutWorkloadIdentityTemplateAttestationPolicy.html). Forbidden in template definition mode, where the service renders the policy from the definition.
+    public var attestationPolicy: Swift.String?
+    /// A description of the template. If you omit it, the template carries no description and responses omit the Description element. Forbidden in template definition mode.
+    public var description: Swift.String?
+    /// The name of the template. It is the leaf of the template's own resource ARN and it does not appear in any rendered identifier. Required in direct authoring mode, and forbidden in template definition mode.
+    public var name: Swift.String?
+    /// The pattern that workload identifiers are rendered from. For the pattern grammar, and for the checks the regular expression cannot express, see [WorkloadIdentityTemplatePathPatternType](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityTemplatePathPatternType.html). Required in direct authoring mode, and forbidden in template definition mode, where the service renders it from the definition.
+    public var pathPattern: Swift.String?
+    /// The namespace between the provider's naming root and the rendered pattern. Segments only, with no leading slash, no trailing slash and no empty segment. Forbidden in template definition mode.
+    public var pathPrefix: Swift.String?
+    /// The scope the template is created at. An ORGANIZATION-scoped template belongs to your organization. If you do not include this parameter, it defaults to ACCOUNT. An ORGANIZATION-scoped template must reference an organization-scoped provider. An ACCOUNT-scoped template can reference an account-scoped provider in your account or an organization-scoped provider in your organization. Forbidden in template definition mode.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType?
+    /// A list of tags that you want to attach to the new template. Each tag consists of a key name and an associated value. Tag keys are case sensitive, and two tag keys that differ only in case are rejected with InvalidInputException. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. Tags is accepted in both modes. A template definition never carries tags of its own. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The service-owned definition to render the template from, carrying only the values that definition leaves open. For the values a definition leaves open and the name of each, see [WorkloadIdentityTemplateDefinitionType](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityTemplateDefinitionType.html). Supplying this parameter selects template definition mode. It is forbidden in direct authoring mode.
+    public var templateDefinition: IAMClientTypes.WorkloadIdentityTemplateDefinitionType?
+    /// The Amazon Resource Name (ARN) of the workload identity provider to create the template under. Required in direct authoring mode, and forbidden in template definition mode, where the service renders it from the definition.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        attestationPolicy: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pathPattern: Swift.String? = nil,
+        pathPrefix: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        templateDefinition: IAMClientTypes.WorkloadIdentityTemplateDefinitionType? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.attestationPolicy = attestationPolicy
+        self.description = description
+        self.name = name
+        self.pathPattern = pathPattern
+        self.pathPrefix = pathPrefix
+        self.resourceScope = resourceScope
+        self.tags = tags
+        self.templateDefinition = templateDefinition
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+/// Contains the response to a successful [CreateWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityTemplate.html) request.
+public struct CreateWorkloadIdentityTemplateOutput: Swift.Sendable {
+    /// The template's own Amazon Resource Name (ARN). Name is its leaf. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. For an ORGANIZATION-scoped template, the account segment of the ARN is the organization ID, for example arn:aws:iam::o-abc123def4:workload-identity-template/PaymentsFleet.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The attestation policy set by this call. Echoed when a policy was set by this call, and omitted otherwise.
+    public var attestationPolicy: Swift.String?
+    /// The date and time, in ISO 8601 date-time format, when the template was created.
+    /// This member is required.
+    public var createDate: Foundation.Date?
+    /// The description of the template. Omitted when none was supplied.
+    public var description: Swift.String?
+    /// The name of the template. In template definition mode, the service renders it from the definition.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The pattern that workload identifiers are rendered from.
+    /// This member is required.
+    public var pathPattern: Swift.String?
+    /// The namespace the pattern sits under. Omitted when none was supplied.
+    public var pathPrefix: Swift.String?
+    /// The resolved scope, so you learn which scope applied even when you omitted the parameter.
+    /// This member is required.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType?
+    /// The tags attached to the template. Omitted when no tags were supplied. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The template's immutable identifier, which is distinct from its ARN. IAM prefixes it with AWTA for an account-scoped template and AWTO for an organization-scoped template. A template that is deleted and recreated under the same name keeps the ARN but gets a new identifier.
+    /// This member is required.
+    public var templateId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider the template was created under. In template definition mode, the service renders it from the definition.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        attestationPolicy: Swift.String? = nil,
+        createDate: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pathPattern: Swift.String? = nil,
+        pathPrefix: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        templateId: Swift.String? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.attestationPolicy = attestationPolicy
+        self.createDate = createDate
+        self.description = description
+        self.name = name
+        self.pathPattern = pathPattern
+        self.pathPrefix = pathPrefix
+        self.resourceScope = resourceScope
+        self.tags = tags
+        self.templateId = templateId
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
 public struct DeactivateMFADeviceInput: Swift.Sendable {
     /// The serial number that uniquely identifies the MFA device. For virtual MFA devices, the serial number is the device ARN. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: =,.@:/-
     /// This member is required.
@@ -2810,7 +3427,7 @@ public struct DeleteServiceLinkedRoleInput: Swift.Sendable {
 }
 
 public struct DeleteServiceLinkedRoleOutput: Swift.Sendable {
-    /// The deletion task identifier that you can use to check the status of the deletion. This identifier is returned in the format task/aws-service-role///.
+    /// The deletion task identifier that you can use to check the status of the deletion. This identifier is returned in the format task/aws-service-role/<service-principal-name>/<role-name>/<task-uuid>.
     /// This member is required.
     public var deletionTaskId: Swift.String?
 
@@ -2923,6 +3540,187 @@ public struct DeleteVirtualMFADeviceInput: Swift.Sendable {
     }
 }
 
+public struct DeleteWorkloadIdentityProviderInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider to delete.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+/// Contains the response to a successful [DeleteWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProvider.html) request.
+public struct DeleteWorkloadIdentityProviderOutput: Swift.Sendable {
+    /// The identifier of the deletion. Pass it to [GetWorkloadIdentityProviderDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderDeletionStatus.html) to read the deletion's status.
+    public var deletionTaskId: Swift.String?
+
+    public init(
+        deletionTaskId: Swift.String? = nil
+    ) {
+        self.deletionTaskId = deletionTaskId
+    }
+}
+
+public struct DeleteWorkloadIdentityProviderOutboundSignerInput: Swift.Sendable {
+    /// The certificate authority of the signer to delete. Specify the X509 member. AccountId must match the account recorded for the signer.
+    /// This member is required.
+    public var outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.outboundSigner = outboundSigner
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum WorkloadIdentityOutboundSignerDeletionStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityOutboundSignerDeletionStatusType] {
+            return [
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Contains the response to a successful [DeleteWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProviderOutboundSigner.html) request.
+public struct DeleteWorkloadIdentityProviderOutboundSignerOutput: Swift.Sendable {
+    /// The certificate authority whose signer was removed, exactly as specified in the request.
+    /// This member is required.
+    public var outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration?
+    /// The status of the deletion. The value is SUCCEEDED.
+    /// This member is required.
+    public var status: IAMClientTypes.WorkloadIdentityOutboundSignerDeletionStatusType?
+    /// The provider's Amazon Resource Name (ARN), exactly as specified in the request.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration? = nil,
+        status: IAMClientTypes.WorkloadIdentityOutboundSignerDeletionStatusType? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.outboundSigner = outboundSigner
+        self.status = status
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct DeleteWorkloadIdentityProviderResourcePolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider whose resource policy you want to remove.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct DeleteWorkloadIdentityProviderResourcePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteWorkloadIdentityTemplateInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the template to delete.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the status of a workload identity template deletion, returned as Status by the [DeleteWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityTemplate.html) operation. The deletion is synchronous, so SUCCEEDED is the only value a response can carry.
+    public enum WorkloadIdentityTemplateDeletionStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityTemplateDeletionStatusType] {
+            return [
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Contains the response to a successful [DeleteWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityTemplate.html) request.
+public struct DeleteWorkloadIdentityTemplateOutput: Swift.Sendable {
+    /// The status of the deletion.
+    /// This member is required.
+    public var status: IAMClientTypes.WorkloadIdentityTemplateDeletionStatusType?
+    /// The Amazon Resource Name (ARN) of the deleted template.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        status: IAMClientTypes.WorkloadIdentityTemplateDeletionStatusType? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.status = status
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+public struct DeleteWorkloadIdentityTemplateAttestationPolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the template whose policy is removed.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+public struct DeleteWorkloadIdentityTemplateAttestationPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DetachGroupPolicyInput: Swift.Sendable {
     /// The name (friendly name, not ARN) of the IAM group to detach the policy from. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     /// This member is required.
@@ -2971,6 +3769,52 @@ public struct DetachUserPolicyInput: Swift.Sendable {
     ) {
         self.policyArn = policyArn
         self.userName = userName
+    }
+}
+
+/// The request was rejected because the account making the request is not the management account for the organization.
+public struct CallerIsNotManagementAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CallerIsNotManagementAccountException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because your organization still has organization-level resources. Delete them before you disable organization-level resources for your organization.
+public struct OrganizationLevelResourcesExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "OrganizationLevelResourcesExistException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
@@ -3043,7 +3887,7 @@ public struct ServiceAccessNotEnabledException: ClientRuntime.ModeledError, AWSC
     }
 }
 
-public struct DisableOrganizationsRootCredentialsManagementInput: Swift.Sendable {
+public struct DisableOrganizationLevelResourcesInput: Swift.Sendable {
 
     public init() { }
 }
@@ -3051,12 +3895,14 @@ public struct DisableOrganizationsRootCredentialsManagementInput: Swift.Sendable
 extension IAMClientTypes {
 
     public enum FeatureType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case organizationIamResources
         case rootCredentialsManagement
         case rootSessions
         case sdkUnknown(Swift.String)
 
         public static var allCases: [FeatureType] {
             return [
+                .organizationIamResources,
                 .rootCredentialsManagement,
                 .rootSessions
             ]
@@ -3069,12 +3915,33 @@ extension IAMClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .organizationIamResources: return "OrganizationIamResources"
             case .rootCredentialsManagement: return "RootCredentialsManagement"
             case .rootSessions: return "RootSessions"
             case let .sdkUnknown(s): return s
             }
         }
     }
+}
+
+public struct DisableOrganizationLevelResourcesOutput: Swift.Sendable {
+    /// The features that are enabled for your organization after this call. This is the organization's complete set of enabled features, so the feature that you disabled is no longer in the list.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of the organization that the calling account belongs to.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
+    }
+}
+
+public struct DisableOrganizationsRootCredentialsManagementInput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DisableOrganizationsRootCredentialsManagementOutput: Swift.Sendable {
@@ -3135,6 +4002,57 @@ public struct FeatureDisabledException: ClientRuntime.ModeledError, AWSClientRun
     }
 }
 
+extension IAMClientTypes {
+
+    public enum WorkloadIdentityOutboundSignerTypeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case jwt
+        case x509
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkloadIdentityOutboundSignerTypeType] {
+            return [
+                .jwt,
+                .x509
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .jwt: return "JWT"
+            case .x509: return "X509"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DisableWorkloadIdentityProviderOutboundSignerInput: Swift.Sendable {
+    /// The credential format to disable. The value must be X509. IAM rejects JWT, because IAM manages the outbound signers for JWT credentials, and you cannot disable, enable or delete them.
+    /// This member is required.
+    public var signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.signerType = signerType
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct DisableWorkloadIdentityProviderOutboundSignerOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// The request was rejected because the authentication code was not recognized. The error message describes the specific error.
 public struct InvalidAuthenticationCodeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -3185,26 +4103,23 @@ public struct EnableMFADeviceInput: Swift.Sendable {
     }
 }
 
-/// The request was rejected because the account making the request is not the management account for the organization.
-public struct CallerIsNotManagementAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct EnableOrganizationLevelResourcesInput: Swift.Sendable {
 
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
+    public init() { }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "CallerIsNotManagementAccountException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
+public struct EnableOrganizationLevelResourcesOutput: Swift.Sendable {
+    /// The features that are enabled for your organization after this call. This is the organization's complete set of enabled features, not only the feature that you enabled.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of the organization that the calling account belongs to.
+    public var organizationId: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
     ) {
-        self.properties.message = message
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
     }
 }
 
@@ -3280,6 +4195,32 @@ public struct EnableOutboundWebIdentityFederationOutput: Swift.Sendable {
     ) {
         self.issuerIdentifier = issuerIdentifier
     }
+}
+
+public struct EnableWorkloadIdentityProviderOutboundSignerInput: Swift.Sendable {
+    /// The credential format to resume. The value must be X509. IAM rejects JWT, because IAM manages the outbound signers for JWT credentials, and you cannot disable, enable or delete them.
+    /// This member is required.
+    public var signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType?
+    /// The number of hours before each resumed signer starts signing. Default: 1.
+    public var signingDelayInHours: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType? = nil,
+        signingDelayInHours: Swift.Int? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.signerType = signerType
+        self.signingDelayInHours = signingDelayInHours
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct EnableWorkloadIdentityProviderOutboundSignerOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension IAMClientTypes {
@@ -4654,8 +5595,14 @@ public struct GetOpenIDConnectProviderInput: Swift.Sendable {
 public struct GetOpenIDConnectProviderOutput: Swift.Sendable {
     /// A list of client IDs (also known as audiences) that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     public var clientIDList: [Swift.String]?
+    /// The trusted identity propagation context provider configuration associated with the IAM OIDC provider resource object. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html). This element is returned only when a trusted identity propagation context provider is configured for the OIDC provider.
+    public var contextProvider: IAMClientTypes.ContextProvider?
     /// The date and time when the IAM OIDC provider resource object was created in the Amazon Web Services account.
     public var createDate: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with the IAM OIDC provider resource object. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference. This element is returned only when an IAM Identity Center instance is associated with the OIDC provider.
+    public var identityCenterInstanceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the identity store that is resolved from the associated IAM Identity Center instance. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference. This element is returned only when an IAM Identity Center instance is associated with the OIDC provider.
+    public var identityStoreArn: Swift.String?
     /// A list of tags that are attached to the specified IAM OIDC provider. The returned list of tags is sorted by tag key. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
     public var tags: [IAMClientTypes.Tag]?
     /// A list of certificate thumbprints that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
@@ -4665,13 +5612,19 @@ public struct GetOpenIDConnectProviderOutput: Swift.Sendable {
 
     public init(
         clientIDList: [Swift.String]? = nil,
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
         createDate: Foundation.Date? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
+        identityStoreArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         thumbprintList: [Swift.String]? = nil,
         url: Swift.String? = nil
     ) {
         self.clientIDList = clientIDList
+        self.contextProvider = contextProvider
         self.createDate = createDate
+        self.identityCenterInstanceArn = identityCenterInstanceArn
+        self.identityStoreArn = identityStoreArn
         self.tags = tags
         self.thumbprintList = thumbprintList
         self.url = url
@@ -5280,14 +6233,41 @@ extension IAMClientTypes {
     }
 }
 
+extension IAMClientTypes {
+
+    /// Contains the key hashes that are associated with a SAML identity provider issuer. This data type is used as a response element in the [GetSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSAMLProvider.html) operation.
+    public struct SAMLKeyHashEntry: Swift.Sendable {
+        /// The issuer URL of the SAML identity provider that the key hashes are associated with.
+        public var issuerURL: Swift.String?
+        /// The list of key hashes for the SAML identity provider issuer.
+        public var keyHashes: [Swift.String]?
+
+        public init(
+            issuerURL: Swift.String? = nil,
+            keyHashes: [Swift.String]? = nil
+        ) {
+            self.issuerURL = issuerURL
+            self.keyHashes = keyHashes
+        }
+    }
+}
+
 /// Contains the response to a successful [GetSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSAMLProvider.html) request.
 public struct GetSAMLProviderOutput: Swift.Sendable {
     /// Specifies the encryption setting for the SAML provider.
     public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
+    /// The trusted identity propagation context provider configuration associated with the SAML provider. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html). This element is returned only when a trusted identity propagation context provider is configured for the SAML provider.
+    public var contextProvider: IAMClientTypes.ContextProvider?
     /// The date and time when the SAML provider was created.
     public var createDate: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with the SAML provider. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference. This element is returned only when an IAM Identity Center instance is associated with the SAML provider.
+    public var identityCenterInstanceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the identity store that is resolved from the associated IAM Identity Center instance. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference. This element is returned only when an IAM Identity Center instance is associated with the SAML provider.
+    public var identityStoreArn: Swift.String?
     /// The private key metadata for the SAML provider.
     public var privateKeyList: [IAMClientTypes.SAMLPrivateKey]?
+    /// The key hashes associated with the SAML provider, grouped by identity provider issuer. For more information, see [SAMLKeyHashEntry](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SAMLKeyHashEntry.html).
+    public var samlKeyHashes: [IAMClientTypes.SAMLKeyHashEntry]?
     /// The XML metadata document that includes information about an identity provider.
     public var samlMetadataDocument: Swift.String?
     /// The unique identifier assigned to the SAML provider.
@@ -5299,16 +6279,24 @@ public struct GetSAMLProviderOutput: Swift.Sendable {
 
     public init(
         assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
         createDate: Foundation.Date? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
+        identityStoreArn: Swift.String? = nil,
         privateKeyList: [IAMClientTypes.SAMLPrivateKey]? = nil,
+        samlKeyHashes: [IAMClientTypes.SAMLKeyHashEntry]? = nil,
         samlMetadataDocument: Swift.String? = nil,
         samlProviderUUID: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         validUntil: Foundation.Date? = nil
     ) {
         self.assertionEncryptionMode = assertionEncryptionMode
+        self.contextProvider = contextProvider
         self.createDate = createDate
+        self.identityCenterInstanceArn = identityCenterInstanceArn
+        self.identityStoreArn = identityStoreArn
         self.privateKeyList = privateKeyList
+        self.samlKeyHashes = samlKeyHashes
         self.samlMetadataDocument = samlMetadataDocument
         self.samlProviderUUID = samlProviderUUID
         self.tags = tags
@@ -5692,7 +6680,7 @@ public struct GetServiceLastAccessedDetailsWithEntitiesOutput: Swift.Sendable {
 }
 
 public struct GetServiceLinkedRoleDeletionStatusInput: Swift.Sendable {
-    /// The deletion task identifier. This identifier is returned by the [DeleteServiceLinkedRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteServiceLinkedRole.html) operation in the format task/aws-service-role///.
+    /// The deletion task identifier. This identifier is returned by the [DeleteServiceLinkedRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteServiceLinkedRole.html) operation in the format task/aws-service-role/<service-principal-name>/<role-name>/<task-uuid>.
     /// This member is required.
     public var deletionTaskId: Swift.String?
 
@@ -5979,6 +6967,229 @@ public struct GetUserPolicyOutput: Swift.Sendable {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.userName = userName
+    }
+}
+
+public struct GetWorkloadIdentityProviderInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider to read.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+/// Contains the response to a successful [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html) request.
+public struct GetWorkloadIdentityProviderOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) specifying the provider. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The date and time, in ISO 8601 date-time format, when the provider was created.
+    /// This member is required.
+    public var createDate: Foundation.Date?
+    /// The description of the provider. Present only when the provider carries one.
+    public var description: Swift.String?
+    /// The provider's outbound signing material. Present only when the provider holds signing material. This element reports at most ten signers per credential format and omits retired entries. To see every entry, including retired ones, call [ListWorkloadIdentityProviderOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderOutboundSigners.html).
+    public var outboundSigners: IAMClientTypes.WorkloadIdentityOutboundSigners?
+    /// The unique identifier of the provider, which does not change for the life of the provider. IAM prefixes it with AWPA for an account-scoped provider and AWPO for an organization-scoped provider.
+    /// This member is required.
+    public var providerId: Swift.String?
+    /// The friendly name of the provider.
+    /// This member is required.
+    public var providerName: Swift.String?
+    /// The scope the provider was created at.
+    /// This member is required.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType?
+    /// The naming scheme of the provider. SPIFFE roots every identifier at the provider's domain, and NONE renders the path alone.
+    /// This member is required.
+    public var scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType?
+    /// The tags attached to the provider. Present only when the provider carries tags. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The domain that roots the identifiers minted under the provider. Present only when a domain is claimed.
+    public var workloadIdentityDomain: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        createDate: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        outboundSigners: IAMClientTypes.WorkloadIdentityOutboundSigners? = nil,
+        providerId: Swift.String? = nil,
+        providerName: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType? = nil,
+        scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        workloadIdentityDomain: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.createDate = createDate
+        self.description = description
+        self.outboundSigners = outboundSigners
+        self.providerId = providerId
+        self.providerName = providerName
+        self.resourceScope = resourceScope
+        self.scheme = scheme
+        self.tags = tags
+        self.workloadIdentityDomain = workloadIdentityDomain
+    }
+}
+
+public struct GetWorkloadIdentityProviderDeletionStatusInput: Swift.Sendable {
+    /// The identifier of the deletion to read, which is the value returned by [DeleteWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProvider.html).
+    /// This member is required.
+    public var deletionTaskId: Swift.String?
+
+    public init(
+        deletionTaskId: Swift.String? = nil
+    ) {
+        self.deletionTaskId = deletionTaskId
+    }
+}
+
+/// Contains the response to a successful [GetWorkloadIdentityProviderDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderDeletionStatus.html) request.
+public struct GetWorkloadIdentityProviderDeletionStatusOutput: Swift.Sendable {
+    /// The state of the deletion. SUCCEEDED means the deletion completed.
+    /// This member is required.
+    public var status: IAMClientTypes.DeletionTaskStatusType?
+    /// The Amazon Resource Name (ARN) of the provider the deletion applied to.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        status: IAMClientTypes.DeletionTaskStatusType? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.status = status
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct GetWorkloadIdentityProviderResourcePolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the provider whose resource policy you want to read.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+/// Contains the response to a successful [GetWorkloadIdentityProviderResourcePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderResourcePolicy.html) request.
+public struct GetWorkloadIdentityProviderResourcePolicyOutput: Swift.Sendable {
+    /// The provider's Amazon Resource Name (ARN). Note that this element is named Arn, not WorkloadIdentityProviderArn as on the request.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The resource policy attached to the provider, returned exactly as stored.
+    /// This member is required.
+    public var policyDocument: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        policyDocument: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.policyDocument = policyDocument
+    }
+}
+
+public struct GetWorkloadIdentityTemplateInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the template to retrieve.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+/// Contains the response to a successful [GetWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplate.html) request.
+public struct GetWorkloadIdentityTemplateOutput: Swift.Sendable {
+    /// The template's own Amazon Resource Name (ARN). For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference. For an ORGANIZATION-scoped template, the account segment of the ARN is the organization ID, for example arn:aws:iam::o-abc123def4:workload-identity-template/PaymentsFleet.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The date and time, in ISO 8601 date-time format, when the template was created.
+    /// This member is required.
+    public var createDate: Foundation.Date?
+    /// The description of the template. Omitted when the template carries none.
+    public var description: Swift.String?
+    /// The name of the template.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The pattern that workload identifiers are rendered from.
+    /// This member is required.
+    public var pathPattern: Swift.String?
+    /// The namespace the pattern sits under. Omitted when the template carries none.
+    public var pathPrefix: Swift.String?
+    /// The scope the template is stored at.
+    /// This member is required.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType?
+    /// The tags attached to the template. Omitted when the template carries none. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The template's immutable identifier, which is distinct from its ARN. IAM prefixes it with AWTA for an account-scoped template and AWTO for an organization-scoped template. A template that is deleted and recreated under the same name keeps the ARN but gets a new identifier.
+    /// This member is required.
+    public var templateId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider the template was created under.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        createDate: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pathPattern: Swift.String? = nil,
+        pathPrefix: Swift.String? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType? = nil,
+        tags: [IAMClientTypes.Tag]? = nil,
+        templateId: Swift.String? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.createDate = createDate
+        self.description = description
+        self.name = name
+        self.pathPattern = pathPattern
+        self.pathPrefix = pathPrefix
+        self.resourceScope = resourceScope
+        self.tags = tags
+        self.templateId = templateId
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct GetWorkloadIdentityTemplateAttestationPolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the template whose policy is retrieved.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+/// Contains the response to a successful [GetWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplateAttestationPolicy.html) request.
+public struct GetWorkloadIdentityTemplateAttestationPolicyOutput: Swift.Sendable {
+    /// The template's attestation policy. A success always carries a policy.
+    /// This member is required.
+    public var attestationPolicy: Swift.String?
+    /// The Amazon Resource Name (ARN) of the template, echoed from the request.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        attestationPolicy: Swift.String? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.attestationPolicy = attestationPolicy
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
     }
 }
 
@@ -6735,11 +7946,15 @@ extension IAMClientTypes {
     public struct OpenIDConnectProviderListEntry: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
+        /// Specifies whether trusted identity propagation is enabled for the OpenID Connect (OIDC) provider. This is true when an IAM Identity Center instance is associated with the provider.
+        public var isTrustedIdentityPropagationEnabled: Swift.Bool
 
         public init(
-            arn: Swift.String? = nil
+            arn: Swift.String? = nil,
+            isTrustedIdentityPropagationEnabled: Swift.Bool = false
         ) {
             self.arn = arn
+            self.isTrustedIdentityPropagationEnabled = isTrustedIdentityPropagationEnabled
         }
     }
 }
@@ -7235,16 +8450,20 @@ extension IAMClientTypes {
         public var arn: Swift.String?
         /// The date and time when the SAML provider was created.
         public var createDate: Foundation.Date?
+        /// Specifies whether trusted identity propagation is enabled for the SAML provider. This is true when an IAM Identity Center instance is associated with the provider.
+        public var isTrustedIdentityPropagationEnabled: Swift.Bool
         /// The expiration date and time for the SAML provider.
         public var validUntil: Foundation.Date?
 
         public init(
             arn: Swift.String? = nil,
             createDate: Foundation.Date? = nil,
+            isTrustedIdentityPropagationEnabled: Swift.Bool = false,
             validUntil: Foundation.Date? = nil
         ) {
             self.arn = arn
             self.createDate = createDate
+            self.isTrustedIdentityPropagationEnabled = isTrustedIdentityPropagationEnabled
             self.validUntil = validUntil
         }
     }
@@ -7782,6 +9001,379 @@ public struct ListVirtualMFADevicesOutput: Swift.Sendable {
     }
 }
 
+public struct ListWorkloadIdentityProviderOutboundSignersInput: Swift.Sendable {
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start. Pass the value unmodified. A marker only works with the same provider ARN, spelled exactly as in the request that returned it.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true. If you do not include this parameter, the number of items defaults to 100. Note that IAM might return fewer results, even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains the authority of a listed outbound signer. This data type is a union: only one member is set, and SignerType on the enclosing [WorkloadIdentityOutboundSignerSummary](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityOutboundSignerSummary.html) says which one.
+    public enum WorkloadIdentityOutboundSignerDetailConfiguration: Swift.Sendable {
+        /// The Amazon Web Services Private CA certificate authority of the signer. Set when SignerType is X509.
+        case x509(IAMClientTypes.WorkloadIdentityPrivateCa)
+        /// The IAM-managed signing key of the signer. Set when SignerType is JWT.
+        case jwt(IAMClientTypes.WorkloadIdentityJwtSignerConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about one outbound signer of a workload identity provider. This data type is used as a response element in the [ListWorkloadIdentityProviderOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderOutboundSigners.html) operation. It is the flat form of what [WorkloadIdentityOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityOutboundSigners.html) reports per credential format, so SignerType tells you an entry's format and which member of Configuration is set.
+    public struct WorkloadIdentityOutboundSignerSummary: Swift.Sendable {
+        /// The signer's authority. The X509 member is set for X.509 signers and the Jwt member for JWT signers.
+        public var configuration: IAMClientTypes.WorkloadIdentityOutboundSignerDetailConfiguration?
+        /// The date and time, in ISO 8601 date-time format, when the signer's trust material stops being published. Absent while the trust material remains published. Returned for X.509 signers only.
+        public var discoveryExpirationTime: Foundation.Date?
+        /// The date and time, in ISO 8601 date-time format, when the signer stops or stopped signing. Absent while there is no end to the signing window. Returned for X.509 signers only.
+        public var endSigningTime: Foundation.Date?
+        /// The credential format of the signer. It is also the value you pass to [DisableWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DisableWorkloadIdentityProviderOutboundSigner.html) or [EnableWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_EnableWorkloadIdentityProviderOutboundSigner.html) to act on the signers of that format.
+        /// This member is required.
+        public var signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType?
+        /// The JSON Web Signature (JWS) algorithm, alg, that the signer uses. Returned for JWT signers only.
+        public var signingAlgorithm: Swift.String?
+        /// The date and time, in ISO 8601 date-time format, when the signer starts or started signing. For JWT signers, this is when the provider was created.
+        /// This member is required.
+        public var startSigningTime: Foundation.Date?
+        /// The signer's status. IAM calculates it from the signer's times rather than storing it. The start time counts as inside the signing window and the end time as outside it. Returned for X.509 signers only.
+        ///
+        /// * IN_TRANSITION – Attached, but StartSigningTime has not arrived. IAM publishes the signer's trust material so that verifiers can obtain it before the signer starts signing.
+        ///
+        /// * ACTIVE – Signing new credentials. This is the only status that issues credentials.
+        ///
+        /// * VALIDATING – No longer signing, but IAM still publishes the signer's trust material, so credentials it issued still verify.
+        ///
+        /// * INACTIVE – Retired. The signer neither signs nor verifies.
+        public var status: IAMClientTypes.WorkloadIdentityOutboundSignerStatusType?
+
+        public init(
+            configuration: IAMClientTypes.WorkloadIdentityOutboundSignerDetailConfiguration? = nil,
+            discoveryExpirationTime: Foundation.Date? = nil,
+            endSigningTime: Foundation.Date? = nil,
+            signerType: IAMClientTypes.WorkloadIdentityOutboundSignerTypeType? = nil,
+            signingAlgorithm: Swift.String? = nil,
+            startSigningTime: Foundation.Date? = nil,
+            status: IAMClientTypes.WorkloadIdentityOutboundSignerStatusType? = nil
+        ) {
+            self.configuration = configuration
+            self.discoveryExpirationTime = discoveryExpirationTime
+            self.endSigningTime = endSigningTime
+            self.signerType = signerType
+            self.signingAlgorithm = signingAlgorithm
+            self.startSigningTime = startSigningTime
+            self.status = status
+        }
+    }
+}
+
+/// Contains the response to a successful [ListWorkloadIdentityProviderOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderOutboundSigners.html) request.
+public struct ListWorkloadIdentityProviderOutboundSignersOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
+    /// This member is required.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+    /// The outbound signers on this page. The list is empty when the provider has no signers.
+    /// This member is required.
+    public var outboundSigners: [IAMClientTypes.WorkloadIdentityOutboundSignerSummary]?
+
+    public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        outboundSigners: [IAMClientTypes.WorkloadIdentityOutboundSignerSummary]? = nil
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.outboundSigners = outboundSigners
+    }
+}
+
+public struct ListWorkloadIdentityProvidersInput: Swift.Sendable {
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true. Note that IAM might return fewer results, even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The collection to list. ACCOUNT lists the providers in your account and ORGANIZATION lists the providers in your organization. If you do not include this parameter, it defaults to ACCOUNT.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.resourceScope = resourceScope
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about one workload identity provider. This data type is used as a response element in the [ListWorkloadIdentityProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviders.html) operation. The entry is trimmed for enumeration, so a principal that is granted the list operation does not thereby read every provider's full configuration. To read a provider whole, call [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html).
+    public struct WorkloadIdentityProviderListEntry: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) specifying the provider. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The date and time, in ISO 8601 date-time format, when the provider was created.
+        /// This member is required.
+        public var createDate: Foundation.Date?
+        /// The description of the provider. Present only when the provider carries one.
+        public var description: Swift.String?
+        /// The unique identifier of the provider, which does not change for the life of the provider. IAM prefixes it with AWPA for an account-scoped provider and AWPO for an organization-scoped provider.
+        /// This member is required.
+        public var providerId: Swift.String?
+        /// The friendly name that identifies the provider.
+        /// This member is required.
+        public var providerName: Swift.String?
+        /// The scope the provider was created at.
+        /// This member is required.
+        public var resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType?
+        /// The naming scheme of the identifiers minted under the provider. SPIFFE roots every identifier at the provider's domain, and NONE renders the path alone.
+        /// This member is required.
+        public var scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType?
+        /// The rendered naming root of the provider. Present only when a domain is claimed.
+        public var workloadIdentityDomain: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            createDate: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            providerId: Swift.String? = nil,
+            providerName: Swift.String? = nil,
+            resourceScope: IAMClientTypes.WorkloadIdentityProviderScopeType? = nil,
+            scheme: IAMClientTypes.WorkloadIdentityProviderSchemeType? = nil,
+            workloadIdentityDomain: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.createDate = createDate
+            self.description = description
+            self.providerId = providerId
+            self.providerName = providerName
+            self.resourceScope = resourceScope
+            self.scheme = scheme
+            self.workloadIdentityDomain = workloadIdentityDomain
+        }
+    }
+}
+
+/// Contains the response to a successful [ListWorkloadIdentityProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviders.html) request.
+public struct ListWorkloadIdentityProvidersOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+    /// A list of providers. The list is empty when the collection holds no provider.
+    /// This member is required.
+    public var workloadIdentityProviders: [IAMClientTypes.WorkloadIdentityProviderListEntry]?
+
+    public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        workloadIdentityProviders: [IAMClientTypes.WorkloadIdentityProviderListEntry]? = nil
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.workloadIdentityProviders = workloadIdentityProviders
+    }
+}
+
+public struct ListWorkloadIdentityProviderTagsInput: Swift.Sendable {
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start. Omit it on the first call.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of tags you want in the response. If additional tags exist beyond the maximum you specify, the IsTruncated response element is true. There is no default value, so a request that omits this parameter leaves the page size to the service. IAM might return fewer results even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity provider for which you want to see the list of tags.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+/// Contains the response to a successful [ListWorkloadIdentityProviderTags](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderTags.html) request.
+public struct ListWorkloadIdentityProviderTagsOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+    /// The tags that are currently attached to the workload identity provider. Each tag consists of a key name and an associated value. The list is empty when the provider carries no tags.
+    /// This member is required.
+    public var tags: [IAMClientTypes.Tag]?
+
+    public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        tags: [IAMClientTypes.Tag]? = nil
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.tags = tags
+    }
+}
+
+public struct ListWorkloadIdentityTemplatesInput: Swift.Sendable {
+    /// A filter expression that narrows the page to templates whose attestation policy admits a given service principal. The only supported attribute is service_principal and the only supported filter type is =, so an expression reads service_principal = "eks.amazonaws.com". The value is the service principal as it is written in a policy, for example eks.amazonaws.com. Whitespace around = is optional. If you omit the filter, the list is not filtered. A filter that is present but blank is rejected. A value that IAM does not recognize as a service principal returns InvalidInputException rather than an empty page.
+    public var filter: Swift.String?
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true. Note that IAM might return fewer results, even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The scope to list templates at.
+    public var resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType?
+    /// The Amazon Resource Name (ARN) of the workload identity provider whose templates are listed.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        filter: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.filter = filter
+        self.marker = marker
+        self.maxItems = maxItems
+        self.resourceScope = resourceScope
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about one workload identity template, as the template appears on a [ListWorkloadIdentityTemplates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplates.html) page. The summary does not carry the attestation policy or the tags. Both are read through their own operations, [GetWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplateAttestationPolicy.html) and [ListWorkloadIdentityTemplateTags](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplateTags.html).
+    public struct WorkloadIdentityTemplateSummary: Swift.Sendable {
+        /// The template's own Amazon Resource Name (ARN). For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The date and time, in ISO 8601 date-time format, when the template was created.
+        /// This member is required.
+        public var createDate: Foundation.Date?
+        /// The description of the template.
+        public var description: Swift.String?
+        /// The name of the template, and the leaf of its own resource ARN.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The pattern that workload identifiers are rendered from.
+        /// This member is required.
+        public var pathPattern: Swift.String?
+        /// The namespace the pattern sits under.
+        public var pathPrefix: Swift.String?
+        /// The scope the template is stored at.
+        /// This member is required.
+        public var resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType?
+        /// The Amazon Resource Name (ARN) of the provider the template was created under.
+        /// This member is required.
+        public var workloadIdentityProviderArn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            createDate: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            pathPattern: Swift.String? = nil,
+            pathPrefix: Swift.String? = nil,
+            resourceScope: IAMClientTypes.WorkloadIdentityResourceScopeType? = nil,
+            workloadIdentityProviderArn: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.createDate = createDate
+            self.description = description
+            self.name = name
+            self.pathPattern = pathPattern
+            self.pathPrefix = pathPrefix
+            self.resourceScope = resourceScope
+            self.workloadIdentityProviderArn = workloadIdentityProviderArn
+        }
+    }
+}
+
+/// Contains the response to a successful [ListWorkloadIdentityTemplates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplates.html) request.
+public struct ListWorkloadIdentityTemplatesOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
+    /// This member is required.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+    /// A list of templates. The list is empty when nothing matches.
+    /// This member is required.
+    public var workloadIdentityTemplates: [IAMClientTypes.WorkloadIdentityTemplateSummary]?
+
+    public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        workloadIdentityTemplates: [IAMClientTypes.WorkloadIdentityTemplateSummary]? = nil
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.workloadIdentityTemplates = workloadIdentityTemplates
+    }
+}
+
+public struct ListWorkloadIdentityTemplateTagsInput: Swift.Sendable {
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start. Omit it on the first call.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of tags you want in the response. If additional tags exist beyond the maximum you specify, the IsTruncated response element is true. There is no default value, so a request that omits this parameter leaves the page size to the service. IAM might return fewer results even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity template for which you want to see the list of tags.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+/// Contains the response to a successful [ListWorkloadIdentityTemplateTags](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplateTags.html) request.
+public struct ListWorkloadIdentityTemplateTagsOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+    /// The tags that are currently attached to the workload identity template. Each tag consists of a key name and an associated value. The list is empty when the template carries no tags.
+    /// This member is required.
+    public var tags: [IAMClientTypes.Tag]?
+
+    public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
+        tags: [IAMClientTypes.Tag]? = nil
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
+        self.tags = tags
+    }
+}
+
 public struct PutAccountPropertiesInput: Swift.Sendable {
     /// A map of property key-value pairs to set. All keys must belong to the same namespace. Each key uses the format Namespace/PropertyName. The key must contain exactly one / separating the namespace from the property name, and cannot start or end with /. The service validates each value based on the property key's expected type. For example, boolean properties expect true or false.
     /// This member is required.
@@ -7915,6 +9507,50 @@ public struct PutUserPolicyInput: Swift.Sendable {
         self.policyName = policyName
         self.userName = userName
     }
+}
+
+public struct PutWorkloadIdentityProviderResourcePolicyInput: Swift.Sendable {
+    /// The resource policy to attach, written whole. Application-level quotas can bind sooner than the length constraint shown here, in which case the request returns LimitExceededException.
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The Amazon Resource Name (ARN) of the provider to attach the policy to.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct PutWorkloadIdentityProviderResourcePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct PutWorkloadIdentityTemplateAttestationPolicyInput: Swift.Sendable {
+    /// The attestation policy to set on the template. The policy's conditions must fit the template's stored PathPattern. A policy that does not returns InvalidInputException.
+    /// This member is required.
+    public var attestationPolicy: Swift.String?
+    /// The Amazon Resource Name (ARN) of the template whose policy is set.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        attestationPolicy: Swift.String? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.attestationPolicy = attestationPolicy
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+public struct PutWorkloadIdentityTemplateAttestationPolicyOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct RejectDelegationRequestInput: Swift.Sendable {
@@ -8899,6 +10535,40 @@ public struct TagUserInput: Swift.Sendable {
     }
 }
 
+public struct TagWorkloadIdentityProviderInput: Swift.Sendable {
+    /// The tags to add to the workload identity provider. Each tag consists of a key name and an associated value. No member can be null, and IAM rejects a tag key in the reserved aws: namespace. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the provider's tags are not changed.
+    /// This member is required.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The Amazon Resource Name (ARN) of the workload identity provider to which you want to add tags.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        tags: [IAMClientTypes.Tag]? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.tags = tags
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct TagWorkloadIdentityTemplateInput: Swift.Sendable {
+    /// The tags to add to the workload identity template. Each tag consists of a key name and an associated value. No member can be null, and IAM rejects a tag key in the reserved aws: namespace. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the template's tags are not changed.
+    /// This member is required.
+    public var tags: [IAMClientTypes.Tag]?
+    /// The Amazon Resource Name (ARN) of the workload identity template to which you want to add tags.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        tags: [IAMClientTypes.Tag]? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.tags = tags
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
 public struct UntagInstanceProfileInput: Swift.Sendable {
     /// The name of the IAM instance profile from which you want to remove tags. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     /// This member is required.
@@ -9035,6 +10705,40 @@ public struct UntagUserInput: Swift.Sendable {
     }
 }
 
+public struct UntagWorkloadIdentityProviderInput: Swift.Sendable {
+    /// A list of key names as a simple array of strings. The tags with matching keys are removed from the specified workload identity provider. No member can be null.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the workload identity provider from which you want to remove tags.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        tagKeys: [Swift.String]? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.tagKeys = tagKeys
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct UntagWorkloadIdentityTemplateInput: Swift.Sendable {
+    /// A list of key names as a simple array of strings. The tags with matching keys are removed from the specified workload identity template. No member can be null.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the workload identity template from which you want to remove tags.
+    /// This member is required.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        tagKeys: [Swift.String]? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.tagKeys = tagKeys
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
 public struct UpdateAccessKeyInput: Swift.Sendable {
     /// The access key ID of the secret access key you want to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters that can consist of any upper or lowercased letter or digit.
     /// This member is required.
@@ -9159,6 +10863,8 @@ public struct UpdateGroupInput: Swift.Sendable {
 }
 
 public struct UpdateLoginProfileInput: Swift.Sendable {
+    /// The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses the specified IAM user's login profile (user name and password). This setting can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive. This setting applies only to sessions created through OAuth-based flows (signin:CreateOAuth2Token). It does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. If you omit both this parameter and ResetMaxSigninSessionDuration, the current setting is unchanged. You cannot specify this parameter and set ResetMaxSigninSessionDuration to true in the same request. If you update only the sign-in session duration, the user's password and PasswordResetRequired setting do not change. Changes to this setting apply to new sign-in sessions. Sessions that are already established are not affected. This setting is not supported for the root user.
+    public var maxSigninSessionDuration: Swift.Int?
     /// The new password for the specified IAM user. The [regex pattern](http://wikipedia.org/wiki/regex) used to validate this parameter is a string of characters consisting of the following:
     ///
     /// * Any printable ASCII character ranging from the space character (\u0020) through the end of the ASCII character range
@@ -9172,24 +10878,58 @@ public struct UpdateLoginProfileInput: Swift.Sendable {
     public var password: Swift.String?
     /// Allows this new password to be used only once by requiring the specified IAM user to set a new password on next sign-in.
     public var passwordResetRequired: Swift.Bool?
+    /// Specifies whether to clear the maximum sign-in session duration on the specified IAM user's login profile. Set this value to true to return the setting to its unset state, so that the existing sign-in session behavior applies. If you set this value to false or omit it, the current setting is not cleared. You cannot set this value to true and specify MaxSigninSessionDuration in the same request. Clearing a setting that is already unset has no effect.
+    public var resetMaxSigninSessionDuration: Swift.Bool?
     /// The name of the user whose password you want to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     /// This member is required.
     public var userName: Swift.String?
 
     public init(
+        maxSigninSessionDuration: Swift.Int? = nil,
         password: Swift.String? = nil,
         passwordResetRequired: Swift.Bool? = nil,
+        resetMaxSigninSessionDuration: Swift.Bool? = nil,
         userName: Swift.String? = nil
     ) {
+        self.maxSigninSessionDuration = maxSigninSessionDuration
         self.password = password
         self.passwordResetRequired = passwordResetRequired
+        self.resetMaxSigninSessionDuration = resetMaxSigninSessionDuration
         self.userName = userName
     }
 }
 
 extension UpdateLoginProfileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateLoginProfileInput(passwordResetRequired: \(Swift.String(describing: passwordResetRequired)), userName: \(Swift.String(describing: userName)), password: \"CONTENT_REDACTED\")"}
+        "UpdateLoginProfileInput(maxSigninSessionDuration: \(Swift.String(describing: maxSigninSessionDuration)), passwordResetRequired: \(Swift.String(describing: passwordResetRequired)), resetMaxSigninSessionDuration: \(Swift.String(describing: resetMaxSigninSessionDuration)), userName: \(Swift.String(describing: userName)), password: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateOpenIDConnectProviderInput: Swift.Sendable {
+    /// The trusted identity propagation context provider configuration to set on the OIDC provider. This configuration defines the subject mapping and the source-to-target key mappings that are used when trusted context is injected. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html). To remove the existing context provider instead of replacing it, use RemoveContextProvider. Do not specify both ContextProvider and RemoveContextProvider in the same request.
+    public var contextProvider: IAMClientTypes.ContextProvider?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the OIDC provider. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference. To disassociate the currently associated instance instead of changing it, use RemoveIdentityCenterInstance. Do not specify both IdentityCenterInstanceArn and RemoveIdentityCenterInstance in the same request.
+    public var identityCenterInstanceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM OIDC provider resource object to update. You can get a list of OIDC provider resource ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var openIDConnectProviderArn: Swift.String?
+    /// Specifies whether to remove the existing context provider configuration from the OIDC provider. Set this value to true to remove the context provider. This parameter is mutually exclusive with ContextProvider. In a single request, specify either a new ContextProvider value or RemoveContextProvider, but not both.
+    public var removeContextProvider: Swift.Bool?
+    /// Specifies whether to disassociate the IAM Identity Center instance from the OIDC provider. Set this value to true to remove the association. This parameter is mutually exclusive with IdentityCenterInstanceArn. In a single request, specify either a new IdentityCenterInstanceArn value or RemoveIdentityCenterInstance, but not both.
+    public var removeIdentityCenterInstance: Swift.Bool?
+
+    public init(
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
+        openIDConnectProviderArn: Swift.String? = nil,
+        removeContextProvider: Swift.Bool? = false,
+        removeIdentityCenterInstance: Swift.Bool? = false
+    ) {
+        self.contextProvider = contextProvider
+        self.identityCenterInstanceArn = identityCenterInstanceArn
+        self.openIDConnectProviderArn = openIDConnectProviderArn
+        self.removeContextProvider = removeContextProvider
+        self.removeIdentityCenterInstance = removeIdentityCenterInstance
+    }
 }
 
 public struct UpdateOpenIDConnectProviderThumbprintInput: Swift.Sendable {
@@ -9214,6 +10954,10 @@ public struct UpdateRoleInput: Swift.Sendable {
     public var description: Swift.String?
     /// The maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default value of one hour is applied. This setting can have a value from 1 hour to 12 hours. Anyone who assumes the role from the CLI or API can use the DurationSeconds API parameter or the duration-seconds CLI parameter to request a longer session. The MaxSessionDuration setting determines the maximum duration that can be requested using the DurationSeconds parameter. If users don't specify a value for the DurationSeconds parameter, their security credentials are valid for one hour by default. This applies when you use the AssumeRole* API operations or the assume-role* CLI operations but does not apply when you use those operations to create a console URL. For more information, see [Using IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html) in the IAM User Guide. IAM role credentials provided by Amazon EC2 instances assigned to the role are not subject to the specified maximum session duration.
     public var maxSessionDuration: Swift.Int?
+    /// The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the specified role through OAuth-based flows (signin:CreateOAuth2Token), such as the AWS CLI (aws login), Amazon Web Services SDKs, and MCP clients. This setting does not affect Amazon Web Services Management Console browser sessions or traditional STS sessions. This setting can have a value from 1 hour (3600 seconds) to 90 days (7776000 seconds), inclusive, and overrides any value currently configured for the role. This setting is independent of MaxSessionDuration. If this parameter is not set, the default session duration equals the role's MaxSessionDuration. If you omit both this parameter and ResetMaxSigninSessionDuration, the current setting is unchanged. You cannot specify this parameter and set ResetMaxSigninSessionDuration to true in the same request. Changes to this setting apply to new sign-in sessions. Sessions that are already established are not affected. You cannot set this value on a service-linked role.
+    public var maxSigninSessionDuration: Swift.Int?
+    /// Specifies whether to clear the role's maximum sign-in session duration. Set this value to true to return the setting to its unset state, so that the existing sign-in session behavior applies. If you set this value to false or omit it, the current setting is not cleared. You cannot set this value to true and specify MaxSigninSessionDuration in the same request. Clearing a setting that is already unset has no effect. You cannot reset this value on a service-linked role.
+    public var resetMaxSigninSessionDuration: Swift.Bool?
     /// The name of the role that you want to modify.
     /// This member is required.
     public var roleName: Swift.String?
@@ -9221,10 +10965,14 @@ public struct UpdateRoleInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         maxSessionDuration: Swift.Int? = nil,
+        maxSigninSessionDuration: Swift.Int? = nil,
+        resetMaxSigninSessionDuration: Swift.Bool? = nil,
         roleName: Swift.String? = nil
     ) {
         self.description = description
         self.maxSessionDuration = maxSessionDuration
+        self.maxSigninSessionDuration = maxSigninSessionDuration
+        self.resetMaxSigninSessionDuration = resetMaxSigninSessionDuration
         self.roleName = roleName
     }
 }
@@ -9267,6 +11015,14 @@ public struct UpdateSAMLProviderInput: Swift.Sendable {
     public var addPrivateKey: Swift.String?
     /// Specifies the encryption setting for the SAML provider.
     public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
+    /// The trusted identity propagation context provider configuration to associate with the SAML provider. This replaces the existing context provider configuration. For more information, see [ContextProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ContextProvider.html).
+    public var contextProvider: IAMClientTypes.ContextProvider?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider. For the format, see [InstanceMetadata](https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_InstanceMetadata.html) in the IAM Identity Center API Reference.
+    public var identityCenterInstanceArn: Swift.String?
+    /// Specifies whether to remove the existing trusted identity propagation context provider configuration from the SAML provider. When set to true, the context provider is removed. This parameter is mutually exclusive with ContextProvider.
+    public var removeContextProvider: Swift.Bool?
+    /// Specifies whether to disassociate the IAM Identity Center instance from the SAML provider. When set to true, the instance is disassociated. This parameter is mutually exclusive with IdentityCenterInstanceArn.
+    public var removeIdentityCenterInstance: Swift.Bool?
     /// The Key ID of the private key to remove.
     public var removePrivateKey: Swift.String?
     /// An XML document generated by an identity provider (IdP) that supports SAML 2.0. The document includes the issuer's name, expiration information, and keys that can be used to validate the SAML authentication response (assertions) that are received from the IdP. You must generate the metadata document using the identity management software that is used as your IdP.
@@ -9278,12 +11034,20 @@ public struct UpdateSAMLProviderInput: Swift.Sendable {
     public init(
         addPrivateKey: Swift.String? = nil,
         assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
+        contextProvider: IAMClientTypes.ContextProvider? = nil,
+        identityCenterInstanceArn: Swift.String? = nil,
+        removeContextProvider: Swift.Bool? = false,
+        removeIdentityCenterInstance: Swift.Bool? = false,
         removePrivateKey: Swift.String? = nil,
         samlMetadataDocument: Swift.String? = nil,
         samlProviderArn: Swift.String? = nil
     ) {
         self.addPrivateKey = addPrivateKey
         self.assertionEncryptionMode = assertionEncryptionMode
+        self.contextProvider = contextProvider
+        self.identityCenterInstanceArn = identityCenterInstanceArn
+        self.removeContextProvider = removeContextProvider
+        self.removeIdentityCenterInstance = removeIdentityCenterInstance
         self.removePrivateKey = removePrivateKey
         self.samlMetadataDocument = samlMetadataDocument
         self.samlProviderArn = samlProviderArn
@@ -9292,7 +11056,7 @@ public struct UpdateSAMLProviderInput: Swift.Sendable {
 
 extension UpdateSAMLProviderInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), removePrivateKey: \(Swift.String(describing: removePrivateKey)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), samlProviderArn: \(Swift.String(describing: samlProviderArn)), addPrivateKey: \"CONTENT_REDACTED\")"}
+        "UpdateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), contextProvider: \(Swift.String(describing: contextProvider)), identityCenterInstanceArn: \(Swift.String(describing: identityCenterInstanceArn)), removeContextProvider: \(Swift.String(describing: removeContextProvider)), removeIdentityCenterInstance: \(Swift.String(describing: removeIdentityCenterInstance)), removePrivateKey: \(Swift.String(describing: removePrivateKey)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), samlProviderArn: \(Swift.String(describing: samlProviderArn)), addPrivateKey: \"CONTENT_REDACTED\")"}
 }
 
 /// Contains the response to a successful [UpdateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateSAMLProvider.html) request.
@@ -9409,6 +11173,32 @@ public struct UpdateUserInput: Swift.Sendable {
         self.newUserName = newUserName
         self.userName = userName
     }
+}
+
+public struct UpdateWorkloadIdentityProviderOutboundSignerInput: Swift.Sendable {
+    /// The certificate authority to rotate to. Specify the X509 member.
+    /// This member is required.
+    public var outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration?
+    /// The number of hours before the incoming authority starts signing. Default: 24.
+    public var signingDelayInHours: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the workload identity provider.
+    /// This member is required.
+    public var workloadIdentityProviderArn: Swift.String?
+
+    public init(
+        outboundSigner: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration? = nil,
+        signingDelayInHours: Swift.Int? = nil,
+        workloadIdentityProviderArn: Swift.String? = nil
+    ) {
+        self.outboundSigner = outboundSigner
+        self.signingDelayInHours = signingDelayInHours
+        self.workloadIdentityProviderArn = workloadIdentityProviderArn
+    }
+}
+
+public struct UpdateWorkloadIdentityProviderOutboundSignerOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 /// The request was rejected because the public key certificate and the private key do not match.
@@ -9867,6 +11657,27 @@ extension CreateVirtualMFADeviceInput {
     }
 }
 
+extension CreateWorkloadIdentityProviderInput {
+
+    static func urlPathProvider(_ value: CreateWorkloadIdentityProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateWorkloadIdentityProviderOutboundSignerInput {
+
+    static func urlPathProvider(_ value: CreateWorkloadIdentityProviderOutboundSignerInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateWorkloadIdentityTemplateInput {
+
+    static func urlPathProvider(_ value: CreateWorkloadIdentityTemplateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeactivateMFADeviceInput {
 
     static func urlPathProvider(_ value: DeactivateMFADeviceInput) -> Swift.String? {
@@ -10035,6 +11846,41 @@ extension DeleteVirtualMFADeviceInput {
     }
 }
 
+extension DeleteWorkloadIdentityProviderInput {
+
+    static func urlPathProvider(_ value: DeleteWorkloadIdentityProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteWorkloadIdentityProviderOutboundSignerInput {
+
+    static func urlPathProvider(_ value: DeleteWorkloadIdentityProviderOutboundSignerInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteWorkloadIdentityProviderResourcePolicyInput {
+
+    static func urlPathProvider(_ value: DeleteWorkloadIdentityProviderResourcePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateInput {
+
+    static func urlPathProvider(_ value: DeleteWorkloadIdentityTemplateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func urlPathProvider(_ value: DeleteWorkloadIdentityTemplateAttestationPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DetachGroupPolicyInput {
 
     static func urlPathProvider(_ value: DetachGroupPolicyInput) -> Swift.String? {
@@ -10052,6 +11898,13 @@ extension DetachRolePolicyInput {
 extension DetachUserPolicyInput {
 
     static func urlPathProvider(_ value: DetachUserPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisableOrganizationLevelResourcesInput {
+
+    static func urlPathProvider(_ value: DisableOrganizationLevelResourcesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10077,9 +11930,23 @@ extension DisableOutboundWebIdentityFederationInput {
     }
 }
 
+extension DisableWorkloadIdentityProviderOutboundSignerInput {
+
+    static func urlPathProvider(_ value: DisableWorkloadIdentityProviderOutboundSignerInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension EnableMFADeviceInput {
 
     static func urlPathProvider(_ value: EnableMFADeviceInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableOrganizationLevelResourcesInput {
+
+    static func urlPathProvider(_ value: EnableOrganizationLevelResourcesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10101,6 +11968,13 @@ extension EnableOrganizationsRootSessionsInput {
 extension EnableOutboundWebIdentityFederationInput {
 
     static func urlPathProvider(_ value: EnableOutboundWebIdentityFederationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableWorkloadIdentityProviderOutboundSignerInput {
+
+    static func urlPathProvider(_ value: EnableWorkloadIdentityProviderOutboundSignerInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10339,6 +12213,41 @@ extension GetUserInput {
 extension GetUserPolicyInput {
 
     static func urlPathProvider(_ value: GetUserPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetWorkloadIdentityProviderInput {
+
+    static func urlPathProvider(_ value: GetWorkloadIdentityProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetWorkloadIdentityProviderDeletionStatusInput {
+
+    static func urlPathProvider(_ value: GetWorkloadIdentityProviderDeletionStatusInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetWorkloadIdentityProviderResourcePolicyInput {
+
+    static func urlPathProvider(_ value: GetWorkloadIdentityProviderResourcePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetWorkloadIdentityTemplateInput {
+
+    static func urlPathProvider(_ value: GetWorkloadIdentityTemplateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func urlPathProvider(_ value: GetWorkloadIdentityTemplateAttestationPolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10595,6 +12504,41 @@ extension ListVirtualMFADevicesInput {
     }
 }
 
+extension ListWorkloadIdentityProviderOutboundSignersInput {
+
+    static func urlPathProvider(_ value: ListWorkloadIdentityProviderOutboundSignersInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ListWorkloadIdentityProvidersInput {
+
+    static func urlPathProvider(_ value: ListWorkloadIdentityProvidersInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ListWorkloadIdentityProviderTagsInput {
+
+    static func urlPathProvider(_ value: ListWorkloadIdentityProviderTagsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ListWorkloadIdentityTemplatesInput {
+
+    static func urlPathProvider(_ value: ListWorkloadIdentityTemplatesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ListWorkloadIdentityTemplateTagsInput {
+
+    static func urlPathProvider(_ value: ListWorkloadIdentityTemplateTagsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension PutAccountPropertiesInput {
 
     static func urlPathProvider(_ value: PutAccountPropertiesInput) -> Swift.String? {
@@ -10633,6 +12577,20 @@ extension PutUserPermissionsBoundaryInput {
 extension PutUserPolicyInput {
 
     static func urlPathProvider(_ value: PutUserPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension PutWorkloadIdentityProviderResourcePolicyInput {
+
+    static func urlPathProvider(_ value: PutWorkloadIdentityProviderResourcePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension PutWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func urlPathProvider(_ value: PutWorkloadIdentityTemplateAttestationPolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10770,6 +12728,20 @@ extension TagUserInput {
     }
 }
 
+extension TagWorkloadIdentityProviderInput {
+
+    static func urlPathProvider(_ value: TagWorkloadIdentityProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension TagWorkloadIdentityTemplateInput {
+
+    static func urlPathProvider(_ value: TagWorkloadIdentityTemplateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension UntagInstanceProfileInput {
 
     static func urlPathProvider(_ value: UntagInstanceProfileInput) -> Swift.String? {
@@ -10826,6 +12798,20 @@ extension UntagUserInput {
     }
 }
 
+extension UntagWorkloadIdentityProviderInput {
+
+    static func urlPathProvider(_ value: UntagWorkloadIdentityProviderInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension UntagWorkloadIdentityTemplateInput {
+
+    static func urlPathProvider(_ value: UntagWorkloadIdentityTemplateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension UpdateAccessKeyInput {
 
     static func urlPathProvider(_ value: UpdateAccessKeyInput) -> Swift.String? {
@@ -10864,6 +12850,13 @@ extension UpdateGroupInput {
 extension UpdateLoginProfileInput {
 
     static func urlPathProvider(_ value: UpdateLoginProfileInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension UpdateOpenIDConnectProviderInput {
+
+    static func urlPathProvider(_ value: UpdateOpenIDConnectProviderInput) -> Swift.String? {
         return "/"
     }
 }
@@ -10927,6 +12920,13 @@ extension UpdateSSHPublicKeyInput {
 extension UpdateUserInput {
 
     static func urlPathProvider(_ value: UpdateUserInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension UpdateWorkloadIdentityProviderOutboundSignerInput {
+
+    static func urlPathProvider(_ value: UpdateWorkloadIdentityProviderOutboundSignerInput) -> Swift.String? {
         return "/"
     }
 }
@@ -11126,6 +13126,7 @@ extension CreateLoginProfileInput {
 
     static func write(value: CreateLoginProfileInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["MaxSigninSessionDuration"].write(value.maxSigninSessionDuration)
         try writer["Password"].write(value.password)
         try writer["PasswordResetRequired"].write(value.passwordResetRequired)
         try writer["UserName"].write(value.userName)
@@ -11139,6 +13140,8 @@ extension CreateOpenIDConnectProviderInput {
     static func write(value: CreateOpenIDConnectProviderInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["ClientIDList"].writeList(value.clientIDList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ContextProvider"].write(value.contextProvider, with: IAMClientTypes.ContextProvider.write(value:to:))
+        try writer["IdentityCenterInstanceArn"].write(value.identityCenterInstanceArn)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ThumbprintList"].writeList(value.thumbprintList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Url"].write(value.url)
@@ -11180,6 +13183,7 @@ extension CreateRoleInput {
         try writer["AssumeRolePolicyDocument"].write(value.assumeRolePolicyDocument)
         try writer["Description"].write(value.description)
         try writer["MaxSessionDuration"].write(value.maxSessionDuration)
+        try writer["MaxSigninSessionDuration"].write(value.maxSigninSessionDuration)
         try writer["Path"].write(value.path)
         try writer["PermissionsBoundary"].write(value.permissionsBoundary)
         try writer["RoleName"].write(value.roleName)
@@ -11195,6 +13199,8 @@ extension CreateSAMLProviderInput {
         guard let value else { return }
         try writer["AddPrivateKey"].write(value.addPrivateKey)
         try writer["AssertionEncryptionMode"].write(value.assertionEncryptionMode)
+        try writer["ContextProvider"].write(value.contextProvider, with: IAMClientTypes.ContextProvider.write(value:to:))
+        try writer["IdentityCenterInstanceArn"].write(value.identityCenterInstanceArn)
         try writer["Name"].write(value.name)
         try writer["SAMLMetadataDocument"].write(value.samlMetadataDocument)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -11248,6 +13254,51 @@ extension CreateVirtualMFADeviceInput {
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VirtualMFADeviceName"].write(value.virtualMFADeviceName)
         try writer["Action"].write("CreateVirtualMFADevice")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension CreateWorkloadIdentityProviderInput {
+
+    static func write(value: CreateWorkloadIdentityProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["ProviderName"].write(value.providerName)
+        try writer["ResourceScope"].write(value.resourceScope)
+        try writer["Scheme"].write(value.scheme)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkloadIdentityDomain"].write(value.workloadIdentityDomain)
+        try writer["Action"].write("CreateWorkloadIdentityProvider")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension CreateWorkloadIdentityProviderOutboundSignerInput {
+
+    static func write(value: CreateWorkloadIdentityProviderOutboundSignerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["OutboundSigner"].write(value.outboundSigner, with: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration.write(value:to:))
+        try writer["SigningDelayInHours"].write(value.signingDelayInHours)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("CreateWorkloadIdentityProviderOutboundSigner")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension CreateWorkloadIdentityTemplateInput {
+
+    static func write(value: CreateWorkloadIdentityTemplateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AttestationPolicy"].write(value.attestationPolicy)
+        try writer["Description"].write(value.description)
+        try writer["Name"].write(value.name)
+        try writer["PathPattern"].write(value.pathPattern)
+        try writer["PathPrefix"].write(value.pathPrefix)
+        try writer["ResourceScope"].write(value.resourceScope)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TemplateDefinition"].write(value.templateDefinition, with: IAMClientTypes.WorkloadIdentityTemplateDefinitionType.write(value:to:))
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("CreateWorkloadIdentityTemplate")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -11501,6 +13552,57 @@ extension DeleteVirtualMFADeviceInput {
     }
 }
 
+extension DeleteWorkloadIdentityProviderInput {
+
+    static func write(value: DeleteWorkloadIdentityProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("DeleteWorkloadIdentityProvider")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DeleteWorkloadIdentityProviderOutboundSignerInput {
+
+    static func write(value: DeleteWorkloadIdentityProviderOutboundSignerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["OutboundSigner"].write(value.outboundSigner, with: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration.write(value:to:))
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("DeleteWorkloadIdentityProviderOutboundSigner")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DeleteWorkloadIdentityProviderResourcePolicyInput {
+
+    static func write(value: DeleteWorkloadIdentityProviderResourcePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("DeleteWorkloadIdentityProviderResourcePolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateInput {
+
+    static func write(value: DeleteWorkloadIdentityTemplateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("DeleteWorkloadIdentityTemplate")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func write(value: DeleteWorkloadIdentityTemplateAttestationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("DeleteWorkloadIdentityTemplateAttestationPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension DetachGroupPolicyInput {
 
     static func write(value: DetachGroupPolicyInput?, to writer: SmithyFormURL.Writer) throws {
@@ -11530,6 +13632,16 @@ extension DetachUserPolicyInput {
         try writer["PolicyArn"].write(value.policyArn)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("DetachUserPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DisableOrganizationLevelResourcesInput {
+
+    static func write(value: DisableOrganizationLevelResourcesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("DisableOrganizationLevelResources")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -11564,6 +13676,17 @@ extension DisableOutboundWebIdentityFederationInput {
     }
 }
 
+extension DisableWorkloadIdentityProviderOutboundSignerInput {
+
+    static func write(value: DisableWorkloadIdentityProviderOutboundSignerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["SignerType"].write(value.signerType)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("DisableWorkloadIdentityProviderOutboundSigner")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension EnableMFADeviceInput {
 
     static func write(value: EnableMFADeviceInput?, to writer: SmithyFormURL.Writer) throws {
@@ -11573,6 +13696,16 @@ extension EnableMFADeviceInput {
         try writer["SerialNumber"].write(value.serialNumber)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("EnableMFADevice")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension EnableOrganizationLevelResourcesInput {
+
+    static func write(value: EnableOrganizationLevelResourcesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("EnableOrganizationLevelResources")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -11603,6 +13736,18 @@ extension EnableOutboundWebIdentityFederationInput {
         guard value != nil else { return }
         _ = writer[""]  // create an empty structure
         try writer["Action"].write("EnableOutboundWebIdentityFederation")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension EnableWorkloadIdentityProviderOutboundSignerInput {
+
+    static func write(value: EnableWorkloadIdentityProviderOutboundSignerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["SignerType"].write(value.signerType)
+        try writer["SigningDelayInHours"].write(value.signingDelayInHours)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("EnableWorkloadIdentityProviderOutboundSigner")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -11968,6 +14113,56 @@ extension GetUserPolicyInput {
         try writer["PolicyName"].write(value.policyName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("GetUserPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetWorkloadIdentityProviderInput {
+
+    static func write(value: GetWorkloadIdentityProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("GetWorkloadIdentityProvider")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetWorkloadIdentityProviderDeletionStatusInput {
+
+    static func write(value: GetWorkloadIdentityProviderDeletionStatusInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DeletionTaskId"].write(value.deletionTaskId)
+        try writer["Action"].write("GetWorkloadIdentityProviderDeletionStatus")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetWorkloadIdentityProviderResourcePolicyInput {
+
+    static func write(value: GetWorkloadIdentityProviderResourcePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("GetWorkloadIdentityProviderResourcePolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetWorkloadIdentityTemplateInput {
+
+    static func write(value: GetWorkloadIdentityTemplateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("GetWorkloadIdentityTemplate")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func write(value: GetWorkloadIdentityTemplateAttestationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("GetWorkloadIdentityTemplateAttestationPolicy")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -12408,6 +14603,68 @@ extension ListVirtualMFADevicesInput {
     }
 }
 
+extension ListWorkloadIdentityProviderOutboundSignersInput {
+
+    static func write(value: ListWorkloadIdentityProviderOutboundSignersInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("ListWorkloadIdentityProviderOutboundSigners")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension ListWorkloadIdentityProvidersInput {
+
+    static func write(value: ListWorkloadIdentityProvidersInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["ResourceScope"].write(value.resourceScope)
+        try writer["Action"].write("ListWorkloadIdentityProviders")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension ListWorkloadIdentityProviderTagsInput {
+
+    static func write(value: ListWorkloadIdentityProviderTagsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("ListWorkloadIdentityProviderTags")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension ListWorkloadIdentityTemplatesInput {
+
+    static func write(value: ListWorkloadIdentityTemplatesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["ResourceScope"].write(value.resourceScope)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("ListWorkloadIdentityTemplates")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension ListWorkloadIdentityTemplateTagsInput {
+
+    static func write(value: ListWorkloadIdentityTemplateTagsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("ListWorkloadIdentityTemplateTags")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension PutAccountPropertiesInput {
 
     static func write(value: PutAccountPropertiesInput?, to writer: SmithyFormURL.Writer) throws {
@@ -12472,6 +14729,28 @@ extension PutUserPolicyInput {
         try writer["PolicyName"].write(value.policyName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("PutUserPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension PutWorkloadIdentityProviderResourcePolicyInput {
+
+    static func write(value: PutWorkloadIdentityProviderResourcePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PolicyDocument"].write(value.policyDocument)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("PutWorkloadIdentityProviderResourcePolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension PutWorkloadIdentityTemplateAttestationPolicyInput {
+
+    static func write(value: PutWorkloadIdentityTemplateAttestationPolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AttestationPolicy"].write(value.attestationPolicy)
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("PutWorkloadIdentityTemplateAttestationPolicy")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -12706,6 +14985,28 @@ extension TagUserInput {
     }
 }
 
+extension TagWorkloadIdentityProviderInput {
+
+    static func write(value: TagWorkloadIdentityProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("TagWorkloadIdentityProvider")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension TagWorkloadIdentityTemplateInput {
+
+    static func write(value: TagWorkloadIdentityTemplateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("TagWorkloadIdentityTemplate")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension UntagInstanceProfileInput {
 
     static func write(value: UntagInstanceProfileInput?, to writer: SmithyFormURL.Writer) throws {
@@ -12794,6 +15095,28 @@ extension UntagUserInput {
     }
 }
 
+extension UntagWorkloadIdentityProviderInput {
+
+    static func write(value: UntagWorkloadIdentityProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["TagKeys"].writeList(value.tagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("UntagWorkloadIdentityProvider")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension UntagWorkloadIdentityTemplateInput {
+
+    static func write(value: UntagWorkloadIdentityTemplateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["TagKeys"].writeList(value.tagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("UntagWorkloadIdentityTemplate")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension UpdateAccessKeyInput {
 
     static func write(value: UpdateAccessKeyInput?, to writer: SmithyFormURL.Writer) throws {
@@ -12862,10 +15185,26 @@ extension UpdateLoginProfileInput {
 
     static func write(value: UpdateLoginProfileInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["MaxSigninSessionDuration"].write(value.maxSigninSessionDuration)
         try writer["Password"].write(value.password)
         try writer["PasswordResetRequired"].write(value.passwordResetRequired)
+        try writer["ResetMaxSigninSessionDuration"].write(value.resetMaxSigninSessionDuration)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("UpdateLoginProfile")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension UpdateOpenIDConnectProviderInput {
+
+    static func write(value: UpdateOpenIDConnectProviderInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ContextProvider"].write(value.contextProvider, with: IAMClientTypes.ContextProvider.write(value:to:))
+        try writer["IdentityCenterInstanceArn"].write(value.identityCenterInstanceArn)
+        try writer["OpenIDConnectProviderArn"].write(value.openIDConnectProviderArn)
+        try writer["RemoveContextProvider"].write(value.removeContextProvider)
+        try writer["RemoveIdentityCenterInstance"].write(value.removeIdentityCenterInstance)
+        try writer["Action"].write("UpdateOpenIDConnectProvider")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -12887,6 +15226,8 @@ extension UpdateRoleInput {
         guard let value else { return }
         try writer["Description"].write(value.description)
         try writer["MaxSessionDuration"].write(value.maxSessionDuration)
+        try writer["MaxSigninSessionDuration"].write(value.maxSigninSessionDuration)
+        try writer["ResetMaxSigninSessionDuration"].write(value.resetMaxSigninSessionDuration)
         try writer["RoleName"].write(value.roleName)
         try writer["Action"].write("UpdateRole")
         try writer["Version"].write("2010-05-08")
@@ -12910,6 +15251,10 @@ extension UpdateSAMLProviderInput {
         guard let value else { return }
         try writer["AddPrivateKey"].write(value.addPrivateKey)
         try writer["AssertionEncryptionMode"].write(value.assertionEncryptionMode)
+        try writer["ContextProvider"].write(value.contextProvider, with: IAMClientTypes.ContextProvider.write(value:to:))
+        try writer["IdentityCenterInstanceArn"].write(value.identityCenterInstanceArn)
+        try writer["RemoveContextProvider"].write(value.removeContextProvider)
+        try writer["RemoveIdentityCenterInstance"].write(value.removeIdentityCenterInstance)
         try writer["RemovePrivateKey"].write(value.removePrivateKey)
         try writer["SAMLMetadataDocument"].write(value.samlMetadataDocument)
         try writer["SAMLProviderArn"].write(value.samlProviderArn)
@@ -12974,6 +15319,18 @@ extension UpdateUserInput {
         try writer["NewUserName"].write(value.newUserName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("UpdateUser")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension UpdateWorkloadIdentityProviderOutboundSignerInput {
+
+    static func write(value: UpdateWorkloadIdentityProviderOutboundSignerInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["OutboundSigner"].write(value.outboundSigner, with: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration.write(value:to:))
+        try writer["SigningDelayInHours"].write(value.signingDelayInHours)
+        try writer["WorkloadIdentityProviderArn"].write(value.workloadIdentityProviderArn)
+        try writer["Action"].write("UpdateWorkloadIdentityProviderOutboundSigner")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -13268,6 +15625,56 @@ extension CreateVirtualMFADeviceOutput {
     }
 }
 
+extension CreateWorkloadIdentityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWorkloadIdentityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateWorkloadIdentityProviderResult"]
+        var value = CreateWorkloadIdentityProviderOutput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.outboundSigners = try reader["OutboundSigners"].readIfPresent(with: IAMClientTypes.WorkloadIdentityOutboundSigners.read(from:))
+        value.providerId = try reader["ProviderId"].readIfPresent() ?? ""
+        value.providerName = try reader["ProviderName"].readIfPresent() ?? ""
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.scheme = try reader["Scheme"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.workloadIdentityDomain = try reader["WorkloadIdentityDomain"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateWorkloadIdentityProviderOutboundSignerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWorkloadIdentityProviderOutboundSignerOutput {
+        return CreateWorkloadIdentityProviderOutboundSignerOutput()
+    }
+}
+
+extension CreateWorkloadIdentityTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWorkloadIdentityTemplateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateWorkloadIdentityTemplateResult"]
+        var value = CreateWorkloadIdentityTemplateOutput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.attestationPolicy = try reader["AttestationPolicy"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.pathPattern = try reader["PathPattern"].readIfPresent() ?? ""
+        value.pathPrefix = try reader["PathPrefix"].readIfPresent()
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.templateId = try reader["TemplateId"].readIfPresent() ?? ""
+        value.workloadIdentityProviderArn = try reader["WorkloadIdentityProviderArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension DeactivateMFADeviceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeactivateMFADeviceOutput {
@@ -13441,6 +15848,59 @@ extension DeleteVirtualMFADeviceOutput {
     }
 }
 
+extension DeleteWorkloadIdentityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkloadIdentityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteWorkloadIdentityProviderResult"]
+        var value = DeleteWorkloadIdentityProviderOutput()
+        value.deletionTaskId = try reader["DeletionTaskId"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteWorkloadIdentityProviderOutboundSignerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkloadIdentityProviderOutboundSignerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteWorkloadIdentityProviderOutboundSignerResult"]
+        var value = DeleteWorkloadIdentityProviderOutboundSignerOutput()
+        value.outboundSigner = try reader["OutboundSigner"].readIfPresent(with: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration.read(from:))
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.workloadIdentityProviderArn = try reader["WorkloadIdentityProviderArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteWorkloadIdentityProviderResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkloadIdentityProviderResourcePolicyOutput {
+        return DeleteWorkloadIdentityProviderResourcePolicyOutput()
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkloadIdentityTemplateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteWorkloadIdentityTemplateResult"]
+        var value = DeleteWorkloadIdentityTemplateOutput()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.workloadIdentityTemplateArn = try reader["WorkloadIdentityTemplateArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteWorkloadIdentityTemplateAttestationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkloadIdentityTemplateAttestationPolicyOutput {
+        return DeleteWorkloadIdentityTemplateAttestationPolicyOutput()
+    }
+}
+
 extension DetachGroupPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DetachGroupPolicyOutput {
@@ -13459,6 +15919,19 @@ extension DetachUserPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DetachUserPolicyOutput {
         return DetachUserPolicyOutput()
+    }
+}
+
+extension DisableOrganizationLevelResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableOrganizationLevelResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DisableOrganizationLevelResourcesResult"]
+        var value = DisableOrganizationLevelResourcesOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
     }
 }
 
@@ -13495,10 +15968,30 @@ extension DisableOutboundWebIdentityFederationOutput {
     }
 }
 
+extension DisableWorkloadIdentityProviderOutboundSignerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableWorkloadIdentityProviderOutboundSignerOutput {
+        return DisableWorkloadIdentityProviderOutboundSignerOutput()
+    }
+}
+
 extension EnableMFADeviceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableMFADeviceOutput {
         return EnableMFADeviceOutput()
+    }
+}
+
+extension EnableOrganizationLevelResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableOrganizationLevelResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["EnableOrganizationLevelResourcesResult"]
+        var value = EnableOrganizationLevelResourcesOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
     }
 }
 
@@ -13537,6 +16030,13 @@ extension EnableOutboundWebIdentityFederationOutput {
         var value = EnableOutboundWebIdentityFederationOutput()
         value.issuerIdentifier = try reader["IssuerIdentifier"].readIfPresent()
         return value
+    }
+}
+
+extension EnableWorkloadIdentityProviderOutboundSignerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableWorkloadIdentityProviderOutboundSignerOutput {
+        return EnableWorkloadIdentityProviderOutboundSignerOutput()
     }
 }
 
@@ -13785,7 +16285,10 @@ extension GetOpenIDConnectProviderOutput {
         let reader = responseReader["GetOpenIDConnectProviderResult"]
         var value = GetOpenIDConnectProviderOutput()
         value.clientIDList = try reader["ClientIDList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contextProvider = try reader["ContextProvider"].readIfPresent(with: IAMClientTypes.ContextProvider.read(from:))
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.identityCenterInstanceArn = try reader["IdentityCenterInstanceArn"].readIfPresent()
+        value.identityStoreArn = try reader["IdentityStoreArn"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.thumbprintList = try reader["ThumbprintList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.url = try reader["Url"].readIfPresent()
@@ -13896,8 +16399,12 @@ extension GetSAMLProviderOutput {
         let reader = responseReader["GetSAMLProviderResult"]
         var value = GetSAMLProviderOutput()
         value.assertionEncryptionMode = try reader["AssertionEncryptionMode"].readIfPresent()
+        value.contextProvider = try reader["ContextProvider"].readIfPresent(with: IAMClientTypes.ContextProvider.read(from:))
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.identityCenterInstanceArn = try reader["IdentityCenterInstanceArn"].readIfPresent()
+        value.identityStoreArn = try reader["IdentityStoreArn"].readIfPresent()
         value.privateKeyList = try reader["PrivateKeyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.SAMLPrivateKey.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.samlKeyHashes = try reader["SAMLKeyHashes"].readListIfPresent(memberReadingClosure: IAMClientTypes.SAMLKeyHashEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.samlMetadataDocument = try reader["SAMLMetadataDocument"].readIfPresent()
         value.samlProviderUUID = try reader["SAMLProviderUUID"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -14002,6 +16509,87 @@ extension GetUserPolicyOutput {
         value.policyDocument = try reader["PolicyDocument"].readIfPresent() ?? ""
         value.policyName = try reader["PolicyName"].readIfPresent() ?? ""
         value.userName = try reader["UserName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetWorkloadIdentityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadIdentityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetWorkloadIdentityProviderResult"]
+        var value = GetWorkloadIdentityProviderOutput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.outboundSigners = try reader["OutboundSigners"].readIfPresent(with: IAMClientTypes.WorkloadIdentityOutboundSigners.read(from:))
+        value.providerId = try reader["ProviderId"].readIfPresent() ?? ""
+        value.providerName = try reader["ProviderName"].readIfPresent() ?? ""
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.scheme = try reader["Scheme"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.workloadIdentityDomain = try reader["WorkloadIdentityDomain"].readIfPresent()
+        return value
+    }
+}
+
+extension GetWorkloadIdentityProviderDeletionStatusOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadIdentityProviderDeletionStatusOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetWorkloadIdentityProviderDeletionStatusResult"]
+        var value = GetWorkloadIdentityProviderDeletionStatusOutput()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.workloadIdentityProviderArn = try reader["WorkloadIdentityProviderArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetWorkloadIdentityProviderResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadIdentityProviderResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetWorkloadIdentityProviderResourcePolicyResult"]
+        var value = GetWorkloadIdentityProviderResourcePolicyOutput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetWorkloadIdentityTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadIdentityTemplateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetWorkloadIdentityTemplateResult"]
+        var value = GetWorkloadIdentityTemplateOutput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.pathPattern = try reader["PathPattern"].readIfPresent() ?? ""
+        value.pathPrefix = try reader["PathPrefix"].readIfPresent()
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.templateId = try reader["TemplateId"].readIfPresent() ?? ""
+        value.workloadIdentityProviderArn = try reader["WorkloadIdentityProviderArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetWorkloadIdentityTemplateAttestationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadIdentityTemplateAttestationPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetWorkloadIdentityTemplateAttestationPolicyResult"]
+        var value = GetWorkloadIdentityTemplateAttestationPolicyOutput()
+        value.attestationPolicy = try reader["AttestationPolicy"].readIfPresent() ?? ""
+        value.workloadIdentityTemplateArn = try reader["WorkloadIdentityTemplateArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -14507,6 +17095,76 @@ extension ListVirtualMFADevicesOutput {
     }
 }
 
+extension ListWorkloadIdentityProviderOutboundSignersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkloadIdentityProviderOutboundSignersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListWorkloadIdentityProviderOutboundSignersResult"]
+        var value = ListWorkloadIdentityProviderOutboundSignersOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.outboundSigners = try reader["OutboundSigners"].readListIfPresent(memberReadingClosure: IAMClientTypes.WorkloadIdentityOutboundSignerSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListWorkloadIdentityProvidersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkloadIdentityProvidersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListWorkloadIdentityProvidersResult"]
+        var value = ListWorkloadIdentityProvidersOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.workloadIdentityProviders = try reader["WorkloadIdentityProviders"].readListIfPresent(memberReadingClosure: IAMClientTypes.WorkloadIdentityProviderListEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListWorkloadIdentityProviderTagsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkloadIdentityProviderTagsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListWorkloadIdentityProviderTagsResult"]
+        var value = ListWorkloadIdentityProviderTagsOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListWorkloadIdentityTemplatesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkloadIdentityTemplatesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListWorkloadIdentityTemplatesResult"]
+        var value = ListWorkloadIdentityTemplatesOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.workloadIdentityTemplates = try reader["WorkloadIdentityTemplates"].readListIfPresent(memberReadingClosure: IAMClientTypes.WorkloadIdentityTemplateSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListWorkloadIdentityTemplateTagsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkloadIdentityTemplateTagsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListWorkloadIdentityTemplateTagsResult"]
+        var value = ListWorkloadIdentityTemplateTagsOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension PutAccountPropertiesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAccountPropertiesOutput {
@@ -14546,6 +17204,20 @@ extension PutUserPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutUserPolicyOutput {
         return PutUserPolicyOutput()
+    }
+}
+
+extension PutWorkloadIdentityProviderResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutWorkloadIdentityProviderResourcePolicyOutput {
+        return PutWorkloadIdentityProviderResourcePolicyOutput()
+    }
+}
+
+extension PutWorkloadIdentityTemplateAttestationPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutWorkloadIdentityTemplateAttestationPolicyOutput {
+        return PutWorkloadIdentityTemplateAttestationPolicyOutput()
     }
 }
 
@@ -14701,6 +17373,20 @@ extension TagUserOutput {
     }
 }
 
+extension TagWorkloadIdentityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagWorkloadIdentityProviderOutput {
+        return TagWorkloadIdentityProviderOutput()
+    }
+}
+
+extension TagWorkloadIdentityTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagWorkloadIdentityTemplateOutput {
+        return TagWorkloadIdentityTemplateOutput()
+    }
+}
+
 extension UntagInstanceProfileOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagInstanceProfileOutput {
@@ -14757,6 +17443,20 @@ extension UntagUserOutput {
     }
 }
 
+extension UntagWorkloadIdentityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagWorkloadIdentityProviderOutput {
+        return UntagWorkloadIdentityProviderOutput()
+    }
+}
+
+extension UntagWorkloadIdentityTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagWorkloadIdentityTemplateOutput {
+        return UntagWorkloadIdentityTemplateOutput()
+    }
+}
+
 extension UpdateAccessKeyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAccessKeyOutput {
@@ -14796,6 +17496,13 @@ extension UpdateLoginProfileOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateLoginProfileOutput {
         return UpdateLoginProfileOutput()
+    }
+}
+
+extension UpdateOpenIDConnectProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateOpenIDConnectProviderOutput {
+        return UpdateOpenIDConnectProviderOutput()
     }
 }
 
@@ -14869,6 +17576,13 @@ extension UpdateUserOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateUserOutput {
         return UpdateUserOutput()
+    }
+}
+
+extension UpdateWorkloadIdentityProviderOutboundSignerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWorkloadIdentityProviderOutboundSignerOutput {
+        return UpdateWorkloadIdentityProviderOutboundSignerOutput()
     }
 }
 
@@ -15358,6 +18072,62 @@ enum CreateVirtualMFADeviceOutputError {
     }
 }
 
+enum CreateWorkloadIdentityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWorkloadIdentityProviderOutboundSignerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWorkloadIdentityTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeactivateMFADeviceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15500,6 +18270,7 @@ enum DeleteOpenIDConnectProviderOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -15604,6 +18375,7 @@ enum DeleteSAMLProviderOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -15758,6 +18530,92 @@ enum DeleteVirtualMFADeviceOutputError {
     }
 }
 
+enum DeleteWorkloadIdentityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWorkloadIdentityProviderOutboundSignerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWorkloadIdentityProviderResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWorkloadIdentityTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWorkloadIdentityTemplateAttestationPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DetachGroupPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15804,6 +18662,25 @@ enum DetachUserPolicyOutputError {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisableOrganizationLevelResourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CallerIsNotManagementAccountException": return try CallerIsNotManagementAccountException.makeError(baseError: baseError)
+            case "OrganizationLevelResourcesExistException": return try OrganizationLevelResourcesExistException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -15858,6 +18735,23 @@ enum DisableOutboundWebIdentityFederationOutputError {
     }
 }
 
+enum DisableWorkloadIdentityProviderOutboundSignerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum EnableMFADeviceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15872,6 +18766,24 @@ enum EnableMFADeviceOutputError {
             case "InvalidAuthenticationCode": return try InvalidAuthenticationCodeException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableOrganizationLevelResourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CallerIsNotManagementAccountException": return try CallerIsNotManagementAccountException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -15923,6 +18835,23 @@ enum EnableOutboundWebIdentityFederationOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "FeatureEnabled": return try FeatureEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableWorkloadIdentityProviderOutboundSignerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -16432,6 +19361,86 @@ enum GetUserPolicyOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkloadIdentityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkloadIdentityProviderDeletionStatusOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkloadIdentityProviderResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkloadIdentityTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkloadIdentityTemplateAttestationPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -16979,6 +19988,85 @@ enum ListVirtualMFADevicesOutputError {
     }
 }
 
+enum ListWorkloadIdentityProviderOutboundSignersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWorkloadIdentityProvidersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWorkloadIdentityProviderTagsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWorkloadIdentityTemplatesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWorkloadIdentityTemplateTagsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PutAccountPropertiesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17073,6 +20161,44 @@ enum PutUserPolicyOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutWorkloadIdentityProviderResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutWorkloadIdentityTemplateAttestationPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -17404,6 +20530,42 @@ enum TagUserOutputError {
     }
 }
 
+enum TagWorkloadIdentityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TagWorkloadIdentityTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UntagInstanceProfileOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17538,6 +20700,40 @@ enum UntagUserOutputError {
     }
 }
 
+enum UntagWorkloadIdentityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UntagWorkloadIdentityTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateAccessKeyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17633,9 +20829,27 @@ enum UpdateLoginProfileOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityTemporarilyUnmodifiable": return try EntityTemporarilyUnmodifiableException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "PasswordPolicyViolation": return try PasswordPolicyViolationException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateOpenIDConnectProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -17667,6 +20881,7 @@ enum UpdateRoleOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             case "UnmodifiableEntity": return try UnmodifiableEntityException.makeError(baseError: baseError)
@@ -17783,6 +20998,24 @@ enum UpdateUserOutputError {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
             case "EntityTemporarilyUnmodifiable": return try EntityTemporarilyUnmodifiableException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateWorkloadIdentityProviderOutboundSignerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -18084,11 +21317,24 @@ extension DeleteConflictException {
     }
 }
 
-extension AccountNotManagementOrDelegatedAdministratorException {
+extension CallerIsNotManagementAccountException {
 
-    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccountNotManagementOrDelegatedAdministratorException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CallerIsNotManagementAccountException {
         let reader = baseError.errorBodyReader
-        var value = AccountNotManagementOrDelegatedAdministratorException()
+        var value = CallerIsNotManagementAccountException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension OrganizationLevelResourcesExistException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> OrganizationLevelResourcesExistException {
+        let reader = baseError.errorBodyReader
+        var value = OrganizationLevelResourcesExistException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -18136,6 +21382,19 @@ extension ServiceAccessNotEnabledException {
     }
 }
 
+extension AccountNotManagementOrDelegatedAdministratorException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccountNotManagementOrDelegatedAdministratorException {
+        let reader = baseError.errorBodyReader
+        var value = AccountNotManagementOrDelegatedAdministratorException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension FeatureDisabledException {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> FeatureDisabledException {
@@ -18155,19 +21414,6 @@ extension InvalidAuthenticationCodeException {
         let reader = baseError.errorBodyReader
         var value = InvalidAuthenticationCodeException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension CallerIsNotManagementAccountException {
-
-    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CallerIsNotManagementAccountException {
-        let reader = baseError.errorBodyReader
-        var value = CallerIsNotManagementAccountException()
-        value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -18430,6 +21676,44 @@ extension IAMClientTypes.ContextEntry {
     }
 }
 
+extension IAMClientTypes.ContextProvider {
+
+    static func write(value: IAMClientTypes.ContextProvider?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["KeyDefinitionList"].writeList(value.keyDefinitionList, memberWritingClosure: IAMClientTypes.ContextProviderKeyDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SubjectSourceKey"].write(value.subjectSourceKey)
+        try writer["SubjectTypeSourceKey"].write(value.subjectTypeSourceKey)
+        try writer["SubjectTypeValue"].write(value.subjectTypeValue)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ContextProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ContextProvider()
+        value.keyDefinitionList = try reader["KeyDefinitionList"].readListIfPresent(memberReadingClosure: IAMClientTypes.ContextProviderKeyDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subjectSourceKey = try reader["SubjectSourceKey"].readIfPresent() ?? ""
+        value.subjectTypeValue = try reader["SubjectTypeValue"].readIfPresent()
+        value.subjectTypeSourceKey = try reader["SubjectTypeSourceKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.ContextProviderKeyDefinition {
+
+    static func write(value: IAMClientTypes.ContextProviderKeyDefinition?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["SourceKey"].write(value.sourceKey)
+        try writer["TargetKey"].write(value.targetKey)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ContextProviderKeyDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ContextProviderKeyDefinition()
+        value.sourceKey = try reader["SourceKey"].readIfPresent() ?? ""
+        value.targetKey = try reader["TargetKey"].readIfPresent()
+        return value
+    }
+}
+
 extension IAMClientTypes.DelegationPermission {
 
     static func write(value: IAMClientTypes.DelegationPermission?, to writer: SmithyFormURL.Writer) throws {
@@ -18627,6 +21911,7 @@ extension IAMClientTypes.LoginProfile {
         value.userName = try reader["UserName"].readIfPresent() ?? ""
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.passwordResetRequired = try reader["PasswordResetRequired"].readIfPresent() ?? false
+        value.maxSigninSessionDuration = try reader["MaxSigninSessionDuration"].readIfPresent()
         return value
     }
 }
@@ -18670,6 +21955,7 @@ extension IAMClientTypes.OpenIDConnectProviderListEntry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = IAMClientTypes.OpenIDConnectProviderListEntry()
         value.arn = try reader["Arn"].readIfPresent()
+        value.isTrustedIdentityPropagationEnabled = try reader["IsTrustedIdentityPropagationEnabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -18912,6 +22198,7 @@ extension IAMClientTypes.Role {
         value.assumeRolePolicyDocument = try reader["AssumeRolePolicyDocument"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
         value.maxSessionDuration = try reader["MaxSessionDuration"].readIfPresent()
+        value.maxSigninSessionDuration = try reader["MaxSigninSessionDuration"].readIfPresent()
         value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleLastUsed = try reader["RoleLastUsed"].readIfPresent(with: IAMClientTypes.RoleLastUsed.read(from:))
@@ -18995,6 +22282,17 @@ extension IAMClientTypes.RoleUsageType {
     }
 }
 
+extension IAMClientTypes.SAMLKeyHashEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SAMLKeyHashEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.SAMLKeyHashEntry()
+        value.issuerURL = try reader["IssuerURL"].readIfPresent()
+        value.keyHashes = try reader["KeyHashes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension IAMClientTypes.SAMLPrivateKey {
 
     static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SAMLPrivateKey {
@@ -19014,6 +22312,7 @@ extension IAMClientTypes.SAMLProviderListEntry {
         value.arn = try reader["Arn"].readIfPresent()
         value.validUntil = try reader["ValidUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.isTrustedIdentityPropagationEnabled = try reader["IsTrustedIdentityPropagationEnabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -19252,6 +22551,179 @@ extension IAMClientTypes.VirtualMFADevice {
         value.user = try reader["User"].readIfPresent(with: IAMClientTypes.User.read(from:))
         value.enableDate = try reader["EnableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail()
+        value.signingAlgorithm = try reader["SigningAlgorithm"].readIfPresent()
+        value.configuration = try reader["Configuration"].readIfPresent(with: IAMClientTypes.WorkloadIdentityJwtSignerConfiguration.read(from:))
+        value.startSigningTime = try reader["StartSigningTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityJwtSignerConfiguration {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityJwtSignerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityJwtSignerConfiguration()
+        value.keyAlgorithm = try reader["KeyAlgorithm"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration {
+
+    static func write(value: IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .x509(x509):
+                try writer["X509"].write(x509, with: IAMClientTypes.WorkloadIdentityPrivateCa.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityOutboundSignerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "X509":
+                return .x509(try reader["X509"].read(with: IAMClientTypes.WorkloadIdentityPrivateCa.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityOutboundSignerDetailConfiguration {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityOutboundSignerDetailConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "X509":
+                return .x509(try reader["X509"].read(with: IAMClientTypes.WorkloadIdentityPrivateCa.read(from:)))
+            case "Jwt":
+                return .jwt(try reader["Jwt"].read(with: IAMClientTypes.WorkloadIdentityJwtSignerConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityOutboundSigners {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityOutboundSigners {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityOutboundSigners()
+        value.x509 = try reader["X509"].readListIfPresent(memberReadingClosure: IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.jwt = try reader["Jwt"].readListIfPresent(memberReadingClosure: IAMClientTypes.WorkloadIdentityJwtOutboundSignerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.oidcIssuerUri = try reader["OidcIssuerUri"].readIfPresent()
+        value.bundleEndpointUrl = try reader["BundleEndpointUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityOutboundSignerSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityOutboundSignerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityOutboundSignerSummary()
+        value.signerType = try reader["SignerType"].readIfPresent() ?? .sdkUnknown("")
+        value.configuration = try reader["Configuration"].readIfPresent(with: IAMClientTypes.WorkloadIdentityOutboundSignerDetailConfiguration.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.signingAlgorithm = try reader["SigningAlgorithm"].readIfPresent()
+        value.startSigningTime = try reader["StartSigningTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endSigningTime = try reader["EndSigningTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.discoveryExpirationTime = try reader["DiscoveryExpirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityPrivateCa {
+
+    static func write(value: IAMClientTypes.WorkloadIdentityPrivateCa?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AccountId"].write(value.accountId)
+        try writer["CertificateAuthorityId"].write(value.certificateAuthorityId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityPrivateCa {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityPrivateCa()
+        value.certificateAuthorityId = try reader["CertificateAuthorityId"].readIfPresent() ?? ""
+        value.accountId = try reader["AccountId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityProviderListEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityProviderListEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityProviderListEntry()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.providerName = try reader["ProviderName"].readIfPresent() ?? ""
+        value.providerId = try reader["ProviderId"].readIfPresent() ?? ""
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.scheme = try reader["Scheme"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["Description"].readIfPresent()
+        value.workloadIdentityDomain = try reader["WorkloadIdentityDomain"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityReplacementValueEntry {
+
+    static func write(value: IAMClientTypes.WorkloadIdentityReplacementValueEntry?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityTemplateDefinitionType {
+
+    static func write(value: IAMClientTypes.WorkloadIdentityTemplateDefinitionType?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ReplacementValues"].writeMap(value.replacementValues, valueWritingClosure: IAMClientTypes.WorkloadIdentityReplacementValueEntry.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TemplateDefinitionArn"].write(value.templateDefinitionArn)
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityTemplateSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityTemplateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityTemplateSummary()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.workloadIdentityProviderArn = try reader["WorkloadIdentityProviderArn"].readIfPresent() ?? ""
+        value.resourceScope = try reader["ResourceScope"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["Description"].readIfPresent()
+        value.pathPrefix = try reader["PathPrefix"].readIfPresent()
+        value.pathPattern = try reader["PathPattern"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.WorkloadIdentityX509OutboundSignerDetail()
+        value.configuration = try reader["Configuration"].readIfPresent(with: IAMClientTypes.WorkloadIdentityPrivateCa.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.startSigningTime = try reader["StartSigningTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endSigningTime = try reader["EndSigningTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.discoveryExpirationTime = try reader["DiscoveryExpirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }

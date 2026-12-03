@@ -1269,6 +1269,21 @@ extension SecurityAgentClientTypes {
     }
 }
 
+extension SecurityAgentClientTypes.CaCertificateSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .inlinepem:
+            return "CaCertificateSource.inlinepem(\"CONTENT_REDACTED\")"
+        case .artifactid(let value):
+            return "CaCertificateSource.artifactid(\(Swift.String(describing: value)))"
+        case .s3location(let value):
+            return "CaCertificateSource.s3location(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "CaCertificateSource.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension SecurityAgentClientTypes {
 
     /// A trust anchor used when validating a target endpoint's TLS certificate.
@@ -2771,6 +2786,8 @@ extension SecurityAgentClientTypes {
         case clientError
         /// Failure caused by an internal error.
         case internalError
+        /// Pentest job was paused by the user.
+        case pausedByUser
         /// Pentest job was stopped by the user.
         case stoppedByUser
         case sdkUnknown(Swift.String)
@@ -2779,6 +2796,7 @@ extension SecurityAgentClientTypes {
             return [
                 .clientError,
                 .internalError,
+                .pausedByUser,
                 .stoppedByUser
             ]
         }
@@ -2792,6 +2810,7 @@ extension SecurityAgentClientTypes {
             switch self {
             case .clientError: return "CLIENT_ERROR"
             case .internalError: return "INTERNAL_ERROR"
+            case .pausedByUser: return "PAUSED_BY_USER"
             case .stoppedByUser: return "STOPPED_BY_USER"
             case let .sdkUnknown(s): return s
             }
@@ -3175,6 +3194,10 @@ extension SecurityAgentClientTypes {
         case failed
         /// Pentest job is currently running.
         case inProgress
+        /// Pentest job is paused. A paused job can be resumed from its last saved checkpoint within 7 days of the job's creation.
+        case paused
+        /// Pentest job is being paused.
+        case pausing
         /// Pentest job was stopped by the user.
         case stopped
         /// Pentest job is being stopped.
@@ -3186,6 +3209,8 @@ extension SecurityAgentClientTypes {
                 .completed,
                 .failed,
                 .inProgress,
+                .paused,
+                .pausing,
                 .stopped,
                 .stopping
             ]
@@ -3201,6 +3226,8 @@ extension SecurityAgentClientTypes {
             case .completed: return "COMPLETED"
             case .failed: return "FAILED"
             case .inProgress: return "IN_PROGRESS"
+            case .paused: return "PAUSED"
+            case .pausing: return "PAUSING"
             case .stopped: return "STOPPED"
             case .stopping: return "STOPPING"
             case let .sdkUnknown(s): return s
@@ -3795,23 +3822,74 @@ extension SecurityAgentClientTypes {
 
 extension SecurityAgentClientTypes {
 
+    /// Code remediation status for a particular repository.
+    public enum CodeRemediationJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case noChangeRequired
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeRemediationJobStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress,
+                .noChangeRequired,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .noChangeRequired: return "NO_CHANGE_REQUIRED"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SecurityAgentClientTypes {
+
     /// Contains details about a code remediation task, including links to the code diff and pull request.
     public struct CodeRemediationTaskDetails: Swift.Sendable {
         /// The link to the code diff for the remediation.
         public var codeDiffLink: Swift.String?
         /// The link to the pull request created for the remediation.
         public var pullRequestLink: Swift.String?
-        /// The name of the repository where the remediation was applied.
+        /// The name of an associated repository where the remediation was applied.
         public var repoName: Swift.String?
+        /// The current status of the code remediation task for the particular repository.
+        public var status: SecurityAgentClientTypes.CodeRemediationJobStatus?
+        /// A category classifier if a repository's code remediation fails.
+        public var statusCode: Swift.String?
+        /// A descriptive reason when a repository's code remediation fails.
+        public var statusReason: Swift.String?
 
         public init(
             codeDiffLink: Swift.String? = nil,
             pullRequestLink: Swift.String? = nil,
-            repoName: Swift.String? = nil
+            repoName: Swift.String? = nil,
+            status: SecurityAgentClientTypes.CodeRemediationJobStatus? = nil,
+            statusCode: Swift.String? = nil,
+            statusReason: Swift.String? = nil
         ) {
             self.codeDiffLink = codeDiffLink
             self.pullRequestLink = pullRequestLink
             self.repoName = repoName
+            self.status = status
+            self.statusCode = statusCode
+            self.statusReason = statusReason
         }
     }
 }
@@ -3820,12 +3898,12 @@ extension SecurityAgentClientTypes {
 
     /// Represents a code remediation task that was initiated to fix a security finding.
     public struct CodeRemediationTask: Swift.Sendable {
-        /// The current status of the code remediation task.
+        /// The current status of the overall code remediation task.
         /// This member is required.
         public var status: SecurityAgentClientTypes.CodeRemediationTaskStatus?
-        /// The reason for the current status of the code remediation task.
+        /// The reason for the current status of the overall code remediation task.
         public var statusReason: Swift.String?
-        /// The list of details for the code remediation task, including repository name, code diff link, and pull request link.
+        /// The list of details for a code remediation task, including repository names, status of code remediation for each associated repository, and generated code diff or pull request links.
         public var taskDetails: [SecurityAgentClientTypes.CodeRemediationTaskDetails]?
 
         public init(
@@ -4289,6 +4367,8 @@ extension SecurityAgentClientTypes {
         public var trustedCaCertificates: [SecurityAgentClientTypes.TrustedCaCertificate]?
         /// The date and time the pentest job was last updated, in UTC format.
         public var updatedAt: Foundation.Date?
+        /// The version of the pentest job. The version increases each time the job is resumed. This value is absent for jobs created before versions were recorded.
+        public var version: Swift.String?
         /// The VPC configuration for the pentest job.
         public var vpcConfig: SecurityAgentClientTypes.VpcConfig?
 
@@ -4328,6 +4408,7 @@ extension SecurityAgentClientTypes {
             title: Swift.String? = nil,
             trustedCaCertificates: [SecurityAgentClientTypes.TrustedCaCertificate]? = nil,
             updatedAt: Foundation.Date? = nil,
+            version: Swift.String? = nil,
             vpcConfig: SecurityAgentClientTypes.VpcConfig? = nil
         ) {
             self.actors = actors
@@ -4365,6 +4446,7 @@ extension SecurityAgentClientTypes {
             self.title = title
             self.trustedCaCertificates = trustedCaCertificates
             self.updatedAt = updatedAt
+            self.version = version
             self.vpcConfig = vpcConfig
         }
     }
@@ -4372,7 +4454,7 @@ extension SecurityAgentClientTypes {
 
 extension SecurityAgentClientTypes.PentestJob: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "PentestJob(actors: \(Swift.String(describing: actors)), allowedDomains: \(Swift.String(describing: allowedDomains)), cicdConfiguration: \(Swift.String(describing: cicdConfiguration)), cleanUpStrategy: \(Swift.String(describing: cleanUpStrategy)), clientCertificates: \(Swift.String(describing: clientCertificates)), codeRemediationStrategy: \(Swift.String(describing: codeRemediationStrategy)), createdAt: \(Swift.String(describing: createdAt)), disableManagedSkills: \(Swift.String(describing: disableManagedSkills)), documents: \(Swift.String(describing: documents)), endpoints: \(Swift.String(describing: endpoints)), errorInformation: \(Swift.String(describing: errorInformation)), excludePaths: \(Swift.String(describing: excludePaths)), excludeRiskTypes: \(Swift.String(describing: excludeRiskTypes)), executionContext: \(Swift.String(describing: executionContext)), integratedRepositories: \(Swift.String(describing: integratedRepositories)), jobType: \(Swift.String(describing: jobType)), logConfig: \(Swift.String(describing: logConfig)), maxTaskHours: \(Swift.String(describing: maxTaskHours)), networkTrafficConfig: \(Swift.String(describing: networkTrafficConfig)), overview: \(Swift.String(describing: overview)), pentestId: \(Swift.String(describing: pentestId)), pentestJobId: \(Swift.String(describing: pentestJobId)), reportDestination: \(Swift.String(describing: reportDestination)), reportUrl: \(Swift.String(describing: reportUrl)), scopeChanges: \(Swift.String(describing: scopeChanges)), scopeResult: \(Swift.String(describing: scopeResult)), selectedFindingIds: \(Swift.String(describing: selectedFindingIds)), serviceRole: \(Swift.String(describing: serviceRole)), sourceCode: \(Swift.String(describing: sourceCode)), status: \(Swift.String(describing: status)), steps: \(Swift.String(describing: steps)), testScope: \(Swift.String(describing: testScope)), title: \(Swift.String(describing: title)), updatedAt: \(Swift.String(describing: updatedAt)), vpcConfig: \(Swift.String(describing: vpcConfig)), trustedCaCertificates: \"CONTENT_REDACTED\")"}
+        "PentestJob(actors: \(Swift.String(describing: actors)), allowedDomains: \(Swift.String(describing: allowedDomains)), cicdConfiguration: \(Swift.String(describing: cicdConfiguration)), cleanUpStrategy: \(Swift.String(describing: cleanUpStrategy)), clientCertificates: \(Swift.String(describing: clientCertificates)), codeRemediationStrategy: \(Swift.String(describing: codeRemediationStrategy)), createdAt: \(Swift.String(describing: createdAt)), disableManagedSkills: \(Swift.String(describing: disableManagedSkills)), documents: \(Swift.String(describing: documents)), endpoints: \(Swift.String(describing: endpoints)), errorInformation: \(Swift.String(describing: errorInformation)), excludePaths: \(Swift.String(describing: excludePaths)), excludeRiskTypes: \(Swift.String(describing: excludeRiskTypes)), executionContext: \(Swift.String(describing: executionContext)), integratedRepositories: \(Swift.String(describing: integratedRepositories)), jobType: \(Swift.String(describing: jobType)), logConfig: \(Swift.String(describing: logConfig)), maxTaskHours: \(Swift.String(describing: maxTaskHours)), networkTrafficConfig: \(Swift.String(describing: networkTrafficConfig)), overview: \(Swift.String(describing: overview)), pentestId: \(Swift.String(describing: pentestId)), pentestJobId: \(Swift.String(describing: pentestJobId)), reportDestination: \(Swift.String(describing: reportDestination)), reportUrl: \(Swift.String(describing: reportUrl)), scopeChanges: \(Swift.String(describing: scopeChanges)), scopeResult: \(Swift.String(describing: scopeResult)), selectedFindingIds: \(Swift.String(describing: selectedFindingIds)), serviceRole: \(Swift.String(describing: serviceRole)), sourceCode: \(Swift.String(describing: sourceCode)), status: \(Swift.String(describing: status)), steps: \(Swift.String(describing: steps)), testScope: \(Swift.String(describing: testScope)), title: \(Swift.String(describing: title)), updatedAt: \(Swift.String(describing: updatedAt)), version: \(Swift.String(describing: version)), vpcConfig: \(Swift.String(describing: vpcConfig)), trustedCaCertificates: \"CONTENT_REDACTED\")"}
 }
 
 /// Output for the BatchGetPentestJobs operation.
@@ -6263,12 +6345,15 @@ extension SecurityAgentClientTypes {
 
     /// Type of membership.
     public enum MembershipType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// IAM Identity Center group member. All members of the group have access to the agent space.
+        case group
         /// Human user member.
         case user
         case sdkUnknown(Swift.String)
 
         public static var allCases: [MembershipType] {
             return [
+                .group,
                 .user
             ]
         }
@@ -6280,6 +6365,7 @@ extension SecurityAgentClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .group: return "GROUP"
             case .user: return "USER"
             case let .sdkUnknown(s): return s
             }
@@ -6297,7 +6383,7 @@ public struct CreateMembershipInput: Swift.Sendable {
     public var applicationId: Swift.String?
     /// The configuration for the membership, such as the user role.
     public var config: SecurityAgentClientTypes.MembershipConfig?
-    /// The type of member. Currently, only USER is supported.
+    /// The type of member. Use USER for an individual user or GROUP for an IAM Identity Center group. All members of a group have access to the agent space.
     /// This member is required.
     public var memberType: SecurityAgentClientTypes.MembershipType?
     /// The unique identifier for the membership.
@@ -6334,6 +6420,8 @@ public struct CreatePentestInput: Swift.Sendable {
     public var assets: SecurityAgentClientTypes.Assets?
     /// The CI/CD pentesting configuration to apply to the pentest.
     public var cicdConfiguration: SecurityAgentClientTypes.CiCdConfiguration?
+    /// The strategy for cleaning up resources after pentest job completion. Valid values are BEST_EFFORT_DELETE and RETAIN_ALL.
+    public var cleanUpStrategy: SecurityAgentClientTypes.CleanUpStrategy?
     /// The code remediation strategy for the pentest. Valid values are AUTOMATIC and DISABLED.
     public var codeRemediationStrategy: SecurityAgentClientTypes.CodeRemediationStrategy?
     /// A list of managed skills to disable for this pentest. Valid values include FINDING_PERSONALIZATION and LOGIN_OPTIMIZATION.
@@ -6364,6 +6452,7 @@ public struct CreatePentestInput: Swift.Sendable {
         agentSpaceId: Swift.String? = nil,
         assets: SecurityAgentClientTypes.Assets? = nil,
         cicdConfiguration: SecurityAgentClientTypes.CiCdConfiguration? = nil,
+        cleanUpStrategy: SecurityAgentClientTypes.CleanUpStrategy? = nil,
         codeRemediationStrategy: SecurityAgentClientTypes.CodeRemediationStrategy? = nil,
         disableManagedSkills: [SecurityAgentClientTypes.SkillType]? = nil,
         excludeRiskTypes: [SecurityAgentClientTypes.RiskType]? = nil,
@@ -6380,6 +6469,7 @@ public struct CreatePentestInput: Swift.Sendable {
         self.agentSpaceId = agentSpaceId
         self.assets = assets
         self.cicdConfiguration = cicdConfiguration
+        self.cleanUpStrategy = cleanUpStrategy
         self.codeRemediationStrategy = codeRemediationStrategy
         self.disableManagedSkills = disableManagedSkills
         self.excludeRiskTypes = excludeRiskTypes
@@ -7949,6 +8039,25 @@ extension SecurityAgentClientTypes {
 
 extension SecurityAgentClientTypes {
 
+    /// Contains metadata about an IAM Identity Center group member, including the group display name and description.
+    public struct GroupMetadata: Swift.Sendable {
+        /// The description of the group.
+        public var description: Swift.String?
+        /// The display name of the group.
+        public var displayName: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.description = description
+            self.displayName = displayName
+        }
+    }
+}
+
+extension SecurityAgentClientTypes {
+
     public enum SecurityRequirementArtifactFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case doc
         case docx
@@ -8873,6 +8982,8 @@ extension SecurityAgentClientTypes {
     public enum MembershipTypeFilter: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// Show all member types.
         case all
+        /// Show only group members.
+        case group
         /// Show only user members.
         case user
         case sdkUnknown(Swift.String)
@@ -8880,6 +8991,7 @@ extension SecurityAgentClientTypes {
         public static var allCases: [MembershipTypeFilter] {
             return [
                 .all,
+                .group,
                 .user
             ]
         }
@@ -8892,6 +9004,7 @@ extension SecurityAgentClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .all: return "ALL"
+            case .group: return "GROUP"
             case .user: return "USER"
             case let .sdkUnknown(s): return s
             }
@@ -8956,6 +9069,8 @@ extension SecurityAgentClientTypes {
     public enum MemberMetadata: Swift.Sendable {
         /// The user metadata for the member.
         case user(SecurityAgentClientTypes.UserMetadata)
+        /// The group metadata for the member.
+        case group(SecurityAgentClientTypes.GroupMetadata)
         case sdkUnknown(Swift.String)
     }
 }
@@ -9088,6 +9203,8 @@ extension SecurityAgentClientTypes {
         public var title: Swift.String?
         /// The date and time the pentest job was last updated, in UTC format.
         public var updatedAt: Foundation.Date?
+        /// The version of the pentest job. The version increases each time the job is resumed. This value is absent for jobs created before versions were recorded.
+        public var version: Swift.String?
 
         public init(
             createdAt: Foundation.Date? = nil,
@@ -9097,7 +9214,8 @@ extension SecurityAgentClientTypes {
             reportUrl: Swift.String? = nil,
             status: SecurityAgentClientTypes.JobStatus? = nil,
             title: Swift.String? = nil,
-            updatedAt: Foundation.Date? = nil
+            updatedAt: Foundation.Date? = nil,
+            version: Swift.String? = nil
         ) {
             self.createdAt = createdAt
             self.jobType = jobType
@@ -9107,6 +9225,7 @@ extension SecurityAgentClientTypes {
             self.status = status
             self.title = title
             self.updatedAt = updatedAt
+            self.version = version
         }
     }
 }
@@ -10058,6 +10177,78 @@ public struct UpdatePrivateConnectionCertificateOutput: Swift.Sendable {
     }
 }
 
+/// Input for resuming a stopped or paused pentest job.
+public struct ResumePentestJobInput: Swift.Sendable {
+    /// The actors to use for the resumed job. When specified, replaces the actors the job used before it stopped.
+    public var actors: [SecurityAgentClientTypes.Actor]?
+    /// The unique identifier of the agent space.
+    public var agentSpaceId: Swift.String?
+    /// Specifies whether to copy the current actors, network traffic configuration, VPC configuration, and maximum task hours from the pentest to the resumed job. The job's scope, such as its target endpoints, is never changed. Values you specify in this request take precedence over copied values.
+    public var copyConfigFromPentest: Swift.Bool?
+    /// The maximum number of task hours for the resumed job. To resume a job that stopped because it reached its task hours limit, specify a higher value.
+    public var maxTaskHours: Swift.Double?
+    /// The network traffic configuration to use for the resumed job. When specified, replaces the configuration the job used before it stopped.
+    public var networkTrafficConfig: SecurityAgentClientTypes.NetworkTrafficConfig?
+    /// The unique identifier of the pentest job to resume.
+    public var pentestJobId: Swift.String?
+    /// The VPC configuration to use for the resumed job. When specified, replaces the configuration the job used before it stopped.
+    public var vpcConfig: SecurityAgentClientTypes.VpcConfig?
+
+    public init(
+        actors: [SecurityAgentClientTypes.Actor]? = nil,
+        agentSpaceId: Swift.String? = nil,
+        copyConfigFromPentest: Swift.Bool? = nil,
+        maxTaskHours: Swift.Double? = nil,
+        networkTrafficConfig: SecurityAgentClientTypes.NetworkTrafficConfig? = nil,
+        pentestJobId: Swift.String? = nil,
+        vpcConfig: SecurityAgentClientTypes.VpcConfig? = nil
+    ) {
+        self.actors = actors
+        self.agentSpaceId = agentSpaceId
+        self.copyConfigFromPentest = copyConfigFromPentest
+        self.maxTaskHours = maxTaskHours
+        self.networkTrafficConfig = networkTrafficConfig
+        self.pentestJobId = pentestJobId
+        self.vpcConfig = vpcConfig
+    }
+}
+
+/// Output for the ResumePentestJob operation.
+public struct ResumePentestJobOutput: Swift.Sendable {
+    /// The date and time the pentest job was created, in UTC format.
+    public var createdAt: Foundation.Date?
+    /// The unique identifier of the pentest.
+    public var pentestId: Swift.String?
+    /// The unique identifier of the resumed pentest job.
+    public var pentestJobId: Swift.String?
+    /// The current status of the pentest job.
+    public var status: SecurityAgentClientTypes.JobStatus?
+    /// The title of the pentest job.
+    public var title: Swift.String?
+    /// The date and time the pentest job was last updated, in UTC format.
+    public var updatedAt: Foundation.Date?
+    /// The version of the pentest job that the resume started. The version increases each time the job is resumed.
+    public var version: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        pentestId: Swift.String? = nil,
+        pentestJobId: Swift.String? = nil,
+        status: SecurityAgentClientTypes.JobStatus? = nil,
+        title: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil,
+        version: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.pentestId = pentestId
+        self.pentestJobId = pentestJobId
+        self.status = status
+        self.title = title
+        self.updatedAt = updatedAt
+        self.version = version
+    }
+}
+
 public struct UpdateSecurityRequirementPackInput: Swift.Sendable {
     /// The updated description of the security requirement pack.
     public var description: Swift.String?
@@ -10348,15 +10539,19 @@ public struct StopPentestJobInput: Swift.Sendable {
     /// The unique identifier of the agent space.
     /// This member is required.
     public var agentSpaceId: Swift.String?
+    /// Specifies whether to pause the job instead of stopping it. A paused job moves to PAUSING and then to PAUSED, and you can resume it later with ResumePentestJob. You can pause only a job that is IN_PROGRESS. The default is false.
+    public var pause: Swift.Bool?
     /// The unique identifier of the pentest job to stop.
     /// This member is required.
     public var pentestJobId: Swift.String?
 
     public init(
         agentSpaceId: Swift.String? = nil,
+        pause: Swift.Bool? = nil,
         pentestJobId: Swift.String? = nil
     ) {
         self.agentSpaceId = agentSpaceId
+        self.pause = pause
         self.pentestJobId = pentestJobId
     }
 }
@@ -10707,6 +10902,8 @@ public struct UpdatePentestInput: Swift.Sendable {
     public var assets: SecurityAgentClientTypes.Assets?
     /// The updated CI/CD pentesting configuration to apply to the pentest.
     public var cicdConfiguration: SecurityAgentClientTypes.CiCdConfiguration?
+    /// The updated strategy for cleaning up resources after pentest job completion.
+    public var cleanUpStrategy: SecurityAgentClientTypes.CleanUpStrategy?
     /// The updated code remediation strategy for the pentest.
     public var codeRemediationStrategy: SecurityAgentClientTypes.CodeRemediationStrategy?
     /// The updated list of managed skills to disable for this pentest. Valid values include FINDING_PERSONALIZATION and LOGIN_OPTIMIZATION.
@@ -10739,6 +10936,7 @@ public struct UpdatePentestInput: Swift.Sendable {
         agentSpaceId: Swift.String? = nil,
         assets: SecurityAgentClientTypes.Assets? = nil,
         cicdConfiguration: SecurityAgentClientTypes.CiCdConfiguration? = nil,
+        cleanUpStrategy: SecurityAgentClientTypes.CleanUpStrategy? = nil,
         codeRemediationStrategy: SecurityAgentClientTypes.CodeRemediationStrategy? = nil,
         disableManagedSkills: [SecurityAgentClientTypes.SkillType]? = nil,
         excludeRiskTypes: [SecurityAgentClientTypes.RiskType]? = nil,
@@ -10756,6 +10954,7 @@ public struct UpdatePentestInput: Swift.Sendable {
         self.agentSpaceId = agentSpaceId
         self.assets = assets
         self.cicdConfiguration = cicdConfiguration
+        self.cleanUpStrategy = cleanUpStrategy
         self.codeRemediationStrategy = codeRemediationStrategy
         self.disableManagedSkills = disableManagedSkills
         self.excludeRiskTypes = excludeRiskTypes
@@ -11669,6 +11868,13 @@ extension ListThreatsInput {
     }
 }
 
+extension ResumePentestJobInput {
+
+    static func urlPathProvider(_ value: ResumePentestJobInput) -> Swift.String? {
+        return "/ResumePentestJob"
+    }
+}
+
 extension StartCodeRemediationInput {
 
     static func urlPathProvider(_ value: StartCodeRemediationInput) -> Swift.String? {
@@ -12140,6 +12346,7 @@ extension CreatePentestInput {
         try writer["agentSpaceId"].write(value.agentSpaceId)
         try writer["assets"].write(value.assets, with: SecurityAgentClientTypes.Assets.write(value:to:))
         try writer["cicdConfiguration"].write(value.cicdConfiguration, with: SecurityAgentClientTypes.CiCdConfiguration.write(value:to:))
+        try writer["cleanUpStrategy"].write(value.cleanUpStrategy)
         try writer["codeRemediationStrategy"].write(value.codeRemediationStrategy)
         try writer["disableManagedSkills"].writeList(value.disableManagedSkills, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SecurityAgentClientTypes.SkillType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["excludeRiskTypes"].writeList(value.excludeRiskTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SecurityAgentClientTypes.RiskType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -12608,6 +12815,20 @@ extension ListThreatsInput {
     }
 }
 
+extension ResumePentestJobInput {
+
+    static func write(value: ResumePentestJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actors"].writeList(value.actors, memberWritingClosure: SecurityAgentClientTypes.Actor.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["agentSpaceId"].write(value.agentSpaceId)
+        try writer["copyConfigFromPentest"].write(value.copyConfigFromPentest)
+        try writer["maxTaskHours"].write(value.maxTaskHours)
+        try writer["networkTrafficConfig"].write(value.networkTrafficConfig, with: SecurityAgentClientTypes.NetworkTrafficConfig.write(value:to:))
+        try writer["pentestJobId"].write(value.pentestJobId)
+        try writer["vpcConfig"].write(value.vpcConfig, with: SecurityAgentClientTypes.VpcConfig.write(value:to:))
+    }
+}
+
 extension StartCodeRemediationInput {
 
     static func write(value: StartCodeRemediationInput?, to writer: SmithyJSON.Writer) throws {
@@ -12664,6 +12885,7 @@ extension StopPentestJobInput {
     static func write(value: StopPentestJobInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["agentSpaceId"].write(value.agentSpaceId)
+        try writer["pause"].write(value.pause)
         try writer["pentestJobId"].write(value.pentestJobId)
     }
 }
@@ -12770,6 +12992,7 @@ extension UpdatePentestInput {
         try writer["agentSpaceId"].write(value.agentSpaceId)
         try writer["assets"].write(value.assets, with: SecurityAgentClientTypes.Assets.write(value:to:))
         try writer["cicdConfiguration"].write(value.cicdConfiguration, with: SecurityAgentClientTypes.CiCdConfiguration.write(value:to:))
+        try writer["cleanUpStrategy"].write(value.cleanUpStrategy)
         try writer["codeRemediationStrategy"].write(value.codeRemediationStrategy)
         try writer["disableManagedSkills"].writeList(value.disableManagedSkills, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SecurityAgentClientTypes.SkillType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["excludeRiskTypes"].writeList(value.excludeRiskTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SecurityAgentClientTypes.RiskType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -13889,6 +14112,24 @@ extension ListThreatsOutput {
         var value = ListThreatsOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.threats = try reader["threats"].readListIfPresent(memberReadingClosure: SecurityAgentClientTypes.ThreatSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ResumePentestJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResumePentestJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ResumePentestJobOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.pentestId = try reader["pentestId"].readIfPresent()
+        value.pentestJobId = try reader["pentestJobId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.title = try reader["title"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.version = try reader["version"].readIfPresent()
         return value
     }
 }
@@ -15335,6 +15576,19 @@ enum ListThreatsOutputError {
     }
 }
 
+enum ResumePentestJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartCodeRemediationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -16250,6 +16504,9 @@ extension SecurityAgentClientTypes.CodeRemediationTaskDetails {
         value.repoName = try reader["repoName"].readIfPresent()
         value.codeDiffLink = try reader["codeDiffLink"].readIfPresent()
         value.pullRequestLink = try reader["pullRequestLink"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
         return value
     }
 }
@@ -16771,6 +17028,17 @@ extension SecurityAgentClientTypes.GitLabResourceCapabilities {
     }
 }
 
+extension SecurityAgentClientTypes.GroupMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SecurityAgentClientTypes.GroupMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SecurityAgentClientTypes.GroupMetadata()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
 extension SecurityAgentClientTypes.HttpVerification {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SecurityAgentClientTypes.HttpVerification {
@@ -17048,6 +17316,8 @@ extension SecurityAgentClientTypes.MemberMetadata {
         switch name {
             case "user":
                 return .user(try reader["user"].read(with: SecurityAgentClientTypes.UserMetadata.read(from:)))
+            case "group":
+                return .group(try reader["group"].read(with: SecurityAgentClientTypes.GroupMetadata.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -17200,6 +17470,7 @@ extension SecurityAgentClientTypes.PentestJob {
         value.scopeChanges = try reader["scopeChanges"].readListIfPresent(memberReadingClosure: SecurityAgentClientTypes.ScopeChange.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.cicdConfiguration = try reader["cicdConfiguration"].readIfPresent(with: SecurityAgentClientTypes.CiCdConfiguration.read(from:))
         value.testScope = try reader["testScope"].readIfPresent(with: SecurityAgentClientTypes.TestScope.read(from:))
+        value.version = try reader["version"].readIfPresent()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
@@ -17219,6 +17490,7 @@ extension SecurityAgentClientTypes.PentestJobSummary {
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.jobType = try reader["jobType"].readIfPresent()
         value.reportUrl = try reader["reportUrl"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
         return value
     }
 }

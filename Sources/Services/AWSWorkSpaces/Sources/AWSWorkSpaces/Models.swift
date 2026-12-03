@@ -10,12 +10,12 @@
 import Foundation
 import class SmithyHTTPAPI.HTTPResponse
 import enum ClientRuntime.ErrorFault
-import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
+import protocol ClientRuntime.ServiceError
 
 /// The user is not authorized to access a resource.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct AccessDeniedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -37,11 +37,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     }
 }
 
-/// The TargetAccountId is already linked or invited.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+/// The request conflicts with the current state of a resource, for example because a name is already in use or the resource is still in use. Resolve the conflict, and then retry your request.
+public struct ConflictException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// The identifier of the existing resource that the request conflicts with. This field is present only when known.
+        public internal(set) var resourceId: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -54,14 +56,16 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil
     ) {
         self.properties.message = message
+        self.properties.resourceId = resourceId
     }
 }
 
-/// Unexpected server error occured.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+/// An unexpected server error occurred. Retry your request.
+public struct InternalServerException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -84,13 +88,15 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// The resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The resource could not be found.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource that could not be found.
         public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that wasn't found. This field is present only when known.
+        public internal(set) var resourceType: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -104,15 +110,17 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 
     public init(
         message: Swift.String? = nil,
-        resourceId: Swift.String? = nil
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
     ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
     }
 }
 
-/// You either haven't provided a TargetAccountId or are using the same value for TargetAccountId and SourceAccountId.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+/// Your request failed validation. Check the error message for the parameter that isn't valid.
+public struct ValidationException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -342,6 +350,57 @@ extension WorkSpacesClientTypes {
             case .deny: return "DENY"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AccountModelStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case associated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccountModelStatus] {
+            return [
+                .associated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .associated: return "ASSOCIATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a model on your account's model list.
+    public struct AccountModel: Swift.Sendable {
+        /// The identifier of the model.
+        /// This member is required.
+        public var modelId: Swift.String?
+        /// The name of the model. This field is absent when the model is no longer in the supported model catalog.
+        public var name: Swift.String?
+        /// The status of the model on your account's model list.
+        /// This member is required.
+        public var status: WorkSpacesClientTypes.AccountModelStatus?
+
+        public init(
+            modelId: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: WorkSpacesClientTypes.AccountModelStatus? = nil
+        ) {
+            self.modelId = modelId
+            self.name = name
+            self.status = status
         }
     }
 }
@@ -587,6 +646,1527 @@ extension WorkSpacesClientTypes {
 
 extension WorkSpacesClientTypes {
 
+    public enum ResourceOwnerType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazon
+        case `self`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResourceOwnerType] {
+            return [
+                .amazon,
+                .self
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazon: return "AMAZON"
+            case .self: return "SELF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agent-enforced policy.
+    public struct AgentEnforcedPolicy: Swift.Sendable {
+        /// The time when the agent-enforced policy was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the agent-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the agent-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the agent-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+        /// Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long.
+        /// This member is required.
+        public var policyBody: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil,
+            policyBody: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.owner = owner
+            self.policyBody = policyBody
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum EnforcedPolicyErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case policyApplyFailed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnforcedPolicyErrorCode] {
+            return [
+                .policyApplyFailed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .policyApplyFailed: return "POLICY_APPLY_FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum EnforcedPolicySyncStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inSync
+        case pendingUpdate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnforcedPolicySyncStatus] {
+            return [
+                .failed,
+                .inSync,
+                .pendingUpdate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inSync: return "IN_SYNC"
+            case .pendingUpdate: return "PENDING_UPDATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the agent-enforced policy associated with a WorkSpace, and whether the agent has applied it.
+    public struct AgentEnforcedPolicyAssociation: Swift.Sendable {
+        /// The reason that the policy wasn't applied. This field is returned only when SyncStatus is FAILED because of this policy. If SyncStatus is FAILED and this field isn't returned, the failure has another cause.
+        public var errorCode: WorkSpacesClientTypes.EnforcedPolicyErrorCode?
+        /// A description of why the policy wasn't applied to the agent. This field is usually returned when ErrorCode is returned.
+        public var errorMessage: Swift.String?
+        /// The identifier of the policy.
+        /// This member is required.
+        public var policyId: Swift.String?
+        /// Whether the policy is applied:
+        ///
+        /// * PENDING_UPDATE – The WorkSpace hasn't confirmed the policy yet.
+        ///
+        /// * IN_SYNC – The policy is applied.
+        ///
+        /// * FAILED – The policy isn't applied.
+        ///
+        ///
+        /// This field isn't returned if the service can't determine the status. Don't treat a missing value as IN_SYNC.
+        public var syncStatus: WorkSpacesClientTypes.EnforcedPolicySyncStatus?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.EnforcedPolicyErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            policyId: Swift.String? = nil,
+            syncStatus: WorkSpacesClientTypes.EnforcedPolicySyncStatus? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.policyId = policyId
+            self.syncStatus = syncStatus
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgentEnforcedPolicyErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentEnforcedPolicyErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agent-enforced policy that the service couldn't return.
+    public struct AgentEnforcedPolicyError: Swift.Sendable {
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.AgentEnforcedPolicyErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The identifier of the policy.
+        /// This member is required.
+        public var policyId: Swift.String?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.AgentEnforcedPolicyErrorCode? = nil,
+            message: Swift.String? = nil,
+            policyId: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+            self.policyId = policyId
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about an agent-enforced policy in a list.
+    public struct AgentEnforcedPolicyListSummary: Swift.Sendable {
+        /// The identifier of the agent-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the agent-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the agent-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+        ) {
+            self.id = id
+            self.name = name
+            self.owner = owner
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about an agent-enforced policy.
+    public struct AgentEnforcedPolicySummary: Swift.Sendable {
+        /// The time when the agent-enforced policy was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the agent-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the agent-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the agent-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+        ) {
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.owner = owner
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticAccountSetupErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gatewayFailed
+        case inferenceProviderAccessDenied
+        case insufficientCapacity
+        case internalError
+        case roleNotAssumable
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticAccountSetupErrorCode] {
+            return [
+                .gatewayFailed,
+                .inferenceProviderAccessDenied,
+                .insufficientCapacity,
+                .internalError,
+                .roleNotAssumable,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gatewayFailed: return "GATEWAY_FAILED"
+            case .inferenceProviderAccessDenied: return "INFERENCE_PROVIDER_ACCESS_DENIED"
+            case .insufficientCapacity: return "INSUFFICIENT_CAPACITY"
+            case .internalError: return "INTERNAL_ERROR"
+            case .roleNotAssumable: return "ROLE_NOT_ASSUMABLE"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticAccountSetupStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case notSetUp
+        case ready
+        case settingUp
+        case setupFailed
+        case updateFailed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticAccountSetupStatus] {
+            return [
+                .failed,
+                .notSetUp,
+                .ready,
+                .settingUp,
+                .setupFailed,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .notSetUp: return "NOT_SET_UP"
+            case .ready: return "READY"
+            case .settingUp: return "SETTING_UP"
+            case .setupFailed: return "SETUP_FAILED"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the agentic setup of your account in a Region.
+    public struct AgenticAccountSetup: Swift.Sendable {
+        /// The reason that the setup failed. This field is returned only when the status is SETUP_FAILED. The service can add values, so make sure that your code handles values that aren't in the list of valid values.
+        public var errorCode: WorkSpacesClientTypes.AgenticAccountSetupErrorCode?
+        /// A description of why the setup failed. This field is returned whenever ErrorCode is returned.
+        public var errorMessage: Swift.String?
+        /// The status of the account setup. The service doesn't currently return FAILED, UPDATING, or UPDATE_FAILED.
+        /// This member is required.
+        public var status: WorkSpacesClientTypes.AgenticAccountSetupStatus?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.AgenticAccountSetupErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            status: WorkSpacesClientTypes.AgenticAccountSetupStatus? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.status = status
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticConnectorActivationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activated
+        case activationError
+        case deactivated
+        case deactivationError
+        case pending
+        case pendingDelete
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticConnectorActivationStatus] {
+            return [
+                .activated,
+                .activationError,
+                .deactivated,
+                .deactivationError,
+                .pending,
+                .pendingDelete
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activated: return "ACTIVATED"
+            case .activationError: return "ACTIVATION_ERROR"
+            case .deactivated: return "DEACTIVATED"
+            case .deactivationError: return "DEACTIVATION_ERROR"
+            case .pending: return "PENDING"
+            case .pendingDelete: return "PENDING_DELETE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticConnectorAuthType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiKey
+        case `none`
+        case oauth
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticConnectorAuthType] {
+            return [
+                .apiKey,
+                .none,
+                .oauth
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiKey: return "API_KEY"
+            case .none: return "NONE"
+            case .oauth: return "OAUTH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the OAuth settings of an agentic connector.
+    public struct AgenticConnectorOAuthConfig: Swift.Sendable {
+        /// The OAuth authorization URL.
+        public var authorizationUrl: Swift.String?
+        /// The OAuth client ID.
+        public var clientId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that holds the OAuth client secret.
+        public var clientSecretArn: Swift.String?
+        /// The OAuth scopes to request.
+        public var scopes: [Swift.String]?
+        /// The OAuth token URL.
+        public var tokenUrl: Swift.String?
+
+        public init(
+            authorizationUrl: Swift.String? = nil,
+            clientId: Swift.String? = nil,
+            clientSecretArn: Swift.String? = nil,
+            scopes: [Swift.String]? = nil,
+            tokenUrl: Swift.String? = nil
+        ) {
+            self.authorizationUrl = authorizationUrl
+            self.clientId = clientId
+            self.clientSecretArn = clientSecretArn
+            self.scopes = scopes
+            self.tokenUrl = tokenUrl
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticConnectorServerType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hosted
+        case local
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticConnectorServerType] {
+            return [
+                .hosted,
+                .local
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hosted: return "HOSTED"
+            case .local: return "LOCAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic connector: a Model Context Protocol (MCP) server whose tools the agent on a WorkSpace can use.
+    public struct AgenticConnector: Swift.Sendable {
+        /// The activation status of the connector for your account:
+        ///
+        /// * ACTIVATED – You activated the connector.
+        ///
+        /// * DEACTIVATED – You deactivated the connector.
+        ///
+        /// * PENDING – The service is activating the connector.
+        ///
+        /// * PENDING_DELETE – The service is deactivating the connector.
+        ///
+        /// * ACTIVATION_ERROR – The service couldn't activate the connector.
+        ///
+        /// * DEACTIVATION_ERROR – The service couldn't deactivate the connector.
+        /// This member is required.
+        public var activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus?
+        /// The connector tools the agent can use. If absent, all tools not in BlockedTools are allowed.
+        public var allowedTools: [Swift.String]?
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that holds the API key, when AuthType is API_KEY. This field is absent when AuthType isn't API_KEY.
+        public var apiKeySecretArn: Swift.String?
+        /// The arguments passed to a local connector's command.
+        public var args: [Swift.String]?
+        /// How the connector authenticates:
+        ///
+        /// * OAUTH – The connector uses OAuth.
+        ///
+        /// * API_KEY – The connector uses an API key.
+        ///
+        /// * NONE – The connector doesn't require authentication.
+        /// This member is required.
+        public var authType: WorkSpacesClientTypes.AgenticConnectorAuthType?
+        /// The connector tools the agent can't use.
+        public var blockedTools: [Swift.String]?
+        /// The command that starts a local connector's server.
+        public var command: Swift.String?
+        /// The creation time of the connector. You might not see this field for every connector.
+        public var createdAt: Foundation.Date?
+        /// The description of the connector.
+        public var description: Swift.String?
+        /// The identifier of the connector.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the connector.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The OAuth settings, when AuthType is OAUTH.
+        public var oAuthConfig: WorkSpacesClientTypes.AgenticConnectorOAuthConfig?
+        /// Where the connector's server runs:
+        ///
+        /// * HOSTED – The server is accessed through a URL.
+        ///
+        /// * LOCAL – The server runs on the WorkSpace.
+        /// This member is required.
+        public var serverType: WorkSpacesClientTypes.AgenticConnectorServerType?
+        /// The time when the connector's activation status last changed for your account. Your account doesn't see this field for a connector it has never activated.
+        public var updatedAt: Foundation.Date?
+        /// The URL of a hosted connector's server.
+        public var url: Swift.String?
+
+        public init(
+            activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus? = nil,
+            allowedTools: [Swift.String]? = nil,
+            apiKeySecretArn: Swift.String? = nil,
+            args: [Swift.String]? = nil,
+            authType: WorkSpacesClientTypes.AgenticConnectorAuthType? = nil,
+            blockedTools: [Swift.String]? = nil,
+            command: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            oAuthConfig: WorkSpacesClientTypes.AgenticConnectorOAuthConfig? = nil,
+            serverType: WorkSpacesClientTypes.AgenticConnectorServerType? = nil,
+            updatedAt: Foundation.Date? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.activationStatus = activationStatus
+            self.allowedTools = allowedTools
+            self.apiKeySecretArn = apiKeySecretArn
+            self.args = args
+            self.authType = authType
+            self.blockedTools = blockedTools
+            self.command = command
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.name = name
+            self.oAuthConfig = oAuthConfig
+            self.serverType = serverType
+            self.updatedAt = updatedAt
+            self.url = url
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticConnectorErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticConnectorErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic connector that the service couldn't return.
+    public struct AgenticConnectorError: Swift.Sendable {
+        /// The identifier of the connector.
+        /// This member is required.
+        public var agenticConnectorId: Swift.String?
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.AgenticConnectorErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            agenticConnectorId: Swift.String? = nil,
+            errorCode: WorkSpacesClientTypes.AgenticConnectorErrorCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.agenticConnectorId = agenticConnectorId
+            self.errorCode = errorCode
+            self.message = message
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about an agentic connector.
+    public struct AgenticConnectorSummary: Swift.Sendable {
+        /// The activation status of the connector for your account:
+        ///
+        /// * ACTIVATED – You activated the connector.
+        ///
+        /// * DEACTIVATED – You deactivated the connector.
+        ///
+        /// * PENDING – The service is activating the connector.
+        ///
+        /// * PENDING_DELETE – The service is deactivating the connector.
+        ///
+        /// * ACTIVATION_ERROR – The service couldn't activate the connector.
+        ///
+        /// * DEACTIVATION_ERROR – The service couldn't deactivate the connector.
+        /// This member is required.
+        public var activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus?
+        /// How the connector authenticates:
+        ///
+        /// * OAUTH – The connector uses OAuth.
+        ///
+        /// * API_KEY – The connector uses an API key.
+        ///
+        /// * NONE – The connector doesn't require authentication.
+        /// This member is required.
+        public var authType: WorkSpacesClientTypes.AgenticConnectorAuthType?
+        /// The description of the connector.
+        public var description: Swift.String?
+        /// The identifier of the connector.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the connector.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Where the connector's server runs:
+        ///
+        /// * HOSTED – The server is accessed through a URL.
+        ///
+        /// * LOCAL – The server runs on the WorkSpace.
+        /// This member is required.
+        public var serverType: WorkSpacesClientTypes.AgenticConnectorServerType?
+
+        public init(
+            activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus? = nil,
+            authType: WorkSpacesClientTypes.AgenticConnectorAuthType? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            serverType: WorkSpacesClientTypes.AgenticConnectorServerType? = nil
+        ) {
+            self.activationStatus = activationStatus
+            self.authType = authType
+            self.description = description
+            self.id = id
+            self.name = name
+            self.serverType = serverType
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticConnectorTargetActivationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activated
+        case deactivated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticConnectorTargetActivationStatus] {
+            return [
+                .activated,
+                .deactivated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activated: return "ACTIVATED"
+            case .deactivated: return "DEACTIVATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticContextType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case skill
+        case steering
+        case workflow
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticContextType] {
+            return [
+                .skill,
+                .steering,
+                .workflow
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .skill: return "SKILL"
+            case .steering: return "STEERING"
+            case .workflow: return "WORKFLOW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic context, including its body.
+    public struct AgenticContext: Swift.Sendable {
+        /// The Markdown content of the context.
+        public var contextBody: Swift.String?
+        /// The size of the context body, in UTF-8 bytes.
+        public var contextBodySizeBytes: Swift.Int?
+        /// The type of the context. Valid values:
+        ///
+        /// * STEERING – Guidance that shapes how the agent behaves.
+        ///
+        /// * SKILL – A reusable capability that the agent can use.
+        ///
+        /// * WORKFLOW – A multi-step procedure that the agent follows.
+        /// This member is required.
+        public var contextType: WorkSpacesClientTypes.AgenticContextType?
+        /// The time when the context was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the context.
+        public var description: Swift.String?
+        /// The identifier of the context.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the context.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md.
+        /// This member is required.
+        public var targetFilePath: Swift.String?
+        /// The time when the context was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            contextBody: Swift.String? = nil,
+            contextBodySizeBytes: Swift.Int? = nil,
+            contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            targetFilePath: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.contextBody = contextBody
+            self.contextBodySizeBytes = contextBodySizeBytes
+            self.contextType = contextType
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.name = name
+            self.targetFilePath = targetFilePath
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticContextErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticContextErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic context that the service couldn't return.
+    public struct AgenticContextError: Swift.Sendable {
+        /// The identifier of the context.
+        /// This member is required.
+        public var agenticContextId: Swift.String?
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.AgenticContextErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            agenticContextId: Swift.String? = nil,
+            errorCode: WorkSpacesClientTypes.AgenticContextErrorCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.agenticContextId = agenticContextId
+            self.errorCode = errorCode
+            self.message = message
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic context, without its body.
+    public struct AgenticContextMetadata: Swift.Sendable {
+        /// The size of the context body, in UTF-8 bytes.
+        public var contextBodySizeBytes: Swift.Int?
+        /// The type of the context. Valid values:
+        ///
+        /// * STEERING – Guidance that shapes how the agent behaves.
+        ///
+        /// * SKILL – A reusable capability that the agent can use.
+        ///
+        /// * WORKFLOW – A multi-step procedure that the agent follows.
+        /// This member is required.
+        public var contextType: WorkSpacesClientTypes.AgenticContextType?
+        /// The time when the context was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the context.
+        public var description: Swift.String?
+        /// The identifier of the context.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the context.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md.
+        /// This member is required.
+        public var targetFilePath: Swift.String?
+        /// The time when the context was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            contextBodySizeBytes: Swift.Int? = nil,
+            contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            targetFilePath: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.contextBodySizeBytes = contextBodySizeBytes
+            self.contextType = contextType
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.name = name
+            self.targetFilePath = targetFilePath
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about an agentic context.
+    public struct AgenticContextSummary: Swift.Sendable {
+        /// The type of the context. Valid values:
+        ///
+        /// * STEERING – Guidance that shapes how the agent behaves.
+        ///
+        /// * SKILL – A reusable capability that the agent can use.
+        ///
+        /// * WORKFLOW – A multi-step procedure that the agent follows.
+        /// This member is required.
+        public var contextType: WorkSpacesClientTypes.AgenticContextType?
+        /// The description of the context.
+        public var description: Swift.String?
+        /// The identifier of the context.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the context.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.contextType = contextType
+            self.description = description
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic persona configuration, which is a template of models, connectors, contexts, and enforced policies. When you create a WorkSpace with a persona configuration, the WorkSpace receives a copy of its settings.
+    public struct AgenticPersonaConfiguration: Swift.Sendable {
+        /// The identifier of the agent-enforced policy.
+        public var agentEnforcedPolicyId: Swift.String?
+        /// The identifier of the agent runtime.
+        /// This member is required.
+        public var agentRuntimeId: Swift.String?
+        /// The identifiers of the connectors.
+        public var agenticConnectorIds: [Swift.String]?
+        /// The identifiers of the contexts.
+        public var agenticContextIds: [Swift.String]?
+        /// The time when the persona configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the persona configuration.
+        public var description: Swift.String?
+        /// The identifier of the persona configuration.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The identifiers of the models.
+        /// This member is required.
+        public var modelIds: [Swift.String]?
+        /// The name of the persona configuration.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The identifier of the WorkSpace-enforced policy.
+        public var workspaceEnforcedPolicyId: Swift.String?
+
+        public init(
+            agentEnforcedPolicyId: Swift.String? = nil,
+            agentRuntimeId: Swift.String? = nil,
+            agenticConnectorIds: [Swift.String]? = nil,
+            agenticContextIds: [Swift.String]? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            modelIds: [Swift.String]? = nil,
+            name: Swift.String? = nil,
+            workspaceEnforcedPolicyId: Swift.String? = nil
+        ) {
+            self.agentEnforcedPolicyId = agentEnforcedPolicyId
+            self.agentRuntimeId = agentRuntimeId
+            self.agenticConnectorIds = agenticConnectorIds
+            self.agenticContextIds = agenticContextIds
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.modelIds = modelIds
+            self.name = name
+            self.workspaceEnforcedPolicyId = workspaceEnforcedPolicyId
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticPersonaConfigurationErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticPersonaConfigurationErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic persona configuration that the service couldn't return.
+    public struct AgenticPersonaConfigurationError: Swift.Sendable {
+        /// The identifier of the persona configuration.
+        /// This member is required.
+        public var agenticPersonaConfigurationId: Swift.String?
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.AgenticPersonaConfigurationErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            agenticPersonaConfigurationId: Swift.String? = nil,
+            errorCode: WorkSpacesClientTypes.AgenticPersonaConfigurationErrorCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.agenticPersonaConfigurationId = agenticPersonaConfigurationId
+            self.errorCode = errorCode
+            self.message = message
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about an agentic persona configuration.
+    public struct AgenticPersonaConfigurationSummary: Swift.Sendable {
+        /// The description of the persona configuration.
+        public var description: Swift.String?
+        /// The identifier of the persona configuration.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the persona configuration.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.description = description
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticRuntimeErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case agentUnreachable
+        case agentUpdateRequired
+        case boot
+        case bootTimedOut
+        case codingAgentBinaryCorrupt
+        case codingAgentBinaryMissing
+        case configApplyFailed
+        case credentialsExpired
+        case credentialRefreshFailing
+        case dcvChannelUnavailable
+        case install
+        case permissionDenied
+        case reconcile
+        case reconcileTimedOut
+        case rollback
+        case selfUpdate
+        case sessionCapacityExhausted
+        case workspaceNotRunning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRuntimeErrorCode] {
+            return [
+                .agentUnreachable,
+                .agentUpdateRequired,
+                .boot,
+                .bootTimedOut,
+                .codingAgentBinaryCorrupt,
+                .codingAgentBinaryMissing,
+                .configApplyFailed,
+                .credentialsExpired,
+                .credentialRefreshFailing,
+                .dcvChannelUnavailable,
+                .install,
+                .permissionDenied,
+                .reconcile,
+                .reconcileTimedOut,
+                .rollback,
+                .selfUpdate,
+                .sessionCapacityExhausted,
+                .workspaceNotRunning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .agentUnreachable: return "AGENT_UNREACHABLE"
+            case .agentUpdateRequired: return "AGENT_UPDATE_REQUIRED"
+            case .boot: return "BOOT"
+            case .bootTimedOut: return "BOOT_TIMED_OUT"
+            case .codingAgentBinaryCorrupt: return "CODING_AGENT_BINARY_CORRUPT"
+            case .codingAgentBinaryMissing: return "CODING_AGENT_BINARY_MISSING"
+            case .configApplyFailed: return "CONFIG_APPLY_FAILED"
+            case .credentialsExpired: return "CREDENTIALS_EXPIRED"
+            case .credentialRefreshFailing: return "CREDENTIAL_REFRESH_FAILING"
+            case .dcvChannelUnavailable: return "DCV_CHANNEL_UNAVAILABLE"
+            case .install: return "INSTALL"
+            case .permissionDenied: return "PERMISSION_DENIED"
+            case .reconcile: return "RECONCILE"
+            case .reconcileTimedOut: return "RECONCILE_TIMED_OUT"
+            case .rollback: return "ROLLBACK"
+            case .selfUpdate: return "SELF_UPDATE"
+            case .sessionCapacityExhausted: return "SESSION_CAPACITY_EXHAUSTED"
+            case .workspaceNotRunning: return "WORKSPACE_NOT_RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgenticRuntimeStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case error
+        case impaired
+        case pending
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRuntimeStatus] {
+            return [
+                .available,
+                .error,
+                .impaired,
+                .pending,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .error: return "ERROR"
+            case .impaired: return "IMPAIRED"
+            case .pending: return "PENDING"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the current health of the agent on a WorkSpace, as the agent reports it.
+    public struct AgenticRuntimeState: Swift.Sendable {
+        /// The check or operation that set the agent's health status. This field isn't returned when the health status is AVAILABLE, and might not be returned for other statuses. The service can add values, so make sure that your code handles values that aren't in the list of valid values.
+        public var errorCode: WorkSpacesClientTypes.AgenticRuntimeErrorCode?
+        /// A description of the agent's health status. This field isn't returned when the health status is AVAILABLE. It's returned for every other status, even when ErrorCode isn't returned.
+        public var errorMessage: Swift.String?
+        /// The health of the agent. UNKNOWN indicates that the service couldn't determine the agent's health, for example, because the WorkSpace isn't running.
+        /// This member is required.
+        public var status: WorkSpacesClientTypes.AgenticRuntimeStatus?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.AgenticRuntimeErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            status: WorkSpacesClientTypes.AgenticRuntimeStatus? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.status = status
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the agent runtime of a WorkSpace.
+    public struct WorkspaceAgentRuntime: Swift.Sendable {
+        /// The identifier of the agent runtime.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the agent runtime.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic connector associated with a WorkSpace.
+    public struct WorkspaceAgenticConnector: Swift.Sendable {
+        /// The identifier of the connector.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the connector.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agentic context associated with a WorkSpace.
+    public struct WorkspaceAgenticContext: Swift.Sendable {
+        /// The type of the context. Valid values:
+        ///
+        /// * STEERING – Guidance that shapes how the agent behaves.
+        ///
+        /// * SKILL – A reusable capability that the agent can use.
+        ///
+        /// * WORKFLOW – A multi-step procedure that the agent follows.
+        /// This member is required.
+        public var contextType: WorkSpacesClientTypes.AgenticContextType?
+        /// The name of the Markdown file that the context is written to on the WorkSpace.
+        /// This member is required.
+        public var fileName: Swift.String?
+        /// The identifier of the context.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the context.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+            fileName: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.contextType = contextType
+            self.fileName = fileName
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a model associated with a WorkSpace.
+    public struct WorkspaceModel: Swift.Sendable {
+        /// The identifier of the model.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the model.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the WorkSpace-enforced policy associated with a WorkSpace, and whether the WorkSpace has applied it.
+    public struct WorkspaceEnforcedPolicyAssociation: Swift.Sendable {
+        /// The reason that the policy wasn't applied. This field is returned only when SyncStatus is FAILED because of this policy. If SyncStatus is FAILED and this field isn't returned, the failure has another cause.
+        public var errorCode: WorkSpacesClientTypes.EnforcedPolicyErrorCode?
+        /// A description of why the policy wasn't applied to the WorkSpace. This field is usually returned when ErrorCode is returned.
+        public var errorMessage: Swift.String?
+        /// The identifier of the policy.
+        /// This member is required.
+        public var policyId: Swift.String?
+        /// Whether the policy is applied:
+        ///
+        /// * PENDING_UPDATE – The WorkSpace hasn't confirmed the policy yet.
+        ///
+        /// * IN_SYNC – The policy is applied.
+        ///
+        /// * FAILED – The policy isn't applied.
+        ///
+        ///
+        /// This field isn't returned if the service can't determine the status. Don't treat a missing value as IN_SYNC.
+        public var syncStatus: WorkSpacesClientTypes.EnforcedPolicySyncStatus?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.EnforcedPolicyErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            policyId: Swift.String? = nil,
+            syncStatus: WorkSpacesClientTypes.EnforcedPolicySyncStatus? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.policyId = policyId
+            self.syncStatus = syncStatus
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes the agentic configuration of a WorkSpace.
+    public struct AgenticWorkspaceConfiguration: Swift.Sendable {
+        /// The agent-enforced policy associated with the WorkSpace. This field is absent if none is associated.
+        public var agentEnforcedPolicy: WorkSpacesClientTypes.AgentEnforcedPolicyAssociation?
+        /// The agent runtime of the WorkSpace.
+        /// This member is required.
+        public var agentRuntime: WorkSpacesClientTypes.WorkspaceAgentRuntime?
+        /// The health of the agent on the WorkSpace. This field isn't returned if the service can't get the agent's health.
+        public var agenticRuntimeState: WorkSpacesClientTypes.AgenticRuntimeState?
+        /// The connectors associated with the WorkSpace.
+        public var connectors: [WorkSpacesClientTypes.WorkspaceAgenticConnector]?
+        /// The contexts associated with the WorkSpace.
+        public var contexts: [WorkSpacesClientTypes.WorkspaceAgenticContext]?
+        /// The models associated with the WorkSpace.
+        /// This member is required.
+        public var models: [WorkSpacesClientTypes.WorkspaceModel]?
+        /// The WorkSpace-enforced policy associated with the WorkSpace. This field is absent if none is associated.
+        public var workspaceEnforcedPolicy: WorkSpacesClientTypes.WorkspaceEnforcedPolicyAssociation?
+
+        public init(
+            agentEnforcedPolicy: WorkSpacesClientTypes.AgentEnforcedPolicyAssociation? = nil,
+            agentRuntime: WorkSpacesClientTypes.WorkspaceAgentRuntime? = nil,
+            agenticRuntimeState: WorkSpacesClientTypes.AgenticRuntimeState? = nil,
+            connectors: [WorkSpacesClientTypes.WorkspaceAgenticConnector]? = nil,
+            contexts: [WorkSpacesClientTypes.WorkspaceAgenticContext]? = nil,
+            models: [WorkSpacesClientTypes.WorkspaceModel]? = nil,
+            workspaceEnforcedPolicy: WorkSpacesClientTypes.WorkspaceEnforcedPolicyAssociation? = nil
+        ) {
+            self.agentEnforcedPolicy = agentEnforcedPolicy
+            self.agentRuntime = agentRuntime
+            self.agenticRuntimeState = agenticRuntimeState
+            self.connectors = connectors
+            self.contexts = contexts
+            self.models = models
+            self.workspaceEnforcedPolicy = workspaceEnforcedPolicy
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agent runtime.
+    public struct AgentRuntime: Swift.Sendable {
+        /// The identifier of the agent runtime.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the agent runtime.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum AgentRuntimeErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgentRuntimeErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes an agent runtime that the service couldn't return.
+    public struct AgentRuntimeError: Swift.Sendable {
+        /// The identifier of the agent runtime.
+        /// This member is required.
+        public var agentRuntimeId: Swift.String?
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.AgentRuntimeErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            agentRuntimeId: Swift.String? = nil,
+            errorCode: WorkSpacesClientTypes.AgentRuntimeErrorCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.agentRuntimeId = agentRuntimeId
+            self.errorCode = errorCode
+            self.message = message
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     public enum Application: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case microsoftOffice2016
         case microsoftOffice2019
@@ -647,7 +2227,7 @@ extension WorkSpacesClientTypes {
 }
 
 /// The specified application is not supported.
-public struct ApplicationNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ApplicationNotSupportedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "ApplicationNotSupportedException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
@@ -881,8 +2461,136 @@ extension WorkSpacesClientTypes {
     }
 }
 
+/// The request would exceed a service quota. Request a quota increase or reduce the number of resources in your request.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception error message.
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The code of the quota that would be exceeded. This field is present only when known.
+        public internal(set) var quotaCode: Swift.String? = nil
+        /// The identifier of the resource whose quota would be exceeded. This field is present only when known.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource whose quota would be exceeded. This field is present only when known.
+        public internal(set) var resourceType: Swift.String? = nil
+        /// The code of the service that owns the quota. This field is present only when known.
+        public internal(set) var serviceCode: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        quotaCode: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil,
+        serviceCode: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.quotaCode = quotaCode
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+        self.properties.serviceCode = serviceCode
+    }
+}
+
+/// The request was throttled. Retry the request with exponential backoff.
+public struct ThrottlingException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception error message.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AssociateAccountModelsInput: Swift.Sendable {
+    /// The identifiers of the models to add to your account's model list.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+
+    public init(
+        modelIds: [Swift.String]? = nil
+    ) {
+        self.modelIds = modelIds
+    }
+}
+
+public struct AssociateAccountModelsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// The service associated the enforced policy, but it couldn't apply it: the WorkSpace or its agent rejected it, or the service couldn't deliver it to the WorkSpace. Don't retry. Fix the policy and associate it again. To see why, call GetAgenticWorkspaceConfiguration.
+public struct PolicyApplyFailedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception error message.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PolicyApplyFailedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AssociateAgentEnforcedPolicyInput: Swift.Sendable {
+    /// The identifier of the policy.
+    /// This member is required.
+    public var policyId: Swift.String?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        policyId: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.policyId = policyId
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct AssociateAgentEnforcedPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// One or more parameter values are not valid.
-public struct InvalidParameterValuesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct InvalidParameterValuesException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The exception error message.
@@ -906,7 +2614,7 @@ public struct InvalidParameterValuesException: ClientRuntime.ModeledError, AWSCl
 }
 
 /// The state of the resource is not valid for this operation.
-public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct InvalidResourceStateException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -929,7 +2637,7 @@ public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// This operation is not supported.
-public struct OperationNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct OperationNotSupportedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The exception error message.
@@ -957,7 +2665,7 @@ public struct OperationNotSupportedException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// The resource is associated with a directory.
-public struct ResourceAssociatedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceAssociatedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -1008,7 +2716,7 @@ public struct AssociateConnectionAliasOutput: Swift.Sendable {
 }
 
 /// Your resource limits have been exceeded.
-public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceLimitExceededException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The exception error message.
@@ -1053,8 +2761,52 @@ public struct AssociateIpGroupsOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct AssociateWorkspaceAgenticConnectorsInput: Swift.Sendable {
+    /// The identifiers of the connectors to associate.
+    /// This member is required.
+    public var agenticConnectorIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        agenticConnectorIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.agenticConnectorIds = agenticConnectorIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct AssociateWorkspaceAgenticConnectorsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct AssociateWorkspaceAgenticContextsInput: Swift.Sendable {
+    /// The identifiers of the contexts to associate.
+    /// This member is required.
+    public var agenticContextIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        agenticContextIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.agenticContextIds = agenticContextIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct AssociateWorkspaceAgenticContextsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// The compute type of the WorkSpace is not compatible with the application.
-public struct ComputeNotCompatibleException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ComputeNotCompatibleException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "ComputeNotCompatibleException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
@@ -1067,7 +2819,7 @@ public struct ComputeNotCompatibleException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The specified application is not compatible with the resource.
-public struct IncompatibleApplicationsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct IncompatibleApplicationsException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "IncompatibleApplicationsException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
@@ -1080,7 +2832,7 @@ public struct IncompatibleApplicationsException: ClientRuntime.ModeledError, AWS
 }
 
 /// The operating system of the WorkSpace is not compatible with the application.
-public struct OperatingSystemNotCompatibleException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct OperatingSystemNotCompatibleException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "OperatingSystemNotCompatibleException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
@@ -1093,7 +2845,7 @@ public struct OperatingSystemNotCompatibleException: ClientRuntime.ModeledError,
 }
 
 /// The specified resource already exists.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -1116,7 +2868,7 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// The specified resource is currently in use.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceInUseException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -1235,6 +2987,50 @@ public struct AssociateWorkspaceApplicationOutput: Swift.Sendable {
     }
 }
 
+public struct AssociateWorkspaceEnforcedPolicyInput: Swift.Sendable {
+    /// The identifier of the policy.
+    /// This member is required.
+    public var policyId: Swift.String?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        policyId: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.policyId = policyId
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct AssociateWorkspaceEnforcedPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct AssociateWorkspaceModelsInput: Swift.Sendable {
+    /// The identifiers of the models to associate.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        modelIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.modelIds = modelIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct AssociateWorkspaceModelsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 extension WorkSpacesClientTypes {
 
     public enum AssociationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -1338,6 +3134,374 @@ public struct AuthorizeIpRulesInput: Swift.Sendable {
 public struct AuthorizeIpRulesOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct BatchGetAgentEnforcedPolicyInput: Swift.Sendable {
+    /// The identifiers of the policies to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var policyIds: [Swift.String]?
+
+    public init(
+        policyIds: [Swift.String]? = nil
+    ) {
+        self.policyIds = policyIds
+    }
+}
+
+public struct BatchGetAgentEnforcedPolicyOutput: Swift.Sendable {
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.AgentEnforcedPolicyError]?
+    /// The policies.
+    /// This member is required.
+    public var policies: [WorkSpacesClientTypes.AgentEnforcedPolicy]?
+
+    public init(
+        errors: [WorkSpacesClientTypes.AgentEnforcedPolicyError]? = nil,
+        policies: [WorkSpacesClientTypes.AgentEnforcedPolicy]? = nil
+    ) {
+        self.errors = errors
+        self.policies = policies
+    }
+}
+
+public struct BatchGetAgenticConnectorInput: Swift.Sendable {
+    /// The identifiers of the connectors to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var agenticConnectorIds: [Swift.String]?
+
+    public init(
+        agenticConnectorIds: [Swift.String]? = nil
+    ) {
+        self.agenticConnectorIds = agenticConnectorIds
+    }
+}
+
+public struct BatchGetAgenticConnectorOutput: Swift.Sendable {
+    /// The connectors.
+    /// This member is required.
+    public var connectors: [WorkSpacesClientTypes.AgenticConnector]?
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.AgenticConnectorError]?
+
+    public init(
+        connectors: [WorkSpacesClientTypes.AgenticConnector]? = nil,
+        errors: [WorkSpacesClientTypes.AgenticConnectorError]? = nil
+    ) {
+        self.connectors = connectors
+        self.errors = errors
+    }
+}
+
+public struct BatchGetAgenticContextMetadataInput: Swift.Sendable {
+    /// The identifiers of the contexts to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var agenticContextIds: [Swift.String]?
+
+    public init(
+        agenticContextIds: [Swift.String]? = nil
+    ) {
+        self.agenticContextIds = agenticContextIds
+    }
+}
+
+public struct BatchGetAgenticContextMetadataOutput: Swift.Sendable {
+    /// The agentic context metadata.
+    /// This member is required.
+    public var agenticContextMetadata: [WorkSpacesClientTypes.AgenticContextMetadata]?
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.AgenticContextError]?
+
+    public init(
+        agenticContextMetadata: [WorkSpacesClientTypes.AgenticContextMetadata]? = nil,
+        errors: [WorkSpacesClientTypes.AgenticContextError]? = nil
+    ) {
+        self.agenticContextMetadata = agenticContextMetadata
+        self.errors = errors
+    }
+}
+
+public struct BatchGetAgenticPersonaConfigurationInput: Swift.Sendable {
+    /// The identifiers of the persona configurations to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var agenticPersonaConfigurationIds: [Swift.String]?
+
+    public init(
+        agenticPersonaConfigurationIds: [Swift.String]? = nil
+    ) {
+        self.agenticPersonaConfigurationIds = agenticPersonaConfigurationIds
+    }
+}
+
+public struct BatchGetAgenticPersonaConfigurationOutput: Swift.Sendable {
+    /// The agentic persona configurations.
+    /// This member is required.
+    public var agenticPersonaConfigurations: [WorkSpacesClientTypes.AgenticPersonaConfiguration]?
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.AgenticPersonaConfigurationError]?
+
+    public init(
+        agenticPersonaConfigurations: [WorkSpacesClientTypes.AgenticPersonaConfiguration]? = nil,
+        errors: [WorkSpacesClientTypes.AgenticPersonaConfigurationError]? = nil
+    ) {
+        self.agenticPersonaConfigurations = agenticPersonaConfigurations
+        self.errors = errors
+    }
+}
+
+public struct BatchGetAgentRuntimeInput: Swift.Sendable {
+    /// The identifiers of the agent runtimes to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var agentRuntimeIds: [Swift.String]?
+
+    public init(
+        agentRuntimeIds: [Swift.String]? = nil
+    ) {
+        self.agentRuntimeIds = agentRuntimeIds
+    }
+}
+
+public struct BatchGetAgentRuntimeOutput: Swift.Sendable {
+    /// The agent runtimes.
+    /// This member is required.
+    public var agentRuntimes: [WorkSpacesClientTypes.AgentRuntime]?
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.AgentRuntimeError]?
+
+    public init(
+        agentRuntimes: [WorkSpacesClientTypes.AgentRuntime]? = nil,
+        errors: [WorkSpacesClientTypes.AgentRuntimeError]? = nil
+    ) {
+        self.agentRuntimes = agentRuntimes
+        self.errors = errors
+    }
+}
+
+public struct BatchGetModelInput: Swift.Sendable {
+    /// The identifiers of the models to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+
+    public init(
+        modelIds: [Swift.String]? = nil
+    ) {
+        self.modelIds = modelIds
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum ModelErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a model that the service couldn't return.
+    public struct ModelError: Swift.Sendable {
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.ModelErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The identifier of the model.
+        /// This member is required.
+        public var modelId: Swift.String?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.ModelErrorCode? = nil,
+            message: Swift.String? = nil,
+            modelId: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+            self.modelId = modelId
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a model from the supported model catalog.
+    public struct Model: Swift.Sendable {
+        /// The identifier of the model.
+        /// This member is required.
+        public var modelId: Swift.String?
+        /// The name of the model.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            modelId: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.modelId = modelId
+            self.name = name
+        }
+    }
+}
+
+public struct BatchGetModelOutput: Swift.Sendable {
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.ModelError]?
+    /// The models.
+    /// This member is required.
+    public var models: [WorkSpacesClientTypes.Model]?
+
+    public init(
+        errors: [WorkSpacesClientTypes.ModelError]? = nil,
+        models: [WorkSpacesClientTypes.Model]? = nil
+    ) {
+        self.errors = errors
+        self.models = models
+    }
+}
+
+public struct BatchGetWorkspaceEnforcedPolicyInput: Swift.Sendable {
+    /// The identifiers of the policies to describe. If you specify an identifier more than once, the response includes it only once.
+    /// This member is required.
+    public var policyIds: [Swift.String]?
+
+    public init(
+        policyIds: [Swift.String]? = nil
+    ) {
+        self.policyIds = policyIds
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    public enum WorkspaceEnforcedPolicyErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkspaceEnforcedPolicyErrorCode] {
+            return [
+                .notFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notFound: return "NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a WorkSpace-enforced policy that the service couldn't return.
+    public struct WorkspaceEnforcedPolicyError: Swift.Sendable {
+        /// The reason that the service couldn't return the item. NOT_FOUND indicates that the item doesn't exist or isn't available to your account.
+        /// This member is required.
+        public var errorCode: WorkSpacesClientTypes.WorkspaceEnforcedPolicyErrorCode?
+        /// A description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The identifier of the policy.
+        /// This member is required.
+        public var policyId: Swift.String?
+
+        public init(
+            errorCode: WorkSpacesClientTypes.WorkspaceEnforcedPolicyErrorCode? = nil,
+            message: Swift.String? = nil,
+            policyId: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+            self.policyId = policyId
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Describes a WorkSpace-enforced policy.
+    public struct WorkspaceEnforcedPolicy: Swift.Sendable {
+        /// The time when the WorkSpace-enforced policy was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the WorkSpace-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+        /// Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long.
+        /// This member is required.
+        public var policyBody: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil,
+            policyBody: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.owner = owner
+            self.policyBody = policyBody
+        }
+    }
+}
+
+public struct BatchGetWorkspaceEnforcedPolicyOutput: Swift.Sendable {
+    /// The identifiers that the service couldn't return, with the reason for each.
+    /// This member is required.
+    public var errors: [WorkSpacesClientTypes.WorkspaceEnforcedPolicyError]?
+    /// The policies.
+    /// This member is required.
+    public var policies: [WorkSpacesClientTypes.WorkspaceEnforcedPolicy]?
+
+    public init(
+        errors: [WorkSpacesClientTypes.WorkspaceEnforcedPolicyError]? = nil,
+        policies: [WorkSpacesClientTypes.WorkspaceEnforcedPolicy]? = nil
+    ) {
+        self.errors = errors
+        self.policies = policies
+    }
 }
 
 extension WorkSpacesClientTypes {
@@ -2083,7 +4247,7 @@ extension WorkSpacesClientTypes {
 }
 
 /// The specified resource is not available.
-public struct ResourceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceUnavailableException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The exception error message.
@@ -2198,8 +4362,158 @@ public struct CreateAccountLinkInvitationOutput: Swift.Sendable {
     }
 }
 
+public struct CreateAgentEnforcedPolicyInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another agent-enforced policy. If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the policy created with this token, the operation returns ConflictException.
+    public var clientToken: Swift.String?
+    /// The name of the agent-enforced policy.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long and can't contain control characters other than tab, line feed, and carriage return.
+    /// This member is required.
+    public var policyBody: Swift.String?
+    /// The tags to add to the agent-enforced policy. Each tag key can appear only once.
+    public var tags: [WorkSpacesClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyBody: Swift.String? = nil,
+        tags: [WorkSpacesClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.name = name
+        self.policyBody = policyBody
+        self.tags = tags
+    }
+}
+
+public struct CreateAgentEnforcedPolicyOutput: Swift.Sendable {
+    /// Summary information about the new policy. The response doesn't include the policy document.
+    /// This member is required.
+    public var policySummary: WorkSpacesClientTypes.AgentEnforcedPolicySummary?
+
+    public init(
+        policySummary: WorkSpacesClientTypes.AgentEnforcedPolicySummary? = nil
+    ) {
+        self.policySummary = policySummary
+    }
+}
+
+public struct CreateAgenticContextInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another context. If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the context created with this token, the operation returns ResourceNotFoundException.
+    public var clientToken: Swift.String?
+    /// The Markdown content of the context, up to 1 MiB of UTF-8 text. Currently, you must specify this field.
+    public var contextBody: Swift.String?
+    /// The type of the context. Valid values:
+    ///
+    /// * STEERING – Guidance that shapes how the agent behaves.
+    ///
+    /// * SKILL – A reusable capability that the agent can use.
+    ///
+    /// * WORKFLOW – A multi-step procedure that the agent follows.
+    /// This member is required.
+    public var contextType: WorkSpacesClientTypes.AgenticContextType?
+    /// The description of the context.
+    public var description: Swift.String?
+    /// The name of the context.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to add to the context. Each tag key can appear only once.
+    public var tags: [WorkSpacesClientTypes.Tag]?
+    /// The name of the Markdown file that the context is written to on the WorkSpace, for example code-review.md. This is a file name, not a path. It can contain letters, digits, periods (.), underscores (_), and hyphens (-), can be 1–255 characters long, and can't be . or ...
+    /// This member is required.
+    public var targetFilePath: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        contextBody: Swift.String? = nil,
+        contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        tags: [WorkSpacesClientTypes.Tag]? = nil,
+        targetFilePath: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.contextBody = contextBody
+        self.contextType = contextType
+        self.description = description
+        self.name = name
+        self.tags = tags
+        self.targetFilePath = targetFilePath
+    }
+}
+
+public struct CreateAgenticContextOutput: Swift.Sendable {
+    /// The identifier of the context.
+    /// This member is required.
+    public var agenticContextId: Swift.String?
+
+    public init(
+        agenticContextId: Swift.String? = nil
+    ) {
+        self.agenticContextId = agenticContextId
+    }
+}
+
+public struct CreateAgenticPersonaConfigurationInput: Swift.Sendable {
+    /// The identifier of the agent-enforced policy to apply to WorkSpaces created with this configuration.
+    public var agentEnforcedPolicyId: Swift.String?
+    /// The identifiers of the connectors to add to WorkSpaces created with this configuration. The connectors must be activated for your account.
+    public var agenticConnectorIds: [Swift.String]?
+    /// The identifiers of the contexts to add to WorkSpaces created with this configuration.
+    public var agenticContextIds: [Swift.String]?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another persona configuration. If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the persona configuration created with this token, the operation returns ResourceNotFoundException.
+    public var clientToken: Swift.String?
+    /// The description of the persona configuration.
+    public var description: Swift.String?
+    /// The identifiers of the models that WorkSpaces created with this configuration can use. Specify 1–25 models. The models must be on your account's model list.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+    /// The name of the persona configuration.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to add to the persona configuration.
+    public var tags: [WorkSpacesClientTypes.Tag]?
+    /// The identifier of the WorkSpace-enforced policy to apply to WorkSpaces created with this configuration.
+    public var workspaceEnforcedPolicyId: Swift.String?
+
+    public init(
+        agentEnforcedPolicyId: Swift.String? = nil,
+        agenticConnectorIds: [Swift.String]? = nil,
+        agenticContextIds: [Swift.String]? = nil,
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        modelIds: [Swift.String]? = nil,
+        name: Swift.String? = nil,
+        tags: [WorkSpacesClientTypes.Tag]? = nil,
+        workspaceEnforcedPolicyId: Swift.String? = nil
+    ) {
+        self.agentEnforcedPolicyId = agentEnforcedPolicyId
+        self.agenticConnectorIds = agenticConnectorIds
+        self.agenticContextIds = agenticContextIds
+        self.clientToken = clientToken
+        self.description = description
+        self.modelIds = modelIds
+        self.name = name
+        self.tags = tags
+        self.workspaceEnforcedPolicyId = workspaceEnforcedPolicyId
+    }
+}
+
+public struct CreateAgenticPersonaConfigurationOutput: Swift.Sendable {
+    /// The identifier of the persona configuration.
+    /// This member is required.
+    public var agenticPersonaConfigurationId: Swift.String?
+
+    public init(
+        agenticPersonaConfigurationId: Swift.String? = nil
+    ) {
+        self.agenticPersonaConfigurationId = agenticPersonaConfigurationId
+    }
+}
+
 /// The resource could not be created.
-public struct ResourceCreationFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct ResourceCreationFailedException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -2535,7 +4849,7 @@ public struct CreateStandbyWorkspacesOutput: Swift.Sendable {
 }
 
 public struct CreateTagsInput: Swift.Sendable {
-    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, and connection aliases.
+    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, connection aliases, agentic persona configurations, agentic contexts (Markdown content files for agents), WorkSpace-enforced policies, and agent-enforced policies.
     /// This member is required.
     public var resourceId: Swift.String?
     /// The tags. Each WorkSpaces resource can have a maximum of 50 tags.
@@ -2641,6 +4955,78 @@ public struct CreateWorkspaceBundleOutput: Swift.Sendable {
         workspaceBundle: WorkSpacesClientTypes.WorkspaceBundle? = nil
     ) {
         self.workspaceBundle = workspaceBundle
+    }
+}
+
+public struct CreateWorkspaceEnforcedPolicyInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another WorkSpace-enforced policy. If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the policy created with this token, the operation returns ConflictException.
+    public var clientToken: Swift.String?
+    /// The name of the WorkSpace-enforced policy.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Specifies the policy document, in JSON format, that defines the enforced policy. It can be up to 65,536 characters long and can't contain control characters other than tab, line feed, and carriage return.
+    /// This member is required.
+    public var policyBody: Swift.String?
+    /// The tags to add to the WorkSpace-enforced policy. Each tag key can appear only once.
+    public var tags: [WorkSpacesClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        name: Swift.String? = nil,
+        policyBody: Swift.String? = nil,
+        tags: [WorkSpacesClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.name = name
+        self.policyBody = policyBody
+        self.tags = tags
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about a WorkSpace-enforced policy.
+    public struct WorkspaceEnforcedPolicySummary: Swift.Sendable {
+        /// The time when the WorkSpace-enforced policy was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the WorkSpace-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+        ) {
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.owner = owner
+        }
+    }
+}
+
+public struct CreateWorkspaceEnforcedPolicyOutput: Swift.Sendable {
+    /// Summary information about the new policy. The response doesn't include the policy document.
+    /// This member is required.
+    public var policySummary: WorkSpacesClientTypes.WorkspaceEnforcedPolicySummary?
+
+    public init(
+        policySummary: WorkSpacesClientTypes.WorkspaceEnforcedPolicySummary? = nil
+    ) {
+        self.policySummary = policySummary
     }
 }
 
@@ -2838,11 +5224,17 @@ extension WorkSpacesClientTypes {
 
     public enum OperatingSystemName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case amazonLinux2
+        case rhel10
         case rhel8
+        case rhel9
+        case rocky10
         case rocky8
+        case rocky9
         case ubuntu1804
         case ubuntu2004
         case ubuntu2204
+        case ubuntu2404
+        case ubuntu2604
         case unknown
         case windows10
         case windows11
@@ -2856,11 +5248,17 @@ extension WorkSpacesClientTypes {
         public static var allCases: [OperatingSystemName] {
             return [
                 .amazonLinux2,
+                .rhel10,
                 .rhel8,
+                .rhel9,
+                .rocky10,
                 .rocky8,
+                .rocky9,
                 .ubuntu1804,
                 .ubuntu2004,
                 .ubuntu2204,
+                .ubuntu2404,
+                .ubuntu2604,
                 .unknown,
                 .windows10,
                 .windows11,
@@ -2880,11 +5278,17 @@ extension WorkSpacesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .amazonLinux2: return "AMAZON_LINUX_2"
+            case .rhel10: return "RHEL_10"
             case .rhel8: return "RHEL_8"
+            case .rhel9: return "RHEL_9"
+            case .rocky10: return "ROCKY_10"
             case .rocky8: return "ROCKY_8"
+            case .rocky9: return "ROCKY_9"
             case .ubuntu1804: return "UBUNTU_18_04"
             case .ubuntu2004: return "UBUNTU_20_04"
             case .ubuntu2204: return "UBUNTU_22_04"
+            case .ubuntu2404: return "UBUNTU_24_04"
+            case .ubuntu2604: return "UBUNTU_26_04"
             case .unknown: return "UNKNOWN"
             case .windows10: return "WINDOWS_10"
             case .windows11: return "WINDOWS_11"
@@ -2976,7 +5380,7 @@ extension WorkSpacesClientTypes {
         ///
         /// * Only available for WorkSpaces created with PCoIP bundles.
         ///
-        /// * The Protocols property is case sensitive. Ensure you use PCOIP or DCV (formerly WSP).
+        /// * The Protocols property is case sensitive. Make sure you specify PCOIP or WSP. To use DCV, specify WSP.
         ///
         /// * Unavailable for Windows 7 WorkSpaces and WorkSpaces using GPU-based bundles (Graphics, GraphicsPro, Graphics.g4dn, GraphicsPro.g4dn, Graphics.g6, and Graphics.g7).
         public var protocols: [WorkSpacesClientTypes.ModelProtocol]?
@@ -3017,6 +5421,19 @@ extension WorkSpacesClientTypes {
 
     /// Describes the information used to create a WorkSpace.
     public struct WorkspaceRequest: Swift.Sendable {
+        /// The identifier of the agentic persona configuration to apply when you create the WorkSpace. If you omit this field, the service creates the WorkSpace without a persona configuration. The persona configuration must be in your account, and your account must have its agentic models set up. The models in the persona configuration must be allowed for your account, and its connectors must be activated. The bundle must meet all of these requirements:
+        ///
+        /// * It runs Windows Server 2025.
+        ///
+        /// * It uses the DCV (formerly WSP) protocol.
+        ///
+        /// * It isn't a Bring Your Own License or Bring Your Own Protocol bundle.
+        ///
+        /// * It doesn't use the Value, Standard, or Performance compute type.
+        ///
+        ///
+        /// If the persona configuration isn't found or your account can't use it, the request is listed in FailedRequests with the error code AgenticWorkspaceInvalidPersona, and the WorkSpace isn't created. An unsupported bundle is also listed in FailedRequests, and the WorkSpace isn't created. A WorkSpace that you create with a persona configuration has the AGENTIC category. If you delete the persona configuration before the WorkSpace is provisioned, the WorkSpace goes to the ERROR state with the error code AgenticConfiguration.PersonaNotFound.
+        public var agenticPersonaConfigurationId: Swift.String?
         /// The identifier of the bundle for the WorkSpace. You can use [DescribeWorkspaceBundles] to list the available bundles.
         /// This member is required.
         public var bundleId: Swift.String?
@@ -3042,6 +5459,7 @@ extension WorkSpacesClientTypes {
         public var workspaceProperties: WorkSpacesClientTypes.WorkspaceProperties?
 
         public init(
+            agenticPersonaConfigurationId: Swift.String? = nil,
             bundleId: Swift.String? = nil,
             directoryId: Swift.String? = nil,
             ipv6Address: Swift.String? = nil,
@@ -3053,6 +5471,7 @@ extension WorkSpacesClientTypes {
             workspaceName: Swift.String? = nil,
             workspaceProperties: WorkSpacesClientTypes.WorkspaceProperties? = nil
         ) {
+            self.agenticPersonaConfigurationId = agenticPersonaConfigurationId
             self.bundleId = bundleId
             self.directoryId = directoryId
             self.ipv6Address = ipv6Address
@@ -3291,6 +5710,35 @@ extension WorkSpacesClientTypes {
 
 extension WorkSpacesClientTypes {
 
+    public enum WorkspaceCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case agentic
+        case personal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkspaceCategory] {
+            return [
+                .agentic,
+                .personal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .agentic: return "AGENTIC"
+            case .personal: return "PERSONAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     /// Describes a WorkSpace.
     public struct Workspace: Swift.Sendable {
         /// The identifier of the bundle used to create the WorkSpace.
@@ -3364,6 +5812,8 @@ extension WorkSpacesClientTypes {
         public var userVolumeEncryptionEnabled: Swift.Bool?
         /// The ARN of the symmetric KMS key used to encrypt data stored on your WorkSpace. Amazon WorkSpaces does not support asymmetric KMS keys.
         public var volumeEncryptionKey: Swift.String?
+        /// The category of the WorkSpace: PERSONAL or AGENTIC.
+        public var workspaceCategory: WorkSpacesClientTypes.WorkspaceCategory?
         /// The identifier of the WorkSpace.
         public var workspaceId: Swift.String?
         /// The name of the user-decoupled WorkSpace.
@@ -3389,6 +5839,7 @@ extension WorkSpacesClientTypes {
             userName: Swift.String? = nil,
             userVolumeEncryptionEnabled: Swift.Bool? = nil,
             volumeEncryptionKey: Swift.String? = nil,
+            workspaceCategory: WorkSpacesClientTypes.WorkspaceCategory? = .personal,
             workspaceId: Swift.String? = nil,
             workspaceName: Swift.String? = nil,
             workspaceProperties: WorkSpacesClientTypes.WorkspaceProperties? = nil
@@ -3410,6 +5861,7 @@ extension WorkSpacesClientTypes {
             self.userName = userName
             self.userVolumeEncryptionEnabled = userVolumeEncryptionEnabled
             self.volumeEncryptionKey = volumeEncryptionKey
+            self.workspaceCategory = workspaceCategory
             self.workspaceId = workspaceId
             self.workspaceName = workspaceName
             self.workspaceProperties = workspaceProperties
@@ -4187,6 +6639,57 @@ public struct DeleteAccountLinkInvitationOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteAgentEnforcedPolicyInput: Swift.Sendable {
+    /// The identifier of the policy.
+    /// This member is required.
+    public var policyId: Swift.String?
+
+    public init(
+        policyId: Swift.String? = nil
+    ) {
+        self.policyId = policyId
+    }
+}
+
+public struct DeleteAgentEnforcedPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAgenticContextInput: Swift.Sendable {
+    /// The identifier of the context.
+    /// This member is required.
+    public var agenticContextId: Swift.String?
+
+    public init(
+        agenticContextId: Swift.String? = nil
+    ) {
+        self.agenticContextId = agenticContextId
+    }
+}
+
+public struct DeleteAgenticContextOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAgenticPersonaConfigurationInput: Swift.Sendable {
+    /// The identifier of the persona configuration.
+    /// This member is required.
+    public var agenticPersonaConfigurationId: Swift.String?
+
+    public init(
+        agenticPersonaConfigurationId: Swift.String? = nil
+    ) {
+        self.agenticPersonaConfigurationId = agenticPersonaConfigurationId
+    }
+}
+
+public struct DeleteAgenticPersonaConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteClientBrandingInput: Swift.Sendable {
     /// The device type for which you want to delete client branding.
     /// This member is required.
@@ -4266,7 +6769,7 @@ public struct DeleteIpGroupOutput: Swift.Sendable {
 }
 
 public struct DeleteTagsInput: Swift.Sendable {
-    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, and connection aliases.
+    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, connection aliases, agentic persona configurations, agentic contexts (Markdown content files for agents), WorkSpace-enforced policies, and agent-enforced policies.
     /// This member is required.
     public var resourceId: Swift.String?
     /// The tag keys.
@@ -4299,6 +6802,23 @@ public struct DeleteWorkspaceBundleInput: Swift.Sendable {
 }
 
 public struct DeleteWorkspaceBundleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteWorkspaceEnforcedPolicyInput: Swift.Sendable {
+    /// The identifier of the policy.
+    /// This member is required.
+    public var policyId: Swift.String?
+
+    public init(
+        policyId: Swift.String? = nil
+    ) {
+        self.policyId = policyId
+    }
+}
+
+public struct DeleteWorkspaceEnforcedPolicyOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -5115,7 +7635,7 @@ public struct DescribeIpGroupsOutput: Swift.Sendable {
 }
 
 public struct DescribeTagsInput: Swift.Sendable {
-    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, and connection aliases.
+    /// The identifier of the WorkSpaces resource. The supported resource types are WorkSpaces, registered directories, images, custom bundles, IP access control groups, connection aliases, agentic persona configurations, agentic contexts (Markdown content files for agents), WorkSpace-enforced policies, and agent-enforced policies.
     /// This member is required.
     public var resourceId: Swift.String?
 
@@ -5445,8 +7965,12 @@ extension WorkSpacesClientTypes {
     public struct SelfservicePermissions: Swift.Sendable {
         /// Specifies whether users can change the compute type (bundle) for their WorkSpace.
         public var changeComputeType: WorkSpacesClientTypes.ReconnectEnum?
+        /// Specifies whether users can use End User Advisor in the WorkSpaces client for Windows to see their session health and get recommended actions for common issues. The default value is ENABLED. For more information, see Proactive troubleshooting for your WorkSpaces users.
+        public var enableEndUserAdvisor: WorkSpacesClientTypes.ReconnectEnum?
         /// Specifies whether users can increase the volume size of the drives on their WorkSpace.
         public var increaseVolumeSize: WorkSpacesClientTypes.ReconnectEnum?
+        /// Specifies whether users can enable or disable nested virtualization on their WorkSpace. The default value is DISABLED. For more information, see [Nested virtualization for Amazon WorkSpaces](https://docs.aws.amazon.com/workspaces/latest/adminguide/nested-virtualization.html).
+        public var nestedVirtualization: WorkSpacesClientTypes.ReconnectEnum?
         /// Specifies whether users can rebuild the operating system of a WorkSpace to its original state.
         public var rebuildWorkspace: WorkSpacesClientTypes.ReconnectEnum?
         /// Specifies whether users can restart their WorkSpace.
@@ -5456,13 +7980,17 @@ extension WorkSpacesClientTypes {
 
         public init(
             changeComputeType: WorkSpacesClientTypes.ReconnectEnum? = nil,
+            enableEndUserAdvisor: WorkSpacesClientTypes.ReconnectEnum? = nil,
             increaseVolumeSize: WorkSpacesClientTypes.ReconnectEnum? = nil,
+            nestedVirtualization: WorkSpacesClientTypes.ReconnectEnum? = nil,
             rebuildWorkspace: WorkSpacesClientTypes.ReconnectEnum? = nil,
             restartWorkspace: WorkSpacesClientTypes.ReconnectEnum? = nil,
             switchRunningMode: WorkSpacesClientTypes.ReconnectEnum? = nil
         ) {
             self.changeComputeType = changeComputeType
+            self.enableEndUserAdvisor = enableEndUserAdvisor
             self.increaseVolumeSize = increaseVolumeSize
+            self.nestedVirtualization = nestedVirtualization
             self.rebuildWorkspace = rebuildWorkspace
             self.restartWorkspace = restartWorkspace
             self.switchRunningMode = switchRunningMode
@@ -5863,6 +8391,41 @@ extension WorkSpacesClientTypes {
 
 extension WorkSpacesClientTypes {
 
+    public enum WorkspaceOSUserMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case domainJoin
+        case entraJoin
+        case localUser
+        case selfManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkspaceOSUserMode] {
+            return [
+                .domainJoin,
+                .entraJoin,
+                .localUser,
+                .selfManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .domainJoin: return "DOMAIN_JOIN"
+            case .entraJoin: return "ENTRA_JOIN"
+            case .localUser: return "LOCAL_USER"
+            case .selfManaged: return "SELF_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     public enum WorkspaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case personal
         case pools
@@ -5948,6 +8511,8 @@ extension WorkSpacesClientTypes {
         public var workspaceDirectoryDescription: Swift.String?
         /// The name fo the WorkSpace directory.
         public var workspaceDirectoryName: Swift.String?
+        /// Indicates how users are set up on the WorkSpace operating system.
+        public var workspaceOsUserMode: WorkSpacesClientTypes.WorkspaceOSUserMode?
         /// The identifier of the security group that is assigned to new WorkSpaces.
         public var workspaceSecurityGroupId: Swift.String?
         /// Indicates whether the directory's WorkSpace type is personal or pools.
@@ -5981,6 +8546,7 @@ extension WorkSpacesClientTypes {
             workspaceCreationProperties: WorkSpacesClientTypes.DefaultWorkspaceCreationProperties? = nil,
             workspaceDirectoryDescription: Swift.String? = nil,
             workspaceDirectoryName: Swift.String? = nil,
+            workspaceOsUserMode: WorkSpacesClientTypes.WorkspaceOSUserMode? = nil,
             workspaceSecurityGroupId: Swift.String? = nil,
             workspaceType: WorkSpacesClientTypes.WorkspaceType? = nil
         ) {
@@ -6011,6 +8577,7 @@ extension WorkSpacesClientTypes {
             self.workspaceCreationProperties = workspaceCreationProperties
             self.workspaceDirectoryDescription = workspaceDirectoryDescription
             self.workspaceDirectoryName = workspaceDirectoryName
+            self.workspaceOsUserMode = workspaceOsUserMode
             self.workspaceSecurityGroupId = workspaceSecurityGroupId
             self.workspaceType = workspaceType
         }
@@ -6828,6 +9395,23 @@ public struct DescribeWorkspacesPoolSessionsOutput: Swift.Sendable {
     }
 }
 
+public struct DisassociateAccountModelsInput: Swift.Sendable {
+    /// The identifiers of the models to remove from your account's model list.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+
+    public init(
+        modelIds: [Swift.String]? = nil
+    ) {
+        self.modelIds = modelIds
+    }
+}
+
+public struct DisassociateAccountModelsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DisassociateConnectionAliasInput: Swift.Sendable {
     /// The identifier of the connection alias to disassociate.
     /// This member is required.
@@ -6867,6 +9451,50 @@ public struct DisassociateIpGroupsOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DisassociateWorkspaceAgenticConnectorsInput: Swift.Sendable {
+    /// The identifiers of the connectors to disassociate.
+    /// This member is required.
+    public var agenticConnectorIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        agenticConnectorIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.agenticConnectorIds = agenticConnectorIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DisassociateWorkspaceAgenticConnectorsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociateWorkspaceAgenticContextsInput: Swift.Sendable {
+    /// The identifiers of the contexts to disassociate.
+    /// This member is required.
+    public var agenticContextIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        agenticContextIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.agenticContextIds = agenticContextIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DisassociateWorkspaceAgenticContextsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DisassociateWorkspaceApplicationInput: Swift.Sendable {
     /// The identifier of the application.
     /// This member is required.
@@ -6893,6 +9521,28 @@ public struct DisassociateWorkspaceApplicationOutput: Swift.Sendable {
     ) {
         self.association = association
     }
+}
+
+public struct DisassociateWorkspaceModelsInput: Swift.Sendable {
+    /// The identifiers of the models to disassociate.
+    /// This member is required.
+    public var modelIds: [Swift.String]?
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        modelIds: [Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.modelIds = modelIds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DisassociateWorkspaceModelsOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension WorkSpacesClientTypes {
@@ -6941,6 +9591,71 @@ public struct GetAccountLinkOutput: Swift.Sendable {
         accountLink: WorkSpacesClientTypes.AccountLink? = nil
     ) {
         self.accountLink = accountLink
+    }
+}
+
+public struct GetAgenticAccountSetupInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetAgenticAccountSetupOutput: Swift.Sendable {
+    /// The agentic account setup.
+    /// This member is required.
+    public var agenticAccountSetup: WorkSpacesClientTypes.AgenticAccountSetup?
+
+    public init(
+        agenticAccountSetup: WorkSpacesClientTypes.AgenticAccountSetup? = nil
+    ) {
+        self.agenticAccountSetup = agenticAccountSetup
+    }
+}
+
+public struct GetAgenticContextInput: Swift.Sendable {
+    /// The identifier of the context.
+    /// This member is required.
+    public var agenticContextId: Swift.String?
+
+    public init(
+        agenticContextId: Swift.String? = nil
+    ) {
+        self.agenticContextId = agenticContextId
+    }
+}
+
+public struct GetAgenticContextOutput: Swift.Sendable {
+    /// The agentic context.
+    /// This member is required.
+    public var agenticContext: WorkSpacesClientTypes.AgenticContext?
+
+    public init(
+        agenticContext: WorkSpacesClientTypes.AgenticContext? = nil
+    ) {
+        self.agenticContext = agenticContext
+    }
+}
+
+public struct GetAgenticWorkspaceConfigurationInput: Swift.Sendable {
+    /// The identifier of the WorkSpace.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        workspaceId: Swift.String? = nil
+    ) {
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct GetAgenticWorkspaceConfigurationOutput: Swift.Sendable {
+    /// The agentic configuration of the WorkSpace.
+    /// This member is required.
+    public var agenticWorkspaceConfiguration: WorkSpacesClientTypes.AgenticWorkspaceConfiguration?
+
+    public init(
+        agenticWorkspaceConfiguration: WorkSpacesClientTypes.AgenticWorkspaceConfiguration? = nil
+    ) {
+        self.agenticWorkspaceConfiguration = agenticWorkspaceConfiguration
     }
 }
 
@@ -7345,7 +10060,7 @@ public struct ImportWorkspaceImageOutput: Swift.Sendable {
 }
 
 /// Two or more of the selected parameter values cannot be used together.
-public struct InvalidParameterCombinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct InvalidParameterCombinationException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         /// The exception error message.
@@ -7402,6 +10117,173 @@ public struct ListAccountLinksOutput: Swift.Sendable {
     }
 }
 
+public struct ListAccountModelsInput: Swift.Sendable {
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAccountModelsOutput: Swift.Sendable {
+    /// The models.
+    /// This member is required.
+    public var models: [WorkSpacesClientTypes.AccountModel]?
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        models: [WorkSpacesClientTypes.AccountModel]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.models = models
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentEnforcedPoliciesInput: Swift.Sendable {
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+    /// If you specify this field, the operation returns only policies with this owner: SELF or AMAZON. Omit it to return both.
+    public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.owner = owner
+    }
+}
+
+public struct ListAgentEnforcedPoliciesOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+    /// The policy summaries.
+    /// This member is required.
+    public var policySummaries: [WorkSpacesClientTypes.AgentEnforcedPolicyListSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        policySummaries: [WorkSpacesClientTypes.AgentEnforcedPolicyListSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.policySummaries = policySummaries
+    }
+}
+
+public struct ListAgenticConnectorsInput: Swift.Sendable {
+    /// If you specify this field, the operation returns only connectors with this activation status. Omit it to return connectors in every status.
+    public var activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus?
+    /// The maximum number of items to return. Valid range: 1–25. The default is 25.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        activationStatus: WorkSpacesClientTypes.AgenticConnectorActivationStatus? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.activationStatus = activationStatus
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgenticConnectorsOutput: Swift.Sendable {
+    /// The agentic connector summaries.
+    /// This member is required.
+    public var agenticConnectorSummaries: [WorkSpacesClientTypes.AgenticConnectorSummary]?
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        agenticConnectorSummaries: [WorkSpacesClientTypes.AgenticConnectorSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agenticConnectorSummaries = agenticConnectorSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgenticContextsInput: Swift.Sendable {
+    /// If you specify this field, the operation returns only contexts of this type. Omit it to return contexts of every type. When you filter by type, a page can contain fewer than MaxResults items, or none, even when more results are available. Continue to call the operation until the response doesn't include a NextToken.
+    public var contextType: WorkSpacesClientTypes.AgenticContextType?
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        contextType: WorkSpacesClientTypes.AgenticContextType? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.contextType = contextType
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgenticContextsOutput: Swift.Sendable {
+    /// The agentic context summaries.
+    /// This member is required.
+    public var agenticContextSummaries: [WorkSpacesClientTypes.AgenticContextSummary]?
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        agenticContextSummaries: [WorkSpacesClientTypes.AgenticContextSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agenticContextSummaries = agenticContextSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgenticPersonaConfigurationsInput: Swift.Sendable {
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgenticPersonaConfigurationsOutput: Swift.Sendable {
+    /// The agentic persona configuration summaries.
+    /// This member is required.
+    public var agenticPersonaConfigurationSummaries: [WorkSpacesClientTypes.AgenticPersonaConfigurationSummary]?
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        agenticPersonaConfigurationSummaries: [WorkSpacesClientTypes.AgenticPersonaConfigurationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agenticPersonaConfigurationSummaries = agenticPersonaConfigurationSummaries
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListAvailableManagementCidrRangesInput: Swift.Sendable {
     /// The IP address range to search. Specify an IP address range that is compatible with your network and in CIDR notation (that is, specify the range as an IPv4 CIDR block).
     /// This member is required.
@@ -7437,8 +10319,125 @@ public struct ListAvailableManagementCidrRangesOutput: Swift.Sendable {
     }
 }
 
+public struct ListSupportedModelsInput: Swift.Sendable {
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about a model in the supported model catalog.
+    public struct ModelSummary: Swift.Sendable {
+        /// The identifier of the model.
+        /// This member is required.
+        public var modelId: Swift.String?
+        /// The name of the model.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            modelId: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.modelId = modelId
+            self.name = name
+        }
+    }
+}
+
+public struct ListSupportedModelsOutput: Swift.Sendable {
+    /// The model summaries.
+    /// This member is required.
+    public var modelSummaries: [WorkSpacesClientTypes.ModelSummary]?
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        modelSummaries: [WorkSpacesClientTypes.ModelSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.modelSummaries = modelSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListWorkspaceEnforcedPoliciesInput: Swift.Sendable {
+    /// The maximum number of items to return. Valid range: 1–100.
+    public var maxResults: Swift.Int?
+    /// If you received a NextToken from a previous call that was paginated, provide this token to receive the next set of results.
+    public var nextToken: Swift.String?
+    /// If you specify this field, the operation returns only policies with this owner: SELF or AMAZON. Omit it to return both.
+    public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.owner = owner
+    }
+}
+
+extension WorkSpacesClientTypes {
+
+    /// Summary information about a WorkSpace-enforced policy in a list.
+    public struct WorkspaceEnforcedPolicyListSummary: Swift.Sendable {
+        /// The identifier of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the WorkSpace-enforced policy.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The owner of the WorkSpace-enforced policy:
+        ///
+        /// * SELF – Your account owns the policy.
+        ///
+        /// * AMAZON – Amazon owns the policy. You can use it, but you can't change or delete it.
+        /// This member is required.
+        public var owner: WorkSpacesClientTypes.ResourceOwnerType?
+
+        public init(
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            owner: WorkSpacesClientTypes.ResourceOwnerType? = nil
+        ) {
+            self.id = id
+            self.name = name
+            self.owner = owner
+        }
+    }
+}
+
+public struct ListWorkspaceEnforcedPoliciesOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results, or null if there are no more results.
+    public var nextToken: Swift.String?
+    /// The policy summaries.
+    /// This member is required.
+    public var policySummaries: [WorkSpacesClientTypes.WorkspaceEnforcedPolicyListSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        policySummaries: [WorkSpacesClientTypes.WorkspaceEnforcedPolicyListSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.policySummaries = policySummaries
+    }
+}
+
 /// The properties of this WorkSpace are currently being modified. Try again in a moment.
-public struct OperationInProgressException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct OperationInProgressException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -7743,7 +10742,7 @@ public struct ModifyWorkspaceCreationPropertiesOutput: Swift.Sendable {
 }
 
 /// The configuration of this WorkSpace is not supported for this operation. For more information, see [Required Configuration and Service Components for WorkSpaces ](https://docs.aws.amazon.com/workspaces/latest/adminguide/required-service-components.html).
-public struct UnsupportedWorkspaceConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct UnsupportedWorkspaceConfigurationException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -7920,7 +10919,7 @@ public struct RebuildWorkspacesOutput: Swift.Sendable {
 }
 
 /// The configuration of this network is not supported for this operation, or your network configuration conflicts with the Amazon WorkSpaces management network IP range. For more information, see [ Configure a VPC for Amazon WorkSpaces](https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces-vpc.html).
-public struct UnsupportedNetworkConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct UnsupportedNetworkConfigurationException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -7943,7 +10942,7 @@ public struct UnsupportedNetworkConfigurationException: ClientRuntime.ModeledErr
 }
 
 /// The workspaces_DefaultRole role could not be found. If this is the first time you are registering a directory, you will need to create the workspaces_DefaultRole role before you can register a directory. For more information, see [Creating the workspaces_DefaultRole Role](https://docs.aws.amazon.com/workspaces/latest/adminguide/workspaces-access-control.html#create-default-role).
-public struct WorkspacesDefaultRoleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct WorkspacesDefaultRoleNotFoundException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
@@ -7988,6 +10987,8 @@ public struct RegisterWorkspaceDirectoryInput: Swift.Sendable {
     public var workspaceDirectoryDescription: Swift.String?
     /// The name of the directory to register.
     public var workspaceDirectoryName: Swift.String?
+    /// Indicates how users are set up on the WorkSpace operating system. To use local users with an AWS IAM Identity Center directory, specify LOCAL_USER.
+    public var workspaceOsUserMode: WorkSpacesClientTypes.WorkspaceOSUserMode?
     /// Indicates whether the directory's WorkSpace type is personal or pools.
     public var workspaceType: WorkSpacesClientTypes.WorkspaceType?
 
@@ -8003,6 +11004,7 @@ public struct RegisterWorkspaceDirectoryInput: Swift.Sendable {
         userIdentityType: WorkSpacesClientTypes.UserIdentityType? = nil,
         workspaceDirectoryDescription: Swift.String? = nil,
         workspaceDirectoryName: Swift.String? = nil,
+        workspaceOsUserMode: WorkSpacesClientTypes.WorkspaceOSUserMode? = nil,
         workspaceType: WorkSpacesClientTypes.WorkspaceType? = nil
     ) {
         self.activeDirectoryConfig = activeDirectoryConfig
@@ -8016,6 +11018,7 @@ public struct RegisterWorkspaceDirectoryInput: Swift.Sendable {
         self.userIdentityType = userIdentityType
         self.workspaceDirectoryDescription = workspaceDirectoryDescription
         self.workspaceDirectoryName = workspaceDirectoryName
+        self.workspaceOsUserMode = workspaceOsUserMode
         self.workspaceType = workspaceType
     }
 }
@@ -8099,6 +11102,29 @@ public struct RevokeIpRulesInput: Swift.Sendable {
 public struct RevokeIpRulesOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct StartAgenticAccountSetupInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to make the request idempotent. A new token starts setup only when the status is NOT_SET_UP or SETUP_FAILED; otherwise the current setup is returned.
+    public var clientToken: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+    }
+}
+
+public struct StartAgenticAccountSetupOutput: Swift.Sendable {
+    /// The agentic account setup.
+    /// This member is required.
+    public var agenticAccountSetup: WorkSpacesClientTypes.AgenticAccountSetup?
+
+    public init(
+        agenticAccountSetup: WorkSpacesClientTypes.AgenticAccountSetup? = nil
+    ) {
+        self.agenticAccountSetup = agenticAccountSetup
+    }
 }
 
 extension WorkSpacesClientTypes {
@@ -8282,6 +11308,39 @@ public struct TerminateWorkspacesPoolSessionInput: Swift.Sendable {
 public struct TerminateWorkspacesPoolSessionOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct UpdateAgenticConnectorActivationStatusInput: Swift.Sendable {
+    /// The activation status to set:
+    ///
+    /// * ACTIVATED – You activated the connector.
+    ///
+    /// * DEACTIVATED – You deactivated the connector.
+    /// This member is required.
+    public var activationStatus: WorkSpacesClientTypes.AgenticConnectorTargetActivationStatus?
+    /// The identifier of the connector.
+    /// This member is required.
+    public var agenticConnectorId: Swift.String?
+
+    public init(
+        activationStatus: WorkSpacesClientTypes.AgenticConnectorTargetActivationStatus? = nil,
+        agenticConnectorId: Swift.String? = nil
+    ) {
+        self.activationStatus = activationStatus
+        self.agenticConnectorId = agenticConnectorId
+    }
+}
+
+public struct UpdateAgenticConnectorActivationStatusOutput: Swift.Sendable {
+    /// The agentic connector.
+    /// This member is required.
+    public var agenticConnector: WorkSpacesClientTypes.AgenticConnector?
+
+    public init(
+        agenticConnector: WorkSpacesClientTypes.AgenticConnector? = nil
+    ) {
+        self.agenticConnector = agenticConnector
+    }
 }
 
 public struct UpdateConnectClientAddInInput: Swift.Sendable {

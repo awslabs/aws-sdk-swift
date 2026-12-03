@@ -404,6 +404,19 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.APISchema: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .s3(let value):
+            return "APISchema.s3(\(Swift.String(describing: value)))"
+        case .payload:
+            return "APISchema.payload(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "APISchema.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     public enum ParameterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -1269,6 +1282,40 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
+    /// A document that a code execution action reads.
+    public struct AgenticRetrieveCodeExecutionDocument: Swift.Sendable {
+        /// The identifier of the document.
+        public var documentId: Swift.String?
+        /// The source retriever associated with the document.
+        public var sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever?
+
+        public init(
+            documentId: Swift.String? = nil,
+            sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever? = nil
+        ) {
+            self.documentId = documentId
+            self.sourceRetriever = sourceRetriever
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The details of code that the agent chose to run in an isolated sandbox. The record includes the documents that the code reads. The corresponding CodeExecution step reports the outcome.
+    public struct AgenticRetrieveCodeExecutionDetails: Swift.Sendable {
+        /// The documents that the code reads. This field is present when the code reads documents.
+        public var documents: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument]?
+
+        public init(
+            documents: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument]? = nil
+        ) {
+            self.documents = documents
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// Details of a full document expansion action.
     public struct AgenticRetrieveFullDocExpansionDetails: Swift.Sendable {
         /// The identifier of the document to expand.
@@ -1375,6 +1422,8 @@ extension BedrockAgentRuntimeClientTypes {
 
     /// An action taken during agentic retrieval.
     public struct AgenticRetrieveAction: Swift.Sendable {
+        /// The details of code that the agent chose to run.
+        public var codeExecution: BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails?
         /// Details of a full document expansion action.
         public var fullDocumentExpansion: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails?
         /// The details of a long-term memory retrieval that the agent chose to perform.
@@ -1383,10 +1432,12 @@ extension BedrockAgentRuntimeClientTypes {
         public var retrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails?
 
         public init(
+            codeExecution: BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails? = nil,
             fullDocumentExpansion: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails? = nil,
             memoryRetrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails? = nil,
             retrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails? = nil
         ) {
+            self.codeExecution = codeExecution
             self.fullDocumentExpansion = fullDocumentExpansion
             self.memoryRetrieve = memoryRetrieve
             self.retrieve = retrieve
@@ -2397,6 +2448,8 @@ extension BedrockAgentRuntimeClientTypes {
 
     /// The step in the agentic retrieval process.
     public enum AgenticRetrieveStep: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The phase that runs agent-generated code in an isolated sandbox. The code can read documents retrieved earlier in the same request.
+        case codeExecution
         /// The full document expansion phase.
         case fullDocumentExpansion
         /// The planning phase of retrieval.
@@ -2411,6 +2464,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public static var allCases: [AgenticRetrieveStep] {
             return [
+                .codeExecution,
                 .fullDocumentExpansion,
                 .planning,
                 .retrieval,
@@ -2426,6 +2480,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .codeExecution: return "CodeExecution"
             case .fullDocumentExpansion: return "FullDocumentExpansion"
             case .planning: return "Planning"
             case .retrieval: return "Retrieval"
@@ -3919,6 +3974,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.ReasoningContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// The foundation model output from the orchestration step.
@@ -4750,6 +4811,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.OrchestrationTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Details about the response from the Lambda parsing of the output from the post-processing step.
@@ -4823,6 +4890,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// The foundation model output from the post-processing step.
         case modelinvocationoutput(BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PostProcessingTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -4906,6 +4979,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.PreProcessingTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Invocation output from a routing classifier model.
@@ -4951,6 +5030,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.RoutingClassifierTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains one part of the agent's reasoning process and results from calling API actions and querying knowledge bases. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-enablement).
@@ -4970,6 +5055,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// Details about the custom orchestration step in which the agent determines the order in which actions are executed.
         case customorchestrationtrace(BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Trace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -5470,6 +5561,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.FlowExecutionContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Represents an input field provided to a flow during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
@@ -5648,6 +5745,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.NodeTraceElements: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains information about an internal trace of a specific node during execution.
@@ -5791,6 +5894,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// The document content of the field, which can contain text or structured data.
         case document(Smithy.Document)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeExecutionContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -6112,6 +6221,33 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.FlowExecutionEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .flowinputevent:
+            return "FlowExecutionEvent.flowinputevent(\"CONTENT_REDACTED\")"
+        case .flowoutputevent:
+            return "FlowExecutionEvent.flowoutputevent(\"CONTENT_REDACTED\")"
+        case .nodeinputevent:
+            return "FlowExecutionEvent.nodeinputevent(\"CONTENT_REDACTED\")"
+        case .nodeoutputevent:
+            return "FlowExecutionEvent.nodeoutputevent(\"CONTENT_REDACTED\")"
+        case .conditionresultevent:
+            return "FlowExecutionEvent.conditionresultevent(\"CONTENT_REDACTED\")"
+        case .nodefailureevent:
+            return "FlowExecutionEvent.nodefailureevent(\"CONTENT_REDACTED\")"
+        case .flowfailureevent:
+            return "FlowExecutionEvent.flowfailureevent(\"CONTENT_REDACTED\")"
+        case .nodeactionevent:
+            return "FlowExecutionEvent.nodeactionevent(\"CONTENT_REDACTED\")"
+        case .nodedependencyevent:
+            return "FlowExecutionEvent.nodedependencyevent(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "FlowExecutionEvent.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct ListFlowExecutionEventsOutput: Swift.Sendable {
     /// A list of events that occurred during the flow execution. Events can include node inputs and outputs, flow inputs and outputs, condition results, and failure events.
     /// This member is required.
@@ -6220,6 +6356,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// The input to send to the prompt flow input node.
         case document(Smithy.Document)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInputContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -6722,6 +6864,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.TraceElements: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains information about a dependency trace event in the flow.
@@ -6761,6 +6909,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// The content of the node input.
         case document(Smithy.Document)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -7024,6 +7178,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.FlowTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains information about a trace, which tracks an input or output for a node in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
@@ -7058,6 +7218,23 @@ extension BedrockAgentRuntimeClientTypes {
         /// The event stream containing the multi-turn input request information from the flow.
         case flowmultiturninputrequestevent(BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowResponseStream: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .flowoutputevent:
+            return "FlowResponseStream.flowoutputevent(\"CONTENT_REDACTED\")"
+        case .flowcompletionevent:
+            return "FlowResponseStream.flowcompletionevent(\"CONTENT_REDACTED\")"
+        case .flowtraceevent(let value):
+            return "FlowResponseStream.flowtraceevent(\(Swift.String(describing: value)))"
+        case .flowmultiturninputrequestevent:
+            return "FlowResponseStream.flowmultiturninputrequestevent(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "FlowResponseStream.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -7366,7 +7543,9 @@ public struct GetDocumentContentInput: Swift.Sendable {
     /// The unique identifier of the knowledge base that contains the document.
     /// This member is required.
     public var knowledgeBaseId: Swift.String?
-    /// The output format for the document content. RAW returns the original file. EXTRACTED returns parsed text as JSON. Defaults to RAW.
+    /// The unique identifier (in UUID format) of an image embedded in the specified document. Set this parameter to the _media_id value in the metadata of the corresponding Retrieve result. If you specify this parameter, the response contains a pre-signed URL for the image instead of the document, and you must omit outputFormat or set it to RAW.
+    public var mediaId: Swift.String?
+    /// The output format for the content. You can specify one of the following values: RAW Returns the original document, or the selected image if you specify mediaId. EXTRACTED Returns parsed document text as JSON. If you omit this parameter, the default is RAW. You can't use EXTRACTED with mediaId.
     public var outputFormat: BedrockAgentRuntimeClientTypes.DocumentOutputFormat?
     /// Contains information about the user making the request. This is used for access control filtering to ensure that results only include documents the user is authorized to access.
     public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
@@ -7375,12 +7554,14 @@ public struct GetDocumentContentInput: Swift.Sendable {
         dataSourceId: Swift.String? = nil,
         documentId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil,
+        mediaId: Swift.String? = nil,
         outputFormat: BedrockAgentRuntimeClientTypes.DocumentOutputFormat? = nil,
         userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
     ) {
         self.dataSourceId = dataSourceId
         self.documentId = documentId
         self.knowledgeBaseId = knowledgeBaseId
+        self.mediaId = mediaId
         self.outputFormat = outputFormat
         self.userContext = userContext
     }
@@ -7388,16 +7569,16 @@ public struct GetDocumentContentInput: Swift.Sendable {
 
 extension GetDocumentContentInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetDocumentContentInput(dataSourceId: \(Swift.String(describing: dataSourceId)), documentId: \(Swift.String(describing: documentId)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), outputFormat: \(Swift.String(describing: outputFormat)), userContext: \"CONTENT_REDACTED\")"}
+        "GetDocumentContentInput(dataSourceId: \(Swift.String(describing: dataSourceId)), documentId: \(Swift.String(describing: documentId)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), mediaId: \(Swift.String(describing: mediaId)), outputFormat: \(Swift.String(describing: outputFormat)), userContext: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDocumentContentOutput: Swift.Sendable {
-    /// The size of the document content in bytes available at the pre-signed URL.
+    /// The size, in bytes, of the content available at the pre-signed URL.
     public var documentContentLength: Swift.Int?
-    /// The MIME type of the document content. For RAW format, this is the original file type (for example, application/pdf). For EXTRACTED format, this is always application/json.
+    /// The MIME type of the returned content. For RAW format, this is the original file type (for example, application/pdf), or the image type (for example, image/png) if you specify mediaId. For EXTRACTED format, this is always application/json.
     /// This member is required.
     public var mimeType: Swift.String?
-    /// A pre-signed URL for downloading the document content. The URL expires after 5 minutes.
+    /// A pre-signed URL for downloading the document content, or the selected image if you specify mediaId. The URL expires after 5 minutes.
     /// This member is required.
     public var presignedUrl: Swift.String?
 
@@ -7692,6 +7873,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.ContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Details about a message.
@@ -7937,6 +8124,19 @@ extension BedrockAgentRuntimeClientTypes {
         /// An array of objects, each of which specifies a metadata field to exclude from consideration when reranking.
         case fieldstoexclude([BedrockAgentRuntimeClientTypes.FieldForReranking])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .fieldstoinclude:
+            return "RerankingMetadataSelectiveModeConfiguration.fieldstoinclude(\"CONTENT_REDACTED\")"
+        case .fieldstoexclude:
+            return "RerankingMetadataSelectiveModeConfiguration.fieldstoexclude(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "RerankingMetadataSelectiveModeConfiguration.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -8518,6 +8718,23 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.ResponseStream: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .chunk:
+            return "ResponseStream.chunk(\"CONTENT_REDACTED\")"
+        case .trace:
+            return "ResponseStream.trace(\"CONTENT_REDACTED\")"
+        case .returncontrol:
+            return "ResponseStream.returncontrol(\"CONTENT_REDACTED\")"
+        case .files(let value):
+            return "ResponseStream.files(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "ResponseStream.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct InvokeAgentOutput: Swift.Sendable {
     /// The agent's response to the user prompt.
     /// This member is required.
@@ -8966,6 +9183,23 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.InlineAgentResponseStream: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .chunk:
+            return "InlineAgentResponseStream.chunk(\"CONTENT_REDACTED\")"
+        case .trace:
+            return "InlineAgentResponseStream.trace(\"CONTENT_REDACTED\")"
+        case .returncontrol:
+            return "InlineAgentResponseStream.returncontrol(\"CONTENT_REDACTED\")"
+        case .files(let value):
+            return "InlineAgentResponseStream.files(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "InlineAgentResponseStream.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct InvokeInlineAgentOutput: Swift.Sendable {
     /// The inline agent's response to the user prompt.
     /// This member is required.
@@ -9167,6 +9401,17 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.InputPrompt: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .textprompt:
+            return "InputPrompt.textprompt(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "InputPrompt.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct OptimizePromptInput: Swift.Sendable {
     /// Contains the prompt to optimize.
     /// This member is required.
@@ -9215,6 +9460,17 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.OptimizedPrompt: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .textprompt:
+            return "OptimizedPrompt.textprompt(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "OptimizedPrompt.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// An event in which the prompt was optimized.
@@ -9245,6 +9501,19 @@ extension BedrockAgentRuntimeClientTypes {
         /// An event in which the prompt was analyzed in preparation for optimization.
         case analyzepromptevent(BedrockAgentRuntimeClientTypes.AnalyzePromptEvent)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OptimizedPromptStream: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .optimizedpromptevent:
+            return "OptimizedPromptStream.optimizedpromptevent(\"CONTENT_REDACTED\")"
+        case .analyzepromptevent:
+            return "OptimizedPromptStream.analyzepromptevent(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "OptimizedPromptStream.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -10190,6 +10459,21 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .output:
+            return "RetrieveAndGenerateStreamResponseOutput.output(\"CONTENT_REDACTED\")"
+        case .citation(let value):
+            return "RetrieveAndGenerateStreamResponseOutput.citation(\(Swift.String(describing: value)))"
+        case .guardrail(let value):
+            return "RetrieveAndGenerateStreamResponseOutput.guardrail(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "RetrieveAndGenerateStreamResponseOutput.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct RetrieveAndGenerateStreamOutput: Swift.Sendable {
     /// The session ID.
     /// This member is required.
@@ -10797,6 +11081,12 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
     /// Payload content, such as text and images, for the invocation step.
@@ -10804,6 +11094,17 @@ extension BedrockAgentRuntimeClientTypes {
         /// The content for the invocation step.
         case contentblocks([BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationStepPayload: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .contentblocks:
+            return "InvocationStepPayload.contentblocks(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "InvocationStepPayload.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -11197,6 +11498,12 @@ extension BedrockAgentRuntimeClientTypes {
         /// Knowledge base data sources are returned if their metadata attributes fulfill at least one of the filter conditions inside this list.
         case orall([BedrockAgentRuntimeClientTypes.RetrievalFilter])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalFilter: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -12511,6 +12818,7 @@ extension GetDocumentContentInput {
 
     static func write(value: GetDocumentContentInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["mediaId"].write(value.mediaId)
         try writer["outputFormat"].write(value.outputFormat)
         try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
     }
@@ -14496,6 +14804,7 @@ extension BedrockAgentRuntimeClientTypes.AgenticRetrieveAction {
         value.retrieve = try reader["retrieve"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails.read(from:))
         value.fullDocumentExpansion = try reader["fullDocumentExpansion"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails.read(from:))
         value.memoryRetrieve = try reader["memoryRetrieve"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails.read(from:))
+        value.codeExecution = try reader["codeExecution"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails.read(from:))
         return value
     }
 }
@@ -14565,6 +14874,27 @@ extension BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference()
         value.resultIndex = try reader["resultIndex"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDetails()
+        value.documents = try reader["documents"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveCodeExecutionDocument()
+        value.documentId = try reader["documentId"].readIfPresent()
+        value.sourceRetriever = try reader["sourceRetriever"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever.read(from:))
         return value
     }
 }

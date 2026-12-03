@@ -625,6 +625,12 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.GuardrailImageSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     /// Contain an image which user wants guarded. This block is accepted by the guardrails independent API.
@@ -713,6 +719,19 @@ extension BedrockRuntimeClientTypes {
         /// Image within guardrail content block to be evaluated by the guardrail.
         case image(BedrockRuntimeClientTypes.GuardrailImageBlock)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.GuardrailContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text(let value):
+            return "GuardrailContentBlock.text(\(Swift.String(describing: value)))"
+        case .image:
+            return "GuardrailContentBlock.image(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "GuardrailContentBlock.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -2581,6 +2600,17 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.GuardrailChecksContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text:
+            return "GuardrailChecksContentBlock.text(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "GuardrailChecksContentBlock.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     /// The role of the message sender in the conversation.
@@ -3178,6 +3208,12 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.AudioSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     /// An audio content block that contains audio data in various supported formats.
@@ -3656,6 +3692,12 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.GuardrailConverseImageSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     /// An image block that contains images that you want to assess with a guardrail.
@@ -3747,6 +3789,19 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.GuardrailConverseContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text(let value):
+            return "GuardrailConverseContentBlock.text(\(Swift.String(describing: value)))"
+        case .image:
+            return "GuardrailConverseContentBlock.image(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "GuardrailConverseContentBlock.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     public enum ImageFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -3791,6 +3846,12 @@ extension BedrockRuntimeClientTypes {
         /// The location of an image object in an Amazon S3 bucket. To see which models support S3 uploads, see [Supported models and features for Converse](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html).
         case s3location(BedrockRuntimeClientTypes.S3Location)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.ImageSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -3859,6 +3920,12 @@ extension BedrockRuntimeClientTypes {
         /// The content in the reasoning that was encrypted by the model provider for safety reasons. The encryption doesn't affect the quality of responses.
         case redactedcontent(Foundation.Data)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.ReasoningContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -4216,6 +4283,43 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.ContentBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text(let value):
+            return "ContentBlock.text(\(Swift.String(describing: value)))"
+        case .image(let value):
+            return "ContentBlock.image(\(Swift.String(describing: value)))"
+        case .document(let value):
+            return "ContentBlock.document(\(Swift.String(describing: value)))"
+        case .video(let value):
+            return "ContentBlock.video(\(Swift.String(describing: value)))"
+        case .audio(let value):
+            return "ContentBlock.audio(\(Swift.String(describing: value)))"
+        case .tooluse(let value):
+            return "ContentBlock.tooluse(\(Swift.String(describing: value)))"
+        case .toolresult(let value):
+            return "ContentBlock.toolresult(\(Swift.String(describing: value)))"
+        case .guardcontent(let value):
+            return "ContentBlock.guardcontent(\(Swift.String(describing: value)))"
+        case .cachepoint(let value):
+            return "ContentBlock.cachepoint(\(Swift.String(describing: value)))"
+        case .reasoningcontent:
+            return "ContentBlock.reasoningcontent(\"CONTENT_REDACTED\")"
+        case .citationscontent(let value):
+            return "ContentBlock.citationscontent(\(Swift.String(describing: value)))"
+        case .searchresult(let value):
+            return "ContentBlock.searchresult(\(Swift.String(describing: value)))"
+        case .tooladdition(let value):
+            return "ContentBlock.tooladdition(\(Swift.String(describing: value)))"
+        case .toolremoval(let value):
+            return "ContentBlock.toolremoval(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "ContentBlock.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     public enum ConversationRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -4308,6 +4412,12 @@ extension BedrockRuntimeClientTypes {
         /// A JSON schema structure that the model's output must adhere to.
         case jsonschema(BedrockRuntimeClientTypes.JsonSchemaDefinition)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.OutputFormatStructure: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -4670,6 +4780,8 @@ public struct ConverseInput: Swift.Sendable {
     public var outputConfig: BedrockRuntimeClientTypes.OutputConfig?
     /// Model performance settings for the request.
     public var performanceConfig: BedrockRuntimeClientTypes.PerformanceConfiguration?
+    /// The ID or Amazon Resource Name (ARN) of the project to use for this invocation. The project must be active and belong to your AWS account and the AWS Region to which you send the request. Specify default or omit this field to use the default project for your account. For a non-default project, the inference target must resolve to a foundation model or system-defined inference profile. Application inference profiles don't support non-default projects.
+    public var projectIdentifier: Swift.String?
     /// Contains a map of variables in a prompt from Prompt management to objects containing the values to fill in for them when running model invocation. This field is ignored if you don't specify a prompt resource in the modelId field.
     public var promptVariables: [Swift.String: BedrockRuntimeClientTypes.PromptVariableValues]?
     /// Key-value pairs that you can use to filter invocation logs.
@@ -4690,6 +4802,7 @@ public struct ConverseInput: Swift.Sendable {
         modelId: Swift.String? = nil,
         outputConfig: BedrockRuntimeClientTypes.OutputConfig? = nil,
         performanceConfig: BedrockRuntimeClientTypes.PerformanceConfiguration? = nil,
+        projectIdentifier: Swift.String? = nil,
         promptVariables: [Swift.String: BedrockRuntimeClientTypes.PromptVariableValues]? = nil,
         requestMetadata: [Swift.String: Swift.String]? = nil,
         serviceTier: BedrockRuntimeClientTypes.ServiceTier? = nil,
@@ -4704,6 +4817,7 @@ public struct ConverseInput: Swift.Sendable {
         self.modelId = modelId
         self.outputConfig = outputConfig
         self.performanceConfig = performanceConfig
+        self.projectIdentifier = projectIdentifier
         self.promptVariables = promptVariables
         self.requestMetadata = requestMetadata
         self.serviceTier = serviceTier
@@ -4714,7 +4828,7 @@ public struct ConverseInput: Swift.Sendable {
 
 extension ConverseInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ConverseInput(additionalModelRequestFields: \(Swift.String(describing: additionalModelRequestFields)), additionalModelResponseFieldPaths: \(Swift.String(describing: additionalModelResponseFieldPaths)), guardrailConfig: \(Swift.String(describing: guardrailConfig)), inferenceConfig: \(Swift.String(describing: inferenceConfig)), messages: \(Swift.String(describing: messages)), modelId: \(Swift.String(describing: modelId)), outputConfig: \(Swift.String(describing: outputConfig)), performanceConfig: \(Swift.String(describing: performanceConfig)), serviceTier: \(Swift.String(describing: serviceTier)), system: \(Swift.String(describing: system)), toolConfig: \(Swift.String(describing: toolConfig)), promptVariables: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
+        "ConverseInput(additionalModelRequestFields: \(Swift.String(describing: additionalModelRequestFields)), additionalModelResponseFieldPaths: \(Swift.String(describing: additionalModelResponseFieldPaths)), guardrailConfig: \(Swift.String(describing: guardrailConfig)), inferenceConfig: \(Swift.String(describing: inferenceConfig)), messages: \(Swift.String(describing: messages)), modelId: \(Swift.String(describing: modelId)), outputConfig: \(Swift.String(describing: outputConfig)), performanceConfig: \(Swift.String(describing: performanceConfig)), projectIdentifier: \(Swift.String(describing: projectIdentifier)), serviceTier: \(Swift.String(describing: serviceTier)), system: \(Swift.String(describing: system)), toolConfig: \(Swift.String(describing: toolConfig)), promptVariables: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockRuntimeClientTypes {
@@ -5043,6 +5157,8 @@ public struct ConverseStreamInput: Swift.Sendable {
     public var outputConfig: BedrockRuntimeClientTypes.OutputConfig?
     /// Model performance settings for the request.
     public var performanceConfig: BedrockRuntimeClientTypes.PerformanceConfiguration?
+    /// The ID or Amazon Resource Name (ARN) of the project to use for this invocation. The project must be active and belong to your AWS account and the AWS Region to which you send the request. Specify default or omit this field to use the default project for your account. For a non-default project, the inference target must resolve to a foundation model or system-defined inference profile. Application inference profiles don't support non-default projects.
+    public var projectIdentifier: Swift.String?
     /// Contains a map of variables in a prompt from Prompt management to objects containing the values to fill in for them when running model invocation. This field is ignored if you don't specify a prompt resource in the modelId field.
     public var promptVariables: [Swift.String: BedrockRuntimeClientTypes.PromptVariableValues]?
     /// Key-value pairs that you can use to filter invocation logs.
@@ -5063,6 +5179,7 @@ public struct ConverseStreamInput: Swift.Sendable {
         modelId: Swift.String? = nil,
         outputConfig: BedrockRuntimeClientTypes.OutputConfig? = nil,
         performanceConfig: BedrockRuntimeClientTypes.PerformanceConfiguration? = nil,
+        projectIdentifier: Swift.String? = nil,
         promptVariables: [Swift.String: BedrockRuntimeClientTypes.PromptVariableValues]? = nil,
         requestMetadata: [Swift.String: Swift.String]? = nil,
         serviceTier: BedrockRuntimeClientTypes.ServiceTier? = nil,
@@ -5077,6 +5194,7 @@ public struct ConverseStreamInput: Swift.Sendable {
         self.modelId = modelId
         self.outputConfig = outputConfig
         self.performanceConfig = performanceConfig
+        self.projectIdentifier = projectIdentifier
         self.promptVariables = promptVariables
         self.requestMetadata = requestMetadata
         self.serviceTier = serviceTier
@@ -5087,7 +5205,7 @@ public struct ConverseStreamInput: Swift.Sendable {
 
 extension ConverseStreamInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ConverseStreamInput(additionalModelRequestFields: \(Swift.String(describing: additionalModelRequestFields)), additionalModelResponseFieldPaths: \(Swift.String(describing: additionalModelResponseFieldPaths)), guardrailConfig: \(Swift.String(describing: guardrailConfig)), inferenceConfig: \(Swift.String(describing: inferenceConfig)), messages: \(Swift.String(describing: messages)), modelId: \(Swift.String(describing: modelId)), outputConfig: \(Swift.String(describing: outputConfig)), performanceConfig: \(Swift.String(describing: performanceConfig)), serviceTier: \(Swift.String(describing: serviceTier)), system: \(Swift.String(describing: system)), toolConfig: \(Swift.String(describing: toolConfig)), promptVariables: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
+        "ConverseStreamInput(additionalModelRequestFields: \(Swift.String(describing: additionalModelRequestFields)), additionalModelResponseFieldPaths: \(Swift.String(describing: additionalModelResponseFieldPaths)), guardrailConfig: \(Swift.String(describing: guardrailConfig)), inferenceConfig: \(Swift.String(describing: inferenceConfig)), messages: \(Swift.String(describing: messages)), modelId: \(Swift.String(describing: modelId)), outputConfig: \(Swift.String(describing: outputConfig)), performanceConfig: \(Swift.String(describing: performanceConfig)), projectIdentifier: \(Swift.String(describing: projectIdentifier)), serviceTier: \(Swift.String(describing: serviceTier)), system: \(Swift.String(describing: system)), toolConfig: \(Swift.String(describing: toolConfig)), promptVariables: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockRuntimeClientTypes {
@@ -5170,6 +5288,12 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.ReasoningContentBlockDelta: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension BedrockRuntimeClientTypes {
 
     /// Contains incremental updates to tool results information during streaming responses. This allows clients to build up tool results data progressively as the response is generated.
@@ -5215,6 +5339,27 @@ extension BedrockRuntimeClientTypes {
         /// A streaming delta event containing incremental image data.
         case image(BedrockRuntimeClientTypes.ImageBlockDelta)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.ContentBlockDelta: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text(let value):
+            return "ContentBlockDelta.text(\(Swift.String(describing: value)))"
+        case .tooluse(let value):
+            return "ContentBlockDelta.tooluse(\(Swift.String(describing: value)))"
+        case .toolresult(let value):
+            return "ContentBlockDelta.toolresult(\(Swift.String(describing: value)))"
+        case .reasoningcontent:
+            return "ContentBlockDelta.reasoningcontent(\"CONTENT_REDACTED\")"
+        case .citation(let value):
+            return "ContentBlockDelta.citation(\(Swift.String(describing: value)))"
+        case .image(let value):
+            return "ContentBlockDelta.image(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "ContentBlockDelta.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -5585,6 +5730,8 @@ public struct InvokeModelInput: Swift.Sendable {
     public var modelId: Swift.String?
     /// Model performance settings for the request.
     public var performanceConfigLatency: BedrockRuntimeClientTypes.PerformanceConfigLatency?
+    /// The ID or Amazon Resource Name (ARN) of the project to use for this invocation. The project must be active and belong to your AWS account and the AWS Region to which you send the request. Specify default or omit this field to use the default project for your account. For a non-default project, the inference target must resolve to a foundation model or system-defined inference profile. Application inference profiles don't support non-default projects.
+    public var projectIdentifier: Swift.String?
     /// Key-value pairs that you can use to filter invocation logs.
     public var requestMetadata: Swift.String?
     /// Specifies the processing tier type used for serving the request.
@@ -5600,6 +5747,7 @@ public struct InvokeModelInput: Swift.Sendable {
         guardrailVersion: Swift.String? = nil,
         modelId: Swift.String? = nil,
         performanceConfigLatency: BedrockRuntimeClientTypes.PerformanceConfigLatency? = nil,
+        projectIdentifier: Swift.String? = nil,
         requestMetadata: Swift.String? = nil,
         serviceTier: BedrockRuntimeClientTypes.ServiceTierType? = nil,
         trace: BedrockRuntimeClientTypes.Trace? = nil
@@ -5611,6 +5759,7 @@ public struct InvokeModelInput: Swift.Sendable {
         self.guardrailVersion = guardrailVersion
         self.modelId = modelId
         self.performanceConfigLatency = performanceConfigLatency
+        self.projectIdentifier = projectIdentifier
         self.requestMetadata = requestMetadata
         self.serviceTier = serviceTier
         self.trace = trace
@@ -5619,7 +5768,7 @@ public struct InvokeModelInput: Swift.Sendable {
 
 extension InvokeModelInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeModelInput(accept: \(Swift.String(describing: accept)), contentType: \(Swift.String(describing: contentType)), guardrailIdentifier: \(Swift.String(describing: guardrailIdentifier)), guardrailVersion: \(Swift.String(describing: guardrailVersion)), modelId: \(Swift.String(describing: modelId)), performanceConfigLatency: \(Swift.String(describing: performanceConfigLatency)), serviceTier: \(Swift.String(describing: serviceTier)), trace: \(Swift.String(describing: trace)), body: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
+        "InvokeModelInput(accept: \(Swift.String(describing: accept)), contentType: \(Swift.String(describing: contentType)), guardrailIdentifier: \(Swift.String(describing: guardrailIdentifier)), guardrailVersion: \(Swift.String(describing: guardrailVersion)), modelId: \(Swift.String(describing: modelId)), performanceConfigLatency: \(Swift.String(describing: performanceConfigLatency)), projectIdentifier: \(Swift.String(describing: projectIdentifier)), serviceTier: \(Swift.String(describing: serviceTier)), trace: \(Swift.String(describing: trace)), body: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
 }
 
 public struct InvokeModelOutput: Swift.Sendable {
@@ -5683,6 +5832,17 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.InvokeModelWithBidirectionalStreamInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .chunk:
+            return "InvokeModelWithBidirectionalStreamInput.chunk(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "InvokeModelWithBidirectionalStreamInput.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct InvokeModelWithBidirectionalStreamInput: Swift.Sendable {
     /// The prompt and inference parameters in the format specified in the BidirectionalInputPayloadPart in the header. You must provide the body in JSON format. To see the format and content of the request and response bodies for different models, refer to [Inference parameters](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html). For more information, see [Run inference](https://docs.aws.amazon.com/bedrock/latest/userguide/api-methods-run.html) in the Bedrock User Guide.
     /// This member is required.
@@ -5731,6 +5891,17 @@ extension BedrockRuntimeClientTypes {
     }
 }
 
+extension BedrockRuntimeClientTypes.InvokeModelWithBidirectionalStreamOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .chunk:
+            return "InvokeModelWithBidirectionalStreamOutput.chunk(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "InvokeModelWithBidirectionalStreamOutput.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct InvokeModelWithBidirectionalStreamOutput: Swift.Sendable {
     /// Streaming response from the model in the format specified by the BidirectionalOutputPayloadPart header.
     /// This member is required.
@@ -5775,6 +5946,8 @@ public struct InvokeModelWithResponseStreamInput: Swift.Sendable {
     public var modelId: Swift.String?
     /// Model performance settings for the request.
     public var performanceConfigLatency: BedrockRuntimeClientTypes.PerformanceConfigLatency?
+    /// The ID or Amazon Resource Name (ARN) of the project to use for this invocation. The project must be active and belong to your AWS account and the AWS Region to which you send the request. Specify default or omit this field to use the default project for your account. For a non-default project, the inference target must resolve to a foundation model or system-defined inference profile. Application inference profiles don't support non-default projects.
+    public var projectIdentifier: Swift.String?
     /// Key-value pairs that you can use to filter invocation logs.
     public var requestMetadata: Swift.String?
     /// Specifies the processing tier type used for serving the request.
@@ -5790,6 +5963,7 @@ public struct InvokeModelWithResponseStreamInput: Swift.Sendable {
         guardrailVersion: Swift.String? = nil,
         modelId: Swift.String? = nil,
         performanceConfigLatency: BedrockRuntimeClientTypes.PerformanceConfigLatency? = nil,
+        projectIdentifier: Swift.String? = nil,
         requestMetadata: Swift.String? = nil,
         serviceTier: BedrockRuntimeClientTypes.ServiceTierType? = nil,
         trace: BedrockRuntimeClientTypes.Trace? = nil
@@ -5801,6 +5975,7 @@ public struct InvokeModelWithResponseStreamInput: Swift.Sendable {
         self.guardrailVersion = guardrailVersion
         self.modelId = modelId
         self.performanceConfigLatency = performanceConfigLatency
+        self.projectIdentifier = projectIdentifier
         self.requestMetadata = requestMetadata
         self.serviceTier = serviceTier
         self.trace = trace
@@ -5809,7 +5984,7 @@ public struct InvokeModelWithResponseStreamInput: Swift.Sendable {
 
 extension InvokeModelWithResponseStreamInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeModelWithResponseStreamInput(accept: \(Swift.String(describing: accept)), contentType: \(Swift.String(describing: contentType)), guardrailIdentifier: \(Swift.String(describing: guardrailIdentifier)), guardrailVersion: \(Swift.String(describing: guardrailVersion)), modelId: \(Swift.String(describing: modelId)), performanceConfigLatency: \(Swift.String(describing: performanceConfigLatency)), serviceTier: \(Swift.String(describing: serviceTier)), trace: \(Swift.String(describing: trace)), body: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
+        "InvokeModelWithResponseStreamInput(accept: \(Swift.String(describing: accept)), contentType: \(Swift.String(describing: contentType)), guardrailIdentifier: \(Swift.String(describing: guardrailIdentifier)), guardrailVersion: \(Swift.String(describing: guardrailVersion)), modelId: \(Swift.String(describing: modelId)), performanceConfigLatency: \(Swift.String(describing: performanceConfigLatency)), projectIdentifier: \(Swift.String(describing: projectIdentifier)), serviceTier: \(Swift.String(describing: serviceTier)), trace: \(Swift.String(describing: trace)), body: \"CONTENT_REDACTED\", requestMetadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockRuntimeClientTypes {
@@ -5840,6 +6015,17 @@ extension BedrockRuntimeClientTypes {
         /// Content included in the response.
         case chunk(BedrockRuntimeClientTypes.PayloadPart)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockRuntimeClientTypes.ResponseStream: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .chunk:
+            return "ResponseStream.chunk(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "ResponseStream.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -6053,6 +6239,9 @@ extension InvokeModelInput {
         if let performanceConfigLatency = value.performanceConfigLatency {
             items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-PerformanceConfig-Latency", value: Swift.String(performanceConfigLatency.rawValue)))
         }
+        if let projectIdentifier = value.projectIdentifier {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-ProjectIdentifier", value: Swift.String(projectIdentifier)))
+        }
         if let requestMetadata = value.requestMetadata {
             items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-Request-Metadata", value: Swift.String(requestMetadata)))
         }
@@ -6104,6 +6293,9 @@ extension InvokeModelWithResponseStreamInput {
         }
         if let performanceConfigLatency = value.performanceConfigLatency {
             items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-PerformanceConfig-Latency", value: Swift.String(performanceConfigLatency.rawValue)))
+        }
+        if let projectIdentifier = value.projectIdentifier {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-ProjectIdentifier", value: Swift.String(projectIdentifier)))
         }
         if let requestMetadata = value.requestMetadata {
             items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Bedrock-Request-Metadata", value: Swift.String(requestMetadata)))
@@ -6189,6 +6381,7 @@ extension ConverseInput {
         try writer["messages"].writeList(value.messages, memberWritingClosure: BedrockRuntimeClientTypes.Message.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["outputConfig"].write(value.outputConfig, with: BedrockRuntimeClientTypes.OutputConfig.write(value:to:))
         try writer["performanceConfig"].write(value.performanceConfig, with: BedrockRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+        try writer["projectIdentifier"].write(value.projectIdentifier)
         try writer["promptVariables"].writeMap(value.promptVariables, valueWritingClosure: BedrockRuntimeClientTypes.PromptVariableValues.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["requestMetadata"].writeMap(value.requestMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["serviceTier"].write(value.serviceTier, with: BedrockRuntimeClientTypes.ServiceTier.write(value:to:))
@@ -6208,6 +6401,7 @@ extension ConverseStreamInput {
         try writer["messages"].writeList(value.messages, memberWritingClosure: BedrockRuntimeClientTypes.Message.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["outputConfig"].write(value.outputConfig, with: BedrockRuntimeClientTypes.OutputConfig.write(value:to:))
         try writer["performanceConfig"].write(value.performanceConfig, with: BedrockRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+        try writer["projectIdentifier"].write(value.projectIdentifier)
         try writer["promptVariables"].writeMap(value.promptVariables, valueWritingClosure: BedrockRuntimeClientTypes.PromptVariableValues.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["requestMetadata"].writeMap(value.requestMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["serviceTier"].write(value.serviceTier, with: BedrockRuntimeClientTypes.ServiceTier.write(value:to:))
@@ -6844,6 +7038,10 @@ extension BedrockRuntimeClientTypes.InvokeModelWithBidirectionalStreamInput {
             }
             return SmithyEventStreamsAPI.Message(headers: headers, payload: payload ?? .init())
         }
+    }
+
+    static var marshalError: (any Swift.Error) throws -> SmithyEventStreamsAPI.Message? {
+        { _ in nil }
     }
 }
 

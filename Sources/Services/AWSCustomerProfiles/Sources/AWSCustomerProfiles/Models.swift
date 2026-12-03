@@ -2261,6 +2261,208 @@ extension BatchGetCalculatedAttributeForProfileOutput: Swift.CustomDebugStringCo
         "BatchGetCalculatedAttributeForProfileOutput(calculatedAttributeValues: \(Swift.String(describing: calculatedAttributeValues)), errors: \(Swift.String(describing: errors)), conditionOverrides: \"CONTENT_REDACTED\")"}
 }
 
+extension CustomerProfilesClientTypes {
+
+    public enum IntentDomain: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntentDomain] {
+            return [
+                .default
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum IntentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lastSearchIntent
+        case priceSensitivity
+        case upgradeUpsellPropensity
+        case webSessionSummary
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntentType] {
+            return [
+                .lastSearchIntent,
+                .priceSensitivity,
+                .upgradeUpsellPropensity,
+                .webSessionSummary
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lastSearchIntent: return "LAST_SEARCH_INTENT"
+            case .priceSensitivity: return "PRICE_SENSITIVITY"
+            case .upgradeUpsellPropensity: return "UPGRADE_UPSELL_PROPENSITY"
+            case .webSessionSummary: return "WEB_SESSION_SUMMARY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct BatchGetIntentForProfileInput: Swift.Sendable {
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The intent domain of the intent definition. The only supported value is DEFAULT.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+    /// A list of intent types to generate. Intent types that aren't enabled in the intent definition are returned in Errors with the INTENT_NOT_ENABLED error code.
+    /// This member is required.
+    public var intents: [CustomerProfilesClientTypes.IntentType]?
+    /// A searchable identifier of a customer profile. You can use a predefined key, such as _profileId, _phone, or _email, or a custom-defined key. For more information, see [Key definitions in Customer Profiles object type mappings](https://docs.aws.amazon.com/connect/latest/adminguide/mapping-key-definitions.html#object-type-mapping-default-search-keys).
+    /// This member is required.
+    public var keyName: Swift.String?
+    /// A list of key values. Provide one value for each field of the search key.
+    /// This member is required.
+    public var keyValues: [Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+        intents: [CustomerProfilesClientTypes.IntentType]? = nil,
+        keyName: Swift.String? = nil,
+        keyValues: [Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.intentDomain = intentDomain
+        self.intents = intents
+        self.keyName = keyName
+        self.keyValues = keyValues
+    }
+}
+
+extension BatchGetIntentForProfileInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchGetIntentForProfileInput(domainName: \(Swift.String(describing: domainName)), intentDomain: \(Swift.String(describing: intentDomain)), intents: \(Swift.String(describing: intents)), keyName: \(Swift.String(describing: keyName)), keyValues: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Error codes for intents that couldn't be generated.
+    public enum IntentErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case insufficientData
+        case intentNotEnabled
+        case internalServerError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntentErrorCode] {
+            return [
+                .insufficientData,
+                .intentNotEnabled,
+                .internalServerError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .insufficientData: return "INSUFFICIENT_DATA"
+            case .intentNotEnabled: return "INTENT_NOT_ENABLED"
+            case .internalServerError: return "INTERNAL_SERVER_ERROR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An error for an intent type that couldn't be generated.
+    public struct IntentError: Swift.Sendable {
+        /// The error code that describes why the intent couldn't be generated.
+        /// This member is required.
+        public var code: CustomerProfilesClientTypes.IntentErrorCode?
+        /// The intent type that couldn't be generated.
+        /// This member is required.
+        public var intentType: CustomerProfilesClientTypes.IntentType?
+        /// A message that describes the error.
+        public var message: Swift.String?
+
+        public init(
+            code: CustomerProfilesClientTypes.IntentErrorCode? = nil,
+            intentType: CustomerProfilesClientTypes.IntentType? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.intentType = intentType
+            self.message = message
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An intent generated for a profile.
+    public struct IntentResult: Swift.Sendable {
+        /// The intent type.
+        /// This member is required.
+        public var intentType: CustomerProfilesClientTypes.IntentType?
+        /// A natural language summary of the intent. This is returned for the WEB_SESSION_SUMMARY and LAST_SEARCH_INTENT intent types.
+        public var summary: Swift.String?
+        /// The classification of the intent, such as HIGH or LOW. This is returned for the PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY intent types.
+        public var value: Swift.String?
+
+        public init(
+            intentType: CustomerProfilesClientTypes.IntentType? = nil,
+            summary: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.intentType = intentType
+            self.summary = summary
+            self.value = value
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IntentResult(intentType: \(Swift.String(describing: intentType)), summary: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
+}
+
+public struct BatchGetIntentForProfileOutput: Swift.Sendable {
+    /// A list of errors for the requested intent types that couldn't be generated. The list is empty if every requested intent was generated.
+    /// This member is required.
+    public var errors: [CustomerProfilesClientTypes.IntentError]?
+    /// A list of the intents that were generated. The list is empty if no intent could be generated.
+    /// This member is required.
+    public var intents: [CustomerProfilesClientTypes.IntentResult]?
+
+    public init(
+        errors: [CustomerProfilesClientTypes.IntentError]? = nil,
+        intents: [CustomerProfilesClientTypes.IntentResult]? = nil
+    ) {
+        self.errors = errors
+        self.intents = intents
+    }
+}
+
 public struct BatchGetProfileInput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
@@ -4373,6 +4575,142 @@ extension CustomerProfilesClientTypes {
     }
 }
 
+extension CustomerProfilesClientTypes {
+
+    public enum IntentFilterComparisonOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contains
+        case equal
+        case exclusive
+        case greaterThan
+        case greaterThanOrEqual
+        case inclusive
+        case lessThan
+        case lessThanOrEqual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntentFilterComparisonOperator] {
+            return [
+                .contains,
+                .equal,
+                .exclusive,
+                .greaterThan,
+                .greaterThanOrEqual,
+                .inclusive,
+                .lessThan,
+                .lessThanOrEqual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contains: return "CONTAINS"
+            case .equal: return "EQUAL"
+            case .exclusive: return "EXCLUSIVE"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqual: return "GREATER_THAN_OR_EQUAL"
+            case .inclusive: return "INCLUSIVE"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqual: return "LESS_THAN_OR_EQUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Identifies an intent by its intent domain and intent type.
+    public struct Intent: Swift.Sendable {
+        /// The intent domain of the intent. The only supported value is DEFAULT.
+        /// This member is required.
+        public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+        /// The intent type. You can use PRICE_SENSITIVITY, UPGRADE_UPSELL_PROPENSITY, or LAST_SEARCH_INTENT. WEB_SESSION_SUMMARY can't be used in an intent filter.
+        /// This member is required.
+        public var type: CustomerProfilesClientTypes.IntentType?
+
+        public init(
+            intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+            type: CustomerProfilesClientTypes.IntentType? = nil
+        ) {
+            self.intentDomain = intentDomain
+            self.type = type
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// A condition that an intent of a profile must meet.
+    public struct IntentFilterCondition: Swift.Sendable {
+        /// The operator used to compare the intent against the values. For PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY, use INCLUSIVE, EXCLUSIVE, EQUAL, GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, or LESS_THAN_OR_EQUAL. For LAST_SEARCH_INTENT, use CONTAINS.
+        /// This member is required.
+        public var comparisonOperator: CustomerProfilesClientTypes.IntentFilterComparisonOperator?
+        /// The intent to evaluate.
+        /// This member is required.
+        public var intent: CustomerProfilesClientTypes.Intent?
+        /// A list of values used for comparison. For PRICE_SENSITIVITY and UPGRADE_UPSELL_PROPENSITY, specify exactly one value, HIGH or LOW. For LAST_SEARCH_INTENT, specify up to 10 search phrases. The condition is met if the last search intent of the profile contains any of the phrases.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            comparisonOperator: CustomerProfilesClientTypes.IntentFilterComparisonOperator? = nil,
+            intent: CustomerProfilesClientTypes.Intent? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.comparisonOperator = comparisonOperator
+            self.intent = intent
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// A group of intent conditions that are combined using a logical operator.
+    public struct IntentFilterGroup: Swift.Sendable {
+        /// A list of intent conditions. You can specify up to 5 conditions, and each intent type can appear at most once in a group.
+        /// This member is required.
+        public var conditions: [CustomerProfilesClientTypes.IntentFilterCondition]?
+        /// The operator used to combine the conditions in the group.
+        /// This member is required.
+        public var logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator?
+
+        public init(
+            conditions: [CustomerProfilesClientTypes.IntentFilterCondition]? = nil,
+            logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator? = nil
+        ) {
+            self.conditions = conditions
+            self.logicalOperator = logicalOperator
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines a filter on the intents of a profile. An event trigger with an intent filter triggers the destination only for profiles whose intents meet the filter.
+    public struct IntentFilterDefinition: Swift.Sendable {
+        /// A list of groups of intent conditions. Only one group is supported.
+        /// This member is required.
+        public var groups: [CustomerProfilesClientTypes.IntentFilterGroup]?
+        /// The operator used to combine the groups.
+        /// This member is required.
+        public var logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator?
+
+        public init(
+            groups: [CustomerProfilesClientTypes.IntentFilterGroup]? = nil,
+            logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator? = nil
+        ) {
+            self.groups = groups
+            self.logicalOperator = logicalOperator
+        }
+    }
+}
+
 public struct CreateEventTriggerInput: Swift.Sendable {
     /// The description of the event trigger.
     public var description: Swift.String?
@@ -4387,6 +4725,8 @@ public struct CreateEventTriggerInput: Swift.Sendable {
     /// The unique name of the event trigger.
     /// This member is required.
     public var eventTriggerName: Swift.String?
+    /// Defines a filter on the intents of a profile. When set, the destination is triggered only if the event trigger conditions are met and the profile's intents also meet this filter. The intent types used in the filter must be enabled in the intent definition of the domain.
+    public var intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition?
     /// The unique name of the object type.
     /// This member is required.
     public var objectTypeName: Swift.String?
@@ -4401,6 +4741,7 @@ public struct CreateEventTriggerInput: Swift.Sendable {
         eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
         eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
         eventTriggerName: Swift.String? = nil,
+        intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition? = nil,
         objectTypeName: Swift.String? = nil,
         segmentFilter: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
@@ -4410,6 +4751,7 @@ public struct CreateEventTriggerInput: Swift.Sendable {
         self.eventTriggerConditions = eventTriggerConditions
         self.eventTriggerLimits = eventTriggerLimits
         self.eventTriggerName = eventTriggerName
+        self.intentFilterDefinition = intentFilterDefinition
         self.objectTypeName = objectTypeName
         self.segmentFilter = segmentFilter
         self.tags = tags
@@ -4418,7 +4760,7 @@ public struct CreateEventTriggerInput: Swift.Sendable {
 
 extension CreateEventTriggerInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+        "CreateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), intentFilterDefinition: \(Swift.String(describing: intentFilterDefinition)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateEventTriggerOutput: Swift.Sendable {
@@ -4432,6 +4774,8 @@ public struct CreateEventTriggerOutput: Swift.Sendable {
     public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
     /// The unique name of the event trigger.
     public var eventTriggerName: Swift.String?
+    /// The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+    public var intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition?
     /// The timestamp of when the event trigger was most recently updated.
     public var lastUpdatedAt: Foundation.Date?
     /// The unique name of the object type.
@@ -4447,6 +4791,7 @@ public struct CreateEventTriggerOutput: Swift.Sendable {
         eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
         eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
         eventTriggerName: Swift.String? = nil,
+        intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         objectTypeName: Swift.String? = nil,
         segmentFilter: Swift.String? = nil,
@@ -4457,6 +4802,7 @@ public struct CreateEventTriggerOutput: Swift.Sendable {
         self.eventTriggerConditions = eventTriggerConditions
         self.eventTriggerLimits = eventTriggerLimits
         self.eventTriggerName = eventTriggerName
+        self.intentFilterDefinition = intentFilterDefinition
         self.lastUpdatedAt = lastUpdatedAt
         self.objectTypeName = objectTypeName
         self.segmentFilter = segmentFilter
@@ -4466,7 +4812,7 @@ public struct CreateEventTriggerOutput: Swift.Sendable {
 
 extension CreateEventTriggerOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+        "CreateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), intentFilterDefinition: \(Swift.String(describing: intentFilterDefinition)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -5405,6 +5751,19 @@ extension CustomerProfilesClientTypes {
     }
 }
 
+extension CustomerProfilesClientTypes.Dimension: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .profileattributes:
+            return "Dimension.profileattributes(\"CONTENT_REDACTED\")"
+        case .calculatedattributes(let value):
+            return "Dimension.calculatedattributes(\(Swift.String(describing: value)))"
+        case .sdkUnknown(let value):
+            return "Dimension.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 extension CustomerProfilesClientTypes {
 
     /// The source segments to build off of.
@@ -6154,6 +6513,28 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
     ) {
         self.message = message
     }
+}
+
+public struct DeleteIntentDefinitionInput: Swift.Sendable {
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The intent domain of the intent definition. The only supported value is DEFAULT.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+
+    public init(
+        domainName: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil
+    ) {
+        self.domainName = domainName
+        self.intentDomain = intentDomain
+    }
+}
+
+public struct DeleteIntentDefinitionOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteProfileInput: Swift.Sendable {
@@ -7235,6 +7616,8 @@ public struct GetEventTriggerOutput: Swift.Sendable {
     public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
     /// The unique name of the event trigger.
     public var eventTriggerName: Swift.String?
+    /// The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+    public var intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition?
     /// The timestamp of when the event trigger was most recently updated.
     public var lastUpdatedAt: Foundation.Date?
     /// The unique name of the object type.
@@ -7250,6 +7633,7 @@ public struct GetEventTriggerOutput: Swift.Sendable {
         eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
         eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
         eventTriggerName: Swift.String? = nil,
+        intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         objectTypeName: Swift.String? = nil,
         segmentFilter: Swift.String? = nil,
@@ -7260,6 +7644,7 @@ public struct GetEventTriggerOutput: Swift.Sendable {
         self.eventTriggerConditions = eventTriggerConditions
         self.eventTriggerLimits = eventTriggerLimits
         self.eventTriggerName = eventTriggerName
+        self.intentFilterDefinition = intentFilterDefinition
         self.lastUpdatedAt = lastUpdatedAt
         self.objectTypeName = objectTypeName
         self.segmentFilter = segmentFilter
@@ -7269,7 +7654,7 @@ public struct GetEventTriggerOutput: Swift.Sendable {
 
 extension GetEventTriggerOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+        "GetEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), intentFilterDefinition: \(Swift.String(describing: intentFilterDefinition)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetIdentityResolutionJobInput: Swift.Sendable {
@@ -7557,6 +7942,135 @@ public struct GetIntegrationOutput: Swift.Sendable {
         self.tags = tags
         self.uri = uri
         self.workflowId = workflowId
+    }
+}
+
+public struct GetIntentDefinitionInput: Swift.Sendable {
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The intent domain of the intent definition. The only supported value is DEFAULT.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+
+    public init(
+        domainName: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil
+    ) {
+        self.domainName = domainName
+        self.intentDomain = intentDomain
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration of the LAST_SEARCH_INTENT intent type.
+    public struct LastSearchIntentConfig: Swift.Sendable {
+        /// Whether the intent type is enabled.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration of the PRICE_SENSITIVITY intent type.
+    public struct PriceSensitivityConfig: Swift.Sendable {
+        /// Whether the intent type is enabled.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration of the UPGRADE_UPSELL_PROPENSITY intent type.
+    public struct UpgradeUpsellPropensityConfig: Swift.Sendable {
+        /// Whether the intent type is enabled.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration of the WEB_SESSION_SUMMARY intent type.
+    public struct WebSessionSummaryConfig: Swift.Sendable {
+        /// Whether the intent type is enabled.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration of a single intent type. Specify exactly one member.
+    public enum IntentConfig: Swift.Sendable {
+        /// The configuration of the PRICE_SENSITIVITY intent type.
+        case pricesensitivityconfig(CustomerProfilesClientTypes.PriceSensitivityConfig)
+        /// The configuration of the WEB_SESSION_SUMMARY intent type.
+        case websessionsummaryconfig(CustomerProfilesClientTypes.WebSessionSummaryConfig)
+        /// The configuration of the UPGRADE_UPSELL_PROPENSITY intent type.
+        case upgradeupsellpropensityconfig(CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig)
+        /// The configuration of the LAST_SEARCH_INTENT intent type.
+        case lastsearchintentconfig(CustomerProfilesClientTypes.LastSearchIntentConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct GetIntentDefinitionOutput: Swift.Sendable {
+    /// The timestamp of when the intent definition was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The intent domain of the intent definition.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+    /// The intent configurations of the intent definition.
+    /// This member is required.
+    public var intents: [CustomerProfilesClientTypes.IntentConfig]?
+    /// The timestamp of when the intent definition was most recently updated.
+    /// This member is required.
+    public var lastUpdatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        domainName: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+        intents: [CustomerProfilesClientTypes.IntentConfig]? = nil,
+        lastUpdatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.domainName = domainName
+        self.intentDomain = intentDomain
+        self.intents = intents
+        self.lastUpdatedAt = lastUpdatedAt
     }
 }
 
@@ -7913,6 +8427,10 @@ public struct GetProfileObjectTypeTemplateInput: Swift.Sendable {
 public struct GetProfileObjectTypeTemplateOutput: Swift.Sendable {
     /// Indicates whether a profile should be created when data is received if one doesn’t exist for an object of this type. The default is FALSE. If the AllowProfileCreation flag is set to FALSE, then the service tries to fetch a standard profile and associate this object with the profile. If it is set to TRUE, and if no match is found, then the service creates a new standard profile.
     public var allowProfileCreation: Swift.Bool
+    /// The default maximum number of objects of this object type that can be stored per profile. This default applies when you don't set MaxProfileObjectCount on an object type created from this template. If this value isn't present, no default limit applies.
+    public var defaultMaxProfileObjectCount: Swift.Int?
+    /// The timestamp after which DefaultMaxProfileObjectCount takes effect. The default limit applies only to domains created after this time.
+    public var defaultMaxProfileObjectCountEffectiveAfter: Foundation.Date?
     /// A map of the name and ObjectType field.
     public var fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]?
     /// A list of unique keys that can be used to map data to the profile.
@@ -7923,31 +8441,39 @@ public struct GetProfileObjectTypeTemplateOutput: Swift.Sendable {
     public var sourceName: Swift.String?
     /// The source of the object template.
     public var sourceObject: Swift.String?
+    /// Indicates whether the template is store-only. Objects of an object type created from a store-only template are ingested and stored, but the object type can't be used by calculated attributes or event triggers.
+    public var storeOnly: Swift.Bool
     /// A unique identifier for the object template.
     public var templateId: Swift.String?
 
     public init(
         allowProfileCreation: Swift.Bool = false,
+        defaultMaxProfileObjectCount: Swift.Int? = nil,
+        defaultMaxProfileObjectCountEffectiveAfter: Foundation.Date? = nil,
         fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]? = nil,
         keys: [Swift.String: [CustomerProfilesClientTypes.ObjectTypeKey]]? = nil,
         sourceLastUpdatedTimestampFormat: Swift.String? = nil,
         sourceName: Swift.String? = nil,
         sourceObject: Swift.String? = nil,
+        storeOnly: Swift.Bool = false,
         templateId: Swift.String? = nil
     ) {
         self.allowProfileCreation = allowProfileCreation
+        self.defaultMaxProfileObjectCount = defaultMaxProfileObjectCount
+        self.defaultMaxProfileObjectCountEffectiveAfter = defaultMaxProfileObjectCountEffectiveAfter
         self.fields = fields
         self.keys = keys
         self.sourceLastUpdatedTimestampFormat = sourceLastUpdatedTimestampFormat
         self.sourceName = sourceName
         self.sourceObject = sourceObject
+        self.storeOnly = storeOnly
         self.templateId = templateId
     }
 }
 
 extension GetProfileObjectTypeTemplateOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetProfileObjectTypeTemplateOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourceName: \(Swift.String(describing: sourceName)), sourceObject: \(Swift.String(describing: sourceObject)), templateId: \(Swift.String(describing: templateId)), fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+        "GetProfileObjectTypeTemplateOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), defaultMaxProfileObjectCount: \(Swift.String(describing: defaultMaxProfileObjectCount)), defaultMaxProfileObjectCountEffectiveAfter: \(Swift.String(describing: defaultMaxProfileObjectCountEffectiveAfter)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourceName: \(Swift.String(describing: sourceName)), sourceObject: \(Swift.String(describing: sourceObject)), storeOnly: \(Swift.String(describing: storeOnly)), templateId: \(Swift.String(describing: templateId)), fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -10357,6 +10883,83 @@ public struct ListIntegrationsOutput: Swift.Sendable {
     }
 }
 
+public struct ListIntentTypesInput: Swift.Sendable {
+    /// The intent domain to return intent types for. If you don't specify a value, intent types for all intent domains are returned.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+    /// The maximum number of results to return per page. The value must be between 10 and 100. The default value is 10.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.intentDomain = intentDomain
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Information about an intent type.
+    public struct IntentTypeInfo: Swift.Sendable {
+        /// A description of the intent type.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The intent type.
+        /// This member is required.
+        public var intentType: CustomerProfilesClientTypes.IntentType?
+
+        public init(
+            description: Swift.String? = nil,
+            intentType: CustomerProfilesClientTypes.IntentType? = nil
+        ) {
+            self.description = description
+            self.intentType = intentType
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The intent types that are available for an intent domain.
+    public struct IntentTypeGroup: Swift.Sendable {
+        /// The intent domain.
+        /// This member is required.
+        public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+        /// The intent types that are available for the intent domain.
+        /// This member is required.
+        public var types: [CustomerProfilesClientTypes.IntentTypeInfo]?
+
+        public init(
+            intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+            types: [CustomerProfilesClientTypes.IntentTypeInfo]? = nil
+        ) {
+            self.intentDomain = intentDomain
+            self.types = types
+        }
+    }
+}
+
+public struct ListIntentTypesOutput: Swift.Sendable {
+    /// A list of intent types, grouped by intent domain.
+    /// This member is required.
+    public var items: [CustomerProfilesClientTypes.IntentTypeGroup]?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.IntentTypeGroup]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListObjectTypeAttributesInput: Swift.Sendable {
     /// The unique identifier of the domain.
     /// This member is required.
@@ -11916,6 +12519,73 @@ public struct PutIntegrationOutput: Swift.Sendable {
     }
 }
 
+public struct PutIntentDefinitionInput: Swift.Sendable {
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The intent domain of the intent definition. The only supported value is DEFAULT.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+    /// A list of intent configurations. Each entry configures one intent type, and each intent type can appear at most once. At least one intent type must be enabled.
+    /// This member is required.
+    public var intents: [CustomerProfilesClientTypes.IntentConfig]?
+    /// The tags used to organize, track, or control access for this resource. You can specify tags only when you create the intent definition. If you specify tags when you update an existing intent definition, the operation returns a BadRequestException.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+        intents: [CustomerProfilesClientTypes.IntentConfig]? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.intentDomain = intentDomain
+        self.intents = intents
+        self.tags = tags
+    }
+}
+
+public struct PutIntentDefinitionOutput: Swift.Sendable {
+    /// The timestamp of when the intent definition was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The unique name of the Customer Profiles domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The Amazon Resource Name of the intent definition.
+    /// This member is required.
+    public var intentDefinitionArn: Swift.String?
+    /// The intent domain of the intent definition.
+    /// This member is required.
+    public var intentDomain: CustomerProfilesClientTypes.IntentDomain?
+    /// The intent configurations of the intent definition.
+    /// This member is required.
+    public var intents: [CustomerProfilesClientTypes.IntentConfig]?
+    /// The timestamp of when the intent definition was most recently updated.
+    /// This member is required.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        domainName: Swift.String? = nil,
+        intentDefinitionArn: Swift.String? = nil,
+        intentDomain: CustomerProfilesClientTypes.IntentDomain? = nil,
+        intents: [CustomerProfilesClientTypes.IntentConfig]? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.domainName = domainName
+        self.intentDefinitionArn = intentDefinitionArn
+        self.intentDomain = intentDomain
+        self.intents = intents
+        self.lastUpdatedAt = lastUpdatedAt
+        self.tags = tags
+    }
+}
+
 public struct PutProfileObjectInput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
@@ -12766,6 +13436,8 @@ public struct UpdateEventTriggerInput: Swift.Sendable {
     /// The unique name of the event trigger.
     /// This member is required.
     public var eventTriggerName: Swift.String?
+    /// Defines a filter on the intents of a profile. When set, the destination is triggered only if the event trigger conditions are met and the profile's intents also meet this filter. The intent types used in the filter must be enabled in the intent definition of the domain.
+    public var intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition?
     /// The unique name of the object type.
     public var objectTypeName: Swift.String?
     /// The destination is triggered only for profiles that meet the criteria of a segment definition.
@@ -12777,6 +13449,7 @@ public struct UpdateEventTriggerInput: Swift.Sendable {
         eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
         eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
         eventTriggerName: Swift.String? = nil,
+        intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition? = nil,
         objectTypeName: Swift.String? = nil,
         segmentFilter: Swift.String? = nil
     ) {
@@ -12785,6 +13458,7 @@ public struct UpdateEventTriggerInput: Swift.Sendable {
         self.eventTriggerConditions = eventTriggerConditions
         self.eventTriggerLimits = eventTriggerLimits
         self.eventTriggerName = eventTriggerName
+        self.intentFilterDefinition = intentFilterDefinition
         self.objectTypeName = objectTypeName
         self.segmentFilter = segmentFilter
     }
@@ -12792,7 +13466,7 @@ public struct UpdateEventTriggerInput: Swift.Sendable {
 
 extension UpdateEventTriggerInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+        "UpdateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), intentFilterDefinition: \(Swift.String(describing: intentFilterDefinition)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateEventTriggerOutput: Swift.Sendable {
@@ -12806,6 +13480,8 @@ public struct UpdateEventTriggerOutput: Swift.Sendable {
     public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
     /// The unique name of the event trigger.
     public var eventTriggerName: Swift.String?
+    /// The filter on the intents of a profile. The destination is triggered only for profiles whose intents meet this filter.
+    public var intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition?
     /// The timestamp of when the event trigger was most recently updated.
     public var lastUpdatedAt: Foundation.Date?
     /// The unique name of the object type.
@@ -12821,6 +13497,7 @@ public struct UpdateEventTriggerOutput: Swift.Sendable {
         eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
         eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
         eventTriggerName: Swift.String? = nil,
+        intentFilterDefinition: CustomerProfilesClientTypes.IntentFilterDefinition? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         objectTypeName: Swift.String? = nil,
         segmentFilter: Swift.String? = nil,
@@ -12831,6 +13508,7 @@ public struct UpdateEventTriggerOutput: Swift.Sendable {
         self.eventTriggerConditions = eventTriggerConditions
         self.eventTriggerLimits = eventTriggerLimits
         self.eventTriggerName = eventTriggerName
+        self.intentFilterDefinition = intentFilterDefinition
         self.lastUpdatedAt = lastUpdatedAt
         self.objectTypeName = objectTypeName
         self.segmentFilter = segmentFilter
@@ -12840,7 +13518,7 @@ public struct UpdateEventTriggerOutput: Swift.Sendable {
 
 extension UpdateEventTriggerOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+        "UpdateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), intentFilterDefinition: \(Swift.String(describing: intentFilterDefinition)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -13112,6 +13790,19 @@ extension BatchGetCalculatedAttributeForProfileInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/calculated-attributes/\(calculatedAttributeName.urlPercentEncoding())/batch-get-for-profiles"
+    }
+}
+
+extension BatchGetIntentForProfileInput {
+
+    static func urlPathProvider(_ value: BatchGetIntentForProfileInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let intentDomain = value.intentDomain else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/intents/\(intentDomain.rawValue.urlPercentEncoding())/batch-get-for-profile"
     }
 }
 
@@ -13387,6 +14078,19 @@ extension DeleteIntegrationInput {
     }
 }
 
+extension DeleteIntentDefinitionInput {
+
+    static func urlPathProvider(_ value: DeleteIntentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let intentDomain = value.intentDomain else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/intents/\(intentDomain.rawValue.urlPercentEncoding())"
+    }
+}
+
 extension DeleteProfileInput {
 
     static func urlPathProvider(_ value: DeleteProfileInput) -> Swift.String? {
@@ -13649,6 +14353,19 @@ extension GetIntegrationInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/integrations"
+    }
+}
+
+extension GetIntentDefinitionInput {
+
+    static func urlPathProvider(_ value: GetIntentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let intentDomain = value.intentDomain else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/intents/\(intentDomain.rawValue.urlPercentEncoding())"
     }
 }
 
@@ -14234,6 +14951,33 @@ extension ListIntegrationsInput {
     }
 }
 
+extension ListIntentTypesInput {
+
+    static func urlPathProvider(_ value: ListIntentTypesInput) -> Swift.String? {
+        return "/intent-types"
+    }
+}
+
+extension ListIntentTypesInput {
+
+    static func queryItemProvider(_ value: ListIntentTypesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let intentDomain = value.intentDomain {
+            let intentDomainQueryItem = Smithy.URIQueryItem(name: "intent-domain".urlPercentEncoding(), value: Swift.String(intentDomain.rawValue).urlPercentEncoding())
+            items.append(intentDomainQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListObjectTypeAttributesInput {
 
     static func urlPathProvider(_ value: ListObjectTypeAttributesInput) -> Swift.String? {
@@ -14686,6 +15430,19 @@ extension PutIntegrationInput {
     }
 }
 
+extension PutIntentDefinitionInput {
+
+    static func urlPathProvider(_ value: PutIntentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let intentDomain = value.intentDomain else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/intents/\(intentDomain.rawValue.urlPercentEncoding())"
+    }
+}
+
 extension PutProfileObjectInput {
 
     static func urlPathProvider(_ value: PutProfileObjectInput) -> Swift.String? {
@@ -14946,6 +15703,16 @@ extension BatchGetCalculatedAttributeForProfileInput {
     }
 }
 
+extension BatchGetIntentForProfileInput {
+
+    static func write(value: BatchGetIntentForProfileInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Intents"].writeList(value.intents, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CustomerProfilesClientTypes.IntentType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["KeyName"].write(value.keyName)
+        try writer["KeyValues"].writeList(value.keyValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension BatchGetProfileInput {
 
     static func write(value: BatchGetProfileInput?, to writer: SmithyJSON.Writer) throws {
@@ -15021,6 +15788,7 @@ extension CreateEventTriggerInput {
         try writer["Description"].write(value.description)
         try writer["EventTriggerConditions"].writeList(value.eventTriggerConditions, memberWritingClosure: CustomerProfilesClientTypes.EventTriggerCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["EventTriggerLimits"].write(value.eventTriggerLimits, with: CustomerProfilesClientTypes.EventTriggerLimits.write(value:to:))
+        try writer["IntentFilterDefinition"].write(value.intentFilterDefinition, with: CustomerProfilesClientTypes.IntentFilterDefinition.write(value:to:))
         try writer["ObjectTypeName"].write(value.objectTypeName)
         try writer["SegmentFilter"].write(value.segmentFilter)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -15318,6 +16086,15 @@ extension PutIntegrationInput {
     }
 }
 
+extension PutIntentDefinitionInput {
+
+    static func write(value: PutIntentDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Intents"].writeList(value.intents, memberWritingClosure: CustomerProfilesClientTypes.IntentConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension PutProfileObjectInput {
 
     static func write(value: PutProfileObjectInput?, to writer: SmithyJSON.Writer) throws {
@@ -15430,6 +16207,7 @@ extension UpdateEventTriggerInput {
         try writer["Description"].write(value.description)
         try writer["EventTriggerConditions"].writeList(value.eventTriggerConditions, memberWritingClosure: CustomerProfilesClientTypes.EventTriggerCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["EventTriggerLimits"].write(value.eventTriggerLimits, with: CustomerProfilesClientTypes.EventTriggerLimits.write(value:to:))
+        try writer["IntentFilterDefinition"].write(value.intentFilterDefinition, with: CustomerProfilesClientTypes.IntentFilterDefinition.write(value:to:))
         try writer["ObjectTypeName"].write(value.objectTypeName)
         try writer["SegmentFilter"].write(value.segmentFilter)
     }
@@ -15508,6 +16286,19 @@ extension BatchGetCalculatedAttributeForProfileOutput {
         value.calculatedAttributeValues = try reader["CalculatedAttributeValues"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.CalculatedAttributeValue.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.conditionOverrides = try reader["ConditionOverrides"].readIfPresent(with: CustomerProfilesClientTypes.ConditionOverrides.read(from:))
         value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchGetIntentForProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetIntentForProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetIntentForProfileOutput()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.intents = try reader["Intents"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentResult.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -15629,6 +16420,7 @@ extension CreateEventTriggerOutput {
         value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
         value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.intentFilterDefinition = try reader["IntentFilterDefinition"].readIfPresent(with: CustomerProfilesClientTypes.IntentFilterDefinition.read(from:))
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
         value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
@@ -15826,6 +16618,13 @@ extension DeleteIntegrationOutput {
         var value = DeleteIntegrationOutput()
         value.message = try reader["Message"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension DeleteIntentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteIntentDefinitionOutput {
+        return DeleteIntentDefinitionOutput()
     }
 }
 
@@ -16104,6 +16903,7 @@ extension GetEventTriggerOutput {
         value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
         value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.intentFilterDefinition = try reader["IntentFilterDefinition"].readIfPresent(with: CustomerProfilesClientTypes.IntentFilterDefinition.read(from:))
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
         value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
@@ -16153,6 +16953,22 @@ extension GetIntegrationOutput {
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.uri = try reader["Uri"].readIfPresent() ?? ""
         value.workflowId = try reader["WorkflowId"].readIfPresent()
+        return value
+    }
+}
+
+extension GetIntentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIntentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIntentDefinitionOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.intentDomain = try reader["IntentDomain"].readIfPresent() ?? .sdkUnknown("")
+        value.intents = try reader["Intents"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentConfig.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -16238,11 +17054,14 @@ extension GetProfileObjectTypeTemplateOutput {
         let reader = responseReader
         var value = GetProfileObjectTypeTemplateOutput()
         value.allowProfileCreation = try reader["AllowProfileCreation"].readIfPresent() ?? false
+        value.defaultMaxProfileObjectCount = try reader["DefaultMaxProfileObjectCount"].readIfPresent()
+        value.defaultMaxProfileObjectCountEffectiveAfter = try reader["DefaultMaxProfileObjectCountEffectiveAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.ObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.keys = try reader["Keys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.ObjectTypeKey.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.sourceLastUpdatedTimestampFormat = try reader["SourceLastUpdatedTimestampFormat"].readIfPresent()
         value.sourceName = try reader["SourceName"].readIfPresent()
         value.sourceObject = try reader["SourceObject"].readIfPresent()
+        value.storeOnly = try reader["StoreOnly"].readIfPresent() ?? false
         value.templateId = try reader["TemplateId"].readIfPresent()
         return value
     }
@@ -16641,6 +17460,19 @@ extension ListIntegrationsOutput {
     }
 }
 
+extension ListIntentTypesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListIntentTypesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListIntentTypesOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentTypeGroup.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListObjectTypeAttributesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListObjectTypeAttributesOutput {
@@ -16916,6 +17748,24 @@ extension PutIntegrationOutput {
     }
 }
 
+extension PutIntentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutIntentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutIntentDefinitionOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.intentDefinitionArn = try reader["IntentDefinitionArn"].readIfPresent() ?? ""
+        value.intentDomain = try reader["IntentDomain"].readIfPresent() ?? .sdkUnknown("")
+        value.intents = try reader["Intents"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentConfig.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension PutProfileObjectOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutProfileObjectOutput {
@@ -17113,6 +17963,7 @@ extension UpdateEventTriggerOutput {
         value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
         value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.intentFilterDefinition = try reader["IntentFilterDefinition"].readIfPresent(with: CustomerProfilesClientTypes.IntentFilterDefinition.read(from:))
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
         value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
@@ -17182,6 +18033,24 @@ enum AssociateStreamForSegmentsOutputError {
 }
 
 enum BatchGetCalculatedAttributeForProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchGetIntentForProfileOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -17613,6 +18482,24 @@ enum DeleteIntegrationOutputError {
     }
 }
 
+enum DeleteIntentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteProfileOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17992,6 +18879,24 @@ enum GetIdentityResolutionJobOutputError {
 }
 
 enum GetIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIntentDefinitionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -18549,6 +19454,23 @@ enum ListIntegrationsOutputError {
     }
 }
 
+enum ListIntentTypesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListObjectTypeAttributesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -18888,6 +19810,24 @@ enum PutDomainObjectTypeOutputError {
 }
 
 enum PutIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutIntentDefinitionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -20295,6 +21235,158 @@ extension CustomerProfilesClientTypes.IntegrationConfig {
     }
 }
 
+extension CustomerProfilesClientTypes.Intent {
+
+    static func write(value: CustomerProfilesClientTypes.Intent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IntentDomain"].write(value.intentDomain)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Intent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Intent()
+        value.intentDomain = try reader["IntentDomain"].readIfPresent() ?? .sdkUnknown("")
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentConfig {
+
+    static func write(value: CustomerProfilesClientTypes.IntentConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .lastsearchintentconfig(lastsearchintentconfig):
+                try writer["LastSearchIntentConfig"].write(lastsearchintentconfig, with: CustomerProfilesClientTypes.LastSearchIntentConfig.write(value:to:))
+            case let .pricesensitivityconfig(pricesensitivityconfig):
+                try writer["PriceSensitivityConfig"].write(pricesensitivityconfig, with: CustomerProfilesClientTypes.PriceSensitivityConfig.write(value:to:))
+            case let .upgradeupsellpropensityconfig(upgradeupsellpropensityconfig):
+                try writer["UpgradeUpsellPropensityConfig"].write(upgradeupsellpropensityconfig, with: CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig.write(value:to:))
+            case let .websessionsummaryconfig(websessionsummaryconfig):
+                try writer["WebSessionSummaryConfig"].write(websessionsummaryconfig, with: CustomerProfilesClientTypes.WebSessionSummaryConfig.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "PriceSensitivityConfig":
+                return .pricesensitivityconfig(try reader["PriceSensitivityConfig"].read(with: CustomerProfilesClientTypes.PriceSensitivityConfig.read(from:)))
+            case "WebSessionSummaryConfig":
+                return .websessionsummaryconfig(try reader["WebSessionSummaryConfig"].read(with: CustomerProfilesClientTypes.WebSessionSummaryConfig.read(from:)))
+            case "UpgradeUpsellPropensityConfig":
+                return .upgradeupsellpropensityconfig(try reader["UpgradeUpsellPropensityConfig"].read(with: CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig.read(from:)))
+            case "LastSearchIntentConfig":
+                return .lastsearchintentconfig(try reader["LastSearchIntentConfig"].read(with: CustomerProfilesClientTypes.LastSearchIntentConfig.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentError()
+        value.intentType = try reader["IntentType"].readIfPresent() ?? .sdkUnknown("")
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentFilterCondition {
+
+    static func write(value: CustomerProfilesClientTypes.IntentFilterCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["Intent"].write(value.intent, with: CustomerProfilesClientTypes.Intent.write(value:to:))
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentFilterCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentFilterCondition()
+        value.intent = try reader["Intent"].readIfPresent(with: CustomerProfilesClientTypes.Intent.read(from:))
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentFilterDefinition {
+
+    static func write(value: CustomerProfilesClientTypes.IntentFilterDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Groups"].writeList(value.groups, memberWritingClosure: CustomerProfilesClientTypes.IntentFilterGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogicalOperator"].write(value.logicalOperator)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentFilterDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentFilterDefinition()
+        value.groups = try reader["Groups"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentFilterGroup.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.logicalOperator = try reader["LogicalOperator"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentFilterGroup {
+
+    static func write(value: CustomerProfilesClientTypes.IntentFilterGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Conditions"].writeList(value.conditions, memberWritingClosure: CustomerProfilesClientTypes.IntentFilterCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogicalOperator"].write(value.logicalOperator)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentFilterGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentFilterGroup()
+        value.conditions = try reader["Conditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentFilterCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.logicalOperator = try reader["LogicalOperator"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentResult()
+        value.intentType = try reader["IntentType"].readIfPresent() ?? .sdkUnknown("")
+        value.summary = try reader["Summary"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentTypeGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentTypeGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentTypeGroup()
+        value.intentDomain = try reader["IntentDomain"].readIfPresent() ?? .sdkUnknown("")
+        value.types = try reader["Types"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.IntentTypeInfo.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntentTypeInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IntentTypeInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IntentTypeInfo()
+        value.intentType = try reader["IntentType"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CustomerProfilesClientTypes.JobSchedule {
 
     static func write(value: CustomerProfilesClientTypes.JobSchedule?, to writer: SmithyJSON.Writer) throws {
@@ -20320,6 +21412,21 @@ extension CustomerProfilesClientTypes.JobStats {
         value.numberOfProfilesReviewed = try reader["NumberOfProfilesReviewed"].readIfPresent() ?? 0
         value.numberOfMatchesFound = try reader["NumberOfMatchesFound"].readIfPresent() ?? 0
         value.numberOfMergesDone = try reader["NumberOfMergesDone"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.LastSearchIntentConfig {
+
+    static func write(value: CustomerProfilesClientTypes.LastSearchIntentConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.LastSearchIntentConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.LastSearchIntentConfig()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -20634,6 +21741,21 @@ extension CustomerProfilesClientTypes.Period {
         value.value = try reader["Value"].readIfPresent() ?? 0
         value.maxInvocationsPerProfile = try reader["MaxInvocationsPerProfile"].readIfPresent()
         value.unlimited = try reader["Unlimited"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.PriceSensitivityConfig {
+
+    static func write(value: CustomerProfilesClientTypes.PriceSensitivityConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.PriceSensitivityConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.PriceSensitivityConfig()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -21380,6 +22502,21 @@ extension CustomerProfilesClientTypes.UpdateAddress {
     }
 }
 
+extension CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig {
+
+    static func write(value: CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.UpgradeUpsellPropensityConfig()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension CustomerProfilesClientTypes.UploadJobItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.UploadJobItem {
@@ -21409,6 +22546,21 @@ extension CustomerProfilesClientTypes.ValueRange {
         var value = CustomerProfilesClientTypes.ValueRange()
         value.start = try reader["Start"].readIfPresent() ?? 0
         value.end = try reader["End"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.WebSessionSummaryConfig {
+
+    static func write(value: CustomerProfilesClientTypes.WebSessionSummaryConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WebSessionSummaryConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.WebSessionSummaryConfig()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
         return value
     }
 }

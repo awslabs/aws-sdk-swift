@@ -311,7 +311,7 @@ extension CostExplorerClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Cost Explorer"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
@@ -542,7 +542,7 @@ extension CostExplorerClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Cost Explorer"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
@@ -604,7 +604,7 @@ extension CostExplorerClient {
     public static func builder() -> ClientRuntime.ClientBuilder<CostExplorerClient> {
         return ClientRuntime.ClientBuilder<CostExplorerClient>(defaultPlugins: [
             ClientRuntime.DefaultClientPlugin(),
-            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName),
+            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName, sdkID: "Cost Explorer"),
             DefaultAWSAuthSchemePlugin()
         ])
     }
@@ -2068,7 +2068,7 @@ extension CostExplorerClient {
 
     /// Performs the `GetReservationCoverage` operation on the `CostExplorer` service.
     ///
-    /// Retrieves the reservation coverage for your account, which you can use to see how much of your Amazon Elastic Compute Cloud, Amazon ElastiCache, Amazon Relational Database Service, or Amazon Redshift usage is covered by a reservation. An organization's management account can see the coverage of the associated member accounts. This supports dimensions, cost categories, and nested expressions. For any time period, you can filter data about reservation usage by the following dimensions:
+    /// Retrieves the reservation coverage for your account, which you can use to see how much of your Amazon Elastic Compute Cloud, Amazon Relational Database Service, Amazon ElastiCache, Amazon MemoryDB, Amazon Redshift, Amazon Elasticsearch Service, or Amazon OpenSearch Service usage a reservation covers. An organization's management account can see the coverage of the associated member accounts. The filter supports dimensions, tags, and cost categories, combined with one level of And or Not. For any time period, you can filter data about reservation usage by the following dimensions:
     ///
     /// * AZ
     ///
@@ -2080,9 +2080,9 @@ extension CostExplorerClient {
     ///
     /// * INSTANCE_TYPE
     ///
-    /// * LINKED_ACCOUNT
+    /// * INSTANCE_TYPE_FAMILY
     ///
-    /// * OPERATING_SYSTEM
+    /// * LINKED_ACCOUNT
     ///
     /// * PLATFORM
     ///
@@ -2095,7 +2095,7 @@ extension CostExplorerClient {
     /// * TENANCY
     ///
     ///
-    /// To determine valid values for a dimension, use the GetDimensionValues operation.
+    /// The dimensions that you can use depend on the service in the SERVICE filter. For details, see Filter. To determine valid values for a dimension, use the GetDimensionValues operation with Context set to COST_AND_USAGE. Coverage filters apply to cost and usage data, so RESERVATIONS values such as Windows or Aurora don't match any coverage data. Use the COST_AND_USAGE spelling, such as Windows (Amazon VPC) or Aurora MySQL.
     ///
     /// - Parameter input: You can use the following request parameters to query for how much of your instance usage a reservation covered. (Type: `GetReservationCoverageInput`)
     ///
@@ -2473,7 +2473,7 @@ extension CostExplorerClient {
 
     /// Performs the `GetSavingsPlansCoverage` operation on the `CostExplorer` service.
     ///
-    /// Retrieves the Savings Plans covered for your account. This enables you to see how much of your cost is covered by a Savings Plan. An organization’s management account can see the coverage of the associated member accounts. This supports dimensions, cost categories, and nested expressions. For any time period, you can filter data for Savings Plans usage with the following dimensions:
+    /// Retrieves the Savings Plans covered for your account. This enables you to see how much of your cost is covered by a Savings Plan. An organization’s management account can see the coverage of the associated member accounts. The filter supports dimensions and cost categories, combined with one level of And or Not. For details, see Filter. For any time period, you can filter data for Savings Plans usage with the following dimensions:
     ///
     /// * LINKED_ACCOUNT
     ///
@@ -2481,7 +2481,7 @@ extension CostExplorerClient {
     ///
     /// * SERVICE
     ///
-    /// * INSTANCE_FAMILY
+    /// * INSTANCE_TYPE_FAMILY
     ///
     ///
     /// To determine valid values for a dimension, use the GetDimensionValues operation.
@@ -3244,7 +3244,7 @@ extension CostExplorerClient {
 
     /// Performs the `ListCostCategoryResourceAssociations` operation on the `CostExplorer` service.
     ///
-    /// Returns resource associations of all cost categories defined in the account. You have the option to use CostCategoryArn to get the association for a specific cost category. ListCostCategoryResourceAssociations supports pagination. The request can have a MaxResults range up to 100.
+    /// Returns resource associations of all cost categories defined in the account. You have the option to use CostCategoryArn to get the association for a specific cost category. For benefit level sharing, the resource ARN is arn:aws:billing:::benefitlevelsharing/// or arn:aws:billing:::benefitlevelsharing/credit/. For a Reserved Instance,  is the management account. For a Savings Plan, it's the account that owns the Savings Plan. For benefit group sharing, the resource ARN is arn:aws:billing:::benefitgroupsharing//. ListCostCategoryResourceAssociations supports pagination. The request can have a MaxResults range up to 100.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListCostCategoryResourceAssociationsInput`)
     ///

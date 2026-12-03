@@ -625,6 +625,241 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes {
 
+    /// The 1P data source to fetch
+    public enum DataRequestType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cases
+        case customerProfile
+        case email
+        case task
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataRequestType] {
+            return [
+                .cases,
+                .customerProfile,
+                .email,
+                .task
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cases: return "CASES"
+            case .customerProfile: return "CUSTOMER_PROFILE"
+            case .email: return "EMAIL"
+            case .task: return "TASK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The fulfillment configuration for context that is fetched by the system-provided context fetch API.
+    public struct DataRequestFulfillmentConfiguration: Swift.Sendable {
+        /// The data source that the context is fetched from.
+        /// This member is required.
+        public var dataRequestType: QConnectClientTypes.DataRequestType?
+        /// Maximum size in characters of this context when it is referenced individually in the prompt. Absent means the service per-context default of 100000 characters applies
+        public var maxSingleContextCharacters: Swift.Int?
+
+        public init(
+            dataRequestType: QConnectClientTypes.DataRequestType? = nil,
+            maxSingleContextCharacters: Swift.Int? = nil
+        ) {
+            self.dataRequestType = dataRequestType
+            self.maxSingleContextCharacters = maxSingleContextCharacters
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// How the context is fetched.
+    public enum ContextFulfillmentConfiguration: Swift.Sendable {
+        /// 1P fulfillment via the system-provided context-fetch API.
+        case datarequestfulfillmentconfiguration(QConnectClientTypes.DataRequestFulfillmentConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes {
+
+    public enum ContextFulfillmentTiming: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case beforeEachTurn
+        case sessionInitialization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContextFulfillmentTiming] {
+            return [
+                .beforeEachTurn,
+                .sessionInitialization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .beforeEachTurn: return "BEFORE_EACH_TURN"
+            case .sessionInitialization: return "SESSION_INITIALIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The timing and the fulfillment method for a context source.
+    public struct DataConfiguration: Swift.Sendable {
+        /// How the context is fetched.
+        /// This member is required.
+        public var contextFulfillmentConfiguration: QConnectClientTypes.ContextFulfillmentConfiguration?
+        /// When the context is hydrated. Context can be hydrated once when the session is initialized, or before each turn.
+        /// This member is required.
+        public var contextFulfillmentTiming: QConnectClientTypes.ContextFulfillmentTiming?
+
+        public init(
+            contextFulfillmentConfiguration: QConnectClientTypes.ContextFulfillmentConfiguration? = nil,
+            contextFulfillmentTiming: QConnectClientTypes.ContextFulfillmentTiming? = nil
+        ) {
+            self.contextFulfillmentConfiguration = contextFulfillmentConfiguration
+            self.contextFulfillmentTiming = contextFulfillmentTiming
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The destination configuration for context that is written to session data.
+    public struct ContextDataDestinationConfiguration: Swift.Sendable {
+        /// The SessionData system-variable name this context is written under.
+        /// This member is required.
+        public var key: Swift.String?
+
+        public init(
+            key: Swift.String? = nil
+        ) {
+            self.key = key
+        }
+    }
+}
+
+extension QConnectClientTypes.ContextDataDestinationConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContextDataDestinationConfiguration(key: \"CONTENT_REDACTED\")"}
+}
+
+extension QConnectClientTypes {
+
+    /// A union that specifies where hydrated context is written. Specify exactly one member.
+    public enum DestinationTypeConfiguration: Swift.Sendable {
+        /// The configuration for context that is written to session data.
+        case contextdata(QConnectClientTypes.ContextDataDestinationConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes {
+
+    public enum DestinationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contextData
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DestinationType] {
+            return [
+                .contextData
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contextData: return "CONTEXT_DATA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// Where hydrated context is written.
+    public struct DestinationConfiguration: Swift.Sendable {
+        /// The destination that the hydrated context is written to.
+        /// This member is required.
+        public var destination: QConnectClientTypes.DestinationTypeConfiguration?
+        /// The type of destination that the hydrated context is written to.
+        /// This member is required.
+        public var destinationType: QConnectClientTypes.DestinationType?
+
+        public init(
+            destination: QConnectClientTypes.DestinationTypeConfiguration? = nil,
+            destinationType: QConnectClientTypes.DestinationType? = nil
+        ) {
+            self.destination = destination
+            self.destinationType = destinationType
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// A single self-contained context source: its destination, fulfillment timing, and fulfillment.
+    public struct ContextConfigurationEntry: Swift.Sendable {
+        /// The timing and the fulfillment method for this context source.
+        /// This member is required.
+        public var dataConfiguration: QConnectClientTypes.DataConfiguration?
+        /// The destination that this hydrated context is written to.
+        /// This member is required.
+        public var destinationConfiguration: QConnectClientTypes.DestinationConfiguration?
+
+        public init(
+            dataConfiguration: QConnectClientTypes.DataConfiguration? = nil,
+            destinationConfiguration: QConnectClientTypes.DestinationConfiguration? = nil
+        ) {
+            self.dataConfiguration = dataConfiguration
+            self.destinationConfiguration = destinationConfiguration
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// Agent-level context configuration: the set of context sources plus list-level settings such as the merged context size cap.
+    public struct ContextConfiguration: Swift.Sendable {
+        /// The context sources for the AI Agent. You can configure between 1 and 20 context sources.
+        /// This member is required.
+        public var entries: [QConnectClientTypes.ContextConfigurationEntry]?
+        /// Maximum size in characters of the merged context. Absent means the service merged-context default of 150000 characters applies
+        public var maxMergedContextCharacters: Swift.Int?
+
+        public init(
+            entries: [QConnectClientTypes.ContextConfigurationEntry]? = nil,
+            maxMergedContextCharacters: Swift.Int? = nil
+        ) {
+            self.entries = entries
+            self.maxMergedContextCharacters = maxMergedContextCharacters
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
     /// The instruction that guides how the Orchestration AI Agent works with a collaborator agent.
     public struct MultiAgentInstruction: Swift.Sendable {
         /// Example interactions that illustrate when the Orchestration AI Agent should engage the collaborator agent.
@@ -1015,6 +1250,8 @@ extension QConnectClientTypes {
     public struct OrchestrationAIAgentConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the Amazon Connect instance used by the Orchestration AI Agent.
         public var connectInstanceArn: Swift.String?
+        /// The context sources that are hydrated before the reasoning loop runs.
+        public var contextConfiguration: QConnectClientTypes.ContextConfiguration?
         /// The JSON schemas that define the structure of the structured data input accepted by the Orchestration AI Agent. The data in a DATA message sent to the agent is validated against these schemas. You can specify at most one schema.
         public var inputSchemas: [Smithy.Document]?
         /// The locale setting for the Orchestration AI Agent.
@@ -1032,6 +1269,7 @@ extension QConnectClientTypes {
 
         public init(
             connectInstanceArn: Swift.String? = nil,
+            contextConfiguration: QConnectClientTypes.ContextConfiguration? = nil,
             inputSchemas: [Smithy.Document]? = nil,
             locale: Swift.String? = nil,
             multiAgentConfigurations: [QConnectClientTypes.MultiAgentConfiguration]? = nil,
@@ -1041,6 +1279,7 @@ extension QConnectClientTypes {
             toolConfigurations: [QConnectClientTypes.ToolConfiguration]? = nil
         ) {
             self.connectInstanceArn = connectInstanceArn
+            self.contextConfiguration = contextConfiguration
             self.inputSchemas = inputSchemas
             self.locale = locale
             self.multiAgentConfigurations = multiAgentConfigurations
@@ -1054,7 +1293,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.OrchestrationAIAgentConfiguration: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "OrchestrationAIAgentConfiguration(connectInstanceArn: \(Swift.String(describing: connectInstanceArn)), locale: \(Swift.String(describing: locale)), multiAgentConfigurations: \(Swift.String(describing: multiAgentConfigurations)), orchestrationAIGuardrailId: \(Swift.String(describing: orchestrationAIGuardrailId)), orchestrationAIPromptId: \(Swift.String(describing: orchestrationAIPromptId)), toolConfigurations: \(Swift.String(describing: toolConfigurations)), inputSchemas: \"CONTENT_REDACTED\", outputSchemas: \"CONTENT_REDACTED\")"}
+        "OrchestrationAIAgentConfiguration(connectInstanceArn: \(Swift.String(describing: connectInstanceArn)), contextConfiguration: \(Swift.String(describing: contextConfiguration)), locale: \(Swift.String(describing: locale)), multiAgentConfigurations: \(Swift.String(describing: multiAgentConfigurations)), orchestrationAIGuardrailId: \(Swift.String(describing: orchestrationAIGuardrailId)), orchestrationAIPromptId: \(Swift.String(describing: orchestrationAIPromptId)), toolConfigurations: \(Swift.String(describing: toolConfigurations)), inputSchemas: \"CONTENT_REDACTED\", outputSchemas: \"CONTENT_REDACTED\")"}
 }
 
 extension QConnectClientTypes {
@@ -1324,6 +1563,10 @@ extension QConnectClientTypes {
         public var configuration: QConnectClientTypes.AIAgentConfiguration?
         /// The description of the AI Agent.
         public var description: Swift.String?
+        /// The Amazon Web Services Region where the AI Agent was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Agent was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The time the AI Agent was last modified.
         public var modifiedTime: Foundation.Date?
         /// The name of the AI Agent.
@@ -1349,6 +1592,8 @@ extension QConnectClientTypes {
             assistantId: Swift.String? = nil,
             configuration: QConnectClientTypes.AIAgentConfiguration? = nil,
             description: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             origin: QConnectClientTypes.Origin? = nil,
@@ -1363,6 +1608,8 @@ extension QConnectClientTypes {
             self.assistantId = assistantId
             self.configuration = configuration
             self.description = description
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modifiedTime = modifiedTime
             self.name = name
             self.origin = origin
@@ -1550,6 +1797,10 @@ extension QConnectClientTypes {
         public var configuration: QConnectClientTypes.AIAgentConfiguration?
         /// The description of the AI Agent.
         public var description: Swift.String?
+        /// The Amazon Web Services Region where the AI Agent was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Agent was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The time the AI Agent was last modified.
         public var modifiedTime: Foundation.Date?
         /// The name of the AI Agent.
@@ -1575,6 +1826,8 @@ extension QConnectClientTypes {
             assistantId: Swift.String? = nil,
             configuration: QConnectClientTypes.AIAgentConfiguration? = nil,
             description: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             origin: QConnectClientTypes.Origin? = nil,
@@ -1589,6 +1842,8 @@ extension QConnectClientTypes {
             self.assistantId = assistantId
             self.configuration = configuration
             self.description = description
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modifiedTime = modifiedTime
             self.name = name
             self.origin = origin
@@ -2539,6 +2794,10 @@ extension QConnectClientTypes {
         public var contextualGroundingPolicyConfig: QConnectClientTypes.AIGuardrailContextualGroundingPolicyConfig?
         /// A description of the AI Guardrail.
         public var description: Swift.String?
+        /// The Amazon Web Services Region where the AI Guardrail was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Guardrail was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The time the AI Guardrail was last modified.
         public var modifiedTime: Foundation.Date?
         /// The name of the AI Guardrail.
@@ -2568,6 +2827,8 @@ extension QConnectClientTypes {
             contentPolicyConfig: QConnectClientTypes.AIGuardrailContentPolicyConfig? = nil,
             contextualGroundingPolicyConfig: QConnectClientTypes.AIGuardrailContextualGroundingPolicyConfig? = nil,
             description: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             sensitiveInformationPolicyConfig: QConnectClientTypes.AIGuardrailSensitiveInformationPolicyConfig? = nil,
@@ -2586,6 +2847,8 @@ extension QConnectClientTypes {
             self.contentPolicyConfig = contentPolicyConfig
             self.contextualGroundingPolicyConfig = contextualGroundingPolicyConfig
             self.description = description
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modifiedTime = modifiedTime
             self.name = name
             self.sensitiveInformationPolicyConfig = sensitiveInformationPolicyConfig
@@ -2600,7 +2863,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.AIGuardrailData: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AIGuardrailData(aiGuardrailArn: \(Swift.String(describing: aiGuardrailArn)), aiGuardrailId: \(Swift.String(describing: aiGuardrailId)), assistantArn: \(Swift.String(describing: assistantArn)), assistantId: \(Swift.String(describing: assistantId)), contentPolicyConfig: \(Swift.String(describing: contentPolicyConfig)), contextualGroundingPolicyConfig: \(Swift.String(describing: contextualGroundingPolicyConfig)), modifiedTime: \(Swift.String(describing: modifiedTime)), name: \(Swift.String(describing: name)), sensitiveInformationPolicyConfig: \(Swift.String(describing: sensitiveInformationPolicyConfig)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), topicPolicyConfig: \(Swift.String(describing: topicPolicyConfig)), visibilityStatus: \(Swift.String(describing: visibilityStatus)), wordPolicyConfig: \(Swift.String(describing: wordPolicyConfig)), blockedInputMessaging: \"CONTENT_REDACTED\", blockedOutputsMessaging: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+        "AIGuardrailData(aiGuardrailArn: \(Swift.String(describing: aiGuardrailArn)), aiGuardrailId: \(Swift.String(describing: aiGuardrailId)), assistantArn: \(Swift.String(describing: assistantArn)), assistantId: \(Swift.String(describing: assistantId)), contentPolicyConfig: \(Swift.String(describing: contentPolicyConfig)), contextualGroundingPolicyConfig: \(Swift.String(describing: contextualGroundingPolicyConfig)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), modifiedTime: \(Swift.String(describing: modifiedTime)), name: \(Swift.String(describing: name)), sensitiveInformationPolicyConfig: \(Swift.String(describing: sensitiveInformationPolicyConfig)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), topicPolicyConfig: \(Swift.String(describing: topicPolicyConfig)), visibilityStatus: \(Swift.String(describing: visibilityStatus)), wordPolicyConfig: \(Swift.String(describing: wordPolicyConfig)), blockedInputMessaging: \"CONTENT_REDACTED\", blockedOutputsMessaging: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateAIGuardrailOutput: Swift.Sendable {
@@ -2773,6 +3036,10 @@ extension QConnectClientTypes {
         public var assistantId: Swift.String?
         /// A description of the AI Guardrail.
         public var description: Swift.String?
+        /// The Amazon Web Services Region where the AI Guardrail was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Guardrail was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The time the AI Guardrail was last modified.
         public var modifiedTime: Foundation.Date?
         /// The name of the AI Guardrail.
@@ -2792,6 +3059,8 @@ extension QConnectClientTypes {
             assistantArn: Swift.String? = nil,
             assistantId: Swift.String? = nil,
             description: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             status: QConnectClientTypes.Status? = nil,
@@ -2803,6 +3072,8 @@ extension QConnectClientTypes {
             self.assistantArn = assistantArn
             self.assistantId = assistantId
             self.description = description
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modifiedTime = modifiedTime
             self.name = name
             self.status = status
@@ -2814,7 +3085,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.AIGuardrailSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AIGuardrailSummary(aiGuardrailArn: \(Swift.String(describing: aiGuardrailArn)), aiGuardrailId: \(Swift.String(describing: aiGuardrailId)), assistantArn: \(Swift.String(describing: assistantArn)), assistantId: \(Swift.String(describing: assistantId)), modifiedTime: \(Swift.String(describing: modifiedTime)), name: \(Swift.String(describing: name)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), visibilityStatus: \(Swift.String(describing: visibilityStatus)), description: \"CONTENT_REDACTED\")"}
+        "AIGuardrailSummary(aiGuardrailArn: \(Swift.String(describing: aiGuardrailArn)), aiGuardrailId: \(Swift.String(describing: aiGuardrailId)), assistantArn: \(Swift.String(describing: assistantArn)), assistantId: \(Swift.String(describing: assistantId)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), modifiedTime: \(Swift.String(describing: modifiedTime)), name: \(Swift.String(describing: name)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), visibilityStatus: \(Swift.String(describing: visibilityStatus)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListAIGuardrailsOutput: Swift.Sendable {
@@ -3254,6 +3525,10 @@ extension QConnectClientTypes {
         public var description: Swift.String?
         /// The configuration for inference parameters when using the AI Prompt.
         public var inferenceConfiguration: QConnectClientTypes.AIPromptInferenceConfiguration?
+        /// The Amazon Web Services Region where the AI Prompt was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Prompt was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The identifier of the model used for this AI Prompt. The following model Ids are supported:
         ///
         /// * anthropic.claude-3-haiku--v1:0
@@ -3323,6 +3598,8 @@ extension QConnectClientTypes {
             assistantId: Swift.String? = nil,
             description: Swift.String? = nil,
             inferenceConfiguration: QConnectClientTypes.AIPromptInferenceConfiguration? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modelId: Swift.String? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
@@ -3341,6 +3618,8 @@ extension QConnectClientTypes {
             self.assistantId = assistantId
             self.description = description
             self.inferenceConfiguration = inferenceConfiguration
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modelId = modelId
             self.modifiedTime = modifiedTime
             self.name = name
@@ -3532,6 +3811,10 @@ extension QConnectClientTypes {
         public var assistantId: Swift.String?
         /// The description of the AI Prompt.
         public var description: Swift.String?
+        /// The Amazon Web Services Region where the AI Prompt was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the AI Prompt was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The identifier of the model used for this AI Prompt. Model Ids supported are: anthropic.claude-3-haiku-20240307-v1:0.
         /// This member is required.
         public var modelId: Swift.String?
@@ -3563,6 +3846,8 @@ extension QConnectClientTypes {
             assistantArn: Swift.String? = nil,
             assistantId: Swift.String? = nil,
             description: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             modelId: Swift.String? = nil,
             modifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
@@ -3579,6 +3864,8 @@ extension QConnectClientTypes {
             self.assistantArn = assistantArn
             self.assistantId = assistantId
             self.description = description
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.modelId = modelId
             self.modifiedTime = modifiedTime
             self.name = name
@@ -3924,6 +4211,10 @@ extension QConnectClientTypes {
         /// The type of association.
         /// This member is required.
         public var associationType: QConnectClientTypes.AssociationType?
+        /// The Amazon Web Services Region where the assistant association was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the assistant association was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
 
@@ -3934,6 +4225,8 @@ extension QConnectClientTypes {
             assistantId: Swift.String? = nil,
             associationData: QConnectClientTypes.AssistantAssociationOutputData? = nil,
             associationType: QConnectClientTypes.AssociationType? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             tags: [Swift.String: Swift.String]? = nil
         ) {
             self.assistantArn = assistantArn
@@ -3942,6 +4235,8 @@ extension QConnectClientTypes {
             self.assistantId = assistantId
             self.associationData = associationData
             self.associationType = associationType
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.tags = tags
         }
     }
@@ -4050,6 +4345,10 @@ extension QConnectClientTypes {
         /// The type of association.
         /// This member is required.
         public var associationType: QConnectClientTypes.AssociationType?
+        /// The Amazon Web Services Region where the assistant association was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the assistant association was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
 
@@ -4060,6 +4359,8 @@ extension QConnectClientTypes {
             assistantId: Swift.String? = nil,
             associationData: QConnectClientTypes.AssistantAssociationOutputData? = nil,
             associationType: QConnectClientTypes.AssociationType? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             tags: [Swift.String: Swift.String]? = nil
         ) {
             self.assistantArn = assistantArn
@@ -4068,6 +4369,8 @@ extension QConnectClientTypes {
             self.assistantId = assistantId
             self.associationData = associationData
             self.associationType = associationType
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.tags = tags
         }
     }
@@ -4091,15 +4394,35 @@ public struct ListAssistantAssociationsOutput: Swift.Sendable {
 
 extension QConnectClientTypes {
 
+    /// Contains information about the KMS key used to encrypt data in a replica Amazon Web Services Region, including its Amazon Resource Name (ARN).
+    public struct ReplicaKmsKey: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the KMS key in the replica Region.
+        /// This member is required.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
     /// The configuration information for the customer managed key used for encryption.
     public struct ServerSideEncryptionConfiguration: Swift.Sendable {
         /// The customer managed key used for encryption. For more information about setting up a customer managed key for Amazon Q in Connect, see [Enable Amazon Q in Connect for your instance](https://docs.aws.amazon.com/connect/latest/adminguide/enable-q.html). For information about valid ID values, see [Key identifiers (KeyId)](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#key-id).
         public var kmsKeyId: Swift.String?
+        /// The list of KMS keys used to encrypt data for this resource's replicas in other Amazon Web Services Regions. Each entry corresponds to a Region where a replica is configured.
+        public var replicaKmsKeys: [QConnectClientTypes.ReplicaKmsKey]?
 
         public init(
-            kmsKeyId: Swift.String? = nil
+            kmsKeyId: Swift.String? = nil,
+            replicaKmsKeys: [QConnectClientTypes.ReplicaKmsKey]? = nil
         ) {
             self.kmsKeyId = kmsKeyId
+            self.replicaKmsKeys = replicaKmsKeys
         }
     }
 }
@@ -4160,6 +4483,36 @@ public struct CreateAssistantInput: Swift.Sendable {
         self.serverSideEncryptionConfiguration = serverSideEncryptionConfiguration
         self.tags = tags
         self.type = type
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// Whether an assistant's Connect instance is replicated by Amazon Connect Global Resiliency. Distinct from GlobalResiliencyStatus on ModelSummary, which answers a different question - is this model published across the replication group. This one answers whether this assistant is subject to that constraint at all.
+    public enum AssistantGlobalResiliencyStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssistantGlobalResiliencyStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -4292,6 +4645,8 @@ extension QConnectClientTypes {
         /// The Amazon Resource Name (ARN) of the Amazon Q in Connect assistant.
         /// This member is required.
         public var assistantArn: Swift.String?
+        /// Whether Amazon Connect Global Resiliency replicates the Connect instance this assistant is associated with, and so whether resources created under this assistant must satisfy the replication group's model parity constraint. Answered from the ACGR side per request rather than stored, so it reflects the customer's replication state now. Absent means "not applicable or not known" - never read an absent field as DISABLED. It is absent on the operations that return an assistant which is not yet associated with a Connect instance, because replication cannot be established until it is.
+        public var assistantGlobalResiliencyStatus: QConnectClientTypes.AssistantGlobalResiliencyStatus?
         /// The identifier of the Amazon Q in Connect assistant.
         /// This member is required.
         public var assistantId: Swift.String?
@@ -4301,6 +4656,10 @@ extension QConnectClientTypes {
         public var description: Swift.String?
         /// The configuration information for the Amazon Q in Connect assistant integration.
         public var integrationConfiguration: QConnectClientTypes.AssistantIntegrationConfiguration?
+        /// The Amazon Web Services Region where the assistant was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the assistant was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The name.
         /// This member is required.
         public var name: Swift.String?
@@ -4320,10 +4679,13 @@ extension QConnectClientTypes {
         public init(
             aiAgentConfiguration: [Swift.String: QConnectClientTypes.AIAgentConfigurationData]? = nil,
             assistantArn: Swift.String? = nil,
+            assistantGlobalResiliencyStatus: QConnectClientTypes.AssistantGlobalResiliencyStatus? = nil,
             assistantId: Swift.String? = nil,
             capabilityConfiguration: QConnectClientTypes.AssistantCapabilityConfiguration? = nil,
             description: Swift.String? = nil,
             integrationConfiguration: QConnectClientTypes.AssistantIntegrationConfiguration? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             orchestratorConfigurationList: [QConnectClientTypes.OrchestratorConfigurationEntry]? = nil,
             serverSideEncryptionConfiguration: QConnectClientTypes.ServerSideEncryptionConfiguration? = nil,
@@ -4333,10 +4695,13 @@ extension QConnectClientTypes {
         ) {
             self.aiAgentConfiguration = aiAgentConfiguration
             self.assistantArn = assistantArn
+            self.assistantGlobalResiliencyStatus = assistantGlobalResiliencyStatus
             self.assistantId = assistantId
             self.capabilityConfiguration = capabilityConfiguration
             self.description = description
             self.integrationConfiguration = integrationConfiguration
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.orchestratorConfigurationList = orchestratorConfigurationList
             self.serverSideEncryptionConfiguration = serverSideEncryptionConfiguration
@@ -5232,6 +5597,10 @@ extension QConnectClientTypes {
         public var description: Swift.String?
         /// The configuration information for the Amazon Q in Connect assistant integration.
         public var integrationConfiguration: QConnectClientTypes.AssistantIntegrationConfiguration?
+        /// The Amazon Web Services Region where the assistant was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the assistant was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The name of the assistant.
         /// This member is required.
         public var name: Swift.String?
@@ -5255,6 +5624,8 @@ extension QConnectClientTypes {
             capabilityConfiguration: QConnectClientTypes.AssistantCapabilityConfiguration? = nil,
             description: Swift.String? = nil,
             integrationConfiguration: QConnectClientTypes.AssistantIntegrationConfiguration? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             orchestratorConfigurationList: [QConnectClientTypes.OrchestratorConfigurationEntry]? = nil,
             serverSideEncryptionConfiguration: QConnectClientTypes.ServerSideEncryptionConfiguration? = nil,
@@ -5268,6 +5639,8 @@ extension QConnectClientTypes {
             self.capabilityConfiguration = capabilityConfiguration
             self.description = description
             self.integrationConfiguration = integrationConfiguration
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.orchestratorConfigurationList = orchestratorConfigurationList
             self.serverSideEncryptionConfiguration = serverSideEncryptionConfiguration
@@ -5385,6 +5758,35 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes {
 
+    public enum GlobalResiliencyStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case supported
+        case unsupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GlobalResiliencyStatus] {
+            return [
+                .supported,
+                .unsupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .supported: return "SUPPORTED"
+            case .unsupported: return "UNSUPPORTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
     /// The summary of a model available to an Amazon Q in Connect assistant.
     public struct ModelSummary: Swift.Sendable {
         /// The cross-region availability status of the model. NONE indicates the model is only available in a single region, REGIONAL indicates the model is available through regional inference, and GLOBAL indicates the model is available through global cross-region inference.
@@ -5394,6 +5796,8 @@ extension QConnectClientTypes {
         public var displayName: Swift.String?
         /// The timestamp when the model will reach end of life and no longer be available for use.
         public var endOfLifeTimestamp: Foundation.Date?
+        /// Whether this model is published in every Region of the caller's Amazon Connect Global Resiliency replication group, and so can be referenced by an AI Prompt that replicates. Present only for callers to which global resiliency applies.
+        public var globalResiliencyStatus: QConnectClientTypes.GlobalResiliencyStatus?
         /// The timestamp when the model lifecycle will transition from ACTIVE to LEGACY.
         public var legacyTimestamp: Foundation.Date?
         /// The identifier of the model.
@@ -5410,6 +5814,7 @@ extension QConnectClientTypes {
             crossRegionStatus: QConnectClientTypes.CrossRegionStatus? = nil,
             displayName: Swift.String? = nil,
             endOfLifeTimestamp: Foundation.Date? = nil,
+            globalResiliencyStatus: QConnectClientTypes.GlobalResiliencyStatus? = nil,
             legacyTimestamp: Foundation.Date? = nil,
             modelId: Swift.String? = nil,
             modelLifecycle: QConnectClientTypes.ModelLifecycle? = nil,
@@ -5419,6 +5824,7 @@ extension QConnectClientTypes {
             self.crossRegionStatus = crossRegionStatus
             self.displayName = displayName
             self.endOfLifeTimestamp = endOfLifeTimestamp
+            self.globalResiliencyStatus = globalResiliencyStatus
             self.legacyTimestamp = legacyTimestamp
             self.modelId = modelId
             self.modelLifecycle = modelLifecycle
@@ -5937,6 +6343,39 @@ extension QConnectClientTypes {
     }
 }
 
+public struct RegisterAssistantReplicaKeyInput: Swift.Sendable {
+    /// The identifier of the Amazon Q in Connect assistant.
+    /// This member is required.
+    public var assistantId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](http://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)..
+    public var clientToken: Swift.String?
+    /// The replica Region KMS key to register for the assistant.
+    /// This member is required.
+    public var replicaKmsKey: QConnectClientTypes.ReplicaKmsKey?
+
+    public init(
+        assistantId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        replicaKmsKey: QConnectClientTypes.ReplicaKmsKey? = nil
+    ) {
+        self.assistantId = assistantId
+        self.clientToken = clientToken
+        self.replicaKmsKey = replicaKmsKey
+    }
+}
+
+public struct RegisterAssistantReplicaKeyOutput: Swift.Sendable {
+    /// The assistant data.
+    /// This member is required.
+    public var assistant: QConnectClientTypes.AssistantData?
+
+    public init(
+        assistant: QConnectClientTypes.AssistantData? = nil
+    ) {
+        self.assistant = assistant
+    }
+}
+
 public struct RemoveAssistantAIAgentInput: Swift.Sendable {
     /// The type of the AI Agent being removed for use by default from the Amazon Q in Connect Assistant.
     /// This member is required.
@@ -6449,11 +6888,44 @@ public struct CreateSessionOutput: Swift.Sendable {
     }
 }
 
+extension QConnectClientTypes {
+
+    public enum UnprocessableContentReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The AI inference model is temporarily unavailable.
+        case aiInferenceModelUnavailable
+        /// The orchestration failed for a reason not covered by a more specific value.
+        case orchestrationError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UnprocessableContentReason] {
+            return [
+                .aiInferenceModelUnavailable,
+                .orchestrationError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aiInferenceModelUnavailable: return "AI_INFERENCE_MODEL_UNAVAILABLE"
+            case .orchestrationError: return "ORCHESTRATION_ERROR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// The server has a failure of processing the message
 public struct UnprocessableContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// The reason the content could not be processed.
+        public internal(set) var reason: QConnectClientTypes.UnprocessableContentReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -6466,9 +6938,11 @@ public struct UnprocessableContentException: ClientRuntime.ModeledError, AWSClie
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        reason: QConnectClientTypes.UnprocessableContentReason? = nil
     ) {
         self.properties.message = message
+        self.properties.reason = reason
     }
 }
 
@@ -6501,6 +6975,17 @@ extension QConnectClientTypes {
         /// The string value of the data stored on the session.
         case stringvalue(Swift.String)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes.RuntimeSessionDataValue: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .stringvalue:
+            return "RuntimeSessionDataValue.stringvalue(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "RuntimeSessionDataValue.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -6762,6 +7247,21 @@ extension QConnectClientTypes {
         /// The message data as a structured JSON document. This is the payload for a message of type DATA, and must be a JSON object at the root level.
         case data(Smithy.Document)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes.MessageData: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .text(let value):
+            return "MessageData.text(\(Swift.String(describing: value)))"
+        case .tooluseresult(let value):
+            return "MessageData.tooluseresult(\(Swift.String(describing: value)))"
+        case .data:
+            return "MessageData.data(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "MessageData.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -8372,12 +8872,18 @@ extension QConnectClientTypes {
         /// The media type of the content.
         /// This member is required.
         public var contentType: Swift.String?
+        /// The Base64-encoded SHA-256 hash of the content file. Amazon Connect Global Resiliency returns this field only for replicated content.
+        public var fileHash: Swift.String?
         /// The Amazon Resource Name (ARN) of the knowledge base.
         /// This member is required.
         public var knowledgeBaseArn: Swift.String?
         /// The identifier of the knowledge base.
         /// This member is required.
         public var knowledgeBaseId: Swift.String?
+        /// The Amazon Web Services Region where the content was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the content was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The URI of the content.
         public var linkOutUri: Swift.String?
         /// A key/value map to store attributes without affecting tagging or recommendations. For example, when synchronizing data between an external system and Amazon Q in Connect, you can store an external version identifier as metadata to utilize for determining drift.
@@ -8408,8 +8914,11 @@ extension QConnectClientTypes {
             contentArn: Swift.String? = nil,
             contentId: Swift.String? = nil,
             contentType: Swift.String? = nil,
+            fileHash: Swift.String? = nil,
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             linkOutUri: Swift.String? = nil,
             metadata: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
@@ -8423,8 +8932,11 @@ extension QConnectClientTypes {
             self.contentArn = contentArn
             self.contentId = contentId
             self.contentType = contentType
+            self.fileHash = fileHash
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.linkOutUri = linkOutUri
             self.metadata = metadata
             self.name = name
@@ -8440,7 +8952,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.ContentData: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ContentData(contentArn: \(Swift.String(describing: contentArn)), contentId: \(Swift.String(describing: contentId)), contentType: \(Swift.String(describing: contentType)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), linkOutUri: \(Swift.String(describing: linkOutUri)), metadata: \(Swift.String(describing: metadata)), name: \(Swift.String(describing: name)), revisionId: \(Swift.String(describing: revisionId)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), title: \(Swift.String(describing: title)), urlExpiry: \(Swift.String(describing: urlExpiry)), url: \"CONTENT_REDACTED\")"}
+        "ContentData(contentArn: \(Swift.String(describing: contentArn)), contentId: \(Swift.String(describing: contentId)), contentType: \(Swift.String(describing: contentType)), fileHash: \(Swift.String(describing: fileHash)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), linkOutUri: \(Swift.String(describing: linkOutUri)), metadata: \(Swift.String(describing: metadata)), name: \(Swift.String(describing: name)), revisionId: \(Swift.String(describing: revisionId)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), title: \(Swift.String(describing: title)), urlExpiry: \(Swift.String(describing: urlExpiry)), url: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateContentOutput: Swift.Sendable {
@@ -8534,12 +9046,18 @@ extension QConnectClientTypes {
         /// The media type of the content.
         /// This member is required.
         public var contentType: Swift.String?
+        /// The Base64-encoded SHA-256 hash of the content file. Amazon Connect Global Resiliency returns this field only for replicated content.
+        public var fileHash: Swift.String?
         /// The Amazon Resource Name (ARN) of the knowledge base.
         /// This member is required.
         public var knowledgeBaseArn: Swift.String?
         /// The identifier of the knowledge base. This should not be a QUICK_RESPONSES type knowledge base.
         /// This member is required.
         public var knowledgeBaseId: Swift.String?
+        /// The Amazon Web Services Region where the content was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the content was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// A key/value map to store attributes without affecting tagging or recommendations. For example, when synchronizing data between an external system and Amazon Q in Connect, you can store an external version identifier as metadata to utilize for determining drift.
         /// This member is required.
         public var metadata: [Swift.String: Swift.String]?
@@ -8562,8 +9080,11 @@ extension QConnectClientTypes {
             contentArn: Swift.String? = nil,
             contentId: Swift.String? = nil,
             contentType: Swift.String? = nil,
+            fileHash: Swift.String? = nil,
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             metadata: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             revisionId: Swift.String? = nil,
@@ -8574,8 +9095,11 @@ extension QConnectClientTypes {
             self.contentArn = contentArn
             self.contentId = contentId
             self.contentType = contentType
+            self.fileHash = fileHash
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.metadata = metadata
             self.name = name
             self.revisionId = revisionId
@@ -9136,6 +9660,10 @@ extension QConnectClientTypes {
         public var knowledgeBaseType: QConnectClientTypes.KnowledgeBaseType?
         /// An epoch timestamp indicating the most recent content modification inside the knowledge base. If no content exists in a knowledge base, this value is unset.
         public var lastContentModificationTime: Foundation.Date?
+        /// The Amazon Web Services Region where the knowledge base was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the knowledge base was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The name of the knowledge base.
         /// This member is required.
         public var name: Swift.String?
@@ -9161,6 +9689,8 @@ extension QConnectClientTypes {
             knowledgeBaseId: Swift.String? = nil,
             knowledgeBaseType: QConnectClientTypes.KnowledgeBaseType? = nil,
             lastContentModificationTime: Foundation.Date? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             renderingConfiguration: QConnectClientTypes.RenderingConfiguration? = nil,
             serverSideEncryptionConfiguration: QConnectClientTypes.ServerSideEncryptionConfiguration? = nil,
@@ -9176,6 +9706,8 @@ extension QConnectClientTypes {
             self.knowledgeBaseId = knowledgeBaseId
             self.knowledgeBaseType = knowledgeBaseType
             self.lastContentModificationTime = lastContentModificationTime
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.renderingConfiguration = renderingConfiguration
             self.serverSideEncryptionConfiguration = serverSideEncryptionConfiguration
@@ -9205,6 +9737,17 @@ extension QConnectClientTypes {
         /// The content of the message template.
         case content(Swift.String)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes.MessageTemplateBodyContentProvider: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .content:
+            return "MessageTemplateBodyContentProvider.content(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "MessageTemplateBodyContentProvider.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -9625,6 +10168,98 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes {
 
+    /// Contains information about a catalog item, including its identifier, name, price, and other attributes that are used in recommendations.
+    public struct ProfileCatalogItem: Swift.Sendable {
+        /// Additional information about the catalog item.
+        public var additionalInformation: Swift.String?
+        /// The custom attributes of the catalog item.
+        public var attributes: [Swift.String: Swift.String]?
+        /// The category of the catalog item.
+        public var category: Swift.String?
+        /// The code of the catalog item.
+        public var code: Swift.String?
+        /// The timestamp when the catalog item was created.
+        public var createdAt: Swift.String?
+        /// The description of the catalog item.
+        public var description: Swift.String?
+        /// The unique identifier of the catalog item.
+        public var id: Swift.String?
+        /// The URL of the image of the catalog item.
+        public var imageLink: Swift.String?
+        /// The URL of the catalog item.
+        public var link: Swift.String?
+        /// The name of the catalog item.
+        public var name: Swift.String?
+        /// The price of the catalog item.
+        public var price: Swift.String?
+        /// The type of the catalog item.
+        public var type: Swift.String?
+        /// The timestamp when the catalog item was last updated.
+        public var updatedAt: Swift.String?
+
+        public init(
+            additionalInformation: Swift.String? = nil,
+            attributes: [Swift.String: Swift.String]? = nil,
+            category: Swift.String? = nil,
+            code: Swift.String? = nil,
+            createdAt: Swift.String? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            imageLink: Swift.String? = nil,
+            link: Swift.String? = nil,
+            name: Swift.String? = nil,
+            price: Swift.String? = nil,
+            type: Swift.String? = nil,
+            updatedAt: Swift.String? = nil
+        ) {
+            self.additionalInformation = additionalInformation
+            self.attributes = attributes
+            self.category = category
+            self.code = code
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.imageLink = imageLink
+            self.link = link
+            self.name = name
+            self.price = price
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension QConnectClientTypes.ProfileCatalogItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ProfileCatalogItem(additionalInformation: \"CONTENT_REDACTED\", attributes: [keys: \(Swift.String(describing: attributes?.keys)), values: \"CONTENT_REDACTED\"], category: \"CONTENT_REDACTED\", code: \"CONTENT_REDACTED\", createdAt: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", id: \"CONTENT_REDACTED\", imageLink: \"CONTENT_REDACTED\", link: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", price: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", updatedAt: \"CONTENT_REDACTED\")"}
+}
+
+extension QConnectClientTypes {
+
+    /// Contains information about a recommendation that is associated with a customer profile, including the relevance score and the associated catalog item.
+    public struct ProfileRecommendation: Swift.Sendable {
+        /// The catalog item that is associated with the recommendation.
+        public var catalogItem: QConnectClientTypes.ProfileCatalogItem?
+        /// The relevance score of the recommendation.
+        public var score: Swift.Double
+
+        public init(
+            catalogItem: QConnectClientTypes.ProfileCatalogItem? = nil,
+            score: Swift.Double = 0.0
+        ) {
+            self.catalogItem = catalogItem
+            self.score = score
+        }
+    }
+}
+
+extension QConnectClientTypes.ProfileRecommendation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ProfileRecommendation(catalogItem: \(Swift.String(describing: catalogItem)), score: \"CONTENT_REDACTED\")"}
+}
+
+extension QConnectClientTypes {
+
     /// The customer profile attributes that are used with the message template.
     public struct CustomerProfileAttributes: Swift.Sendable {
         /// A unique account number that you have given to the customer.
@@ -9667,6 +10302,8 @@ extension QConnectClientTypes {
         public var businessName: Swift.String?
         /// The customer's business phone number.
         public var businessPhoneNumber: Swift.String?
+        /// The calculated attributes from the customer profile that are used with the message template.
+        public var calculatedAttributes: [Swift.String: Swift.String]?
         /// The city in which a customer lives.
         public var city: Swift.String?
         /// The country in which a customer lives.
@@ -9721,6 +10358,8 @@ extension QConnectClientTypes {
         public var profileId: Swift.String?
         /// The province in which a customer lives.
         public var province: Swift.String?
+        /// The recommendations that are associated with the customer profile.
+        public var recommendations: [QConnectClientTypes.ProfileRecommendation]?
         /// The first line of a customer’s shipping address.
         public var shippingAddress1: Swift.String?
         /// The second line of a customer’s shipping address.
@@ -9765,6 +10404,7 @@ extension QConnectClientTypes {
             businessEmailAddress: Swift.String? = nil,
             businessName: Swift.String? = nil,
             businessPhoneNumber: Swift.String? = nil,
+            calculatedAttributes: [Swift.String: Swift.String]? = nil,
             city: Swift.String? = nil,
             country: Swift.String? = nil,
             county: Swift.String? = nil,
@@ -9792,6 +10432,7 @@ extension QConnectClientTypes {
             profileARN: Swift.String? = nil,
             profileId: Swift.String? = nil,
             province: Swift.String? = nil,
+            recommendations: [QConnectClientTypes.ProfileRecommendation]? = nil,
             shippingAddress1: Swift.String? = nil,
             shippingAddress2: Swift.String? = nil,
             shippingAddress3: Swift.String? = nil,
@@ -9824,6 +10465,7 @@ extension QConnectClientTypes {
             self.businessEmailAddress = businessEmailAddress
             self.businessName = businessName
             self.businessPhoneNumber = businessPhoneNumber
+            self.calculatedAttributes = calculatedAttributes
             self.city = city
             self.country = country
             self.county = county
@@ -9851,6 +10493,7 @@ extension QConnectClientTypes {
             self.profileARN = profileARN
             self.profileId = profileId
             self.province = province
+            self.recommendations = recommendations
             self.shippingAddress1 = shippingAddress1
             self.shippingAddress2 = shippingAddress2
             self.shippingAddress3 = shippingAddress3
@@ -9868,7 +10511,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.CustomerProfileAttributes: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CustomerProfileAttributes(accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address1: \"CONTENT_REDACTED\", address2: \"CONTENT_REDACTED\", address3: \"CONTENT_REDACTED\", address4: \"CONTENT_REDACTED\", billingAddress1: \"CONTENT_REDACTED\", billingAddress2: \"CONTENT_REDACTED\", billingAddress3: \"CONTENT_REDACTED\", billingAddress4: \"CONTENT_REDACTED\", billingCity: \"CONTENT_REDACTED\", billingCountry: \"CONTENT_REDACTED\", billingCounty: \"CONTENT_REDACTED\", billingPostalCode: \"CONTENT_REDACTED\", billingProvince: \"CONTENT_REDACTED\", billingState: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", city: \"CONTENT_REDACTED\", country: \"CONTENT_REDACTED\", county: \"CONTENT_REDACTED\", custom: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress1: \"CONTENT_REDACTED\", mailingAddress2: \"CONTENT_REDACTED\", mailingAddress3: \"CONTENT_REDACTED\", mailingAddress4: \"CONTENT_REDACTED\", mailingCity: \"CONTENT_REDACTED\", mailingCountry: \"CONTENT_REDACTED\", mailingCounty: \"CONTENT_REDACTED\", mailingPostalCode: \"CONTENT_REDACTED\", mailingProvince: \"CONTENT_REDACTED\", mailingState: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", postalCode: \"CONTENT_REDACTED\", profileARN: \"CONTENT_REDACTED\", profileId: \"CONTENT_REDACTED\", province: \"CONTENT_REDACTED\", shippingAddress1: \"CONTENT_REDACTED\", shippingAddress2: \"CONTENT_REDACTED\", shippingAddress3: \"CONTENT_REDACTED\", shippingAddress4: \"CONTENT_REDACTED\", shippingCity: \"CONTENT_REDACTED\", shippingCountry: \"CONTENT_REDACTED\", shippingCounty: \"CONTENT_REDACTED\", shippingPostalCode: \"CONTENT_REDACTED\", shippingProvince: \"CONTENT_REDACTED\", shippingState: \"CONTENT_REDACTED\", state: \"CONTENT_REDACTED\")"}
+        "CustomerProfileAttributes(recommendations: \(Swift.String(describing: recommendations)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address1: \"CONTENT_REDACTED\", address2: \"CONTENT_REDACTED\", address3: \"CONTENT_REDACTED\", address4: \"CONTENT_REDACTED\", billingAddress1: \"CONTENT_REDACTED\", billingAddress2: \"CONTENT_REDACTED\", billingAddress3: \"CONTENT_REDACTED\", billingAddress4: \"CONTENT_REDACTED\", billingCity: \"CONTENT_REDACTED\", billingCountry: \"CONTENT_REDACTED\", billingCounty: \"CONTENT_REDACTED\", billingPostalCode: \"CONTENT_REDACTED\", billingProvince: \"CONTENT_REDACTED\", billingState: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", calculatedAttributes: \"CONTENT_REDACTED\", city: \"CONTENT_REDACTED\", country: \"CONTENT_REDACTED\", county: \"CONTENT_REDACTED\", custom: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress1: \"CONTENT_REDACTED\", mailingAddress2: \"CONTENT_REDACTED\", mailingAddress3: \"CONTENT_REDACTED\", mailingAddress4: \"CONTENT_REDACTED\", mailingCity: \"CONTENT_REDACTED\", mailingCountry: \"CONTENT_REDACTED\", mailingCounty: \"CONTENT_REDACTED\", mailingPostalCode: \"CONTENT_REDACTED\", mailingProvince: \"CONTENT_REDACTED\", mailingState: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", postalCode: \"CONTENT_REDACTED\", profileARN: \"CONTENT_REDACTED\", profileId: \"CONTENT_REDACTED\", province: \"CONTENT_REDACTED\", shippingAddress1: \"CONTENT_REDACTED\", shippingAddress2: \"CONTENT_REDACTED\", shippingAddress3: \"CONTENT_REDACTED\", shippingAddress4: \"CONTENT_REDACTED\", shippingCity: \"CONTENT_REDACTED\", shippingCountry: \"CONTENT_REDACTED\", shippingCounty: \"CONTENT_REDACTED\", shippingPostalCode: \"CONTENT_REDACTED\", shippingProvince: \"CONTENT_REDACTED\", shippingState: \"CONTENT_REDACTED\", state: \"CONTENT_REDACTED\")"}
 }
 
 extension QConnectClientTypes {
@@ -9925,6 +10568,8 @@ extension QConnectClientTypes {
     public struct MessageTemplateAttributes: Swift.Sendable {
         /// The agent attributes that are used with the message template.
         public var agentAttributes: QConnectClientTypes.AgentAttributes?
+        /// The case attributes that are used with the message template.
+        public var caseAttributes: [Swift.String: Swift.String]?
         /// The custom attributes that are used with the message template.
         public var customAttributes: [Swift.String: Swift.String]?
         /// The customer profile attributes that are used with the message template.
@@ -9934,11 +10579,13 @@ extension QConnectClientTypes {
 
         public init(
             agentAttributes: QConnectClientTypes.AgentAttributes? = nil,
+            caseAttributes: [Swift.String: Swift.String]? = nil,
             customAttributes: [Swift.String: Swift.String]? = nil,
             customerProfileAttributes: QConnectClientTypes.CustomerProfileAttributes? = nil,
             systemAttributes: QConnectClientTypes.SystemAttributes? = nil
         ) {
             self.agentAttributes = agentAttributes
+            self.caseAttributes = caseAttributes
             self.customAttributes = customAttributes
             self.customerProfileAttributes = customerProfileAttributes
             self.systemAttributes = systemAttributes
@@ -9948,7 +10595,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.MessageTemplateAttributes: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "MessageTemplateAttributes(agentAttributes: \(Swift.String(describing: agentAttributes)), customerProfileAttributes: \(Swift.String(describing: customerProfileAttributes)), systemAttributes: \(Swift.String(describing: systemAttributes)), customAttributes: \"CONTENT_REDACTED\")"}
+        "MessageTemplateAttributes(agentAttributes: \(Swift.String(describing: agentAttributes)), customerProfileAttributes: \(Swift.String(describing: customerProfileAttributes)), systemAttributes: \(Swift.String(describing: systemAttributes)), caseAttributes: \"CONTENT_REDACTED\", customAttributes: \"CONTENT_REDACTED\")"}
 }
 
 extension QConnectClientTypes {
@@ -10071,6 +10718,7 @@ extension QConnectClientTypes {
 
     public enum MessageTemplateAttributeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case agent
+        case `case`
         case custom
         case customerProfile
         case system
@@ -10079,6 +10727,7 @@ extension QConnectClientTypes {
         public static var allCases: [MessageTemplateAttributeType] {
             return [
                 .agent,
+                .case,
                 .custom,
                 .customerProfile,
                 .system
@@ -10093,6 +10742,7 @@ extension QConnectClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .agent: return "AGENT"
+            case .case: return "CASE"
             case .custom: return "CUSTOM"
             case .customerProfile: return "CUSTOMER_PROFILE"
             case .system: return "SYSTEM"
@@ -10557,6 +11207,17 @@ extension QConnectClientTypes {
     }
 }
 
+extension QConnectClientTypes.QuickResponseDataProvider: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .content:
+            return "QuickResponseDataProvider.content(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "QuickResponseDataProvider.sdkUnknown(\(Swift.String(describing: value)))"
+        }
+    }
+}
+
 public struct CreateQuickResponseInput: Swift.Sendable {
     /// The Connect Customer channels this quick response applies to.
     public var channels: [Swift.String]?
@@ -10631,6 +11292,17 @@ extension QConnectClientTypes {
         /// The content of the quick response.
         case content(Swift.String)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes.QuickResponseContentProvider: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        switch self {
+        case .content:
+            return "QuickResponseContentProvider.content(\"CONTENT_REDACTED\")"
+        case .sdkUnknown(let value):
+            return "QuickResponseContentProvider.sdkUnknown(\(Swift.String(describing: value)))"
+        }
     }
 }
 
@@ -10734,6 +11406,8 @@ extension QConnectClientTypes {
         public var language: Swift.String?
         /// The Amazon Resource Name (ARN) of the user who last updated the quick response data.
         public var lastModifiedBy: Swift.String?
+        /// The Amazon Web Services Region where the quick response was last modified.
+        public var lastModifiedRegion: Swift.String?
         /// The timestamp when the quick response data was last modified.
         /// This member is required.
         public var lastModifiedTime: Foundation.Date?
@@ -10766,6 +11440,7 @@ extension QConnectClientTypes {
             knowledgeBaseId: Swift.String? = nil,
             language: Swift.String? = nil,
             lastModifiedBy: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
             lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             quickResponseArn: Swift.String? = nil,
@@ -10785,6 +11460,7 @@ extension QConnectClientTypes {
             self.knowledgeBaseId = knowledgeBaseId
             self.language = language
             self.lastModifiedBy = lastModifiedBy
+            self.lastModifiedRegion = lastModifiedRegion
             self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.quickResponseArn = quickResponseArn
@@ -10798,7 +11474,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.QuickResponseData: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "QuickResponseData(contentType: \(Swift.String(describing: contentType)), contents: \(Swift.String(describing: contents)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), groupingConfiguration: \(Swift.String(describing: groupingConfiguration)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), language: \(Swift.String(describing: language)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), shortcutKey: \(Swift.String(describing: shortcutKey)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), channels: \"CONTENT_REDACTED\")"}
+        "QuickResponseData(contentType: \(Swift.String(describing: contentType)), contents: \(Swift.String(describing: contents)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), groupingConfiguration: \(Swift.String(describing: groupingConfiguration)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), language: \(Swift.String(describing: language)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), shortcutKey: \(Swift.String(describing: shortcutKey)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), channels: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateQuickResponseOutput: Swift.Sendable {
@@ -11390,6 +12066,10 @@ extension QConnectClientTypes {
         /// The type of knowledge base.
         /// This member is required.
         public var knowledgeBaseType: QConnectClientTypes.KnowledgeBaseType?
+        /// The Amazon Web Services Region where the knowledge base was last modified.
+        public var lastModifiedRegion: Swift.String?
+        /// The timestamp when the knowledge base was last modified.
+        public var lastModifiedTime: Foundation.Date?
         /// The name of the knowledge base.
         /// This member is required.
         public var name: Swift.String?
@@ -11412,6 +12092,8 @@ extension QConnectClientTypes {
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil,
             knowledgeBaseType: QConnectClientTypes.KnowledgeBaseType? = nil,
+            lastModifiedRegion: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             renderingConfiguration: QConnectClientTypes.RenderingConfiguration? = nil,
             serverSideEncryptionConfiguration: QConnectClientTypes.ServerSideEncryptionConfiguration? = nil,
@@ -11424,6 +12106,8 @@ extension QConnectClientTypes {
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
             self.knowledgeBaseType = knowledgeBaseType
+            self.lastModifiedRegion = lastModifiedRegion
+            self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.renderingConfiguration = renderingConfiguration
             self.serverSideEncryptionConfiguration = serverSideEncryptionConfiguration
@@ -11851,6 +12535,8 @@ extension QConnectClientTypes {
         public var knowledgeBaseId: Swift.String?
         /// The Amazon Resource Name (ARN) of the user who last updated the quick response data.
         public var lastModifiedBy: Swift.String?
+        /// The Amazon Web Services Region where the quick response was last modified.
+        public var lastModifiedRegion: Swift.String?
         /// The timestamp when the quick response summary was last modified.
         /// This member is required.
         public var lastModifiedTime: Foundation.Date?
@@ -11878,6 +12564,7 @@ extension QConnectClientTypes {
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil,
             lastModifiedBy: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
             lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             quickResponseArn: Swift.String? = nil,
@@ -11893,6 +12580,7 @@ extension QConnectClientTypes {
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
             self.lastModifiedBy = lastModifiedBy
+            self.lastModifiedRegion = lastModifiedRegion
             self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.quickResponseArn = quickResponseArn
@@ -11905,7 +12593,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.QuickResponseSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "QuickResponseSummary(contentType: \(Swift.String(describing: contentType)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), channels: \"CONTENT_REDACTED\")"}
+        "QuickResponseSummary(contentType: \(Swift.String(describing: contentType)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), channels: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListQuickResponsesOutput: Swift.Sendable {
@@ -12006,6 +12694,39 @@ public struct UpdateQuickResponseOutput: Swift.Sendable {
         quickResponse: QConnectClientTypes.QuickResponseData? = nil
     ) {
         self.quickResponse = quickResponse
+    }
+}
+
+public struct RegisterKnowledgeBaseReplicaKeyInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](http://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)..
+    public var clientToken: Swift.String?
+    /// The identifier of the knowledge base.
+    /// This member is required.
+    public var knowledgeBaseId: Swift.String?
+    /// The replica Region KMS key to register for the knowledge base.
+    /// This member is required.
+    public var replicaKmsKey: QConnectClientTypes.ReplicaKmsKey?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        knowledgeBaseId: Swift.String? = nil,
+        replicaKmsKey: QConnectClientTypes.ReplicaKmsKey? = nil
+    ) {
+        self.clientToken = clientToken
+        self.knowledgeBaseId = knowledgeBaseId
+        self.replicaKmsKey = replicaKmsKey
+    }
+}
+
+public struct RegisterKnowledgeBaseReplicaKeyOutput: Swift.Sendable {
+    /// Information about the knowledge base.
+    /// This member is required.
+    public var knowledgeBase: QConnectClientTypes.KnowledgeBaseData?
+
+    public init(
+        knowledgeBase: QConnectClientTypes.KnowledgeBaseData? = nil
+    ) {
+        self.knowledgeBase = knowledgeBase
     }
 }
 
@@ -12768,6 +13489,8 @@ extension QConnectClientTypes {
         public var language: Swift.String?
         /// The Amazon Resource Name (ARN) of the user who last updated the quick response search result data.
         public var lastModifiedBy: Swift.String?
+        /// The Amazon Web Services Region where the quick response was last modified.
+        public var lastModifiedRegion: Swift.String?
         /// The timestamp when the quick response search result data was last modified.
         /// This member is required.
         public var lastModifiedTime: Foundation.Date?
@@ -12802,6 +13525,7 @@ extension QConnectClientTypes {
             knowledgeBaseId: Swift.String? = nil,
             language: Swift.String? = nil,
             lastModifiedBy: Swift.String? = nil,
+            lastModifiedRegion: Swift.String? = nil,
             lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             quickResponseArn: Swift.String? = nil,
@@ -12823,6 +13547,7 @@ extension QConnectClientTypes {
             self.knowledgeBaseId = knowledgeBaseId
             self.language = language
             self.lastModifiedBy = lastModifiedBy
+            self.lastModifiedRegion = lastModifiedRegion
             self.lastModifiedTime = lastModifiedTime
             self.name = name
             self.quickResponseArn = quickResponseArn
@@ -12836,7 +13561,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.QuickResponseSearchResultData: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "QuickResponseSearchResultData(contentType: \(Swift.String(describing: contentType)), contents: \(Swift.String(describing: contents)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), groupingConfiguration: \(Swift.String(describing: groupingConfiguration)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), language: \(Swift.String(describing: language)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), shortcutKey: \(Swift.String(describing: shortcutKey)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), attributesInterpolated: \"CONTENT_REDACTED\", attributesNotInterpolated: \"CONTENT_REDACTED\", channels: \"CONTENT_REDACTED\")"}
+        "QuickResponseSearchResultData(contentType: \(Swift.String(describing: contentType)), contents: \(Swift.String(describing: contents)), createdTime: \(Swift.String(describing: createdTime)), description: \(Swift.String(describing: description)), groupingConfiguration: \(Swift.String(describing: groupingConfiguration)), isActive: \(Swift.String(describing: isActive)), knowledgeBaseArn: \(Swift.String(describing: knowledgeBaseArn)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), language: \(Swift.String(describing: language)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), lastModifiedRegion: \(Swift.String(describing: lastModifiedRegion)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), name: \(Swift.String(describing: name)), quickResponseArn: \(Swift.String(describing: quickResponseArn)), quickResponseId: \(Swift.String(describing: quickResponseId)), shortcutKey: \(Swift.String(describing: shortcutKey)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), attributesInterpolated: \"CONTENT_REDACTED\", attributesNotInterpolated: \"CONTENT_REDACTED\", channels: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchQuickResponsesOutput: Swift.Sendable {
@@ -14924,6 +15649,26 @@ extension QueryAssistantInput {
     }
 }
 
+extension RegisterAssistantReplicaKeyInput {
+
+    static func urlPathProvider(_ value: RegisterAssistantReplicaKeyInput) -> Swift.String? {
+        guard let assistantId = value.assistantId else {
+            return nil
+        }
+        return "/assistants/\(assistantId.urlPercentEncoding())/replicaKey"
+    }
+}
+
+extension RegisterKnowledgeBaseReplicaKeyInput {
+
+    static func urlPathProvider(_ value: RegisterKnowledgeBaseReplicaKeyInput) -> Swift.String? {
+        guard let knowledgeBaseId = value.knowledgeBaseId else {
+            return nil
+        }
+        return "/knowledgeBases/\(knowledgeBaseId.urlPercentEncoding())/replicaKey"
+    }
+}
+
 extension RemoveAssistantAIAgentInput {
 
     static func urlPathProvider(_ value: RemoveAssistantAIAgentInput) -> Swift.String? {
@@ -15553,6 +16298,24 @@ extension QueryAssistantInput {
         try writer["queryInputData"].write(value.queryInputData, with: QConnectClientTypes.QueryInputData.write(value:to:))
         try writer["queryText"].write(value.queryText)
         try writer["sessionId"].write(value.sessionId)
+    }
+}
+
+extension RegisterAssistantReplicaKeyInput {
+
+    static func write(value: RegisterAssistantReplicaKeyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["replicaKmsKey"].write(value.replicaKmsKey, with: QConnectClientTypes.ReplicaKmsKey.write(value:to:))
+    }
+}
+
+extension RegisterKnowledgeBaseReplicaKeyInput {
+
+    static func write(value: RegisterKnowledgeBaseReplicaKeyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["replicaKmsKey"].write(value.replicaKmsKey, with: QConnectClientTypes.ReplicaKmsKey.write(value:to:))
     }
 }
 
@@ -16586,6 +17349,30 @@ extension QueryAssistantOutput {
         var value = QueryAssistantOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.results = try reader["results"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ResultData.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension RegisterAssistantReplicaKeyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RegisterAssistantReplicaKeyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RegisterAssistantReplicaKeyOutput()
+        value.assistant = try reader["assistant"].readIfPresent(with: QConnectClientTypes.AssistantData.read(from:))
+        return value
+    }
+}
+
+extension RegisterKnowledgeBaseReplicaKeyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RegisterKnowledgeBaseReplicaKeyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RegisterKnowledgeBaseReplicaKeyOutput()
+        value.knowledgeBase = try reader["knowledgeBase"].readIfPresent(with: QConnectClientTypes.KnowledgeBaseData.read(from:))
         return value
     }
 }
@@ -18113,6 +18900,44 @@ enum QueryAssistantOutputError {
     }
 }
 
+enum RegisterAssistantReplicaKeyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RegisterKnowledgeBaseReplicaKeyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum RemoveAssistantAIAgentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -18122,6 +18947,7 @@ enum RemoveAssistantAIAgentOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -18406,6 +19232,7 @@ enum UpdateAssistantAIAgentOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -18648,6 +19475,7 @@ extension UnprocessableContentException {
         let reader = baseError.errorBodyReader
         var value = UnprocessableContentException()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -18826,6 +19654,8 @@ extension QConnectClientTypes.AIAgentData {
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.configuration = try reader["configuration"].readIfPresent(with: QConnectClientTypes.AIAgentConfiguration.read(from:))
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.visibilityStatus = try reader["visibilityStatus"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -18847,6 +19677,8 @@ extension QConnectClientTypes.AIAgentSummary {
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.aiAgentArn = try reader["aiAgentArn"].readIfPresent() ?? ""
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.visibilityStatus = try reader["visibilityStatus"].readIfPresent() ?? .sdkUnknown("")
         value.configuration = try reader["configuration"].readIfPresent(with: QConnectClientTypes.AIAgentConfiguration.read(from:))
         value.origin = try reader["origin"].readIfPresent()
@@ -18935,6 +19767,8 @@ extension QConnectClientTypes.AIGuardrailData {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["status"].readIfPresent()
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -18967,6 +19801,8 @@ extension QConnectClientTypes.AIGuardrailSummary {
         value.aiGuardrailId = try reader["aiGuardrailId"].readIfPresent() ?? ""
         value.aiGuardrailArn = try reader["aiGuardrailArn"].readIfPresent() ?? ""
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.visibilityStatus = try reader["visibilityStatus"].readIfPresent() ?? .sdkUnknown("")
         value.description = try reader["description"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
@@ -19035,6 +19871,8 @@ extension QConnectClientTypes.AIPromptData {
         value.templateConfiguration = try reader["templateConfiguration"].readIfPresent(with: QConnectClientTypes.AIPromptTemplateConfiguration.read(from:))
         value.inferenceConfiguration = try reader["inferenceConfiguration"].readIfPresent(with: QConnectClientTypes.AIPromptInferenceConfiguration.read(from:))
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.visibilityStatus = try reader["visibilityStatus"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -19077,6 +19915,8 @@ extension QConnectClientTypes.AIPromptSummary {
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.aiPromptArn = try reader["aiPromptArn"].readIfPresent() ?? ""
         value.modifiedTime = try reader["modifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.templateType = try reader["templateType"].readIfPresent() ?? .sdkUnknown("")
         value.modelId = try reader["modelId"].readIfPresent() ?? ""
         value.apiFormat = try reader["apiFormat"].readIfPresent() ?? .sdkUnknown("")
@@ -19212,6 +20052,8 @@ extension QConnectClientTypes.AssistantAssociationData {
         value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
         value.associationData = try reader["associationData"].readIfPresent(with: QConnectClientTypes.AssistantAssociationOutputData.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -19259,6 +20101,8 @@ extension QConnectClientTypes.AssistantAssociationSummary {
         value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
         value.associationData = try reader["associationData"].readIfPresent(with: QConnectClientTypes.AssistantAssociationOutputData.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -19290,6 +20134,9 @@ extension QConnectClientTypes.AssistantData {
         value.capabilityConfiguration = try reader["capabilityConfiguration"].readIfPresent(with: QConnectClientTypes.AssistantCapabilityConfiguration.read(from:))
         value.aiAgentConfiguration = try reader["aiAgentConfiguration"].readMapIfPresent(valueReadingClosure: QConnectClientTypes.AIAgentConfigurationData.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.orchestratorConfigurationList = try reader["orchestratorConfigurationList"].readListIfPresent(memberReadingClosure: QConnectClientTypes.OrchestratorConfigurationEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
+        value.assistantGlobalResiliencyStatus = try reader["assistantGlobalResiliencyStatus"].readIfPresent()
         return value
     }
 }
@@ -19321,6 +20168,8 @@ extension QConnectClientTypes.AssistantSummary {
         value.capabilityConfiguration = try reader["capabilityConfiguration"].readIfPresent(with: QConnectClientTypes.AssistantCapabilityConfiguration.read(from:))
         value.aiAgentConfiguration = try reader["aiAgentConfiguration"].readMapIfPresent(valueReadingClosure: QConnectClientTypes.AIAgentConfigurationData.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.orchestratorConfigurationList = try reader["orchestratorConfigurationList"].readListIfPresent(memberReadingClosure: QConnectClientTypes.OrchestratorConfigurationEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -19604,6 +20453,9 @@ extension QConnectClientTypes.ContentData {
         value.linkOutUri = try reader["linkOutUri"].readIfPresent()
         value.url = try reader["url"].readIfPresent() ?? ""
         value.urlExpiry = try reader["urlExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
+        value.fileHash = try reader["fileHash"].readIfPresent()
         return value
     }
 }
@@ -19674,7 +20526,83 @@ extension QConnectClientTypes.ContentSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
+        value.fileHash = try reader["fileHash"].readIfPresent()
         return value
+    }
+}
+
+extension QConnectClientTypes.ContextConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["entries"].writeList(value.entries, memberWritingClosure: QConnectClientTypes.ContextConfigurationEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxMergedContextCharacters"].write(value.maxMergedContextCharacters)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextConfiguration()
+        value.entries = try reader["entries"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ContextConfigurationEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.maxMergedContextCharacters = try reader["maxMergedContextCharacters"].readIfPresent()
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextConfigurationEntry {
+
+    static func write(value: QConnectClientTypes.ContextConfigurationEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataConfiguration"].write(value.dataConfiguration, with: QConnectClientTypes.DataConfiguration.write(value:to:))
+        try writer["destinationConfiguration"].write(value.destinationConfiguration, with: QConnectClientTypes.DestinationConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextConfigurationEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextConfigurationEntry()
+        value.destinationConfiguration = try reader["destinationConfiguration"].readIfPresent(with: QConnectClientTypes.DestinationConfiguration.read(from:))
+        value.dataConfiguration = try reader["dataConfiguration"].readIfPresent(with: QConnectClientTypes.DataConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextDataDestinationConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextDataDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextDataDestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextDataDestinationConfiguration()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextFulfillmentConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextFulfillmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .datarequestfulfillmentconfiguration(datarequestfulfillmentconfiguration):
+                try writer["dataRequestFulfillmentConfiguration"].write(datarequestfulfillmentconfiguration, with: QConnectClientTypes.DataRequestFulfillmentConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextFulfillmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "dataRequestFulfillmentConfiguration":
+                return .datarequestfulfillmentconfiguration(try reader["dataRequestFulfillmentConfiguration"].read(with: QConnectClientTypes.DataRequestFulfillmentConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -19721,6 +20649,7 @@ extension QConnectClientTypes.CustomerProfileAttributes {
         try writer["businessEmailAddress"].write(value.businessEmailAddress)
         try writer["businessName"].write(value.businessName)
         try writer["businessPhoneNumber"].write(value.businessPhoneNumber)
+        try writer["calculatedAttributes"].writeMap(value.calculatedAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["city"].write(value.city)
         try writer["country"].write(value.country)
         try writer["county"].write(value.county)
@@ -19748,6 +20677,7 @@ extension QConnectClientTypes.CustomerProfileAttributes {
         try writer["profileARN"].write(value.profileARN)
         try writer["profileId"].write(value.profileId)
         try writer["province"].write(value.province)
+        try writer["recommendations"].writeList(value.recommendations, memberWritingClosure: QConnectClientTypes.ProfileRecommendation.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["shippingAddress1"].write(value.shippingAddress1)
         try writer["shippingAddress2"].write(value.shippingAddress2)
         try writer["shippingAddress3"].write(value.shippingAddress3)
@@ -19822,6 +20752,25 @@ extension QConnectClientTypes.CustomerProfileAttributes {
         value.billingProvince = try reader["billingProvince"].readIfPresent()
         value.billingState = try reader["billingState"].readIfPresent()
         value.custom = try reader["custom"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.recommendations = try reader["recommendations"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ProfileRecommendation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.calculatedAttributes = try reader["calculatedAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension QConnectClientTypes.DataConfiguration {
+
+    static func write(value: QConnectClientTypes.DataConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contextFulfillmentConfiguration"].write(value.contextFulfillmentConfiguration, with: QConnectClientTypes.ContextFulfillmentConfiguration.write(value:to:))
+        try writer["contextFulfillmentTiming"].write(value.contextFulfillmentTiming)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DataConfiguration()
+        value.contextFulfillmentTiming = try reader["contextFulfillmentTiming"].readIfPresent() ?? .sdkUnknown("")
+        value.contextFulfillmentConfiguration = try reader["contextFulfillmentConfiguration"].readIfPresent(with: QConnectClientTypes.ContextFulfillmentConfiguration.read(from:))
         return value
     }
 }
@@ -19882,6 +20831,23 @@ extension QConnectClientTypes.DataReference {
     }
 }
 
+extension QConnectClientTypes.DataRequestFulfillmentConfiguration {
+
+    static func write(value: QConnectClientTypes.DataRequestFulfillmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataRequestType"].write(value.dataRequestType)
+        try writer["maxSingleContextCharacters"].write(value.maxSingleContextCharacters)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataRequestFulfillmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DataRequestFulfillmentConfiguration()
+        value.dataRequestType = try reader["dataRequestType"].readIfPresent() ?? .sdkUnknown("")
+        value.maxSingleContextCharacters = try reader["maxSingleContextCharacters"].readIfPresent()
+        return value
+    }
+}
+
 extension QConnectClientTypes.DataSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataSummary {
@@ -19907,6 +20873,47 @@ extension QConnectClientTypes.DelegateAgentConfiguration {
         value.agentTarget = try reader["agentTarget"].readIfPresent(with: QConnectClientTypes.AgentTarget.read(from:))
         value.instruction = try reader["instruction"].readIfPresent(with: QConnectClientTypes.MultiAgentInstruction.read(from:))
         return value
+    }
+}
+
+extension QConnectClientTypes.DestinationConfiguration {
+
+    static func write(value: QConnectClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination, with: QConnectClientTypes.DestinationTypeConfiguration.write(value:to:))
+        try writer["destinationType"].write(value.destinationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DestinationConfiguration()
+        value.destinationType = try reader["destinationType"].readIfPresent() ?? .sdkUnknown("")
+        value.destination = try reader["destination"].readIfPresent(with: QConnectClientTypes.DestinationTypeConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QConnectClientTypes.DestinationTypeConfiguration {
+
+    static func write(value: QConnectClientTypes.DestinationTypeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .contextdata(contextdata):
+                try writer["contextData"].write(contextdata, with: QConnectClientTypes.ContextDataDestinationConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DestinationTypeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "contextData":
+                return .contextdata(try reader["contextData"].read(with: QConnectClientTypes.ContextDataDestinationConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -20558,6 +21565,8 @@ extension QConnectClientTypes.KnowledgeBaseData {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.ingestionStatus = try reader["ingestionStatus"].readIfPresent()
         value.ingestionFailureReasons = try reader["ingestionFailureReasons"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -20578,6 +21587,8 @@ extension QConnectClientTypes.KnowledgeBaseSummary {
         value.serverSideEncryptionConfiguration = try reader["serverSideEncryptionConfiguration"].readIfPresent(with: QConnectClientTypes.ServerSideEncryptionConfiguration.read(from:))
         value.description = try reader["description"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         return value
     }
 }
@@ -20730,6 +21741,7 @@ extension QConnectClientTypes.MessageTemplateAttributes {
     static func write(value: QConnectClientTypes.MessageTemplateAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["agentAttributes"].write(value.agentAttributes, with: QConnectClientTypes.AgentAttributes.write(value:to:))
+        try writer["caseAttributes"].writeMap(value.caseAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["customAttributes"].writeMap(value.customAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["customerProfileAttributes"].write(value.customerProfileAttributes, with: QConnectClientTypes.CustomerProfileAttributes.write(value:to:))
         try writer["systemAttributes"].write(value.systemAttributes, with: QConnectClientTypes.SystemAttributes.write(value:to:))
@@ -20742,6 +21754,7 @@ extension QConnectClientTypes.MessageTemplateAttributes {
         value.agentAttributes = try reader["agentAttributes"].readIfPresent(with: QConnectClientTypes.AgentAttributes.read(from:))
         value.customerProfileAttributes = try reader["customerProfileAttributes"].readIfPresent(with: QConnectClientTypes.CustomerProfileAttributes.read(from:))
         value.customAttributes = try reader["customAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.caseAttributes = try reader["caseAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -20994,6 +22007,7 @@ extension QConnectClientTypes.ModelSummary {
         value.modelLifecycle = try reader["modelLifecycle"].readIfPresent()
         value.legacyTimestamp = try reader["legacyTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.endOfLifeTimestamp = try reader["endOfLifeTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.globalResiliencyStatus = try reader["globalResiliencyStatus"].readIfPresent()
         return value
     }
 }
@@ -21099,6 +22113,7 @@ extension QConnectClientTypes.OrchestrationAIAgentConfiguration {
     static func write(value: QConnectClientTypes.OrchestrationAIAgentConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["connectInstanceArn"].write(value.connectInstanceArn)
+        try writer["contextConfiguration"].write(value.contextConfiguration, with: QConnectClientTypes.ContextConfiguration.write(value:to:))
         try writer["inputSchemas"].writeList(value.inputSchemas, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["locale"].write(value.locale)
         try writer["multiAgentConfigurations"].writeList(value.multiAgentConfigurations, memberWritingClosure: QConnectClientTypes.MultiAgentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -21114,6 +22129,7 @@ extension QConnectClientTypes.OrchestrationAIAgentConfiguration {
         value.orchestrationAIPromptId = try reader["orchestrationAIPromptId"].readIfPresent()
         value.orchestrationAIGuardrailId = try reader["orchestrationAIGuardrailId"].readIfPresent()
         value.toolConfigurations = try reader["toolConfigurations"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ToolConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contextConfiguration = try reader["contextConfiguration"].readIfPresent(with: QConnectClientTypes.ContextConfiguration.read(from:))
         value.multiAgentConfigurations = try reader["multiAgentConfigurations"].readListIfPresent(memberReadingClosure: QConnectClientTypes.MultiAgentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.connectInstanceArn = try reader["connectInstanceArn"].readIfPresent()
         value.locale = try reader["locale"].readIfPresent()
@@ -21206,6 +22222,62 @@ extension QConnectClientTypes.ProactiveRecommendationDataDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = QConnectClientTypes.ProactiveRecommendationDataDetails()
         value.nextMessageToken = try reader["nextMessageToken"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QConnectClientTypes.ProfileCatalogItem {
+
+    static func write(value: QConnectClientTypes.ProfileCatalogItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalInformation"].write(value.additionalInformation)
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["category"].write(value.category)
+        try writer["code"].write(value.code)
+        try writer["createdAt"].write(value.createdAt)
+        try writer["description"].write(value.description)
+        try writer["id"].write(value.id)
+        try writer["imageLink"].write(value.imageLink)
+        try writer["link"].write(value.link)
+        try writer["name"].write(value.name)
+        try writer["price"].write(value.price)
+        try writer["type"].write(value.type)
+        try writer["updatedAt"].write(value.updatedAt)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ProfileCatalogItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ProfileCatalogItem()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.code = try reader["code"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.additionalInformation = try reader["additionalInformation"].readIfPresent()
+        value.imageLink = try reader["imageLink"].readIfPresent()
+        value.link = try reader["link"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readIfPresent()
+        value.price = try reader["price"].readIfPresent()
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension QConnectClientTypes.ProfileRecommendation {
+
+    static func write(value: QConnectClientTypes.ProfileRecommendation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["catalogItem"].write(value.catalogItem, with: QConnectClientTypes.ProfileCatalogItem.write(value:to:))
+        try writer["score"].write(value.score)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ProfileRecommendation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ProfileRecommendation()
+        value.score = try reader["score"].readIfPresent() ?? 0
+        value.catalogItem = try reader["catalogItem"].readIfPresent(with: QConnectClientTypes.ProfileCatalogItem.read(from:))
         return value
     }
 }
@@ -21448,6 +22520,7 @@ extension QConnectClientTypes.QuickResponseData {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.contents = try reader["contents"].readIfPresent(with: QConnectClientTypes.QuickResponseContents.read(from:))
         value.description = try reader["description"].readIfPresent()
         value.groupingConfiguration = try reader["groupingConfiguration"].readIfPresent(with: QConnectClientTypes.GroupingConfiguration.read(from:))
@@ -21531,6 +22604,7 @@ extension QConnectClientTypes.QuickResponseSearchResultData {
         value.contents = try reader["contents"].readIfPresent(with: QConnectClientTypes.QuickResponseContents.read(from:))
         value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.isActive = try reader["isActive"].readIfPresent() ?? false
         value.description = try reader["description"].readIfPresent()
         value.groupingConfiguration = try reader["groupingConfiguration"].readIfPresent(with: QConnectClientTypes.GroupingConfiguration.read(from:))
@@ -21559,6 +22633,7 @@ extension QConnectClientTypes.QuickResponseSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedRegion = try reader["lastModifiedRegion"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
         value.isActive = try reader["isActive"].readIfPresent()
@@ -21633,6 +22708,21 @@ extension QConnectClientTypes.RenderingConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = QConnectClientTypes.RenderingConfiguration()
         value.templateUri = try reader["templateUri"].readIfPresent()
+        return value
+    }
+}
+
+extension QConnectClientTypes.ReplicaKmsKey {
+
+    static func write(value: QConnectClientTypes.ReplicaKmsKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ReplicaKmsKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ReplicaKmsKey()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -21844,12 +22934,14 @@ extension QConnectClientTypes.ServerSideEncryptionConfiguration {
     static func write(value: QConnectClientTypes.ServerSideEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["kmsKeyId"].write(value.kmsKeyId)
+        try writer["replicaKmsKeys"].writeList(value.replicaKmsKeys, memberWritingClosure: QConnectClientTypes.ReplicaKmsKey.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ServerSideEncryptionConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = QConnectClientTypes.ServerSideEncryptionConfiguration()
         value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.replicaKmsKeys = try reader["replicaKmsKeys"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ReplicaKmsKey.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }

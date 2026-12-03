@@ -49,6 +49,16 @@ public struct ExecuteStackRefactorOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct RemoveAliasOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct SetAliasOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct SetStackPolicyOutput: Swift.Sendable {
 
     public init() { }
@@ -959,6 +969,7 @@ extension CloudFormationClientTypes {
 
     public enum Category: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case activated
+        case awsManaged
         case awsTypes
         case registered
         case thirdParty
@@ -967,6 +978,7 @@ extension CloudFormationClientTypes {
         public static var allCases: [Category] {
             return [
                 .activated,
+                .awsManaged,
                 .awsTypes,
                 .registered,
                 .thirdParty
@@ -981,6 +993,7 @@ extension CloudFormationClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .activated: return "ACTIVATED"
+            case .awsManaged: return "AWS_MANAGED"
             case .awsTypes: return "AWS_TYPES"
             case .registered: return "REGISTERED"
             case .thirdParty: return "THIRD_PARTY"
@@ -2444,11 +2457,11 @@ public struct CreateChangeSetInput: Swift.Sendable {
     public var notificationARNs: [Swift.String]?
     /// Determines what action will be taken if stack creation fails. If this parameter is specified, the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation must not be specified. This must be one of these values:
     ///
-    /// * DELETE - Deletes the change set if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
+    /// * DELETE – Deletes the stack if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
     ///
-    /// * DO_NOTHING - if the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * DO_NOTHING – If the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
-    /// * ROLLBACK - if the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * ROLLBACK – If the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
     ///
     /// For nested stacks, when the OnStackFailure parameter is set to DELETE for the change set for the parent stack, any failure in a child stack will cause the parent stack creation to fail and all stacks to be deleted.
@@ -3416,14 +3429,18 @@ public struct CreateStackSetInput: Swift.Sendable {
     ///
     /// For more information, see [Acknowledging IAM resources in CloudFormation templates](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/control-access-with-iam.html#using-iam-capabilities).
     ///
-    /// * CAPABILITY_AUTO_EXPAND Some templates reference macros. If your StackSet template references one or more macros, you must create the StackSet directly from the processed template, without first reviewing the resulting changes in a change set. To create the StackSet directly, you must acknowledge this capability. For more information, see [Perform custom processing on CloudFormation templates with template macros](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-macros.html). StackSets with service-managed permissions don't currently support the use of macros in templates. (This includes the [AWS::Include](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-include.html) and [AWS::Serverless](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-serverless.html) transforms, which are macros hosted by CloudFormation.) Even if you specify this capability for a StackSet with service-managed permissions, if you reference a macro in your template the StackSet operation will fail.
+    /// * CAPABILITY_AUTO_EXPAND Some templates reference macros. If your StackSet template references one or more macros, you must create the StackSet directly from the processed template, without first reviewing the resulting changes in a change set. To create the StackSet directly, you must acknowledge this capability. For more information, see [Perform custom processing on CloudFormation templates with template macros](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-macros.html). With service-managed permissions, CloudFormation can process macros, nested stacks, and transforms in your StackSet template only when you provide a custom execution role template. (Macros include the [AWS::Include](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-include.html) and [AWS::Serverless](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-serverless.html) transforms, which are macros hosted by CloudFormation.) The default service-managed execution role can't provision them: if you reference a macro in your template, the StackSet operation fails even when you specify this capability. To use macros, nested stacks, or transforms with service-managed permissions, specify a custom execution role template in ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, and specify both CAPABILITY_NAMED_IAM and CAPABILITY_AUTO_EXPAND.
     public var capabilities: [CloudFormationClientTypes.Capability]?
     /// A unique identifier for this CreateStackSet request. Specify this token if you plan to retry requests so that CloudFormation knows that you're not attempting to create another StackSet with the same name. You might retry CreateStackSet requests to ensure that CloudFormation successfully received them. If you don't specify an operation ID, the SDK generates one automatically.
     public var clientRequestToken: Swift.String?
     /// A description of the StackSet. You can use the description to identify the StackSet's purpose or other important information.
     public var description: Swift.String?
-    /// The name of the IAM execution role to use to create the StackSet. If you do not specify an execution role, CloudFormation uses the AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify an IAM role only if you are using customized execution roles to control which stack resources users and groups can include in their StackSets. Valid only if the permissions model is SELF_MANAGED.
+    /// The name of the IAM execution role that CloudFormation uses for StackSet operations in your target accounts. [Self-managed permissions] If you do not specify an execution role, CloudFormation uses the AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify an IAM role only if you are using customized execution roles to control which stack resources users and groups can include in their StackSets. [Service-managed permissions] Set this name when you use custom execution roles. The role that your custom execution role template provisions in your target accounts must have this same name, and the name must begin with stacksets-exec-custom-.
     public var executionRoleName: Swift.String?
+    /// The body of the template that creates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED. Conditional: Specify either ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation uses the default service-managed execution role in target accounts.
+    public var executionRoleTemplateBody: Swift.String?
+    /// The URL of an Amazon S3 object that contains the template that creates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED. Conditional: Specify either ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation uses the default service-managed execution role in target accounts.
+    public var executionRoleTemplateUrl: Swift.String?
     /// Describes whether CloudFormation performs non-conflicting operations concurrently and queues conflicting operations.
     public var managedExecution: CloudFormationClientTypes.ManagedExecution?
     /// The input parameters for the StackSet template.
@@ -3439,6 +3456,8 @@ public struct CreateStackSetInput: Swift.Sendable {
     /// The name to associate with the StackSet. The name must be unique in the Region where you create your StackSet. A stack name can contain only alphanumeric characters (case-sensitive) and hyphens. It must start with an alphabetic character and can't be longer than 128 characters.
     /// This member is required.
     public var stackSetName: Swift.String?
+    /// The name of the Amazon S3 bucket that stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+    public var stackSetOutputBucket: Swift.String?
     /// The key-value pairs to associate with this StackSet and the stacks created from it. CloudFormation also propagates these tags to supported resources that are created in the stacks. A maximum number of 50 tags can be specified. If you specify tags as part of a CreateStackSet action, CloudFormation checks to see if you have the required IAM permission to tag resources. If you don't, the entire CreateStackSet action fails with an access denied error, and the StackSet is not created.
     public var tags: [CloudFormationClientTypes.Tag]?
     /// The structure that contains the template body, with a minimum length of 1 byte and a maximum length of 51,200 bytes. Conditional: You must specify either the TemplateBody or the TemplateURL parameter, but not both.
@@ -3454,11 +3473,14 @@ public struct CreateStackSetInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         description: Swift.String? = nil,
         executionRoleName: Swift.String? = nil,
+        executionRoleTemplateBody: Swift.String? = nil,
+        executionRoleTemplateUrl: Swift.String? = nil,
         managedExecution: CloudFormationClientTypes.ManagedExecution? = nil,
         parameters: [CloudFormationClientTypes.Parameter]? = nil,
         permissionModel: CloudFormationClientTypes.PermissionModels? = nil,
         stackId: Swift.String? = nil,
         stackSetName: Swift.String? = nil,
+        stackSetOutputBucket: Swift.String? = nil,
         tags: [CloudFormationClientTypes.Tag]? = nil,
         templateBody: Swift.String? = nil,
         templateURL: Swift.String? = nil
@@ -3470,11 +3492,14 @@ public struct CreateStackSetInput: Swift.Sendable {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.executionRoleName = executionRoleName
+        self.executionRoleTemplateBody = executionRoleTemplateBody
+        self.executionRoleTemplateUrl = executionRoleTemplateUrl
         self.managedExecution = managedExecution
         self.parameters = parameters
         self.permissionModel = permissionModel
         self.stackId = stackId
         self.stackSetName = stackSetName
+        self.stackSetOutputBucket = stackSetOutputBucket
         self.tags = tags
         self.templateBody = templateBody
         self.templateURL = templateURL
@@ -3956,11 +3981,11 @@ public struct DescribeChangeSetOutput: Swift.Sendable {
     public var notificationARNs: [Swift.String]?
     /// Determines what action will be taken if stack creation fails. When this parameter is specified, the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation must not be specified. This must be one of these values:
     ///
-    /// * DELETE - Deletes the change set if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
+    /// * DELETE – Deletes the stack if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
     ///
-    /// * DO_NOTHING - if the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * DO_NOTHING – If the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
-    /// * ROLLBACK - if the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * ROLLBACK – If the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     public var onStackFailure: CloudFormationClientTypes.OnStackFailure?
     /// A list of Parameter structures that describes the input parameters and their values used to create the change set. For more information, see the [Parameter](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_Parameter.html) data type.
     public var parameters: [CloudFormationClientTypes.Parameter]?
@@ -6434,6 +6459,8 @@ extension CloudFormationClientTypes {
 
     /// The Stack data type.
     public struct Stack: Swift.Sendable {
+        /// The alias assigned to the stack, if one has been set. An alias is an alternative name that can be used in place of the stack name in any CloudFormation API call that accepts the StackName parameter.
+        public var aliasName: Swift.String?
         /// The capabilities allowed in the stack.
         public var capabilities: [CloudFormationClientTypes.Capability]?
         /// The unique ID of the change set.
@@ -6501,6 +6528,7 @@ extension CloudFormationClientTypes {
         public var timeoutInMinutes: Swift.Int?
 
         public init(
+            aliasName: Swift.String? = nil,
             capabilities: [CloudFormationClientTypes.Capability]? = nil,
             changeSetId: Swift.String? = nil,
             creationTime: Foundation.Date? = nil,
@@ -6529,6 +6557,7 @@ extension CloudFormationClientTypes {
             tags: [CloudFormationClientTypes.Tag]? = nil,
             timeoutInMinutes: Swift.Int? = nil
         ) {
+            self.aliasName = aliasName
             self.capabilities = capabilities
             self.changeSetId = changeSetId
             self.creationTime = creationTime
@@ -6798,6 +6827,8 @@ extension CloudFormationClientTypes {
         public var stackSetId: Swift.String?
         /// The name that's associated with the StackSet.
         public var stackSetName: Swift.String?
+        /// The Amazon S3 bucket path where CloudFormation stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+        public var stackSetOutputBucketPath: Swift.String?
         /// The status of the StackSet.
         public var status: CloudFormationClientTypes.StackSetStatus?
         /// A list of tags that specify information about the StackSet. A maximum number of 50 tags can be specified.
@@ -6820,6 +6851,7 @@ extension CloudFormationClientTypes {
             stackSetDriftDetectionDetails: CloudFormationClientTypes.StackSetDriftDetectionDetails? = nil,
             stackSetId: Swift.String? = nil,
             stackSetName: Swift.String? = nil,
+            stackSetOutputBucketPath: Swift.String? = nil,
             status: CloudFormationClientTypes.StackSetStatus? = nil,
             tags: [CloudFormationClientTypes.Tag]? = nil,
             templateBody: Swift.String? = nil
@@ -6838,6 +6870,7 @@ extension CloudFormationClientTypes {
             self.stackSetDriftDetectionDetails = stackSetDriftDetectionDetails
             self.stackSetId = stackSetId
             self.stackSetName = stackSetName
+            self.stackSetOutputBucketPath = stackSetOutputBucketPath
             self.status = status
             self.tags = tags
             self.templateBody = templateBody
@@ -6918,6 +6951,139 @@ extension CloudFormationClientTypes {
 
 extension CloudFormationClientTypes {
 
+    public enum StageStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case notApplicable
+        case notStarted
+        case partialSuccess
+        case pending
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StageStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .notApplicable,
+                .notStarted,
+                .partialSuccess,
+                .pending,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case .notStarted: return "NOT_STARTED"
+            case .partialSuccess: return "PARTIAL_SUCCESS"
+            case .pending: return "PENDING"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
+    /// Provides visibility into the stack instances deployment stage for a single Region, including per-stack-instance progress counts and a completion percentage for that Region.
+    public struct RegionalStackInstancesDeployment: Swift.Sendable {
+        /// The number of stack instances in this Region that were canceled because the operation exceeded its failure tolerance or was stopped.
+        public var cancelledStackInstancesCount: Swift.Int?
+        /// The number of stack instances in this Region that have reached a final state. This count includes stack instances that succeeded, failed, were skipped, or were canceled.
+        public var completedStackInstancesCount: Swift.Int?
+        /// The number of stack instances that failed to deploy in this Region.
+        public var failedStackInstancesCount: Swift.Int?
+        /// The number of stack instances in this Region that have not reached a final state. This is the total number of stack instances in this Region minus the completed count.
+        public var pendingStackInstancesCount: Swift.Int?
+        /// The percentage of stack instances in this Region that have reached a final state.
+        public var percentageCompleted: Swift.Double?
+        /// The number of stack instances in this Region that were skipped because role provisioning failed for their target account.
+        public var skippedStackInstancesCount: Swift.Int?
+        /// The status of the stack instances deployment stage can be one of the following values:
+        ///
+        /// * NOT_APPLICABLE: The operation does not deploy stack instances, such as a drift detection operation.
+        ///
+        /// * NOT_STARTED: Stack instances deployment has not started. The operation is still provisioning roles, has not begun, or failed before this stage was reached.
+        ///
+        /// * IN_PROGRESS: At least one stack instance has started deploying.
+        ///
+        /// * SUCCEEDED: Deployment finished and succeeded for all stack instances that were not skipped.
+        ///
+        /// * PARTIAL_SUCCESS: Deployment finished with a mix of succeeded, failed, and canceled stack instances.
+        ///
+        /// * FAILED: Deployment finished and every stack instance that was not skipped failed or was canceled.
+        public var status: CloudFormationClientTypes.StageStatus?
+        /// The number of stack instances that deployed successfully in this Region.
+        public var succeededStackInstancesCount: Swift.Int?
+        /// The total number of stack instances targeted by this operation in this Region.
+        public var totalStackInstancesCount: Swift.Int?
+
+        public init(
+            cancelledStackInstancesCount: Swift.Int? = nil,
+            completedStackInstancesCount: Swift.Int? = nil,
+            failedStackInstancesCount: Swift.Int? = nil,
+            pendingStackInstancesCount: Swift.Int? = nil,
+            percentageCompleted: Swift.Double? = nil,
+            skippedStackInstancesCount: Swift.Int? = nil,
+            status: CloudFormationClientTypes.StageStatus? = nil,
+            succeededStackInstancesCount: Swift.Int? = nil,
+            totalStackInstancesCount: Swift.Int? = nil
+        ) {
+            self.cancelledStackInstancesCount = cancelledStackInstancesCount
+            self.completedStackInstancesCount = completedStackInstancesCount
+            self.failedStackInstancesCount = failedStackInstancesCount
+            self.pendingStackInstancesCount = pendingStackInstancesCount
+            self.percentageCompleted = percentageCompleted
+            self.skippedStackInstancesCount = skippedStackInstancesCount
+            self.status = status
+            self.succeededStackInstancesCount = succeededStackInstancesCount
+            self.totalStackInstancesCount = totalStackInstancesCount
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
+    /// Contains the progress information for the individual stages of a StackSet operation in a single Region. Currently reports the stack instances deployment stage for the Region.
+    public struct RegionalStages: Swift.Sendable {
+        /// The progress detail for the stack instances deployment stage in this Region.
+        public var regionalStackInstancesDeployment: CloudFormationClientTypes.RegionalStackInstancesDeployment?
+
+        public init(
+            regionalStackInstancesDeployment: CloudFormationClientTypes.RegionalStackInstancesDeployment? = nil
+        ) {
+            self.regionalStackInstancesDeployment = regionalStackInstancesDeployment
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
+    /// Contains the progress detail for a single Region of a StackSet operation. This information is returned only by [DescribeStackSetOperation].
+    public struct RegionalStatusDetail: Swift.Sendable {
+        /// The progress information for the individual stages of the operation in this Region.
+        public var stages: CloudFormationClientTypes.RegionalStages?
+
+        public init(
+            stages: CloudFormationClientTypes.RegionalStages? = nil
+        ) {
+            self.stages = stages
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
     public enum StackSetOperationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case failed
         case queued
@@ -6959,15 +7125,148 @@ extension CloudFormationClientTypes {
 
 extension CloudFormationClientTypes {
 
+    /// Provides visibility into the role provisioning stage of a StackSet operation, including per-account progress counts and a completion percentage. For operations that do not provision IAM roles in target accounts, the Status is NOT_APPLICABLE and the progress counts are omitted.
+    public struct RoleProvisioning: Swift.Sendable {
+        /// The number of accounts that have finished role provisioning, including both succeeded and failed accounts.
+        public var completedAccountsCount: Swift.Int?
+        /// The number of accounts for which role provisioning failed.
+        public var failedAccountsCount: Swift.Int?
+        /// The number of accounts that are still awaiting role provisioning.
+        public var pendingAccountsCount: Swift.Int?
+        /// The percentage of accounts that have completed role provisioning.
+        public var percentageCompleted: Swift.Double?
+        /// The status of the role provisioning stage can be one of the following values:
+        ///
+        /// * NOT_APPLICABLE: The operation does not provision roles. This includes self-managed operations and service-managed operations whose configuration does not require role provisioning.
+        ///
+        /// * NOT_STARTED: Role provisioning has not started. The operation has not begun resolving target accounts, or it failed or stopped before the total number of target accounts was resolved.
+        ///
+        /// * IN_PROGRESS: Role provisioning is actively processing target accounts.
+        ///
+        /// * SUCCEEDED: Role provisioning finished and succeeded for all target accounts.
+        ///
+        /// * PARTIAL_SUCCESS: Role provisioning finished, but succeeded for only a subset of target accounts; one or more accounts failed.
+        ///
+        /// * FAILED: Role provisioning finished and failed for all target accounts.
+        public var status: CloudFormationClientTypes.StageStatus?
+        /// The number of accounts for which role provisioning succeeded.
+        public var succeededAccountsCount: Swift.Int?
+
+        public init(
+            completedAccountsCount: Swift.Int? = nil,
+            failedAccountsCount: Swift.Int? = nil,
+            pendingAccountsCount: Swift.Int? = nil,
+            percentageCompleted: Swift.Double? = nil,
+            status: CloudFormationClientTypes.StageStatus? = nil,
+            succeededAccountsCount: Swift.Int? = nil
+        ) {
+            self.completedAccountsCount = completedAccountsCount
+            self.failedAccountsCount = failedAccountsCount
+            self.pendingAccountsCount = pendingAccountsCount
+            self.percentageCompleted = percentageCompleted
+            self.status = status
+            self.succeededAccountsCount = succeededAccountsCount
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
+    /// Provides visibility into the stack instances deployment stage of a StackSet operation, including per-stack-instance progress counts and a completion percentage. For service-managed operations that provision roles, this stage begins after role provisioning finishes.
+    public struct StackInstancesDeployment: Swift.Sendable {
+        /// The number of stack instances that were canceled because the operation exceeded its failure tolerance or was stopped.
+        public var cancelledStackInstancesCount: Swift.Int?
+        /// The number of stack instances that have reached a final state. This count includes stack instances that succeeded, failed, were skipped, or were canceled.
+        public var completedStackInstancesCount: Swift.Int?
+        /// The number of stack instances that failed to deploy.
+        public var failedStackInstancesCount: Swift.Int?
+        /// The number of stack instances that have not reached a final state. This is the total number of stack instances minus the completed count.
+        public var pendingStackInstancesCount: Swift.Int?
+        /// The percentage of stack instances that have reached a final state.
+        public var percentageCompleted: Swift.Double?
+        /// The number of stack instances that were skipped because role provisioning failed for their target account.
+        public var skippedStackInstancesCount: Swift.Int?
+        /// The status of the stack instances deployment stage can be one of the following values:
+        ///
+        /// * NOT_APPLICABLE: The operation does not deploy stack instances, such as a drift detection operation.
+        ///
+        /// * NOT_STARTED: Stack instances deployment has not started. The operation is still provisioning roles, has not begun, or failed before this stage was reached.
+        ///
+        /// * IN_PROGRESS: At least one stack instance has started deploying.
+        ///
+        /// * SUCCEEDED: Deployment finished and succeeded for all stack instances that were not skipped.
+        ///
+        /// * PARTIAL_SUCCESS: Deployment finished with a mix of succeeded, failed, and canceled stack instances.
+        ///
+        /// * FAILED: Deployment finished and every stack instance that was not skipped failed or was canceled.
+        public var status: CloudFormationClientTypes.StageStatus?
+        /// The number of stack instances that deployed successfully.
+        public var succeededStackInstancesCount: Swift.Int?
+
+        public init(
+            cancelledStackInstancesCount: Swift.Int? = nil,
+            completedStackInstancesCount: Swift.Int? = nil,
+            failedStackInstancesCount: Swift.Int? = nil,
+            pendingStackInstancesCount: Swift.Int? = nil,
+            percentageCompleted: Swift.Double? = nil,
+            skippedStackInstancesCount: Swift.Int? = nil,
+            status: CloudFormationClientTypes.StageStatus? = nil,
+            succeededStackInstancesCount: Swift.Int? = nil
+        ) {
+            self.cancelledStackInstancesCount = cancelledStackInstancesCount
+            self.completedStackInstancesCount = completedStackInstancesCount
+            self.failedStackInstancesCount = failedStackInstancesCount
+            self.pendingStackInstancesCount = pendingStackInstancesCount
+            self.percentageCompleted = percentageCompleted
+            self.skippedStackInstancesCount = skippedStackInstancesCount
+            self.status = status
+            self.succeededStackInstancesCount = succeededStackInstancesCount
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
+    /// Contains detailed progress information for the individual stages of a StackSet operation: the role provisioning stage and the stack instances deployment stage.
+    public struct Stages: Swift.Sendable {
+        /// The progress detail for the role provisioning stage. For operations that do not provision roles, this stage is present with a Status of NOT_APPLICABLE.
+        public var roleProvisioning: CloudFormationClientTypes.RoleProvisioning?
+        /// The progress detail for the stack instances deployment stage. This stage reports the deployment of stack instances to the target accounts and Amazon Web Services Regions, after any role provisioning has finished.
+        public var stackInstancesDeployment: CloudFormationClientTypes.StackInstancesDeployment?
+
+        public init(
+            roleProvisioning: CloudFormationClientTypes.RoleProvisioning? = nil,
+            stackInstancesDeployment: CloudFormationClientTypes.StackInstancesDeployment? = nil
+        ) {
+            self.roleProvisioning = roleProvisioning
+            self.stackInstancesDeployment = stackInstancesDeployment
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
     /// Detailed information about the StackSet operation.
     public struct StackSetOperationStatusDetails: Swift.Sendable {
         /// The number of stack instances for which the StackSet operation failed.
         public var failedStackInstancesCount: Swift.Int?
+        /// The detailed progress information for the individual stages of the StackSet operation: the role provisioning stage and the stack instances deployment stage.
+        public var stages: CloudFormationClientTypes.Stages?
+        /// The total number of accounts targeted by this StackSet operation. Self-managed operations and service-managed operations that do not provision roles also report this value when it is known. CloudFormation populates this value after it resolves the target accounts. Until then, this field is not present.
+        public var totalAccountsCount: Swift.Int?
+        /// The total number of stack instances targeted by this StackSet operation. CloudFormation populates this value after it resolves the target stack instances. Until then, this field is not present.
+        public var totalStackInstancesCount: Swift.Int?
 
         public init(
-            failedStackInstancesCount: Swift.Int? = nil
+            failedStackInstancesCount: Swift.Int? = nil,
+            stages: CloudFormationClientTypes.Stages? = nil,
+            totalAccountsCount: Swift.Int? = nil,
+            totalStackInstancesCount: Swift.Int? = nil
         ) {
             self.failedStackInstancesCount = failedStackInstancesCount
+            self.stages = stages
+            self.totalAccountsCount = totalAccountsCount
+            self.totalStackInstancesCount = totalStackInstancesCount
         }
     }
 }
@@ -6992,6 +7291,8 @@ extension CloudFormationClientTypes {
         public var operationId: Swift.String?
         /// The preferences for how CloudFormation performs this StackSet operation.
         public var operationPreferences: CloudFormationClientTypes.StackSetOperationPreferences?
+        /// The progress detail for each Region of the operation, keyed by Region. Each entry reports the stack instances deployment progress for that Region. This field is returned only by [DescribeStackSetOperation]. It is not included in the [ListStackSetOperations] summary.
+        public var regionalStatusDetails: [Swift.String: CloudFormationClientTypes.RegionalStatusDetail]?
         /// For StackSet operations of action type DELETE, specifies whether to remove the stack instances from the specified StackSet, but doesn't delete the stacks. You can't re-associate a retained stack, or add an existing, saved stack to a new StackSet.
         public var retainStacks: Swift.Bool?
         /// Detailed information about the drift status of the StackSet. This includes information about drift operations currently being performed on the StackSet. This information will only be present for StackSet operations whose Action type is DETECT_DRIFT. For more information, see [Performing drift detection on CloudFormation StackSets](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-drift.html) in the CloudFormation User Guide.
@@ -7026,6 +7327,7 @@ extension CloudFormationClientTypes {
             executionRoleName: Swift.String? = nil,
             operationId: Swift.String? = nil,
             operationPreferences: CloudFormationClientTypes.StackSetOperationPreferences? = nil,
+            regionalStatusDetails: [Swift.String: CloudFormationClientTypes.RegionalStatusDetail]? = nil,
             retainStacks: Swift.Bool? = nil,
             stackSetDriftDetectionDetails: CloudFormationClientTypes.StackSetDriftDetectionDetails? = nil,
             stackSetId: Swift.String? = nil,
@@ -7041,6 +7343,7 @@ extension CloudFormationClientTypes {
             self.executionRoleName = executionRoleName
             self.operationId = operationId
             self.operationPreferences = operationPreferences
+            self.regionalStatusDetails = regionalStatusDetails
             self.retainStacks = retainStacks
             self.stackSetDriftDetectionDetails = stackSetDriftDetectionDetails
             self.stackSetId = stackSetId
@@ -8415,6 +8718,35 @@ public struct ListGeneratedTemplatesOutput: Swift.Sendable {
 
 extension CloudFormationClientTypes {
 
+    public enum HookCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case managed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HookCategory] {
+            return [
+                .custom,
+                .managed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .managed: return "MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
     public enum ListHookResultsTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case changeSet
         case cloudControl
@@ -8449,6 +8781,8 @@ extension CloudFormationClientTypes {
 }
 
 public struct ListHookResultsInput: Swift.Sendable {
+    /// Filters results by Hook category. Can be used alone or with a CHANGE_SET target. Can't be used with TypeArn or Status. Valid values are: MANAGED Results from Hooks managed by Amazon Web Services. CUSTOM Results from all other Hooks, including Amazon Web Services published Hooks that you activate.
+    public var hookCategory: CloudFormationClientTypes.HookCategory?
     /// The token for the next set of items to return. (You received this token from a previous call.)
     public var nextToken: Swift.String?
     /// Filters results by the status of Hook invocations. Can only be used in combination with TypeArn. Valid values are:
@@ -8469,12 +8803,14 @@ public struct ListHookResultsInput: Swift.Sendable {
     public var typeArn: Swift.String?
 
     public init(
+        hookCategory: CloudFormationClientTypes.HookCategory? = nil,
         nextToken: Swift.String? = nil,
         status: CloudFormationClientTypes.HookStatus? = nil,
         targetId: Swift.String? = nil,
         targetType: CloudFormationClientTypes.ListHookResultsTargetType? = nil,
         typeArn: Swift.String? = nil
     ) {
+        self.hookCategory = hookCategory
         self.nextToken = nextToken
         self.status = status
         self.targetId = targetId
@@ -8489,6 +8825,8 @@ extension CloudFormationClientTypes {
     public struct HookResultSummary: Swift.Sendable {
         /// The failure mode of the invocation.
         public var failureMode: CloudFormationClientTypes.HookFailureMode?
+        /// The category of the Hook, either MANAGED or CUSTOM.
+        public var hookCategory: CloudFormationClientTypes.HookCategory?
         /// The Amazon Resource Name (ARN) of the target stack or request token of the Cloud Control API operation. Only shown in responses when the request does not specify TargetType and TargetId filters.
         public var hookExecutionTarget: Swift.String?
         /// The unique identifier for this Hook invocation result.
@@ -8524,6 +8862,7 @@ extension CloudFormationClientTypes {
 
         public init(
             failureMode: CloudFormationClientTypes.HookFailureMode? = nil,
+            hookCategory: CloudFormationClientTypes.HookCategory? = nil,
             hookExecutionTarget: Swift.String? = nil,
             hookResultId: Swift.String? = nil,
             hookStatusReason: Swift.String? = nil,
@@ -8538,6 +8877,7 @@ extension CloudFormationClientTypes {
             typeVersionId: Swift.String? = nil
         ) {
             self.failureMode = failureMode
+            self.hookCategory = hookCategory
             self.hookExecutionTarget = hookExecutionTarget
             self.hookResultId = hookResultId
             self.hookStatusReason = hookStatusReason
@@ -10165,22 +10505,14 @@ extension CloudFormationClientTypes {
 
     /// Filter criteria to use in determining which extensions to return.
     public struct TypeFilters: Swift.Sendable {
-        /// The category of extensions to return.
-        ///
-        /// * REGISTERED: Private extensions that have been registered for this account and Region.
-        ///
-        /// * ACTIVATED: Public extensions that have been activated for this account and Region.
-        ///
-        /// * THIRD_PARTY: Extensions available for use from publishers other than Amazon. This includes:
+        /// The category of extensions to return. REGISTERED Private extensions that have been registered for this account and Region. ACTIVATED Public extensions that have been activated for this account and Region. THIRD_PARTY Extensions available for use from publishers other than Amazon. This includes:
         ///
         /// * Private extensions registered in the account.
         ///
         /// * Public extensions from publishers other than Amazon, whether activated or not.
         ///
         ///
-        ///
-        ///
-        /// * AWS_TYPES: Extensions available for use from Amazon.
+        /// AWS_TYPES Extensions available for use from Amazon. AWS_MANAGED Hooks managed by Amazon. Use with Type set to HOOK and Visibility set to PUBLIC.
         public var category: CloudFormationClientTypes.Category?
         /// The id of the publisher of the extension. Extensions published by Amazon aren't assigned a publisher ID. Use the AWS_TYPES category to specify a list of types published by Amazon.
         public var publisherId: Swift.String?
@@ -10774,6 +11106,19 @@ public struct RegisterTypeOutput: Swift.Sendable {
     }
 }
 
+/// The input for the [RemoveAlias] action.
+public struct RemoveAliasInput: Swift.Sendable {
+    /// The alias name to remove.
+    /// This member is required.
+    public var aliasName: Swift.String?
+
+    public init(
+        aliasName: Swift.String? = nil
+    ) {
+        self.aliasName = aliasName
+    }
+}
+
 public struct RollbackStackInput: Swift.Sendable {
     /// A unique identifier for this RollbackStack request.
     public var clientRequestToken: Swift.String?
@@ -10814,6 +11159,24 @@ public struct RollbackStackOutput: Swift.Sendable {
     ) {
         self.operationId = operationId
         self.stackId = stackId
+    }
+}
+
+/// The input for the [SetAlias] action.
+public struct SetAliasInput: Swift.Sendable {
+    /// The alias to assign to the stack. The alias can then be used in place of the stack name in any API call that accepts StackName. The name must be unique within the same account and Region. It cannot match an existing stack name or another active alias. An alias name can contain only alphanumeric characters (case-sensitive) and hyphens. It must start with an alphabetic character and can't be longer than 128 characters.
+    /// This member is required.
+    public var aliasName: Swift.String?
+    /// The name or unique stack ID of the stack to assign an alias to.
+    /// This member is required.
+    public var stackName: Swift.String?
+
+    public init(
+        aliasName: Swift.String? = nil,
+        stackName: Swift.String? = nil
+    ) {
+        self.aliasName = aliasName
+        self.stackName = stackName
     }
 }
 
@@ -11385,14 +11748,18 @@ public struct UpdateStackSetInput: Swift.Sendable {
     ///
     /// For more information, see [Acknowledging IAM resources in CloudFormation templates](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/control-access-with-iam.html#using-iam-capabilities).
     ///
-    /// * CAPABILITY_AUTO_EXPAND Some templates reference macros. If your StackSet template references one or more macros, you must update the StackSet directly from the processed template, without first reviewing the resulting changes in a change set. To update the StackSet directly, you must acknowledge this capability. For more information, see [Perform custom processing on CloudFormation templates with template macros](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-macros.html). StackSets with service-managed permissions do not currently support the use of macros in templates. (This includes the [AWS::Include](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-include.html) and [AWS::Serverless](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-serverless.html) transforms, which are macros hosted by CloudFormation.) Even if you specify this capability for a StackSet with service-managed permissions, if you reference a macro in your template the StackSet operation will fail.
+    /// * CAPABILITY_AUTO_EXPAND Some templates reference macros. If your StackSet template references one or more macros, you must update the StackSet directly from the processed template, without first reviewing the resulting changes in a change set. To update the StackSet directly, you must acknowledge this capability. For more information, see [Perform custom processing on CloudFormation templates with template macros](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-macros.html). With service-managed permissions, CloudFormation can process macros, nested stacks, and transforms in your StackSet template only when you provide a custom execution role template. (Macros include the [AWS::Include](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-include.html) and [AWS::Serverless](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-serverless.html) transforms, which are macros hosted by CloudFormation.) The default service-managed execution role can't provision them: if you reference a macro in your template, the StackSet operation fails even when you specify this capability. To use macros, nested stacks, or transforms with service-managed permissions, specify a custom execution role template in ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, and specify both CAPABILITY_NAMED_IAM and CAPABILITY_AUTO_EXPAND.
     public var capabilities: [CloudFormationClientTypes.Capability]?
     /// [Service-managed permissions] The Organizations accounts in which to update associated stack instances. To update all the stack instances associated with this StackSet, do not specify DeploymentTargets or Regions. If the StackSet update includes changes to the template (that is, if TemplateBody or TemplateURL is specified), or the Parameters, CloudFormation marks all stack instances with a status of OUTDATED prior to updating the stack instances in the specified accounts and Amazon Web Services Regions. If the StackSet update doesn't include changes to the template or parameters, CloudFormation updates the stack instances in the specified accounts and Regions, while leaving all other stack instances with their existing stack instance status.
     public var deploymentTargets: CloudFormationClientTypes.DeploymentTargets?
     /// A brief description of updates that you are making.
     public var description: Swift.String?
-    /// [Self-managed permissions] The name of the IAM execution role to use to update the stack set. If you do not specify an execution role, CloudFormation uses the AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify an IAM role only if you are using customized execution roles to control which stack resources users and groups can include in their StackSets. If you specify a customized execution role, CloudFormation uses that role to update the stack. If you do not specify a customized execution role, CloudFormation performs the update using the role previously associated with the StackSet, so long as you have permissions to perform operations on the StackSet.
+    /// The name of the IAM execution role that CloudFormation uses for StackSet operations in your target accounts. [Self-managed permissions] The name of the IAM execution role to use to update the stack set. If you do not specify an execution role, CloudFormation uses the AWSCloudFormationStackSetExecutionRole role for the StackSet operation. Specify an IAM role only if you are using customized execution roles to control which stack resources users and groups can include in their StackSets. If you specify a customized execution role, CloudFormation uses that role to update the stack. If you do not specify a customized execution role, CloudFormation performs the update using the role previously associated with the StackSet, so long as you have permissions to perform operations on the StackSet. [Service-managed permissions] Set this name when you use custom execution roles. The role that your custom execution role template provisions in your target accounts must have this same name, and the name must begin with stacksets-exec-custom-. You don't need to specify this parameter if an execution role name is already configured for the StackSet and you aren't changing it.
     public var executionRoleName: Swift.String?
+    /// The body of the template that creates or updates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED. Conditional: Specify either ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation uses the default service-managed execution role in target accounts.
+    public var executionRoleTemplateBody: Swift.String?
+    /// The URL of an Amazon S3 object that contains the template that creates or updates a custom execution role in target accounts. This parameter applies only when the permissions model is SERVICE_MANAGED. Conditional: Specify either ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl, but not both. If you don't specify either, CloudFormation uses the default service-managed execution role in target accounts.
+    public var executionRoleTemplateUrl: Swift.String?
     /// Describes whether CloudFormation performs non-conflicting operations concurrently and queues conflicting operations.
     public var managedExecution: CloudFormationClientTypes.ManagedExecution?
     /// The unique ID for this StackSet operation. The operation ID also functions as an idempotency token, to ensure that CloudFormation performs the StackSet operation only once, even if you retry the request multiple times. You might retry StackSet operation requests to ensure that CloudFormation successfully received them. If you don't specify an operation ID, CloudFormation generates one automatically. Repeating this StackSet operation with a new operation ID retries all stack instances whose status is OUTDATED.
@@ -11412,6 +11779,8 @@ public struct UpdateStackSetInput: Swift.Sendable {
     /// The name or unique ID of the StackSet that you want to update.
     /// This member is required.
     public var stackSetName: Swift.String?
+    /// The name of the Amazon S3 bucket that stores the execution role stack template body. CloudFormation uses this bucket only when you specify a custom execution role template.
+    public var stackSetOutputBucket: Swift.String?
     /// The key-value pairs to associate with this StackSet and the stacks created from it. CloudFormation also propagates these tags to supported resources that are created in the stacks. You can specify a maximum number of 50 tags. If you specify tags for this parameter, those tags replace any list of tags that are currently associated with this StackSet. This means:
     ///
     /// * If you don't specify this parameter, CloudFormation doesn't modify the stack's tags.
@@ -11427,6 +11796,8 @@ public struct UpdateStackSetInput: Swift.Sendable {
     public var templateBody: Swift.String?
     /// The URL of a file that contains the template body. The URL must point to a template (maximum size: 1 MB) that is located in an Amazon S3 bucket or a Systems Manager document. The location for an Amazon S3 bucket must start with https://. S3 static website URLs are not supported. Conditional: You must specify only one of the following parameters: TemplateBody or TemplateURL—or set UsePreviousTemplate to true.
     public var templateURL: Swift.String?
+    /// Specifies whether CloudFormation uses the default service-managed execution role instead of a custom execution role in target accounts. If you set this to true, CloudFormation ignores any custom execution role template specified in ExecutionRoleTemplateBody or ExecutionRoleTemplateUrl.
+    public var useAdminExecutionRole: Swift.Bool?
     /// Use the existing template that's associated with the StackSet that you're updating. Conditional: You must specify only one of the following parameters: TemplateBody or TemplateURL—or set UsePreviousTemplate to true.
     public var usePreviousTemplate: Swift.Bool?
 
@@ -11439,6 +11810,8 @@ public struct UpdateStackSetInput: Swift.Sendable {
         deploymentTargets: CloudFormationClientTypes.DeploymentTargets? = nil,
         description: Swift.String? = nil,
         executionRoleName: Swift.String? = nil,
+        executionRoleTemplateBody: Swift.String? = nil,
+        executionRoleTemplateUrl: Swift.String? = nil,
         managedExecution: CloudFormationClientTypes.ManagedExecution? = nil,
         operationId: Swift.String? = nil,
         operationPreferences: CloudFormationClientTypes.StackSetOperationPreferences? = nil,
@@ -11446,9 +11819,11 @@ public struct UpdateStackSetInput: Swift.Sendable {
         permissionModel: CloudFormationClientTypes.PermissionModels? = nil,
         regions: [Swift.String]? = nil,
         stackSetName: Swift.String? = nil,
+        stackSetOutputBucket: Swift.String? = nil,
         tags: [CloudFormationClientTypes.Tag]? = nil,
         templateBody: Swift.String? = nil,
         templateURL: Swift.String? = nil,
+        useAdminExecutionRole: Swift.Bool? = nil,
         usePreviousTemplate: Swift.Bool? = nil
     ) {
         self.accounts = accounts
@@ -11459,6 +11834,8 @@ public struct UpdateStackSetInput: Swift.Sendable {
         self.deploymentTargets = deploymentTargets
         self.description = description
         self.executionRoleName = executionRoleName
+        self.executionRoleTemplateBody = executionRoleTemplateBody
+        self.executionRoleTemplateUrl = executionRoleTemplateUrl
         self.managedExecution = managedExecution
         self.operationId = operationId
         self.operationPreferences = operationPreferences
@@ -11466,9 +11843,11 @@ public struct UpdateStackSetInput: Swift.Sendable {
         self.permissionModel = permissionModel
         self.regions = regions
         self.stackSetName = stackSetName
+        self.stackSetOutputBucket = stackSetOutputBucket
         self.tags = tags
         self.templateBody = templateBody
         self.templateURL = templateURL
+        self.useAdminExecutionRole = useAdminExecutionRole
         self.usePreviousTemplate = usePreviousTemplate
     }
 }
@@ -12115,9 +12494,23 @@ extension RegisterTypeInput {
     }
 }
 
+extension RemoveAliasInput {
+
+    static func urlPathProvider(_ value: RemoveAliasInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension RollbackStackInput {
 
     static func urlPathProvider(_ value: RollbackStackInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension SetAliasInput {
+
+    static func urlPathProvider(_ value: SetAliasInput) -> Swift.String? {
         return "/"
     }
 }
@@ -12391,11 +12784,14 @@ extension CreateStackSetInput {
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["Description"].write(value.description)
         try writer["ExecutionRoleName"].write(value.executionRoleName)
+        try writer["ExecutionRoleTemplateBody"].write(value.executionRoleTemplateBody)
+        try writer["ExecutionRoleTemplateUrl"].write(value.executionRoleTemplateUrl)
         try writer["ManagedExecution"].write(value.managedExecution, with: CloudFormationClientTypes.ManagedExecution.write(value:to:))
         try writer["Parameters"].writeList(value.parameters, memberWritingClosure: CloudFormationClientTypes.Parameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PermissionModel"].write(value.permissionModel)
         try writer["StackId"].write(value.stackId)
         try writer["StackSetName"].write(value.stackSetName)
+        try writer["StackSetOutputBucket"].write(value.stackSetOutputBucket)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: CloudFormationClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TemplateBody"].write(value.templateBody)
         try writer["TemplateURL"].write(value.templateURL)
@@ -12913,6 +13309,7 @@ extension ListHookResultsInput {
 
     static func write(value: ListHookResultsInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["HookCategory"].write(value.hookCategory)
         try writer["NextToken"].write(value.nextToken)
         try writer["Status"].write(value.status)
         try writer["TargetId"].write(value.targetId)
@@ -13210,6 +13607,16 @@ extension RegisterTypeInput {
     }
 }
 
+extension RemoveAliasInput {
+
+    static func write(value: RemoveAliasInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AliasName"].write(value.aliasName)
+        try writer["Action"].write("RemoveAlias")
+        try writer["Version"].write("2010-05-15")
+    }
+}
+
 extension RollbackStackInput {
 
     static func write(value: RollbackStackInput?, to writer: SmithyFormURL.Writer) throws {
@@ -13220,6 +13627,17 @@ extension RollbackStackInput {
         try writer["RoleARN"].write(value.roleARN)
         try writer["StackName"].write(value.stackName)
         try writer["Action"].write("RollbackStack")
+        try writer["Version"].write("2010-05-15")
+    }
+}
+
+extension SetAliasInput {
+
+    static func write(value: SetAliasInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AliasName"].write(value.aliasName)
+        try writer["StackName"].write(value.stackName)
+        try writer["Action"].write("SetAlias")
         try writer["Version"].write("2010-05-15")
     }
 }
@@ -13386,6 +13804,8 @@ extension UpdateStackSetInput {
         try writer["DeploymentTargets"].write(value.deploymentTargets, with: CloudFormationClientTypes.DeploymentTargets.write(value:to:))
         try writer["Description"].write(value.description)
         try writer["ExecutionRoleName"].write(value.executionRoleName)
+        try writer["ExecutionRoleTemplateBody"].write(value.executionRoleTemplateBody)
+        try writer["ExecutionRoleTemplateUrl"].write(value.executionRoleTemplateUrl)
         try writer["ManagedExecution"].write(value.managedExecution, with: CloudFormationClientTypes.ManagedExecution.write(value:to:))
         try writer["OperationId"].write(value.operationId)
         try writer["OperationPreferences"].write(value.operationPreferences, with: CloudFormationClientTypes.StackSetOperationPreferences.write(value:to:))
@@ -13393,9 +13813,11 @@ extension UpdateStackSetInput {
         try writer["PermissionModel"].write(value.permissionModel)
         try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["StackSetName"].write(value.stackSetName)
+        try writer["StackSetOutputBucket"].write(value.stackSetOutputBucket)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: CloudFormationClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TemplateBody"].write(value.templateBody)
         try writer["TemplateURL"].write(value.templateURL)
+        try writer["UseAdminExecutionRole"].write(value.useAdminExecutionRole)
         try writer["UsePreviousTemplate"].write(value.usePreviousTemplate)
         try writer["Action"].write("UpdateStackSet")
         try writer["Version"].write("2010-05-15")
@@ -14418,6 +14840,13 @@ extension RegisterTypeOutput {
     }
 }
 
+extension RemoveAliasOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RemoveAliasOutput {
+        return RemoveAliasOutput()
+    }
+}
+
 extension RollbackStackOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RollbackStackOutput {
@@ -14428,6 +14857,13 @@ extension RollbackStackOutput {
         value.operationId = try reader["OperationId"].readIfPresent()
         value.stackId = try reader["StackId"].readIfPresent()
         return value
+    }
+}
+
+extension SetAliasOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SetAliasOutput {
+        return SetAliasOutput()
     }
 }
 
@@ -15660,6 +16096,19 @@ enum RegisterTypeOutputError {
     }
 }
 
+enum RemoveAliasOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum RollbackStackOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15669,6 +16118,21 @@ enum RollbackStackOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TokenAlreadyExistsException": return try TokenAlreadyExistsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SetAliasOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -16464,6 +16928,7 @@ extension CloudFormationClientTypes.HookResultSummary {
         value.targetId = try reader["TargetId"].readIfPresent()
         value.typeArn = try reader["TypeArn"].readIfPresent()
         value.hookExecutionTarget = try reader["HookExecutionTarget"].readIfPresent()
+        value.hookCategory = try reader["HookCategory"].readIfPresent()
         return value
     }
 }
@@ -16675,6 +17140,44 @@ extension CloudFormationClientTypes.PropertyDifference {
     }
 }
 
+extension CloudFormationClientTypes.RegionalStackInstancesDeployment {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.RegionalStackInstancesDeployment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.RegionalStackInstancesDeployment()
+        value.status = try reader["Status"].readIfPresent()
+        value.succeededStackInstancesCount = try reader["SucceededStackInstancesCount"].readIfPresent()
+        value.failedStackInstancesCount = try reader["FailedStackInstancesCount"].readIfPresent()
+        value.completedStackInstancesCount = try reader["CompletedStackInstancesCount"].readIfPresent()
+        value.pendingStackInstancesCount = try reader["PendingStackInstancesCount"].readIfPresent()
+        value.cancelledStackInstancesCount = try reader["CancelledStackInstancesCount"].readIfPresent()
+        value.skippedStackInstancesCount = try reader["SkippedStackInstancesCount"].readIfPresent()
+        value.totalStackInstancesCount = try reader["TotalStackInstancesCount"].readIfPresent()
+        value.percentageCompleted = try reader["PercentageCompleted"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudFormationClientTypes.RegionalStages {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.RegionalStages {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.RegionalStages()
+        value.regionalStackInstancesDeployment = try reader["RegionalStackInstancesDeployment"].readIfPresent(with: CloudFormationClientTypes.RegionalStackInstancesDeployment.read(from:))
+        return value
+    }
+}
+
+extension CloudFormationClientTypes.RegionalStatusDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.RegionalStatusDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.RegionalStatusDetail()
+        value.stages = try reader["Stages"].readIfPresent(with: CloudFormationClientTypes.RegionalStages.read(from:))
+        return value
+    }
+}
+
 extension CloudFormationClientTypes.RequiredActivatedType {
 
     static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.RequiredActivatedType {
@@ -16852,6 +17355,21 @@ extension CloudFormationClientTypes.ResourceToImport {
     }
 }
 
+extension CloudFormationClientTypes.RoleProvisioning {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.RoleProvisioning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.RoleProvisioning()
+        value.status = try reader["Status"].readIfPresent()
+        value.succeededAccountsCount = try reader["SucceededAccountsCount"].readIfPresent()
+        value.failedAccountsCount = try reader["FailedAccountsCount"].readIfPresent()
+        value.completedAccountsCount = try reader["CompletedAccountsCount"].readIfPresent()
+        value.pendingAccountsCount = try reader["PendingAccountsCount"].readIfPresent()
+        value.percentageCompleted = try reader["PercentageCompleted"].readIfPresent()
+        return value
+    }
+}
+
 extension CloudFormationClientTypes.RollbackConfiguration {
 
     static func write(value: CloudFormationClientTypes.RollbackConfiguration?, to writer: SmithyFormURL.Writer) throws {
@@ -16954,6 +17472,7 @@ extension CloudFormationClientTypes.Stack {
         value.deletionMode = try reader["DeletionMode"].readIfPresent()
         value.detailedStatus = try reader["DetailedStatus"].readIfPresent()
         value.lastOperations = try reader["LastOperations"].readListIfPresent(memberReadingClosure: CloudFormationClientTypes.OperationEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.aliasName = try reader["AliasName"].readIfPresent()
         return value
     }
 }
@@ -17071,6 +17590,23 @@ extension CloudFormationClientTypes.StackInstanceResourceDriftsSummary {
         value.propertyDifferences = try reader["PropertyDifferences"].readListIfPresent(memberReadingClosure: CloudFormationClientTypes.PropertyDifference.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.stackResourceDriftStatus = try reader["StackResourceDriftStatus"].readIfPresent() ?? .sdkUnknown("")
         value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CloudFormationClientTypes.StackInstancesDeployment {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.StackInstancesDeployment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.StackInstancesDeployment()
+        value.status = try reader["Status"].readIfPresent()
+        value.succeededStackInstancesCount = try reader["SucceededStackInstancesCount"].readIfPresent()
+        value.failedStackInstancesCount = try reader["FailedStackInstancesCount"].readIfPresent()
+        value.completedStackInstancesCount = try reader["CompletedStackInstancesCount"].readIfPresent()
+        value.pendingStackInstancesCount = try reader["PendingStackInstancesCount"].readIfPresent()
+        value.cancelledStackInstancesCount = try reader["CancelledStackInstancesCount"].readIfPresent()
+        value.skippedStackInstancesCount = try reader["SkippedStackInstancesCount"].readIfPresent()
+        value.percentageCompleted = try reader["PercentageCompleted"].readIfPresent()
         return value
     }
 }
@@ -17252,6 +17788,7 @@ extension CloudFormationClientTypes.StackSet {
         value.organizationalUnitIds = try reader["OrganizationalUnitIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.managedExecution = try reader["ManagedExecution"].readIfPresent(with: CloudFormationClientTypes.ManagedExecution.read(from:))
         value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.stackSetOutputBucketPath = try reader["StackSetOutputBucketPath"].readIfPresent()
         return value
     }
 }
@@ -17303,6 +17840,7 @@ extension CloudFormationClientTypes.StackSetOperation {
         value.stackSetDriftDetectionDetails = try reader["StackSetDriftDetectionDetails"].readIfPresent(with: CloudFormationClientTypes.StackSetDriftDetectionDetails.read(from:))
         value.statusReason = try reader["StatusReason"].readIfPresent()
         value.statusDetails = try reader["StatusDetails"].readIfPresent(with: CloudFormationClientTypes.StackSetOperationStatusDetails.read(from:))
+        value.regionalStatusDetails = try reader["RegionalStatusDetails"].readMapIfPresent(valueReadingClosure: CloudFormationClientTypes.RegionalStatusDetail.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -17354,6 +17892,9 @@ extension CloudFormationClientTypes.StackSetOperationStatusDetails {
     static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.StackSetOperationStatusDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = CloudFormationClientTypes.StackSetOperationStatusDetails()
+        value.stages = try reader["Stages"].readIfPresent(with: CloudFormationClientTypes.Stages.read(from:))
+        value.totalAccountsCount = try reader["TotalAccountsCount"].readIfPresent()
+        value.totalStackInstancesCount = try reader["TotalStackInstancesCount"].readIfPresent()
         value.failedStackInstancesCount = try reader["FailedStackInstancesCount"].readIfPresent()
         return value
     }
@@ -17411,6 +17952,17 @@ extension CloudFormationClientTypes.StackSummary {
         value.rootId = try reader["RootId"].readIfPresent()
         value.driftInformation = try reader["DriftInformation"].readIfPresent(with: CloudFormationClientTypes.StackDriftInformationSummary.read(from:))
         value.lastOperations = try reader["LastOperations"].readListIfPresent(memberReadingClosure: CloudFormationClientTypes.OperationEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CloudFormationClientTypes.Stages {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudFormationClientTypes.Stages {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudFormationClientTypes.Stages()
+        value.roleProvisioning = try reader["RoleProvisioning"].readIfPresent(with: CloudFormationClientTypes.RoleProvisioning.read(from:))
+        value.stackInstancesDeployment = try reader["StackInstancesDeployment"].readIfPresent(with: CloudFormationClientTypes.StackInstancesDeployment.read(from:))
         return value
     }
 }

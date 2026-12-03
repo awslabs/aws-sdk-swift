@@ -313,7 +313,7 @@ extension DLMClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "DLM"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
@@ -544,7 +544,7 @@ extension DLMClient {
                 signingRegion: region,
                 endpointResolver: try DefaultEndpointResolver(),
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
-                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(),
+                retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "DLM"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
@@ -606,7 +606,7 @@ extension DLMClient {
     public static func builder() -> ClientRuntime.ClientBuilder<DLMClient> {
         return ClientRuntime.ClientBuilder<DLMClient>(defaultPlugins: [
             ClientRuntime.DefaultClientPlugin(),
-            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName),
+            AWSClientRuntime.DefaultAWSClientPlugin(clientName: self.clientName, sdkID: "DLM"),
             DefaultAWSAuthSchemePlugin()
         ])
     }
@@ -627,8 +627,10 @@ extension DLMClient {
     ///
     /// * Default policy for EBS-backed AMIs
     ///
+    /// * MultiAvailabilityZone policy for EBS snapshots
     ///
-    /// For more information, see [ Default policies vs custom policies](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/policy-differences.html). If you create a default policy, you can specify the request parameters either in the request body, or in the PolicyDetails request structure, but not both.
+    ///
+    /// For more information, see [ Default policies vs custom policies](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/policy-differences.html). If you create a default policy, you can specify the request parameters either in the request body, or in the PolicyDetails request structure, but not both. If you create a MultiAvailabilityZone policy, specify the request parameters in the request body. You can't use the PolicyDetails request structure.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateLifecyclePolicyInput`)
     ///
@@ -912,6 +914,7 @@ extension DLMClient {
     /// __Possible Exceptions:__
     /// - `InternalServerException` : The service failed in an unexpected way.
     /// - `InvalidRequestException` : Bad request. The request is missing required parameters or has invalid parameters.
+    /// - `LimitExceededException` : The request failed because a limit was exceeded.
     /// - `ResourceNotFoundException` : A requested resource was not found.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         let context = Smithy.ContextBuilder()
@@ -979,6 +982,7 @@ extension DLMClient {
     /// __Possible Exceptions:__
     /// - `InternalServerException` : The service failed in an unexpected way.
     /// - `InvalidRequestException` : Bad request. The request is missing required parameters or has invalid parameters.
+    /// - `LimitExceededException` : The request failed because a limit was exceeded.
     /// - `ResourceNotFoundException` : A requested resource was not found.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         let context = Smithy.ContextBuilder()
@@ -1049,6 +1053,7 @@ extension DLMClient {
     /// __Possible Exceptions:__
     /// - `InternalServerException` : The service failed in an unexpected way.
     /// - `InvalidRequestException` : Bad request. The request is missing required parameters or has invalid parameters.
+    /// - `LimitExceededException` : The request failed because a limit was exceeded.
     /// - `ResourceNotFoundException` : A requested resource was not found.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         let context = Smithy.ContextBuilder()
