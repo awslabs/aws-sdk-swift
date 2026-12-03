@@ -509,6 +509,94 @@ extension RedshiftClientTypes {
 
 extension RedshiftClientTypes {
 
+    public enum IdentityFederationValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case federated
+        case federatedWithGroups
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IdentityFederationValue] {
+            return [
+                .default,
+                .federated,
+                .federatedWithGroups
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case .federated: return "FEDERATED"
+            case .federatedWithGroups: return "FEDERATED_WITH_GROUPS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The account-level identity federation setting for Amazon Redshift in the current Amazon Web Services Region, which controls how a TIP for IAM federated user's login is handled. This is the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it.
+    public struct AccountIdentityFederation: Swift.Sendable {
+        /// The identity federation mode for the account, which determines how a TIP for IAM federated user's login is handled. This is the default mode for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it. Default: DEFAULT Valid values are:
+        ///
+        /// * DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in [STL_CONNECTION_LOG](https://docs.aws.amazon.com/redshift/latest/dg/r_STL_CONNECTION_LOG.html). If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        /// This member is required.
+        public var mode: RedshiftClientTypes.IdentityFederationValue?
+
+        public init(
+            mode: RedshiftClientTypes.IdentityFederationValue? = nil
+        ) {
+            self.mode = mode
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The account-level system roles federation setting for Amazon Redshift in the current Amazon Web Services Region, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups. This is the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override it.
+    public struct AccountSystemRolesFederation: Swift.Sendable {
+        /// The Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see [System-defined roles](https://docs.aws.amazon.com/redshift/latest/dg/r_roles-default.html) in the Amazon Redshift Database Developer Guide. Default: no system-defined roles
+        public var roles: [Swift.String]?
+
+        public init(
+            roles: [Swift.String]? = nil
+        ) {
+            self.roles = roles
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The account-level identity configuration for Amazon Redshift in the current Amazon Web Services Region. These settings are the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override them.
+    public struct AccountIdentityConfiguration: Swift.Sendable {
+        /// The account-level identity federation setting, which controls how a TIP for IAM federated user's login is handled.
+        public var identityFederation: RedshiftClientTypes.AccountIdentityFederation?
+        /// The account-level system roles federation setting, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        public var systemRolesFederation: RedshiftClientTypes.AccountSystemRolesFederation?
+
+        public init(
+            identityFederation: RedshiftClientTypes.AccountIdentityFederation? = nil,
+            systemRolesFederation: RedshiftClientTypes.AccountSystemRolesFederation? = nil
+        ) {
+            self.identityFederation = identityFederation
+            self.systemRolesFederation = systemRolesFederation
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
     /// Describes an Amazon Web Services account authorized to restore a snapshot.
     public struct AccountWithRestoreAccess: Swift.Sendable {
         /// The identifier of an Amazon Web Services support account authorized to restore a snapshot. For Amazon Web Services Support, the identifier is amazon-redshift-support.
@@ -2652,6 +2740,69 @@ extension RedshiftClientTypes {
 
 extension RedshiftClientTypes {
 
+    /// The identity federation setting for a cluster, which controls how a TIP for IAM federated user's login is handled, and whether it is inherited from the account.
+    public struct IdentityFederationSetting: Swift.Sendable {
+        /// Whether the identity federation mode is inherited from the account. If false, the account-level mode is overridden for this cluster.
+        public var inherited: Swift.Bool?
+        /// The identity federation mode for the cluster, which determines how a TIP for IAM federated user's login is handled. Valid values are:
+        ///
+        /// * DEFAULT – Preserves existing IAM role-based access and records the IAM federated user's subject in [STL_CONNECTION_LOG](https://docs.aws.amazon.com/redshift/latest/dg/r_STL_CONNECTION_LOG.html). If the IAM role has no database user, the federated user logs in as the database user with the same name, which is created if it doesn't exist. The login fails if that database user exists but is not enabled for federation. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED – Logs the IAM federated user in as the database user with the same name, or creates that user if none exists. Does not associate IdP groups with database roles.
+        ///
+        /// * FEDERATED_WITH_GROUPS – Everything in FEDERATED. In addition, associates each IdP group with the existing database role with the same name. Associates a group with a system-defined role only if the system roles federation setting allows it.
+        public var mode: RedshiftClientTypes.IdentityFederationValue?
+
+        public init(
+            inherited: Swift.Bool? = nil,
+            mode: RedshiftClientTypes.IdentityFederationValue? = nil
+        ) {
+            self.inherited = inherited
+            self.mode = mode
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The system roles federation setting for a cluster, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant to a TIP for IAM federated user with groups, and whether it is inherited from the account.
+    public struct SystemRolesFederationSetting: Swift.Sendable {
+        /// Whether the system roles federation setting is inherited from the account. If false, the account-level setting is overridden for this cluster.
+        public var inherited: Swift.Bool?
+        /// The Amazon Redshift system-defined roles that an IdP group can grant to a TIP for IAM federated user with groups. An empty list means no system-defined roles. For the available roles, see [System-defined roles](https://docs.aws.amazon.com/redshift/latest/dg/r_roles-default.html) in the Amazon Redshift Database Developer Guide.
+        public var roles: [Swift.String]?
+
+        public init(
+            inherited: Swift.Bool? = nil,
+            roles: [Swift.String]? = nil
+        ) {
+            self.inherited = inherited
+            self.roles = roles
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The identity configuration of a cluster.
+    public struct IdentityConfiguration: Swift.Sendable {
+        /// The identity federation setting for the cluster, which controls how a TIP for IAM federated user's login is handled.
+        public var identityFederation: RedshiftClientTypes.IdentityFederationSetting?
+        /// The system roles federation setting for the cluster, which controls the Amazon Redshift system-defined roles that an identity provider (IdP) group can grant.
+        public var systemRolesFederation: RedshiftClientTypes.SystemRolesFederationSetting?
+
+        public init(
+            identityFederation: RedshiftClientTypes.IdentityFederationSetting? = nil,
+            systemRolesFederation: RedshiftClientTypes.SystemRolesFederationSetting? = nil
+        ) {
+            self.identityFederation = identityFederation
+            self.systemRolesFederation = systemRolesFederation
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
     /// Describes the status of system table publishing to S3 Tables for a cluster.
     public struct S3TablePublishStatus: Swift.Sendable {
         /// true if the cluster is enrolled in all current and future system tables rather than an explicit subset.
@@ -3066,6 +3217,8 @@ extension RedshiftClientTypes {
         public var hsmStatus: RedshiftClientTypes.HsmStatus?
         /// A list of Identity and Access Management (IAM) roles that can be used by the cluster to access other Amazon Web Services services.
         public var iamRoles: [RedshiftClientTypes.ClusterIamRole]?
+        /// The identity configuration of the cluster.
+        public var identityConfiguration: RedshiftClientTypes.IdentityConfiguration?
         /// The IP address type for the cluster. Possible values are ipv4 and dualstack.
         public var ipAddressType: Swift.String?
         /// The Key Management Service (KMS) key ID of the encryption key used to encrypt data in the cluster.
@@ -3164,6 +3317,7 @@ extension RedshiftClientTypes {
             extraComputeForAutomaticOptimization: Swift.String? = nil,
             hsmStatus: RedshiftClientTypes.HsmStatus? = nil,
             iamRoles: [RedshiftClientTypes.ClusterIamRole]? = nil,
+            identityConfiguration: RedshiftClientTypes.IdentityConfiguration? = nil,
             ipAddressType: Swift.String? = nil,
             kmsKeyId: Swift.String? = nil,
             lakehouseRegistrationStatus: Swift.String? = nil,
@@ -3229,6 +3383,7 @@ extension RedshiftClientTypes {
             self.extraComputeForAutomaticOptimization = extraComputeForAutomaticOptimization
             self.hsmStatus = hsmStatus
             self.iamRoles = iamRoles
+            self.identityConfiguration = identityConfiguration
             self.ipAddressType = ipAddressType
             self.kmsKeyId = kmsKeyId
             self.lakehouseRegistrationStatus = lakehouseRegistrationStatus
@@ -4495,6 +4650,8 @@ public struct CreateClusterInput: Swift.Sendable {
     public var hsmConfigurationIdentifier: Swift.String?
     /// A list of Identity and Access Management (IAM) roles that can be used by the cluster to access other Amazon Web Services services. You must supply the IAM roles in their Amazon Resource Name (ARN) format. The maximum number of IAM roles that you can associate is subject to a quota. For more information, go to [Quotas and limits](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
     public var iamRoles: [Swift.String]?
+    /// The identity configuration for the cluster.
+    public var identityConfiguration: RedshiftClientTypes.IdentityConfiguration?
     /// The IP address types that the cluster supports. Possible values are ipv4 and dualstack.
     public var ipAddressType: Swift.String?
     /// The Key Management Service (KMS) key ID of the encryption key that you want to use to encrypt data in the cluster.
@@ -4583,6 +4740,7 @@ public struct CreateClusterInput: Swift.Sendable {
         hsmClientCertificateIdentifier: Swift.String? = nil,
         hsmConfigurationIdentifier: Swift.String? = nil,
         iamRoles: [Swift.String]? = nil,
+        identityConfiguration: RedshiftClientTypes.IdentityConfiguration? = nil,
         ipAddressType: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         loadSampleData: Swift.String? = nil,
@@ -4625,6 +4783,7 @@ public struct CreateClusterInput: Swift.Sendable {
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.iamRoles = iamRoles
+        self.identityConfiguration = identityConfiguration
         self.ipAddressType = ipAddressType
         self.kmsKeyId = kmsKeyId
         self.loadSampleData = loadSampleData
@@ -4649,7 +4808,7 @@ public struct CreateClusterInput: Swift.Sendable {
 
 extension CreateClusterInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateClusterInput(additionalInfo: \(Swift.String(describing: additionalInfo)), allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), aquaConfigurationStatus: \(Swift.String(describing: aquaConfigurationStatus)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), catalogName: \(Swift.String(describing: catalogName)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterSubnetGroupName: \(Swift.String(describing: clusterSubnetGroupName)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), dbName: \(Swift.String(describing: dbName)), defaultIamRoleArn: \(Swift.String(describing: defaultIamRoleArn)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), iamRoles: \(Swift.String(describing: iamRoles)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), loadSampleData: \(Swift.String(describing: loadSampleData)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), masterUsername: \(Swift.String(describing: masterUsername)), multiAZ: \(Swift.String(describing: multiAZ)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), redshiftIdcApplicationArn: \(Swift.String(describing: redshiftIdcApplicationArn)), snapshotScheduleIdentifier: \(Swift.String(describing: snapshotScheduleIdentifier)), tags: \(Swift.String(describing: tags)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
+        "CreateClusterInput(additionalInfo: \(Swift.String(describing: additionalInfo)), allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), aquaConfigurationStatus: \(Swift.String(describing: aquaConfigurationStatus)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), catalogName: \(Swift.String(describing: catalogName)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterSubnetGroupName: \(Swift.String(describing: clusterSubnetGroupName)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), dbName: \(Swift.String(describing: dbName)), defaultIamRoleArn: \(Swift.String(describing: defaultIamRoleArn)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), iamRoles: \(Swift.String(describing: iamRoles)), identityConfiguration: \(Swift.String(describing: identityConfiguration)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), loadSampleData: \(Swift.String(describing: loadSampleData)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), masterUsername: \(Swift.String(describing: masterUsername)), multiAZ: \(Swift.String(describing: multiAZ)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), redshiftIdcApplicationArn: \(Swift.String(describing: redshiftIdcApplicationArn)), snapshotScheduleIdentifier: \(Swift.String(describing: snapshotScheduleIdentifier)), tags: \(Swift.String(describing: tags)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateClusterOutput: Swift.Sendable {
@@ -8255,11 +8414,15 @@ public struct DescribeAccountAttributesInput: Swift.Sendable {
 public struct DescribeAccountAttributesOutput: Swift.Sendable {
     /// A list of attributes assigned to an account.
     public var accountAttributes: [RedshiftClientTypes.AccountAttribute]?
+    /// The account-level identity configuration. Account-level settings are the default for provisioned clusters and Redshift Serverless namespaces in the Region that don't override them.
+    public var identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration?
 
     public init(
-        accountAttributes: [RedshiftClientTypes.AccountAttribute]? = nil
+        accountAttributes: [RedshiftClientTypes.AccountAttribute]? = nil,
+        identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration? = nil
     ) {
         self.accountAttributes = accountAttributes
+        self.identityConfiguration = identityConfiguration
     }
 }
 
@@ -12518,6 +12681,30 @@ public struct ListRecommendationsOutput: Swift.Sendable {
     }
 }
 
+/// The account-level settings to change.
+public struct ModifyAccountAttributesInput: Swift.Sendable {
+    /// The identity configuration to apply to the account.
+    public var identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration?
+
+    public init(
+        identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration? = nil
+    ) {
+        self.identityConfiguration = identityConfiguration
+    }
+}
+
+/// The account-level settings after the change.
+public struct ModifyAccountAttributesOutput: Swift.Sendable {
+    /// The account's identity configuration after the change.
+    public var identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration?
+
+    public init(
+        identityConfiguration: RedshiftClientTypes.AccountIdentityConfiguration? = nil
+    ) {
+        self.identityConfiguration = identityConfiguration
+    }
+}
+
 public struct ModifyAquaConfigurationInput: Swift.Sendable {
     /// This parameter is retired. Amazon Redshift automatically determines whether to use AQUA (Advanced Query Accelerator).
     public var aquaConfigurationStatus: RedshiftClientTypes.AquaConfigurationStatus?
@@ -12662,6 +12849,8 @@ public struct ModifyClusterInput: Swift.Sendable {
     public var hsmClientCertificateIdentifier: Swift.String?
     /// Specifies the name of the HSM configuration that contains the information the Amazon Redshift cluster can use to retrieve and store keys in an HSM.
     public var hsmConfigurationIdentifier: Swift.String?
+    /// The identity configuration for the cluster.
+    public var identityConfiguration: RedshiftClientTypes.IdentityConfiguration?
     /// The IP address types that the cluster supports. Possible values are ipv4 and dualstack.
     public var ipAddressType: Swift.String?
     /// The Key Management Service (KMS) key ID of the encryption key that you want to use to encrypt data in the cluster.
@@ -12674,7 +12863,7 @@ public struct ModifyClusterInput: Swift.Sendable {
     public var manualSnapshotRetentionPeriod: Swift.Int?
     /// The ID of the Key Management Service (KMS) key used to encrypt and store the cluster's admin credentials secret. You can only use this parameter if ManageMasterPassword is true.
     public var masterPasswordSecretKmsKeyId: Swift.String?
-    /// The new password for the cluster admin user. This change is asynchronously applied as soon as possible. Between the time of the request and the completion of the request, the MasterUserPassword element exists in the PendingModifiedValues element of the operation response. You can't use MasterUserPassword if ManageMasterPassword is true. Operations never return the password, so this operation provides a way to regain access to the admin user account for a cluster if the password is lost. Default: Uses existing setting. Constraints:
+    /// The new password for the cluster admin user. This change is asynchronously applied as soon as possible. Between the time of the request and the completion of the request, the MasterUserPassword element exists in the PendingModifiedValues element of the operation response. You can't use MasterUserPassword if ManageMasterPassword is true. If your admin user account is locked, this operation also unlocks your account and resets the failed-login counter. This option is available only when account lockout security is enabled for the cluster. Operations never return the password, so this operation provides a way to regain access to the admin user account for a cluster if the password is lost. Default: Uses existing setting. Constraints:
     ///
     /// * Must be between 8 and 64 characters in length.
     ///
@@ -12736,6 +12925,7 @@ public struct ModifyClusterInput: Swift.Sendable {
         extraComputeForAutomaticOptimization: Swift.Bool? = nil,
         hsmClientCertificateIdentifier: Swift.String? = nil,
         hsmConfigurationIdentifier: Swift.String? = nil,
+        identityConfiguration: RedshiftClientTypes.IdentityConfiguration? = nil,
         ipAddressType: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         maintenanceTrackName: Swift.String? = nil,
@@ -12767,6 +12957,7 @@ public struct ModifyClusterInput: Swift.Sendable {
         self.extraComputeForAutomaticOptimization = extraComputeForAutomaticOptimization
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
+        self.identityConfiguration = identityConfiguration
         self.ipAddressType = ipAddressType
         self.kmsKeyId = kmsKeyId
         self.maintenanceTrackName = maintenanceTrackName
@@ -12787,7 +12978,7 @@ public struct ModifyClusterInput: Swift.Sendable {
 
 extension ModifyClusterInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ModifyClusterInput(allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), multiAZ: \(Swift.String(describing: multiAZ)), newClusterIdentifier: \(Swift.String(describing: newClusterIdentifier)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
+        "ModifyClusterInput(allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), identityConfiguration: \(Swift.String(describing: identityConfiguration)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), multiAZ: \(Swift.String(describing: multiAZ)), newClusterIdentifier: \(Swift.String(describing: newClusterIdentifier)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct ModifyClusterOutput: Swift.Sendable {
@@ -14037,6 +14228,8 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
     public var hsmConfigurationIdentifier: Swift.String?
     /// A list of Identity and Access Management (IAM) roles that can be used by the cluster to access other Amazon Web Services services. You must supply the IAM roles in their Amazon Resource Name (ARN) format. The maximum number of IAM roles that you can associate is subject to a quota. For more information, go to [Quotas and limits](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
     public var iamRoles: [Swift.String]?
+    /// The identity configuration for the restored cluster.
+    public var identityConfiguration: RedshiftClientTypes.IdentityConfiguration?
     /// The IP address type for the cluster. Possible values are ipv4 and dualstack.
     public var ipAddressType: Swift.String?
     /// The Key Management Service (KMS) key ID of the encryption key that encrypts data in the cluster restored from a shared snapshot. You can also provide the key ID when you restore from an unencrypted snapshot to an encrypted cluster in the same account. Additionally, you can specify a new KMS key ID when you restore from an encrypted snapshot in the same account in order to change it. In that case, the restored cluster is encrypted with the new KMS key ID.
@@ -14099,6 +14292,7 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         hsmClientCertificateIdentifier: Swift.String? = nil,
         hsmConfigurationIdentifier: Swift.String? = nil,
         iamRoles: [Swift.String]? = nil,
+        identityConfiguration: RedshiftClientTypes.IdentityConfiguration? = nil,
         ipAddressType: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         maintenanceTrackName: Swift.String? = nil,
@@ -14139,6 +14333,7 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.iamRoles = iamRoles
+        self.identityConfiguration = identityConfiguration
         self.ipAddressType = ipAddressType
         self.kmsKeyId = kmsKeyId
         self.maintenanceTrackName = maintenanceTrackName
@@ -15228,6 +15423,13 @@ extension ListRecommendationsInput {
     }
 }
 
+extension ModifyAccountAttributesInput {
+
+    static func urlPathProvider(_ value: ModifyAccountAttributesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ModifyAquaConfigurationInput {
 
     static func urlPathProvider(_ value: ModifyAquaConfigurationInput) -> Swift.String? {
@@ -15657,6 +15859,7 @@ extension CreateClusterInput {
         try writer["HsmClientCertificateIdentifier"].write(value.hsmClientCertificateIdentifier)
         try writer["HsmConfigurationIdentifier"].write(value.hsmConfigurationIdentifier)
         try writer["IamRoles"].writeList(value.iamRoles, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "IamRoleArn", isFlattened: false)
+        try writer["IdentityConfiguration"].write(value.identityConfiguration, with: RedshiftClientTypes.IdentityConfiguration.write(value:to:))
         try writer["IpAddressType"].write(value.ipAddressType)
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["LoadSampleData"].write(value.loadSampleData)
@@ -16883,6 +17086,16 @@ extension ListRecommendationsInput {
     }
 }
 
+extension ModifyAccountAttributesInput {
+
+    static func write(value: ModifyAccountAttributesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IdentityConfiguration"].write(value.identityConfiguration, with: RedshiftClientTypes.AccountIdentityConfiguration.write(value:to:))
+        try writer["Action"].write("ModifyAccountAttributes")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension ModifyAquaConfigurationInput {
 
     static func write(value: ModifyAquaConfigurationInput?, to writer: SmithyFormURL.Writer) throws {
@@ -16924,6 +17137,7 @@ extension ModifyClusterInput {
         try writer["ExtraComputeForAutomaticOptimization"].write(value.extraComputeForAutomaticOptimization)
         try writer["HsmClientCertificateIdentifier"].write(value.hsmClientCertificateIdentifier)
         try writer["HsmConfigurationIdentifier"].write(value.hsmConfigurationIdentifier)
+        try writer["IdentityConfiguration"].write(value.identityConfiguration, with: RedshiftClientTypes.IdentityConfiguration.write(value:to:))
         try writer["IpAddressType"].write(value.ipAddressType)
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["MaintenanceTrackName"].write(value.maintenanceTrackName)
@@ -17287,6 +17501,7 @@ extension RestoreFromClusterSnapshotInput {
         try writer["HsmClientCertificateIdentifier"].write(value.hsmClientCertificateIdentifier)
         try writer["HsmConfigurationIdentifier"].write(value.hsmConfigurationIdentifier)
         try writer["IamRoles"].writeList(value.iamRoles, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "IamRoleArn", isFlattened: false)
+        try writer["IdentityConfiguration"].write(value.identityConfiguration, with: RedshiftClientTypes.IdentityConfiguration.write(value:to:))
         try writer["IpAddressType"].write(value.ipAddressType)
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["MaintenanceTrackName"].write(value.maintenanceTrackName)
@@ -18074,6 +18289,7 @@ extension DescribeAccountAttributesOutput {
         let reader = responseReader["DescribeAccountAttributesResult"]
         var value = DescribeAccountAttributesOutput()
         value.accountAttributes = try reader["AccountAttributes"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AccountAttribute.read(from:), memberNodeInfo: "AccountAttribute", isFlattened: false)
+        value.identityConfiguration = try reader["IdentityConfiguration"].readIfPresent(with: RedshiftClientTypes.AccountIdentityConfiguration.read(from:))
         return value
     }
 }
@@ -18810,6 +19026,18 @@ extension ListRecommendationsOutput {
         var value = ListRecommendationsOutput()
         value.marker = try reader["Marker"].readIfPresent()
         value.recommendations = try reader["Recommendations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Recommendation.read(from:), memberNodeInfo: "Recommendation", isFlattened: false)
+        return value
+    }
+}
+
+extension ModifyAccountAttributesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyAccountAttributesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyAccountAttributesResult"]
+        var value = ModifyAccountAttributesOutput()
+        value.identityConfiguration = try reader["IdentityConfiguration"].readIfPresent(with: RedshiftClientTypes.AccountIdentityConfiguration.read(from:))
         return value
     }
 }
@@ -21095,6 +21323,21 @@ enum ListRecommendationsOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyAccountAttributesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "UnauthorizedOperation": return try UnauthorizedOperation.makeError(baseError: baseError)
             case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -23687,6 +23930,53 @@ extension RedshiftClientTypes.AccountAttribute {
     }
 }
 
+extension RedshiftClientTypes.AccountIdentityConfiguration {
+
+    static func write(value: RedshiftClientTypes.AccountIdentityConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IdentityFederation"].write(value.identityFederation, with: RedshiftClientTypes.AccountIdentityFederation.write(value:to:))
+        try writer["SystemRolesFederation"].write(value.systemRolesFederation, with: RedshiftClientTypes.AccountSystemRolesFederation.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountIdentityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AccountIdentityConfiguration()
+        value.identityFederation = try reader["IdentityFederation"].readIfPresent(with: RedshiftClientTypes.AccountIdentityFederation.read(from:))
+        value.systemRolesFederation = try reader["SystemRolesFederation"].readIfPresent(with: RedshiftClientTypes.AccountSystemRolesFederation.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AccountIdentityFederation {
+
+    static func write(value: RedshiftClientTypes.AccountIdentityFederation?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Mode"].write(value.mode)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountIdentityFederation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AccountIdentityFederation()
+        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AccountSystemRolesFederation {
+
+    static func write(value: RedshiftClientTypes.AccountSystemRolesFederation?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Roles"].writeList(value.roles, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "SystemRoleName", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountSystemRolesFederation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AccountSystemRolesFederation()
+        value.roles = try reader["Roles"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "SystemRoleName", isFlattened: false)
+        return value
+    }
+}
+
 extension RedshiftClientTypes.AccountWithRestoreAccess {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountWithRestoreAccess {
@@ -23787,6 +24077,7 @@ extension RedshiftClientTypes.Cluster {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = RedshiftClientTypes.Cluster()
         value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.identityConfiguration = try reader["IdentityConfiguration"].readIfPresent(with: RedshiftClientTypes.IdentityConfiguration.read(from:))
         value.nodeType = try reader["NodeType"].readIfPresent()
         value.clusterStatus = try reader["ClusterStatus"].readIfPresent()
         value.clusterAvailabilityStatus = try reader["ClusterAvailabilityStatus"].readIfPresent()
@@ -24274,6 +24565,40 @@ extension RedshiftClientTypes.HsmStatus {
         value.hsmClientCertificateIdentifier = try reader["HsmClientCertificateIdentifier"].readIfPresent()
         value.hsmConfigurationIdentifier = try reader["HsmConfigurationIdentifier"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.IdentityConfiguration {
+
+    static func write(value: RedshiftClientTypes.IdentityConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IdentityFederation"].write(value.identityFederation, with: RedshiftClientTypes.IdentityFederationSetting.write(value:to:))
+        try writer["SystemRolesFederation"].write(value.systemRolesFederation, with: RedshiftClientTypes.SystemRolesFederationSetting.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IdentityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.IdentityConfiguration()
+        value.identityFederation = try reader["IdentityFederation"].readIfPresent(with: RedshiftClientTypes.IdentityFederationSetting.read(from:))
+        value.systemRolesFederation = try reader["SystemRolesFederation"].readIfPresent(with: RedshiftClientTypes.SystemRolesFederationSetting.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.IdentityFederationSetting {
+
+    static func write(value: RedshiftClientTypes.IdentityFederationSetting?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Inherited"].write(value.inherited)
+        try writer["Mode"].write(value.mode)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IdentityFederationSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.IdentityFederationSetting()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.inherited = try reader["Inherited"].readIfPresent()
         return value
     }
 }
@@ -25105,6 +25430,23 @@ extension RedshiftClientTypes.SupportedPlatform {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = RedshiftClientTypes.SupportedPlatform()
         value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SystemRolesFederationSetting {
+
+    static func write(value: RedshiftClientTypes.SystemRolesFederationSetting?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Inherited"].write(value.inherited)
+        try writer["Roles"].writeList(value.roles, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "SystemRoleName", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SystemRolesFederationSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SystemRolesFederationSetting()
+        value.roles = try reader["Roles"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "SystemRoleName", isFlattened: false)
+        value.inherited = try reader["Inherited"].readIfPresent()
         return value
     }
 }

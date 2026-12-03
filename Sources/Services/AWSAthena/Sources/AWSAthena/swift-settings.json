@@ -1,4 +1,0 @@
-{
-    "service": "com.amazonaws.athena#AmazonAthena",
-    "modelPath": "codegen/sdk-codegen/aws-models/athena.json"
-}

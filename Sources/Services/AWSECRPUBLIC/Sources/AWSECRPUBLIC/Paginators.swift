@@ -11,6 +11,101 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension ECRPUBLICClient {
+    /// Paginate over `[DescribeEntitledImagesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeEntitledImagesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeEntitledImagesOutput`
+    public func describeEntitledImagesPaginated(input: DescribeEntitledImagesInput) -> ClientRuntime.PaginatorSequence<DescribeEntitledImagesInput, DescribeEntitledImagesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeEntitledImagesInput, DescribeEntitledImagesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeEntitledImages(input:))
+    }
+}
+
+extension DescribeEntitledImagesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeEntitledImagesInput {
+        return DescribeEntitledImagesInput(
+            imageIds: self.imageIds,
+            maxResults: self.maxResults,
+            nextToken: token,
+            registryAlias: self.registryAlias,
+            repositoryName: self.repositoryName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeEntitledImagesInput, OperationStackOutput == DescribeEntitledImagesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeEntitledImagesPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.EntitledImageDetail]`
+    /// - Returns: `[ECRPUBLICClientTypes.EntitledImageDetail]`
+    public func imageDetails() async throws -> [ECRPUBLICClientTypes.EntitledImageDetail] {
+        return try await self.asyncCompactMap { item in item.imageDetails }
+    }
+}
+extension ECRPUBLICClient {
+    /// Paginate over `[DescribeEntitledImageTagsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeEntitledImageTagsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeEntitledImageTagsOutput`
+    public func describeEntitledImageTagsPaginated(input: DescribeEntitledImageTagsInput) -> ClientRuntime.PaginatorSequence<DescribeEntitledImageTagsInput, DescribeEntitledImageTagsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeEntitledImageTagsInput, DescribeEntitledImageTagsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeEntitledImageTags(input:))
+    }
+}
+
+extension DescribeEntitledImageTagsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeEntitledImageTagsInput {
+        return DescribeEntitledImageTagsInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            registryAlias: self.registryAlias,
+            repositoryName: self.repositoryName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeEntitledImageTagsInput, OperationStackOutput == DescribeEntitledImageTagsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeEntitledImageTagsPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.EntitledImageTagDetail]`
+    /// - Returns: `[ECRPUBLICClientTypes.EntitledImageTagDetail]`
+    public func imageTagDetails() async throws -> [ECRPUBLICClientTypes.EntitledImageTagDetail] {
+        return try await self.asyncCompactMap { item in item.imageTagDetails }
+    }
+}
+extension ECRPUBLICClient {
+    /// Paginate over `[DescribeEntitledRepositoriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeEntitledRepositoriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeEntitledRepositoriesOutput`
+    public func describeEntitledRepositoriesPaginated(input: DescribeEntitledRepositoriesInput) -> ClientRuntime.PaginatorSequence<DescribeEntitledRepositoriesInput, DescribeEntitledRepositoriesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeEntitledRepositoriesInput, DescribeEntitledRepositoriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeEntitledRepositories(input:))
+    }
+}
+
+extension DescribeEntitledRepositoriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeEntitledRepositoriesInput {
+        return DescribeEntitledRepositoriesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeEntitledRepositoriesInput, OperationStackOutput == DescribeEntitledRepositoriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeEntitledRepositoriesPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.EntitledRepository]`
+    /// - Returns: `[ECRPUBLICClientTypes.EntitledRepository]`
+    public func repositories() async throws -> [ECRPUBLICClientTypes.EntitledRepository] {
+        return try await self.asyncCompactMap { item in item.repositories }
+    }
+}
+extension ECRPUBLICClient {
     /// Paginate over `[DescribeImagesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -31,7 +126,8 @@ extension DescribeImagesInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             nextToken: token,
             registryId: self.registryId,
-            repositoryName: self.repositoryName
+            repositoryName: self.repositoryName,
+            repositoryType: self.repositoryType
         )}
 }
 
@@ -41,6 +137,40 @@ extension PaginatorSequence where OperationStackInput == DescribeImagesInput, Op
     /// - Returns: `[ECRPUBLICClientTypes.ImageDetail]`
     public func imageDetails() async throws -> [ECRPUBLICClientTypes.ImageDetail] {
         return try await self.asyncCompactMap { item in item.imageDetails }
+    }
+}
+extension ECRPUBLICClient {
+    /// Paginate over `[DescribeImageScanFindingsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeImageScanFindingsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeImageScanFindingsOutput`
+    public func describeImageScanFindingsPaginated(input: DescribeImageScanFindingsInput) -> ClientRuntime.PaginatorSequence<DescribeImageScanFindingsInput, DescribeImageScanFindingsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeImageScanFindingsInput, DescribeImageScanFindingsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeImageScanFindings(input:))
+    }
+}
+
+extension DescribeImageScanFindingsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeImageScanFindingsInput {
+        return DescribeImageScanFindingsInput(
+            imageId: self.imageId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            registryId: self.registryId,
+            repositoryName: self.repositoryName,
+            repositoryType: self.repositoryType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeImageScanFindingsInput, OperationStackOutput == DescribeImageScanFindingsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeImageScanFindingsPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.ImageScanFinding]`
+    /// - Returns: `[ECRPUBLICClientTypes.ImageScanFinding]`
+    public func findings() async throws -> [ECRPUBLICClientTypes.ImageScanFinding] {
+        return try await self.asyncCompactMap { item in item.imageScanFindings?.findings }
     }
 }
 extension ECRPUBLICClient {
@@ -63,7 +193,8 @@ extension DescribeImageTagsInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             nextToken: token,
             registryId: self.registryId,
-            repositoryName: self.repositoryName
+            repositoryName: self.repositoryName,
+            repositoryType: self.repositoryType
         )}
 }
 
@@ -73,6 +204,38 @@ extension PaginatorSequence where OperationStackInput == DescribeImageTagsInput,
     /// - Returns: `[ECRPUBLICClientTypes.ImageTagDetail]`
     public func imageTagDetails() async throws -> [ECRPUBLICClientTypes.ImageTagDetail] {
         return try await self.asyncCompactMap { item in item.imageTagDetails }
+    }
+}
+extension ECRPUBLICClient {
+    /// Paginate over `[DescribePremiumRepositoriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribePremiumRepositoriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribePremiumRepositoriesOutput`
+    public func describePremiumRepositoriesPaginated(input: DescribePremiumRepositoriesInput) -> ClientRuntime.PaginatorSequence<DescribePremiumRepositoriesInput, DescribePremiumRepositoriesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribePremiumRepositoriesInput, DescribePremiumRepositoriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describePremiumRepositories(input:))
+    }
+}
+
+extension DescribePremiumRepositoriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribePremiumRepositoriesInput {
+        return DescribePremiumRepositoriesInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            registryId: self.registryId,
+            repositoryNames: self.repositoryNames
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribePremiumRepositoriesInput, OperationStackOutput == DescribePremiumRepositoriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describePremiumRepositoriesPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.PremiumRepository]`
+    /// - Returns: `[ECRPUBLICClientTypes.PremiumRepository]`
+    public func repositories() async throws -> [ECRPUBLICClientTypes.PremiumRepository] {
+        return try await self.asyncCompactMap { item in item.repositories }
     }
 }
 extension ECRPUBLICClient {
@@ -135,5 +298,37 @@ extension PaginatorSequence where OperationStackInput == DescribeRepositoriesInp
     /// - Returns: `[ECRPUBLICClientTypes.Repository]`
     public func repositories() async throws -> [ECRPUBLICClientTypes.Repository] {
         return try await self.asyncCompactMap { item in item.repositories }
+    }
+}
+extension ECRPUBLICClient {
+    /// Paginate over `[ListPublisherReportsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPublisherReportsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPublisherReportsOutput`
+    public func listPublisherReportsPaginated(input: ListPublisherReportsInput) -> ClientRuntime.PaginatorSequence<ListPublisherReportsInput, ListPublisherReportsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPublisherReportsInput, ListPublisherReportsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPublisherReports(input:))
+    }
+}
+
+extension ListPublisherReportsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPublisherReportsInput {
+        return ListPublisherReportsInput(
+            granularity: self.granularity,
+            maxResults: self.maxResults,
+            nextToken: token,
+            reportType: self.reportType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPublisherReportsInput, OperationStackOutput == ListPublisherReportsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPublisherReportsPaginated`
+    /// to access the nested member `[ECRPUBLICClientTypes.PublisherReport]`
+    /// - Returns: `[ECRPUBLICClientTypes.PublisherReport]`
+    public func reports() async throws -> [ECRPUBLICClientTypes.PublisherReport] {
+        return try await self.asyncCompactMap { item in item.reports }
     }
 }

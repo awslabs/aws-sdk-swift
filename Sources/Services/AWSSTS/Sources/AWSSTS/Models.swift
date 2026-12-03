@@ -884,6 +884,125 @@ public struct GetCallerIdentityOutput: Swift.Sendable {
     }
 }
 
+/// The certificate signing request (CSR) isn't valid. The CSR is blank, isn't a valid PEM-encoded PKCS #10 request, has a signature that doesn't verify, or uses a key type or key size that the signer doesn't support. Correct the CSR and then retry the request.
+public struct MalformedCertificateSigningRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "MalformedCertificateSigningRequestException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The workload identity provider has a signer of the requested type, but no signer in the Amazon Web Services Region that you sent the request to can sign it right now. This can happen for the following reasons:
+///
+/// * The signer isn't active yet. A newly added signer doesn't start signing until its scheduled start time. Retry the request after that time.
+///
+/// * The certificate authority (CA) that the signer uses for GetCertificate can't issue certificates in this Region, for example because you disabled the CA, it expired, or it doesn't exist in this Region. Make sure that the signing CA is active and properly configured, or ask your administrator to check its status.
+///
+/// * The account that owns the workload identity provider for GetCertificate isn't active. For example, the account is suspended or closed.
+public struct RegionalSignerUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RegionalSignerUnavailableException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The workload identity provider for the calling session doesn't have a signer for the type of credential that you requested. To call GetCertificate, the provider must have an X.509 signer. To call GetWebIdentityToken with a TokenType of JWT_SVID, the provider must have a JWT signer. Add a signer of that type to the provider, or ask your administrator to add one, and then retry the request.
+public struct SignerNotConfiguredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "SignerNotConfiguredException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetCertificateInput: Swift.Sendable {
+    /// A PEM-encoded PKCS #10 certificate signing request (CSR) that contains the public key for the certificate. The CSR must be signed with the matching private key. Amazon Web Services STS uses only the public key from the CSR. Amazon Web Services STS ignores the subject, subject alternative names (SANs), and requested extensions in the CSR. The signing algorithm of the certificate is set by the signer of the workload identity provider, not by the CSR. The CSR can be up to 32,768 characters long. If the CSR is blank, can't be parsed, has a signature that doesn't verify, or uses a key type or key size that the signer doesn't support, the request fails with MalformedCertificateSigningRequestException.
+    /// This member is required.
+    public var certificateSigningRequest: Swift.String?
+    /// The time, in seconds, that the certificate is valid. The value can range from 3,600 seconds (1 hour) to 43,200 seconds (12 hours). If you don't specify a value, the certificate is valid for 43,200 seconds (12 hours). The expiration of the calling session doesn't limit this value. The certificate can remain valid after the session that requested it expires. This differs from GetWebIdentityToken, which rejects a token duration that ends after the calling session expires.
+    public var maxDurationSeconds: Swift.Int?
+
+    public init(
+        certificateSigningRequest: Swift.String? = nil,
+        maxDurationSeconds: Swift.Int? = nil
+    ) {
+        self.certificateSigningRequest = certificateSigningRequest
+        self.maxDurationSeconds = maxDurationSeconds
+    }
+}
+
+/// Contains the response to a successful [GetCertificate] request.
+public struct GetCertificateOutput: Swift.Sendable {
+    /// The issued X.509 certificate (X509-SVID), PEM-encoded. The certificate has an empty subject distinguished name (DN) and one URI subject alternative name (SAN) that contains the SPIFFE ID of the workload. You can use the certificate for both client and server authentication.
+    public var certificate: Swift.String?
+    /// The PEM-encoded certificate chain that links the certificate to the root certificate authority (CA), in the same format that Amazon Web Services Private CA returns. The chain can include the root CA certificate. Don't use the chain as a source of trust anchors. To get the trust anchors for the provider, call [GetTrustBundles].
+    public var certificateChain: Swift.String?
+    /// The date and time, in UTC, when the certificate expires. This is MaxDurationSeconds after Amazon Web Services STS issued the certificate, or 12 hours if you didn't specify MaxDurationSeconds.
+    public var notAfter: Foundation.Date?
+    /// The date and time, in UTC, when the certificate becomes valid. To allow for differences between clocks, Amazon Web Services STS sets this to five minutes before it issues the certificate.
+    public var notBefore: Foundation.Date?
+    /// The SPIFFE ID of the workload, for example spiffe://example.org/payments/checkout. This is the same value as the URI subject alternative name (SAN) of the certificate, and comes from the calling session.
+    public var subject: Swift.String?
+
+    public init(
+        certificate: Swift.String? = nil,
+        certificateChain: Swift.String? = nil,
+        notAfter: Foundation.Date? = nil,
+        notBefore: Foundation.Date? = nil,
+        subject: Swift.String? = nil
+    ) {
+        self.certificate = certificate
+        self.certificateChain = certificateChain
+        self.notAfter = notAfter
+        self.notBefore = notBefore
+        self.subject = subject
+    }
+}
+
 /// The trade-in token provided in the request has expired and can no longer be exchanged for credentials. Request a new token and retry the operation.
 public struct ExpiredTradeInTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1077,7 +1196,7 @@ public struct GetScopedCredentialsInput: Swift.Sendable {
     public var durationSeconds: Swift.Int?
     /// The minimum size, in bytes, of the session token that STS issues for the request. STS increases the session token to at least this size, regardless of its actual content. The value must not exceed 4,096 bytes. When set to 0 or not specified, the session token size is unchanged.
     public var minimumSessionTokenSize: Swift.Int?
-    /// An IAM policy in JSON format that you want to use as a scope down policy. A request must provide at least one of Policy or DurationSeconds. Both parameters are optional individually, but you must specify at least one of them. The resulting session's permissions are the intersection of the calling session's existing permissions and this scope down policy. You cannot use this scope down policy to grant more permissions than the calling session already has. The plaintext of the scope down policy cannot exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. An internal conversion compresses the inline scope down policy into a packed binary format that has a separate limit. If the packed policy exceeds this limit, the request fails with PackedPolicyTooLarge. If the document is not valid IAM policy JSON, the request fails with MalformedPolicyDocument.
+    /// An IAM policy in JSON format that you want to use as a scope down policy. A request must provide at least one of Policy or DurationSeconds. Both parameters are optional individually, but you must specify at least one of them. The resulting session's permissions are the intersection of the calling session's existing permissions and this scope down policy. You cannot use this scope down policy to grant more permissions than the calling session already has. The plaintext of the scope down policy cannot exceed 2,048 characters. The JSON policy characters can be any ASCII character from the space character to the end of the valid character list (\u0020 through \u00FF). It can also include the tab (\u0009), linefeed (\u000A), and carriage return (\u000D) characters. If the session token exceeds the maximum allowed size, GetScopedCredentials returns a PackedPolicyTooLarge error. Reduce the size of the scope down policy and try again. If the document is not valid IAM policy JSON, GetScopedCredentials returns a MalformedPolicyDocument error. Correct the policy document and try again.
     public var policy: Swift.String?
     /// A caller-supplied description of the scoped session. The value cannot exceed 256 characters. This description is logged to CloudTrail for the request, so you can use it to record the purpose of the scoped session.
     public var scopedSessionDescription: Swift.String?
@@ -1191,6 +1310,96 @@ public struct GetSessionTokenOutput: Swift.Sendable {
     }
 }
 
+/// The specified resource doesn't exist, or you don't have access to it. Verify that the resource identifier is correct and that you have permission to access the resource.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource that wasn't found, as you specified it in the request.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that wasn't found.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+public struct GetTrustBundlesInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the workload identity provider. The ARN of a provider that an account owns contains the account ID, and the ARN of a provider that an organization owns contains the organization ID in place of the account ID. For example:
+    ///
+    /// * arn:aws:iam::444455556666:workload-identity-provider/provider-id
+    ///
+    /// * arn:aws:iam::o-a1b2c3d4e5:workload-identity-provider/provider-id
+    ///
+    ///
+    /// If the value isn't a valid workload identity provider ARN, the request fails with a validation error.
+    /// This member is required.
+    public var providerArn: Swift.String?
+
+    public init(
+        providerArn: Swift.String? = nil
+    ) {
+        self.providerArn = providerArn
+    }
+}
+
+extension STSClientTypes {
+
+    /// A SPIFFE trust bundle and the trust domain that it belongs to.
+    public struct TrustBundleEntry: Swift.Sendable {
+        /// The SPIFFE trust bundle for the trust domain, as a JSON document. The document is a JSON Web Key (JWK) Set, as defined in [RFC 7517](https://tools.ietf.org/html/rfc7517), with the following members:
+        ///
+        /// * spiffe_refresh_hint – How often, in seconds, to get the trust bundle again.
+        ///
+        /// * keys – The public keys for the trust domain. A key with a use value of x509-svid verifies X509-SVIDs, and its x5c member contains the root certificate authority (CA) certificate. A key with a use value of jwt-svid verifies JWT-SVIDs, and its kid member matches the kid header of the JWT-SVIDs that it signs.
+        ///
+        ///
+        /// For more information, see [SPIFFE Trust Domain and Bundle](https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md).
+        /// This member is required.
+        public var bundle: Swift.String?
+        /// The SPIFFE trust domain that the trust bundle is for, for example example.org. The SPIFFE IDs of workloads in this trust domain begin with spiffe:// followed by the trust domain.
+        /// This member is required.
+        public var trustDomain: Swift.String?
+
+        public init(
+            bundle: Swift.String? = nil,
+            trustDomain: Swift.String? = nil
+        ) {
+            self.bundle = bundle
+            self.trustDomain = trustDomain
+        }
+    }
+}
+
+/// Contains the response to a successful [GetTrustBundles] request.
+public struct GetTrustBundlesOutput: Swift.Sendable {
+    /// The trust bundles for the provider, one for each trust domain. Currently, this list contains one trust bundle, for the trust domain of the provider.
+    public var trustBundles: [STSClientTypes.TrustBundleEntry]?
+
+    public init(
+        trustBundles: [STSClientTypes.TrustBundleEntry]? = nil
+    ) {
+        self.trustBundles = trustBundles
+    }
+}
+
 /// The requested token payload size exceeds the maximum allowed size. Reduce the number of request tags included in the GetWebIdentityToken API call to reduce the token payload size.
 public struct JWTPayloadSizeExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1289,18 +1498,47 @@ extension STSClientTypes {
     }
 }
 
+extension STSClientTypes {
+
+    public enum WebIdentityTokenTypeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsIdentity
+        case jwtSvid
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WebIdentityTokenTypeType] {
+            return [
+                .awsIdentity,
+                .jwtSvid
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsIdentity: return "AWSIdentity"
+            case .jwtSvid: return "JWT_SVID"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetWebIdentityTokenInput: Swift.Sendable {
-    /// The intended recipient of the web identity token. This value populates the aud claim in the JWT and should identify the service or application that will validate and use the token. The external service should verify this claim to ensure the token was intended for their use.
+    /// The intended recipient of the web identity token. This value populates the aud claim in the JWT and should identify the service or application that will validate and use the token. The external service should verify this claim to ensure the token was intended for their use. If you set TokenType to JWT_SVID, you must specify exactly one audience.
     /// This member is required.
     public var audience: [Swift.String]?
-    /// The duration, in seconds, for which the JSON Web Token (JWT) will remain valid. The value can range from 60 seconds (1 minute) to 3600 seconds (1 hour). If not specified, the default duration is 300 seconds (5 minutes). The token is designed to be short-lived and should be used for proof of identity, then exchanged for credentials or short-lived tokens in the external service.
+    /// The duration, in seconds, for which the JSON Web Token (JWT) will remain valid. The value can range from 60 seconds (1 minute) to 3600 seconds (1 hour). If not specified, the default duration is 300 seconds (5 minutes). The token is designed to be short-lived and should be used for proof of identity, then exchanged for credentials or short-lived tokens in the external service. The token can't remain valid after the calling session expires. If the requested duration ends after the calling session expires, Amazon Web Services STS rejects the request with SessionDurationEscalationException. This applies to both token types. A certificate from [GetCertificate], in contrast, can remain valid after the session that requested it expires.
     public var durationSeconds: Swift.Int?
-    /// One or more OAuth 2.0 scope values to include in the JSON Web Token (JWT). Amazon Web Services STS copies the value exactly as you send it into the top-level scope claim of the token. If you don't specify Scope, the token doesn't include a scope claim. Separate multiple values with a single space, as defined in [RFC 6749, section 3.3](https://www.rfc-editor.org/rfc/rfc6749#section-3.3) on the IETF website. Don't begin or end Scope with a space. Each scope value can contain printable ASCII characters except spaces, double quotation marks ("), commas (,), and backslashes (\). You can't repeat a scope value. Scope values are case sensitive. This means that read and READ are separate values. You can specify Scope only when SubjectMode is OriginIdentity and you request exactly one audience. To specify Scope, the calling principal must have permission for the sts:SetWebIdentityTokenScope action in addition to sts:GetWebIdentityToken. You can use the multivalued sts:IdentityTokenScope condition key in a policy to control which scope values a principal can request.
+    /// One or more OAuth 2.0 scope values to include in the JSON Web Token (JWT). Amazon Web Services STS copies the value exactly as you send it into the top-level scope claim of the token. If you don't specify Scope, the token doesn't include a scope claim. Separate multiple values with a single space, as defined in [RFC 6749, section 3.3](https://www.rfc-editor.org/rfc/rfc6749#section-3.3) on the IETF website. Don't begin or end Scope with a space. Each scope value can contain printable ASCII characters except spaces, double quotation marks ("), commas (,), and backslashes (\). You can't repeat a scope value. Scope values are case sensitive. This means that read and READ are separate values. Scope and TokenType are mutually exclusive. If you specify both, Amazon Web Services STS rejects the request with a validation error, whichever value of TokenType you specify. You can specify Scope only when SubjectMode is OriginIdentity and you request exactly one audience. To specify Scope, the calling principal must have permission for the sts:SetWebIdentityTokenScope action in addition to sts:GetWebIdentityToken. You can use the multivalued sts:IdentityTokenScope condition key in a policy to control which scope values a principal can request.
     public var scope: Swift.String?
-    /// The cryptographic algorithm to use for signing the JSON Web Token (JWT). Valid values are RS256 (RSA with SHA-256) and ES384 (ECDSA using P-384 curve with SHA-384).
+    /// The cryptographic algorithm to use for signing the JSON Web Token (JWT). Valid values are RS256 (RSA with SHA-256) and ES384 (ECDSA using P-384 curve with SHA-384). You can use either algorithm with both token types, AWSIdentity and JWT_SVID.
     /// This member is required.
     public var signingAlgorithm: Swift.String?
-    /// Specifies which identity STS puts in the sub (subject) claim of the JSON Web Token (JWT). Valid values are AWSIdentity and OriginIdentity. If you don't specify a value, Amazon Web Services STS uses AWSIdentity.
+    /// Specifies which identity STS puts in the sub (subject) claim of the JSON Web Token (JWT). Valid values are AWSIdentity and OriginIdentity. If you don't specify a value, Amazon Web Services STS uses AWSIdentity. SubjectMode and TokenType are mutually exclusive. If you specify both, Amazon Web Services STS rejects the request with a validation error, whichever value of TokenType you specify.
     ///
     /// * AWSIdentity – The sub claim contains the ARN of the calling Amazon Web Services principal.
     ///
@@ -1309,8 +1547,10 @@ public struct GetWebIdentityTokenInput: Swift.Sendable {
     ///
     /// You can use the sts:SubjectMode condition key in a policy to control which subject modes a principal can request.
     public var subjectMode: STSClientTypes.WebIdentityTokenSubjectModeType?
-    /// An optional list of tags to include in the JSON Web Token (JWT). These tags are added as custom claims to the JWT and can be used by the downstream service for authorization decisions.
+    /// An optional list of tags to include in the JSON Web Token (JWT). These tags are added as custom claims to the JWT and can be used by the downstream service for authorization decisions. You can't specify Tags if you set TokenType to JWT_SVID.
     public var tags: [STSClientTypes.Tag]?
+    /// The type of token to return. Valid values are AWSIdentity and JWT_SVID. If you don't specify a value, Amazon Web Services STS uses AWSIdentity. Each value returns the following type of token: AWSIdentity A JSON Web Token (JWT) that represents the calling Amazon Web Services identity. You can verify it with the keys at the issuer's JSON Web Key Set (JWKS) endpoint. JWT_SVID A JWT SPIFFE Verifiable Identity Document (JWT-SVID) for the workload identity of the calling session. You can request a JWT-SVID only with temporary credentials for a role session that has a workload identity, and the workload identity provider must use the SPIFFE naming scheme. Amazon Web Services STS sets the sub claim to the SPIFFE ID of the workload and the iss claim from the workload identity provider. You can't set either value in the request. You can verify a JWT-SVID through OIDC discovery from its iss claim, or with the trust bundle that GetTrustBundles returns. With JWT_SVID, you must specify exactly one audience, and you can't specify Tags. TokenType is mutually exclusive with SubjectMode and Scope. If you specify TokenType, with either value, and also specify SubjectMode or Scope, Amazon Web Services STS rejects the request with a validation error. You can use the sts:TokenType condition key in a policy to control which token types a principal can request.
+    public var tokenType: STSClientTypes.WebIdentityTokenTypeType?
 
     public init(
         audience: [Swift.String]? = nil,
@@ -1318,7 +1558,8 @@ public struct GetWebIdentityTokenInput: Swift.Sendable {
         scope: Swift.String? = nil,
         signingAlgorithm: Swift.String? = nil,
         subjectMode: STSClientTypes.WebIdentityTokenSubjectModeType? = nil,
-        tags: [STSClientTypes.Tag]? = nil
+        tags: [STSClientTypes.Tag]? = nil,
+        tokenType: STSClientTypes.WebIdentityTokenTypeType? = nil
     ) {
         self.audience = audience
         self.durationSeconds = durationSeconds
@@ -1326,13 +1567,14 @@ public struct GetWebIdentityTokenInput: Swift.Sendable {
         self.signingAlgorithm = signingAlgorithm
         self.subjectMode = subjectMode
         self.tags = tags
+        self.tokenType = tokenType
     }
 }
 
 public struct GetWebIdentityTokenOutput: Swift.Sendable {
     /// The date and time when the web identity token expires, in UTC. The expiration is determined by adding the DurationSeconds value to the time the token was issued. After this time, the token should no longer be considered valid.
     public var expiration: Foundation.Date?
-    /// A signed JSON Web Token (JWT) that represents the caller's Amazon Web Services identity or, if you set SubjectMode to OriginIdentity, the human user or workload on whose behalf the calling session acts. The token contains standard JWT claims such as subject, audience, expiration time, and additional identity attributes added by STS as custom claims. These can include the principal_id claim, which contains the ARN of the principal that requested the token, whichever subject mode you use. You can also add your own custom claims to the token by passing tags as request parameters to the GetWebIdentityToken API. The token is signed using the specified signing algorithm and can be verified using the verification keys available at the issuer's JWKS endpoint.
+    /// A signed JSON Web Token (JWT) that represents the caller's Amazon Web Services identity or, if you set SubjectMode to OriginIdentity, the human user or workload on whose behalf the calling session acts. The token contains standard JWT claims such as subject, audience, expiration time, and additional identity attributes added by STS as custom claims. These can include the principal_id claim, which contains the ARN of the principal that requested the token, whichever subject mode you use. You can also add your own custom claims to the token by passing tags as request parameters to the GetWebIdentityToken API. The token is signed using the specified signing algorithm and can be verified using the verification keys available at the issuer's JWKS endpoint. If you set TokenType to JWT_SVID, the token is a SPIFFE JWT-SVID instead. A JWT-SVID contains only the sub (the SPIFFE ID of the workload), aud, iss, iat, exp, and jti claims. You can verify it through OIDC discovery from its iss claim, or with the trust bundle that GetTrustBundles returns.
     public var webIdentityToken: Swift.String?
 
     public init(
@@ -1347,6 +1589,228 @@ public struct GetWebIdentityTokenOutput: Swift.Sendable {
 extension GetWebIdentityTokenOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "GetWebIdentityTokenOutput(expiration: \(Swift.String(describing: expiration)), webIdentityToken: \"CONTENT_REDACTED\")"}
+}
+
+extension STSClientTypes {
+
+    public enum InvalidAttestationDocumentReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cannotParse
+        case duplicateKey
+        case invalidKey
+        case invalidValue
+        case providerNotFound
+        case tooLarge
+        case unexpectedAttestation
+        case unresolvedTemplateVariable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InvalidAttestationDocumentReason] {
+            return [
+                .cannotParse,
+                .duplicateKey,
+                .invalidKey,
+                .invalidValue,
+                .providerNotFound,
+                .tooLarge,
+                .unexpectedAttestation,
+                .unresolvedTemplateVariable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cannotParse: return "cannotParse"
+            case .duplicateKey: return "duplicateKey"
+            case .invalidKey: return "invalidKey"
+            case .invalidValue: return "invalidValue"
+            case .providerNotFound: return "providerNotFound"
+            case .tooLarge: return "tooLarge"
+            case .unexpectedAttestation: return "unexpectedAttestation"
+            case .unresolvedTemplateVariable: return "unresolvedTemplateVariable"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Amazon Web Services STS can't use the attestation document in the request. The reason member says why. Correct the attestation document and then retry the request.
+public struct InvalidAttestationDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// Why Amazon Web Services STS can't use the attestation document. The value is one of the following:
+        ///
+        /// * providerNotFound – Amazon Web Services STS has no attestation rules for the calling service, so the calling service can't attest workloads.
+        ///
+        /// * cannotParse – The document is empty or isn't a single JSON object.
+        ///
+        /// * tooLarge – The document is longer than 2,048 characters. This reason is also returned when the context assertion built from the document is too large to pass to AssumeRole.
+        ///
+        /// * invalidKey – A key isn't in a valid format.
+        ///
+        /// * unexpectedAttestation – The document contains a key that the calling service can't attest.
+        ///
+        /// * invalidValue – The document has no keys, or a value is empty, isn't of the type that the key expects, or contains characters that aren't allowed.
+        ///
+        /// * duplicateKey – Two keys are the same when you ignore case. This reason is also returned when the document repeats a key that the workload identity template uses.
+        ///
+        /// * unresolvedTemplateVariable – The workload identity template uses an attested value that the document doesn't contain.
+        /// This member is required.
+        public internal(set) var reason: STSClientTypes.InvalidAttestationDocumentReason? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidAttestationDocument" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        reason: STSClientTypes.InvalidAttestationDocumentReason? = nil
+    ) {
+        self.properties.message = message
+        self.properties.reason = reason
+    }
+}
+
+extension STSClientTypes {
+
+    public enum InvalidWorkloadIdentityConfigurationReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case caseOnlyDuplicateTagKeys
+        case identifierTooLarge
+        case unrenderableTemplate
+        case unsupportedTagKeyCharacters
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InvalidWorkloadIdentityConfigurationReason] {
+            return [
+                .caseOnlyDuplicateTagKeys,
+                .identifierTooLarge,
+                .unrenderableTemplate,
+                .unsupportedTagKeyCharacters
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .caseOnlyDuplicateTagKeys: return "caseOnlyDuplicateTagKeys"
+            case .identifierTooLarge: return "identifierTooLarge"
+            case .unrenderableTemplate: return "unrenderableTemplate"
+            case .unsupportedTagKeyCharacters: return "unsupportedTagKeyCharacters"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Amazon Web Services STS can't issue a workload identity context because the workload identity template or workload identity provider has a configuration that Amazon Web Services STS can't use, or that doesn't work with the values in the request. The reason member says why. Ask the administrator of the resource to correct it, and then retry the request.
+public struct InvalidWorkloadIdentityConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// Why Amazon Web Services STS can't issue the context. The value is one of the following:
+        ///
+        /// * unrenderableTemplate – Amazon Web Services STS can't build a valid workload identifier. For example, the template uses a condition key that isn't available for the request or that has more than one value, a value isn't a valid path segment, or the domain of the workload identity provider isn't a valid trust domain.
+        ///
+        /// * identifierTooLarge – The workload identifier is longer than 256 characters.
+        ///
+        /// * caseOnlyDuplicateTagKeys – The template has tag keys that differ only in case.
+        ///
+        /// * unsupportedTagKeyCharacters – A tag key on the template contains a character that Amazon Web Services STS doesn't support.
+        /// This member is required.
+        public internal(set) var reason: STSClientTypes.InvalidWorkloadIdentityConfigurationReason? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidWorkloadIdentityConfiguration" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        reason: STSClientTypes.InvalidWorkloadIdentityConfigurationReason? = nil
+    ) {
+        self.properties.message = message
+        self.properties.reason = reason
+    }
+}
+
+public struct IssueWorkloadIdentityContextInput: Swift.Sendable {
+    /// The facts that the calling service attests about the workload, as a JSON object. The keys and value types that the document can contain are set for each calling service. The document must be a single JSON object of up to 2,048 characters, with at least one key. Each value is a non-empty string of printable characters. Amazon Web Services STS records the attestation document in the CloudTrail event for the request, so don't put secrets in it. If the document isn't valid, the request fails with InvalidAttestationDocumentException.
+    /// This member is required.
+    public var attestationDocument: Swift.String?
+    /// The time, in seconds, during which the calling service can pass the context to AssumeRole. The value can range from 60 seconds (1 minute) to 300 seconds (5 minutes). If you don't specify a value, the value is 60 seconds.
+    public var durationSeconds: Swift.Int?
+    /// The longest time, in seconds, that a role session from this context can last, counted from when Amazon Web Services STS issues the context. The value can range from 900 seconds (15 minutes) to 43,200 seconds (12 hours). The role session that AssumeRole returns ends at the earlier of this time and the session duration that the AssumeRole request sets. If you don't specify a value, the context doesn't limit the session duration.
+    public var sessionDurationSeconds: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the role that the calling service assumes with the context. The role must be in the account that owns the template. For a template that an organization owns, the role must be in the source account. If the role doesn't exist or is in another account, the request fails with AccessDenied. If you don't specify a role, the response contains only the Subject and the ProviderArn, with no context assertion to pass to AssumeRole.
+    public var targetRoleArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the workload identity template that Amazon Web Services STS uses to build the identity of the workload from the attested values. The ARN of a template that an organization owns contains the organization ID in place of the account ID. If you don't specify a template, the request fails with a validation error.
+    public var workloadIdentityTemplateArn: Swift.String?
+
+    public init(
+        attestationDocument: Swift.String? = nil,
+        durationSeconds: Swift.Int? = nil,
+        sessionDurationSeconds: Swift.Int? = nil,
+        targetRoleArn: Swift.String? = nil,
+        workloadIdentityTemplateArn: Swift.String? = nil
+    ) {
+        self.attestationDocument = attestationDocument
+        self.durationSeconds = durationSeconds
+        self.sessionDurationSeconds = sessionDurationSeconds
+        self.targetRoleArn = targetRoleArn
+        self.workloadIdentityTemplateArn = workloadIdentityTemplateArn
+    }
+}
+
+/// Contains the response to a successful [IssueWorkloadIdentityContext] request.
+public struct IssueWorkloadIdentityContextOutput: Swift.Sendable {
+    /// The Amazon Web Services service principal that can pass the context to AssumeRole. This is the service principal of the caller. Present only if the request specified TargetRoleArn.
+    public var audience: Swift.String?
+    /// The date and time, in UTC, after which AssumeRole no longer accepts the context. Present only if the request specified TargetRoleArn.
+    public var expiration: Foundation.Date?
+    /// The context to pass to [AssumeRole] in ProvidedContexts. ProviderArn is the ARN of the workload identity provider that issued the context. ContextAssertion is the signed and encrypted context. It is present only if the request specified TargetRoleArn. Pass the context as the only entry in ProvidedContexts. Treat the context assertion like a credential until it expires.
+    /// This member is required.
+    public var providedContext: STSClientTypes.ProvidedContext?
+    /// The latest date and time, in UTC, at which a role session from this context can end. Present only if the request specified both TargetRoleArn and SessionDurationSeconds.
+    public var sessionExpiration: Foundation.Date?
+    /// The identifier of the workload, up to 256 characters. For a workload identity provider that uses the SPIFFE naming scheme, this is the SPIFFE ID of the workload, for example spiffe://example.org/payments/checkout. A role session from this context carries this value as the identity of the workload.
+    /// This member is required.
+    public var subject: Swift.String?
+
+    public init(
+        audience: Swift.String? = nil,
+        expiration: Foundation.Date? = nil,
+        providedContext: STSClientTypes.ProvidedContext? = nil,
+        sessionExpiration: Foundation.Date? = nil,
+        subject: Swift.String? = nil
+    ) {
+        self.audience = audience
+        self.expiration = expiration
+        self.providedContext = providedContext
+        self.sessionExpiration = sessionExpiration
+        self.subject = subject
+    }
 }
 
 extension AssumeRoleInput {
@@ -1398,6 +1862,13 @@ extension GetCallerIdentityInput {
     }
 }
 
+extension GetCertificateInput {
+
+    static func urlPathProvider(_ value: GetCertificateInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetDelegatedAccessTokenInput {
 
     static func urlPathProvider(_ value: GetDelegatedAccessTokenInput) -> Swift.String? {
@@ -1426,9 +1897,23 @@ extension GetSessionTokenInput {
     }
 }
 
+extension GetTrustBundlesInput {
+
+    static func urlPathProvider(_ value: GetTrustBundlesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetWebIdentityTokenInput {
 
     static func urlPathProvider(_ value: GetWebIdentityTokenInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension IssueWorkloadIdentityContextInput {
+
+    static func urlPathProvider(_ value: IssueWorkloadIdentityContextInput) -> Swift.String? {
         return "/"
     }
 }
@@ -1531,6 +2016,17 @@ extension GetCallerIdentityInput {
     }
 }
 
+extension GetCertificateInput {
+
+    static func write(value: GetCertificateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateSigningRequest"].write(value.certificateSigningRequest)
+        try writer["MaxDurationSeconds"].write(value.maxDurationSeconds)
+        try writer["Action"].write("GetCertificate")
+        try writer["Version"].write("2011-06-15")
+    }
+}
+
 extension GetDelegatedAccessTokenInput {
 
     static func write(value: GetDelegatedAccessTokenInput?, to writer: SmithyFormURL.Writer) throws {
@@ -1582,6 +2078,16 @@ extension GetSessionTokenInput {
     }
 }
 
+extension GetTrustBundlesInput {
+
+    static func write(value: GetTrustBundlesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ProviderArn"].write(value.providerArn)
+        try writer["Action"].write("GetTrustBundles")
+        try writer["Version"].write("2011-06-15")
+    }
+}
+
 extension GetWebIdentityTokenInput {
 
     static func write(value: GetWebIdentityTokenInput?, to writer: SmithyFormURL.Writer) throws {
@@ -1592,7 +2098,22 @@ extension GetWebIdentityTokenInput {
         try writer["SigningAlgorithm"].write(value.signingAlgorithm)
         try writer["SubjectMode"].write(value.subjectMode)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: STSClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TokenType"].write(value.tokenType)
         try writer["Action"].write("GetWebIdentityToken")
+        try writer["Version"].write("2011-06-15")
+    }
+}
+
+extension IssueWorkloadIdentityContextInput {
+
+    static func write(value: IssueWorkloadIdentityContextInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AttestationDocument"].write(value.attestationDocument)
+        try writer["DurationSeconds"].write(value.durationSeconds)
+        try writer["SessionDurationSeconds"].write(value.sessionDurationSeconds)
+        try writer["TargetRoleArn"].write(value.targetRoleArn)
+        try writer["WorkloadIdentityTemplateArn"].write(value.workloadIdentityTemplateArn)
+        try writer["Action"].write("IssueWorkloadIdentityContext")
         try writer["Version"].write("2011-06-15")
     }
 }
@@ -1711,6 +2232,22 @@ extension GetCallerIdentityOutput {
     }
 }
 
+extension GetCertificateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCertificateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetCertificateResult"]
+        var value = GetCertificateOutput()
+        value.certificate = try reader["Certificate"].readIfPresent()
+        value.certificateChain = try reader["CertificateChain"].readIfPresent()
+        value.notAfter = try reader["NotAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.notBefore = try reader["NotBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.subject = try reader["Subject"].readIfPresent()
+        return value
+    }
+}
+
 extension GetDelegatedAccessTokenOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDelegatedAccessTokenOutput {
@@ -1772,6 +2309,18 @@ extension GetSessionTokenOutput {
     }
 }
 
+extension GetTrustBundlesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTrustBundlesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetTrustBundlesResult"]
+        var value = GetTrustBundlesOutput()
+        value.trustBundles = try reader["TrustBundles"].readListIfPresent(memberReadingClosure: STSClientTypes.TrustBundleEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension GetWebIdentityTokenOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWebIdentityTokenOutput {
@@ -1781,6 +2330,22 @@ extension GetWebIdentityTokenOutput {
         var value = GetWebIdentityTokenOutput()
         value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.webIdentityToken = try reader["WebIdentityToken"].readIfPresent()
+        return value
+    }
+}
+
+extension IssueWorkloadIdentityContextOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> IssueWorkloadIdentityContextOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["IssueWorkloadIdentityContextResult"]
+        var value = IssueWorkloadIdentityContextOutput()
+        value.audience = try reader["Audience"].readIfPresent()
+        value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.providedContext = try reader["ProvidedContext"].readIfPresent(with: STSClientTypes.ProvidedContext.read(from:))
+        value.sessionExpiration = try reader["SessionExpiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.subject = try reader["Subject"].readIfPresent() ?? ""
         return value
     }
 }
@@ -1897,6 +2462,22 @@ enum GetCallerIdentityOutputError {
     }
 }
 
+enum GetCertificateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "MalformedCertificateSigningRequestException": return try MalformedCertificateSigningRequestException.makeError(baseError: baseError)
+            case "RegionalSignerUnavailableException": return try RegionalSignerUnavailableException.makeError(baseError: baseError)
+            case "SignerNotConfiguredException": return try SignerNotConfiguredException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetDelegatedAccessTokenOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -1960,6 +2541,20 @@ enum GetSessionTokenOutputError {
     }
 }
 
+enum GetTrustBundlesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetWebIdentityTokenOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -1970,7 +2565,24 @@ enum GetWebIdentityTokenOutputError {
         switch baseError.code {
             case "JWTPayloadSizeExceededException": return try JWTPayloadSizeExceededException.makeError(baseError: baseError)
             case "OutboundWebIdentityFederationDisabledException": return try OutboundWebIdentityFederationDisabledException.makeError(baseError: baseError)
+            case "RegionalSignerUnavailableException": return try RegionalSignerUnavailableException.makeError(baseError: baseError)
             case "SessionDurationEscalationException": return try SessionDurationEscalationException.makeError(baseError: baseError)
+            case "SignerNotConfiguredException": return try SignerNotConfiguredException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum IssueWorkloadIdentityContextOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidAttestationDocument": return try InvalidAttestationDocumentException.makeError(baseError: baseError)
+            case "InvalidWorkloadIdentityConfiguration": return try InvalidWorkloadIdentityConfigurationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -2093,6 +2705,45 @@ extension InvalidAuthorizationMessageException {
     }
 }
 
+extension MalformedCertificateSigningRequestException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MalformedCertificateSigningRequestException {
+        let reader = baseError.errorBodyReader
+        var value = MalformedCertificateSigningRequestException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RegionalSignerUnavailableException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RegionalSignerUnavailableException {
+        let reader = baseError.errorBodyReader
+        var value = RegionalSignerUnavailableException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SignerNotConfiguredException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SignerNotConfiguredException {
+        let reader = baseError.errorBodyReader
+        var value = SignerNotConfiguredException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ExpiredTradeInTokenException {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ExpiredTradeInTokenException {
@@ -2124,6 +2775,21 @@ extension InvalidSubjectCredentialsException {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSubjectCredentialsException {
         let reader = baseError.errorBodyReader
         var value = InvalidSubjectCredentialsException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2164,6 +2830,34 @@ extension SessionDurationEscalationException {
         let reader = baseError.errorBodyReader
         var value = SessionDurationEscalationException()
         value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidAttestationDocumentException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidAttestationDocumentException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidAttestationDocumentException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidWorkloadIdentityConfigurationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidWorkloadIdentityConfigurationException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidWorkloadIdentityConfigurationException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -2234,6 +2928,14 @@ extension STSClientTypes.ProvidedContext {
         try writer["ContextAssertion"].write(value.contextAssertion)
         try writer["ProviderArn"].write(value.providerArn)
     }
+
+    static func read(from reader: SmithyXML.Reader) throws -> STSClientTypes.ProvidedContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = STSClientTypes.ProvidedContext()
+        value.providerArn = try reader["ProviderArn"].readIfPresent()
+        value.contextAssertion = try reader["ContextAssertion"].readIfPresent()
+        return value
+    }
 }
 
 extension STSClientTypes.ScopedSession {
@@ -2262,6 +2964,17 @@ extension STSClientTypes.TransactionContext {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = STSClientTypes.TransactionContext()
         value.identityProvider = try reader["IdentityProvider"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension STSClientTypes.TrustBundleEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> STSClientTypes.TrustBundleEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = STSClientTypes.TrustBundleEntry()
+        value.trustDomain = try reader["TrustDomain"].readIfPresent() ?? ""
+        value.bundle = try reader["Bundle"].readIfPresent() ?? ""
         return value
     }
 }

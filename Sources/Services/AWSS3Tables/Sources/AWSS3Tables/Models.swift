@@ -27,6 +27,10 @@ import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
+import struct SmithyHTTPAPI.Header
+import struct SmithyHTTPAPI.Headers
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
@@ -36,6 +40,11 @@ public struct CompleteTableMigrationOutput: Swift.Sendable {
 }
 
 public struct DeleteNamespaceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteStorageLensConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -176,7 +185,129 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     }
 }
 
-/// The request failed because there is a conflict with a previous write. You can retry the request.
+extension S3TablesClientTypes {
+
+    /// Specifies the code of an error that requires your action and that is blocking a channel from committing rows to the table. The following values are possible:
+    ///
+    /// * kms_access_denied – Amazon S3 Tables doesn't have permission to use the table's AWS Key Management Service (AWS KMS) key. To resolve this error, update the key policy so that Amazon S3 Tables can use the key.
+    ///
+    /// * kms_key_disabled – The table's AWS KMS key is disabled, pending deletion, or pending import. To resolve this error, enable the key, cancel its scheduled deletion, or import its key material.
+    ///
+    /// * kms_key_not_found – The table's AWS KMS key doesn't exist, for example because the key was deleted. You can't recover a deleted key or change the encryption key of an existing table. To continue writing rows, create a table that uses a KMS key that exists, and write rows to that table.
+    public enum ChannelErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case kmsAccessDenied
+        case kmsKeyDisabled
+        case kmsKeyNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChannelErrorCode] {
+            return [
+                .kmsAccessDenied,
+                .kmsKeyDisabled,
+                .kmsKeyNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .kmsAccessDenied: return "kms_access_denied"
+            case .kmsKeyDisabled: return "kms_key_disabled"
+            case .kmsKeyNotFound: return "kms_key_not_found"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Specifies the state of a channel. GetChannel returns one of the following values:
+    ///
+    /// * active – The channel is operating normally.
+    ///
+    /// * failing – The channel can't commit rows to the table because of an error that requires your action. For details, see errorCode and errorMessage in the GetChannel response.
+    public enum ChannelState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case failing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChannelState] {
+            return [
+                .active,
+                .failing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .failing: return "failing"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Specifies the algorithm to use to calculate the checksum of a PutRows payload. The following values are possible:
+    ///
+    /// * CRC32
+    ///
+    /// * CRC32C
+    ///
+    /// * CRC64NVME
+    ///
+    /// * SHA1
+    ///
+    /// * SHA256
+    public enum ChecksumAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case crc32
+        case crc32c
+        case crc64nvme
+        case sha1
+        case sha256
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChecksumAlgorithm] {
+            return [
+                .crc32,
+                .crc32c,
+                .crc64nvme,
+                .sha1,
+                .sha256
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .crc32: return "CRC32"
+            case .crc32c: return "CRC32C"
+            case .crc64nvme: return "CRC64NVME"
+            case .sha1: return "SHA1"
+            case .sha256: return "SHA256"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
 public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
@@ -544,7 +675,7 @@ extension S3TablesClientTypes {
 
 extension S3TablesClientTypes {
 
-    /// Contains details about a schema field in the V2 format. This field format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
+    /// Contains details about a schema field. This field format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
     public struct SchemaV2Field: Swift.Sendable {
         /// An optional description of the field.
         public var doc: Swift.String?
@@ -605,14 +736,14 @@ extension S3TablesClientTypes {
 
 extension S3TablesClientTypes {
 
-    /// Contains details about the schema for an Iceberg table using the V2 format. This schema format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
+    /// Contains details about the schema for an Iceberg table. This schema format supports nested and complex data types such as struct, list, and map, in addition to primitive types.
     public struct IcebergSchemaV2: Swift.Sendable {
         /// The schema fields for the table. Each field defines a column in the table, including its name, type, and whether it is required.
         /// This member is required.
         public var fields: [S3TablesClientTypes.SchemaV2Field]?
-        /// A list of field IDs that are used as the identifier fields for the table. Identifier fields uniquely identify a row in the table.
+        /// The IDs of the fields that uniquely identify each row in the table.
         public var identifierFieldIds: [Swift.Int]?
-        /// An optional unique identifier for the schema. Schema IDs are used by Apache Iceberg to track schema evolution.
+        /// An optional ID for the schema. Apache Iceberg uses schema IDs to track schema evolution.
         public var schemaId: Swift.Int?
         /// The type of the top-level schema, which is always a struct type as defined in the [Apache Iceberg specification](https://iceberg.apache.org/spec/#schemas-and-data-types). This value must be struct.
         /// This member is required.
@@ -725,10 +856,10 @@ extension S3TablesClientTypes {
 
     /// Defines the sort order for data within an Iceberg table. Sorting data can improve query performance by enabling more efficient data skipping.
     public struct IcebergSortOrder: Swift.Sendable {
-        /// The list of sort fields that define how data is sorted within files. Each field specifies a source field, sort direction, and null ordering. This field is required if writeOrder is provided.
+        /// The sort fields that define how data is sorted within files. Each field specifies a source field, sort direction, and null ordering. A sort order for a migration can have at most five fields.
         /// This member is required.
         public var fields: [S3TablesClientTypes.IcebergSortField]?
-        /// The unique identifier for this sort order. If not specified, defaults to 1. The order ID is used by Apache Iceberg to track sort order evolution.
+        /// The ID of the sort order. Use 1 for a new sort order. Apache Iceberg uses the ID to track changes to a table's sort order.
         /// This member is required.
         public var orderId: Swift.Int?
 
@@ -752,7 +883,7 @@ extension S3TablesClientTypes {
         public var properties: [Swift.String: Swift.String]?
         /// The schema for an Iceberg table. Use this property to define table schemas with primitive types only. For schemas that include nested or complex types such as struct, list, or map, use schemaV2 instead.
         public var schema: S3TablesClientTypes.IcebergSchema?
-        /// The schema for an Iceberg table using the V2 format. Use this property to define table schemas that include nested or complex data types such as struct, list, or map, in addition to primitive types. For schemas with only primitive types, you can use either schema or schemaV2.
+        /// The schema for an Iceberg table. Use this property to define table schemas that include nested or complex data types such as struct, list, or map, in addition to primitive types. For schemas with only primitive types, you can use either schema or schemaV2.
         public var schemaV2: S3TablesClientTypes.IcebergSchemaV2?
         /// The sort order for the Iceberg table. Sort order defines how data is sorted within data files, which can improve query performance by enabling more efficient data skipping and filtering.
         public var writeOrder: S3TablesClientTypes.IcebergSortOrder?
@@ -989,7 +1120,7 @@ extension S3TablesClientTypes {
 
     /// The compaction settings that a migration applies to the destination table.
     public struct MigrationCompactionSettings: Swift.Sendable {
-        /// The compaction strategy. The only valid value is binpack, which is the default.
+        /// The compaction strategy. The only valid value is binpack, which is the default. The request fails if you specify auto, sort, or z-order.
         public var strategy: S3TablesClientTypes.IcebergCompactionStrategy?
         /// The target size, from 64 to 512 MB, of the data files that the migration writes, and of the files that compaction writes after you complete the migration. The default is 512.
         public var targetFileSizeMB: Swift.Int?
@@ -1108,14 +1239,14 @@ extension S3TablesClientTypes {
         ///
         /// * fail - Fails the migration. This is the default.
         ///
-        /// * setNull - Writes null for a value that the destination column's type can't hold. If a column's type in a source object is incompatible with the destination column's type, the column is null for that whole object.
+        /// * setNull - Writes null for a value that the destination column's type can't hold. If a column's or nested field's type in a source object is incompatible with the destination type, that column or field is null for that whole object.
         ///
         ///
-        /// A required column, or a type that migration doesn't support, fails the migration under either value.
+        /// A value that would be written as null in a required column, or a type that migration doesn't support, fails the migration under either value.
         public var incompatibleValuesPolicy: S3TablesClientTypes.IncompatibleValuesPolicy?
         /// The migration policy for a source field that has no matching column in the destination schema. Valid values:
         ///
-        /// * fail - Fails the migration. This is the default.
+        /// * fail - Fails the migration. Source objects under the table location that no Amazon Web Services Glue partition references, including objects in a subdirectory of an unpartitioned table, also fail the migration. This is the default.
         ///
         /// * drop - Leaves source columns that the destination schema doesn't have out of the destination table, and doesn't migrate source objects outside the Amazon Web Services Glue table's partition locations.
         ///
@@ -1137,7 +1268,7 @@ extension S3TablesClientTypes {
 
     /// The maintenance settings and migration policies for the destination table.
     public struct DataMigrationOverview: Swift.Sendable {
-        /// The maintenance settings for the destination table. The migration applies them when it creates the table: snapshot management starts then, and compaction starts after you complete the migration. If you don't specify a setting, the migration uses its default: a target file size of 512 MB, the binpack compaction strategy, at least 3 snapshots, and a maximum snapshot age of 120 hours. Unreferenced file removal follows the table bucket's configuration after you complete the migration.
+        /// The maintenance settings for the destination table. For when these settings take effect and their default values, see MaintenanceSettings.
         /// This member is required.
         public var maintenanceSettings: S3TablesClientTypes.MaintenanceSettings?
         /// The policies for source data that doesn't fit the destination schema.
@@ -1158,7 +1289,7 @@ extension S3TablesClientTypes {
 
     /// The maintenance settings and migration policies for the destination table.
     public struct DataMigrationSettings: Swift.Sendable {
-        /// The maintenance settings for the destination table. The migration applies them when it creates the table: snapshot management starts then, and compaction starts after you complete the migration. If you don't specify a setting, the migration uses its default: a target file size of 512 MB, the binpack compaction strategy, at least 3 snapshots, and a maximum snapshot age of 120 hours. Unreferenced file removal follows the table bucket's configuration after you complete the migration.
+        /// The maintenance settings for the destination table. For when these settings take effect and their default values, see MaintenanceSettings.
         public var maintenanceSettings: S3TablesClientTypes.MaintenanceSettings?
         /// The policies for source data that doesn't fit the destination schema.
         public var migrationPolicies: S3TablesClientTypes.MigrationPolicies?
@@ -1187,6 +1318,18 @@ public struct DeleteNamespaceInput: Swift.Sendable {
     ) {
         self.namespace = namespace
         self.tableBucketARN = tableBucketARN
+    }
+}
+
+public struct DeleteStorageLensConfigurationInput: Swift.Sendable {
+    /// The ID of the S3 Storage Lens configuration.
+    /// This member is required.
+    public var storageLensId: Swift.String?
+
+    public init(
+        storageLensId: Swift.String? = nil
+    ) {
+        self.storageLensId = storageLensId
     }
 }
 
@@ -1457,6 +1600,51 @@ extension S3TablesClientTypes {
     }
 }
 
+public struct GetChannelInput: Swift.Sendable {
+    /// The identifier of the channel whose state you want to get. If you don't specify a channel, the operation uses default. Only default is supported.
+    public var channelId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the table that the channel belongs to.
+    /// This member is required.
+    public var tableARN: Swift.String?
+
+    public init(
+        channelId: Swift.String? = nil,
+        tableARN: Swift.String? = nil
+    ) {
+        self.channelId = channelId
+        self.tableARN = tableARN
+    }
+}
+
+public struct GetChannelOutput: Swift.Sendable {
+    /// The approximate number of rows that the channel has buffered and not yet committed to the table.
+    /// This member is required.
+    public var approximateNumberOfBufferedRows: Swift.Int?
+    /// The code of the error that's blocking the channel from committing buffered rows to the table. For how to fix each error, see ChannelErrorCode. GetChannel returns this value only when state is failing.
+    public var errorCode: S3TablesClientTypes.ChannelErrorCode?
+    /// A message that describes the error in errorCode. GetChannel returns this value only together with errorCode.
+    public var errorMessage: Swift.String?
+    /// The current state of the channel. The state is one of the following values:
+    ///
+    /// * active – The channel is operating normally.
+    ///
+    /// * failing – The channel can't commit rows to the table because of an error that requires your action. For details, see errorCode and errorMessage.
+    /// This member is required.
+    public var state: S3TablesClientTypes.ChannelState?
+
+    public init(
+        approximateNumberOfBufferedRows: Swift.Int? = nil,
+        errorCode: S3TablesClientTypes.ChannelErrorCode? = nil,
+        errorMessage: Swift.String? = nil,
+        state: S3TablesClientTypes.ChannelState? = nil
+    ) {
+        self.approximateNumberOfBufferedRows = approximateNumberOfBufferedRows
+        self.errorCode = errorCode
+        self.errorMessage = errorMessage
+        self.state = state
+    }
+}
+
 public struct GetNamespaceInput: Swift.Sendable {
     /// The name of the namespace.
     /// This member is required.
@@ -1506,6 +1694,304 @@ public struct GetNamespaceOutput: Swift.Sendable {
         self.namespaceId = namespaceId
         self.ownerAccountId = ownerAccountId
         self.tableBucketId = tableBucketId
+    }
+}
+
+public struct GetStorageLensConfigurationInput: Swift.Sendable {
+    /// The ID of the S3 Storage Lens configuration.
+    /// This member is required.
+    public var storageLensId: Swift.String?
+
+    public init(
+        storageLensId: Swift.String? = nil
+    ) {
+        self.storageLensId = storageLensId
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// A category of S3 Storage Lens for Tables metrics.
+    public enum StorageLensMetricsCategoryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activitymetrics
+        case maintenancemetrics
+        case storagemetrics
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StorageLensMetricsCategoryType] {
+            return [
+                .activitymetrics,
+                .maintenancemetrics,
+                .storagemetrics
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activitymetrics: return "ActivityMetrics"
+            case .maintenancemetrics: return "MaintenanceMetrics"
+            case .storagemetrics: return "StorageMetrics"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// The Amazon Web Services organization for an organization-level S3 Storage Lens configuration.
+    public struct StorageLensAwsOrg: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services organization that your account belongs to, such as arn:aws:organizations::111122223333:organization/o-exampleorgid.
+        public var arn: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil
+        ) {
+            self.arn = arn
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Specifies whether an S3 Storage Lens feature, such as publishing metrics to Amazon CloudWatch, is enabled.
+    public struct StorageLensConfigurationItem: Swift.Sendable {
+        /// Specifies whether the feature is enabled.
+        /// This member is required.
+        public var isEnabled: Swift.Bool?
+
+        public init(
+            isEnabled: Swift.Bool? = nil
+        ) {
+            self.isEnabled = isEnabled
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// The format of S3 Storage Lens metrics export files.
+    public enum StorageLensOutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case csv
+        case parquet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StorageLensOutputFormat] {
+            return [
+                .csv,
+                .parquet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .csv: return "CSV"
+            case .parquet: return "Parquet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// The schema version of S3 Storage Lens metrics export files.
+    public enum StorageLensOutputSchemaVersion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case v1
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StorageLensOutputSchemaVersion] {
+            return [
+                .v1
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .v1: return "V_1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// A general purpose bucket that S3 Storage Lens exports daily metrics files to. The bucket policy must allow S3 Storage Lens for Tables to write the export files to the bucket.
+    public struct S3BucketDestination: Swift.Sendable {
+        /// The ID of the account that owns the bucket.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the bucket, such as arn:aws:s3:::amzn-s3-demo-bucket.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The server-side encryption for the export files. To use SSE-KMS, set sseAlgorithm to aws:kms and specify kmsKeyArn. The KMS key must be in the same Region as the configuration.
+        public var encryption: S3TablesClientTypes.EncryptionConfiguration?
+        /// The format of the export files.
+        /// This member is required.
+        public var format: S3TablesClientTypes.StorageLensOutputFormat?
+        /// The schema version of the export files.
+        /// This member is required.
+        public var outputSchemaVersion: S3TablesClientTypes.StorageLensOutputSchemaVersion?
+        /// The prefix in the bucket where S3 Storage Lens delivers the export files.
+        public var `prefix`: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            encryption: S3TablesClientTypes.EncryptionConfiguration? = nil,
+            format: S3TablesClientTypes.StorageLensOutputFormat? = nil,
+            outputSchemaVersion: S3TablesClientTypes.StorageLensOutputSchemaVersion? = nil,
+            `prefix`: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.arn = arn
+            self.encryption = encryption
+            self.format = format
+            self.outputSchemaVersion = outputSchemaVersion
+            self.`prefix` = `prefix`
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Configures S3 Storage Lens to export metrics to read-only Apache Iceberg tables in the Amazon Web Services managed table bucket aws-s3 in your account. This stores your metrics in a structured, queryable table format.
+    public struct StorageLensTableDestination: Swift.Sendable {
+        /// The server-side encryption for the tables that S3 Storage Lens exports metrics to. To use SSE-KMS, set sseAlgorithm to aws:kms and specify kmsKeyArn. The KMS key must be in the same Region as the configuration. After S3 Storage Lens creates the tables, you can't change their encryption.
+        public var encryption: S3TablesClientTypes.EncryptionConfiguration?
+        /// Specifies whether the export to tables is enabled. When set to true, S3 Storage Lens exports metrics to tables in addition to any other destinations that you configure.
+        /// This member is required.
+        public var isEnabled: Swift.Bool?
+
+        public init(
+            encryption: S3TablesClientTypes.EncryptionConfiguration? = nil,
+            isEnabled: Swift.Bool? = nil
+        ) {
+            self.encryption = encryption
+            self.isEnabled = isEnabled
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// The properties of your S3 Storage Lens metrics export, including the destinations, schema, and format. You must specify at least one destination.
+    public struct StorageLensDataExport: Swift.Sendable {
+        /// Specifies whether S3 Storage Lens publishes metrics to Amazon CloudWatch.
+        public var cloudWatchMetrics: S3TablesClientTypes.StorageLensConfigurationItem?
+        /// The general purpose bucket that S3 Storage Lens exports metrics files to.
+        public var s3BucketDestination: S3TablesClientTypes.S3BucketDestination?
+        /// Specifies whether S3 Storage Lens exports metrics to read-only tables in the Amazon Web Services managed table bucket aws-s3.
+        public var storageLensTableDestination: S3TablesClientTypes.StorageLensTableDestination?
+
+        public init(
+            cloudWatchMetrics: S3TablesClientTypes.StorageLensConfigurationItem? = nil,
+            s3BucketDestination: S3TablesClientTypes.S3BucketDestination? = nil,
+            storageLensTableDestination: S3TablesClientTypes.StorageLensTableDestination? = nil
+        ) {
+            self.cloudWatchMetrics = cloudWatchMetrics
+            self.s3BucketDestination = s3BucketDestination
+            self.storageLensTableDestination = storageLensTableDestination
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// The table buckets and Regions that an S3 Storage Lens configuration includes or excludes.
+    public struct StorageLensScope: Swift.Sendable {
+        /// The Regions, such as us-east-1, up to 50. A configuration can report on table buckets in Regions other than its home Region.
+        public var regions: [Swift.String]?
+        /// The Amazon Resource Names (ARNs) of the table buckets, up to 50.
+        public var tableBuckets: [Swift.String]?
+
+        public init(
+            regions: [Swift.String]? = nil,
+            tableBuckets: [Swift.String]? = nil
+        ) {
+            self.regions = regions
+            self.tableBuckets = tableBuckets
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// An Amazon S3 Storage Lens for Tables configuration.
+    public struct StorageLensConfiguration: Swift.Sendable {
+        /// The metrics categories that S3 Storage Lens collects advanced metrics for. Every configuration includes the basic storage metrics. Advanced metrics are optional and incur charges. To collect only the basic storage metrics, specify an empty list. Each category can appear in the list only once. Valid values:
+        ///
+        /// * StorageMetrics - How much data your tables store, such as meterable bytes and file counts by Apache Iceberg file type (data files, delete files, metadata files, and manifest files), and each table's maintenance settings. Specify this category to collect the advanced storage metrics in addition to the basic storage metrics.
+        ///
+        /// * ActivityMetrics - How your tables are accessed, such as request counts by request type, bytes uploaded and downloaded, error counts by status code, and request latency.
+        ///
+        /// * MaintenanceMetrics - What managed table maintenance did, such as the outcomes of compaction, unreferenced file removal, and snapshot expiration, including the files that each operation removed and any errors that occurred.
+        /// This member is required.
+        public var advancedMetricsCategories: [S3TablesClientTypes.StorageLensMetricsCategoryType]?
+        /// The Amazon Web Services organization for an organization-level configuration. To create an organization-level configuration, you must send the request from the organization's management account or from a delegated administrator account for S3 Storage Lens, and trusted access for S3 Storage Lens must be enabled in Amazon Web Services Organizations. An organization-level configuration can't include or exclude specific table buckets.
+        public var awsOrg: S3TablesClientTypes.StorageLensAwsOrg?
+        /// The properties of your S3 Storage Lens metrics export, including the destinations, schema, and format. If you specify dataExport, you must specify at least one destination.
+        public var dataExport: S3TablesClientTypes.StorageLensDataExport?
+        /// The table buckets and Regions to exclude from the configuration. You can specify include or exclude, but not both. If you specify exclude, it must contain at least one table bucket or Region.
+        public var exclude: S3TablesClientTypes.StorageLensScope?
+        /// The ID of the S3 Storage Lens configuration. In a PutStorageLensConfiguration request, it must match storageLensId.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The table buckets and Regions to include in the configuration. You can specify include or exclude, but not both. If you specify include, it must contain at least one table bucket or Region.
+        public var include: S3TablesClientTypes.StorageLensScope?
+        /// Specifies whether the S3 Storage Lens configuration is enabled.
+        /// This member is required.
+        public var isEnabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the S3 Storage Lens configuration, such as arn:aws:s3tables:us-east-1:111122223333:storage-lens/example-configuration. This property is read-only. S3 Storage Lens ignores it in a PutStorageLensConfiguration request.
+        public var storageLensArn: Swift.String?
+
+        public init(
+            advancedMetricsCategories: [S3TablesClientTypes.StorageLensMetricsCategoryType]? = nil,
+            awsOrg: S3TablesClientTypes.StorageLensAwsOrg? = nil,
+            dataExport: S3TablesClientTypes.StorageLensDataExport? = nil,
+            exclude: S3TablesClientTypes.StorageLensScope? = nil,
+            id: Swift.String? = nil,
+            include: S3TablesClientTypes.StorageLensScope? = nil,
+            isEnabled: Swift.Bool? = nil,
+            storageLensArn: Swift.String? = nil
+        ) {
+            self.advancedMetricsCategories = advancedMetricsCategories
+            self.awsOrg = awsOrg
+            self.dataExport = dataExport
+            self.exclude = exclude
+            self.id = id
+            self.include = include
+            self.isEnabled = isEnabled
+            self.storageLensArn = storageLensArn
+        }
+    }
+}
+
+public struct GetStorageLensConfigurationOutput: Swift.Sendable {
+    /// The S3 Storage Lens configuration.
+    /// This member is required.
+    public var storageLensConfiguration: S3TablesClientTypes.StorageLensConfiguration?
+
+    public init(
+        storageLensConfiguration: S3TablesClientTypes.StorageLensConfiguration? = nil
+    ) {
+        self.storageLensConfiguration = storageLensConfiguration
     }
 }
 
@@ -2618,13 +3104,13 @@ extension S3TablesClientTypes {
         ///
         /// * sourcePermissions - The migration role couldn't read the Amazon Web Services Glue table or the source objects. detail names the table (database.table) or the source bucket.
         ///
-        /// * destinationPermissions - The migration role couldn't write to the table bucket or the report bucket. detail names the bucket.
+        /// * destinationPermissions - The migration role couldn't write to the table bucket, the destination table or the report bucket. detail names the destination table or the bucket.
         ///
-        /// * resourceNotFound - A resource that you specified doesn't exist, such as the Amazon Web Services Glue table or the source bucket. detail names it.
+        /// * resourceNotFound - A resource that you specified doesn't exist, such as the Amazon Web Services Glue table, the source bucket, or the report bucket. detail names it.
         ///
         /// * sourceNotSupported - The source table can't be migrated, for example because it is empty, has too many objects, or has columns or partitions that can't be migrated. The table compatibility report lists the findings.
         ///
-        /// * tableCompatibilityReport - The migration couldn't create the destination table, for example because a table with that name already exists or the KMS key can't be used. For a sync, the destination table changed after the previous migration. The table compatibility report lists the finding.
+        /// * tableCompatibilityReport - The migration couldn't create the destination table, for example because a table with that name was created while the migration ran, or the KMS key can't be used. For a sync, the destination table changed after the previous migration. The table compatibility report lists the finding.
         ///
         /// * objectCompatibilityReport - Some source objects can't be migrated, for example because they are archived, or because they were overwritten after an earlier migration migrated them. The object compatibility report lists them.
         ///
@@ -2632,7 +3118,7 @@ extension S3TablesClientTypes {
         ///
         /// * reportBucketNotSupported - The report bucket can't receive the migration's reports, for example because it is in a different Region than the table bucket.
         ///
-        /// * internalError - S3 Tables encountered an internal error. Retry the migration, and contact Amazon Web Services Support if the error persists.
+        /// * internalError - S3 Tables encountered an internal error. Retry the migration, and contact Amazon Web Services Support if the error persists. A migration that waits in the pendingReview state for more than 30 days also fails with this code.
         /// This member is required.
         public var code: S3TablesClientTypes.MigrationFailureCode?
         /// The resource that the failure applies to, such as the role ARN, the Amazon Web Services Glue table (database.table) or a bucket. For sourceNotSupported, the reason that the source isn't supported, such as EMPTY_TABLE. This value isn't returned for the report codes or for internalError.
@@ -2679,7 +3165,7 @@ extension S3TablesClientTypes {
 
     /// Where a migration writes its reports, and the location of each report once it is written.
     public struct MigrationOutputOverview: Swift.Sendable {
-        /// The general purpose bucket that the migration writes every report to.
+        /// The Amazon Resource Name (ARN) of the general purpose bucket that the migration writes every report to.
         /// This member is required.
         public var bucket: Swift.String?
         /// The object compatibility report: one row for each source object under the source table's location, with whether the migration includes the object and its most severe finding. The migration writes it when planning finishes. If planning fails, the report might not be written.
@@ -2708,7 +3194,7 @@ extension S3TablesClientTypes {
 
 extension S3TablesClientTypes {
 
-    /// The number of source objects that migrated, failed or are pending. For a sync, the counts cover every object of the table after the sync, including objects that earlier migrations migrated. The counts are set when planning finishes and updated when the migration ends.
+    /// The number of source objects that migrated, failed or are pending. For a sync, the counts can include objects that earlier migrations migrated. The counts are set when planning finishes and updated when the migration ends.
     public struct MigrationStats: Swift.Sendable {
         /// The number of source objects that didn't migrate, because they failed or because another object, such as an object in the same partition, failed. The object migration report lists the cause for each object.
         public var objectsFailedMigration: Swift.Int?
@@ -2733,7 +3219,7 @@ extension S3TablesClientTypes {
 
     /// Statistics about the source and the partitions in a migration.
     public struct PlanningStats: Swift.Sendable {
-        /// The number of source objects in the migration. For a start, these are the data files in the Amazon Web Services Glue table's partitions, or under the table's location if the table isn't partitioned. For a sync, these are all the data files of the table after the sync, including files that earlier migrations migrated.
+        /// The number of source objects in the migration. For a start, these are the source objects in the Amazon Web Services Glue table's partitions, or under the table's location if the table isn't partitioned. For a sync, these are all the source objects of the table after the sync, including objects that earlier migrations migrated.
         public var objectsPlanned: Swift.Int?
         /// The number of source objects that the migration found under the source table's location, whether or not it migrates them. The object compatibility report has one row for each.
         public var objectsScanned: Swift.Int?
@@ -3548,6 +4034,63 @@ public struct ListNamespacesOutput: Swift.Sendable {
     }
 }
 
+public struct ListStorageLensConfigurationsInput: Swift.Sendable {
+    /// The nextToken from a previous response, to get the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Contains details about an S3 Storage Lens configuration.
+    public struct StorageLensConfigurationSummary: Swift.Sendable {
+        /// The home Region of the S3 Storage Lens configuration. S3 Storage Lens stores the configuration's metrics in this Region.
+        /// This member is required.
+        public var homeRegion: Swift.String?
+        /// The ID of the S3 Storage Lens configuration.
+        /// This member is required.
+        public var id: Swift.String?
+        /// Specifies whether the S3 Storage Lens configuration is enabled.
+        public var isEnabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the S3 Storage Lens configuration.
+        /// This member is required.
+        public var storageLensArn: Swift.String?
+
+        public init(
+            homeRegion: Swift.String? = nil,
+            id: Swift.String? = nil,
+            isEnabled: Swift.Bool? = nil,
+            storageLensArn: Swift.String? = nil
+        ) {
+            self.homeRegion = homeRegion
+            self.id = id
+            self.isEnabled = isEnabled
+            self.storageLensArn = storageLensArn
+        }
+    }
+}
+
+public struct ListStorageLensConfigurationsOutput: Swift.Sendable {
+    /// A token to pass as nextToken to get the next page of results. If there are no more results, this value isn't returned.
+    public var nextToken: Swift.String?
+    /// The S3 Storage Lens configurations.
+    /// This member is required.
+    public var storageLensConfigurations: [S3TablesClientTypes.StorageLensConfigurationSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        storageLensConfigurations: [S3TablesClientTypes.StorageLensConfigurationSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.storageLensConfigurations = storageLensConfigurations
+    }
+}
+
 public struct ListTableBucketsInput: Swift.Sendable {
     /// ContinuationToken indicates to Amazon S3 that the list is being continued on this bucket with a token. ContinuationToken is obfuscated and is not a real key. You can use this ContinuationToken for pagination of the list results.
     public var continuationToken: Swift.String?
@@ -3627,7 +4170,7 @@ public struct ListTableBucketsOutput: Swift.Sendable {
 }
 
 public struct ListTableMigrationsInput: Swift.Sendable {
-    /// The hasValidPlan value to filter the list by. Migrations that are still planning aren't listed, whichever value you specify.
+    /// The hasValidPlan value to filter the list by. Whichever value you specify, ListTableMigrations lists a migration only after planning records a result.
     public var hasValidPlan: Swift.Bool?
     /// The maximum number of migrations to return, from 1 to 1,000. If you don't specify a value, the default is 100.
     public var maxResults: Swift.Int?
@@ -3860,7 +4403,7 @@ public struct ListTablesOutput: Swift.Sendable {
 }
 
 public struct ListTagsForResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you want to list tags for. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
+    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you want to list tags for. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
     /// This member is required.
     public var resourceArn: Swift.String?
 
@@ -3909,7 +4452,7 @@ extension S3TablesClientTypes {
 
     /// The bucket and prefixes that a migration writes its reports to. Every report goes to one bucket, each under its own prefix.
     public struct MigrationOutputConfiguration: Swift.Sendable {
-        /// The general purpose bucket that the migration writes every report to.
+        /// The Amazon Resource Name (ARN) of the general purpose bucket that the migration writes every report to, for example arn:aws:s3:::amzn-s3-demo-bucket. Specify the ARN, not the bucket name.
         /// This member is required.
         public var bucket: Swift.String?
         /// The key prefix for each report.
@@ -3951,6 +4494,142 @@ extension S3TablesClientTypes {
             case let .sdkUnknown(s): return s
             }
         }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Specifies the format of the rows in a PutRows payload. The following values are possible:
+    ///
+    /// * JSON – Newline-delimited JSON: each row is one JSON object on its own line.
+    ///
+    /// * AVRO – Apache Avro data in the Object Container File (OCF) format. Other Avro encodings, such as single-object encoding or Avro data without the container, aren't accepted. Each field of the writer schema must match a column of the table.
+    public enum PayloadFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case avro
+        case json
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PayloadFormat] {
+            return [
+                .avro,
+                .json
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .avro: return "AVRO"
+            case .json: return "JSON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The request failed because the service is temporarily unavailable. Retry your request.
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceUnavailableException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { true }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct PutRowsInput: Swift.Sendable {
+    /// The identifier of the channel to write rows to. If you don't specify a channel, the operation uses default. Only default is supported.
+    public var channelId: Swift.String?
+    /// (Optional) The algorithm to use to calculate the checksum of the payload. Each PutRows request must include a payload checksum. If you use an AWS SDK, the SDK calculates the checksum for you. If the checksum doesn't match the payload, the request fails with a BadRequestException error.
+    public var checksumAlgorithm: S3TablesClientTypes.ChecksumAlgorithm?
+    /// The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 500,000.
+    /// This member is required.
+    public var payload: Foundation.Data?
+    /// Specifies the format of the rows in payload. The following values are valid:
+    ///
+    /// * JSON – Newline-delimited JSON: each row is one JSON object on its own line.
+    ///
+    /// * AVRO – Apache Avro data in the Object Container File (OCF) format. Other Avro encodings, such as single-object encoding or Avro data without the container, aren't accepted. Each field of the writer schema must match a column of the table.
+    /// This member is required.
+    public var payloadFormat: S3TablesClientTypes.PayloadFormat?
+    /// The Amazon Resource Name (ARN) of the table to write rows to.
+    /// This member is required.
+    public var tableARN: Swift.String?
+
+    public init(
+        channelId: Swift.String? = nil,
+        checksumAlgorithm: S3TablesClientTypes.ChecksumAlgorithm? = nil,
+        payload: Foundation.Data? = nil,
+        payloadFormat: S3TablesClientTypes.PayloadFormat? = nil,
+        tableARN: Swift.String? = nil
+    ) {
+        self.channelId = channelId
+        self.checksumAlgorithm = checksumAlgorithm
+        self.payload = payload
+        self.payloadFormat = payloadFormat
+        self.tableARN = tableARN
+    }
+}
+
+public struct PutRowsOutput: Swift.Sendable {
+    /// The number of rows that the channel accepted.
+    /// This member is required.
+    public var acceptedRows: Swift.Int?
+
+    public init(
+        acceptedRows: Swift.Int? = nil
+    ) {
+        self.acceptedRows = acceptedRows
+    }
+}
+
+public struct PutStorageLensConfigurationInput: Swift.Sendable {
+    /// The S3 Storage Lens configuration.
+    /// This member is required.
+    public var storageLensConfiguration: S3TablesClientTypes.StorageLensConfiguration?
+    /// The ID of the S3 Storage Lens configuration. It must match the id in storageLensConfiguration.
+    /// This member is required.
+    public var storageLensId: Swift.String?
+    /// A map of user-defined tags that you would like to apply to the S3 Storage Lens configuration. A tag is a key-value pair that you apply to your resources. Tags can help you organize, track costs for, and control access to resources. For more information, see [Tagging for cost allocation or attribute-based access control (ABAC)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html). If you specify tags for an existing configuration, they replace all of its tags. To remove all of its tags, specify an empty map. If you don't specify tags, the existing tags don't change. A configuration can have up to 50 tags. You must have the s3tables:TagResource permission in addition to the s3tables:PutStorageLensConfiguration permission to apply tags. To remove tags from an existing configuration, you must also have the s3tables:UntagResource permission.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        storageLensConfiguration: S3TablesClientTypes.StorageLensConfiguration? = nil,
+        storageLensId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.storageLensConfiguration = storageLensConfiguration
+        self.storageLensId = storageLensId
+        self.tags = tags
+    }
+}
+
+public struct PutStorageLensConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the S3 Storage Lens configuration.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
     }
 }
 
@@ -4251,7 +4930,11 @@ public struct StartTableMigrationInput: Swift.Sendable {
     /// The bucket and prefixes that the migration writes its reports to. The bucket must be a general purpose bucket in your account and in the same Region as the table bucket, and the migration role must be able to write objects to it. Otherwise, the migration fails when it writes its first report.
     /// This member is required.
     public var migrationOutput: S3TablesClientTypes.MigrationOutputConfiguration?
-    /// Specifies whether the migration waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. If true, the migration continues when you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails. The default is false.
+    /// Specifies whether the migration waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. Valid values:
+    ///
+    /// * true - The migration waits in pendingReview until you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails with internalError.
+    ///
+    /// * false - The migration continues without waiting for review. This is the default.
     public var reviewMigrationPlan: Swift.Bool?
     /// The Amazon Resource Name (ARN) of the IAM role that the migration uses to read the source table and its data and to write the destination table and the reports. The role must be in your account, and its trust policy must allow migration.s3tables.amazonaws.com to assume it. You can limit the trust policy to the destination table bucket with the aws:SourceArn and aws:SourceAccount condition keys.
     /// This member is required.
@@ -4303,7 +4986,11 @@ public struct SyncTableMigrationInput: Swift.Sendable {
     /// The bucket and prefixes that the sync writes its reports to. The bucket must be a general purpose bucket in your account and in the same Region as the table bucket, and the migration role must be able to write objects to it. Otherwise, the migration fails when it writes its first report.
     /// This member is required.
     public var migrationOutput: S3TablesClientTypes.MigrationOutputConfiguration?
-    /// Specifies whether the sync waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. If true, the migration continues when you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails. The default is false.
+    /// Specifies whether the sync waits in the pendingReview state, so that you can review the compatibility reports before it migrates any data. Valid values:
+    ///
+    /// * true - The sync waits in pendingReview until you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the sync within 30 days, the sync fails with internalError.
+    ///
+    /// * false - The sync continues without waiting for review. This is the default.
     public var reviewMigrationPlan: Swift.Bool?
     /// The Amazon Resource Name (ARN) of the IAM role that the sync uses to read the source table and its data and to write the destination table and the reports. The role must be in your account, and its trust policy must allow migration.s3tables.amazonaws.com to assume it. You can limit the trust policy to the destination table bucket with the aws:SourceArn and aws:SourceAccount condition keys.
     /// This member is required.
@@ -4409,7 +5096,7 @@ public struct UpdateTableMetadataLocationOutput: Swift.Sendable {
 public struct UpdateTableMigrationInput: Swift.Sendable {
     /// The ID of the migration to update. Specify either migrationId or tableARN, not both.
     public var migrationId: Swift.String?
-    /// The state to move the migration to: queued to continue a migration in the pendingReview state, or cancelled to cancel a migration in the new, planning, pendingReview, queued or migrating state.
+    /// The state to move the migration to: queued to continue a migration in the pendingReview state, or cancelled to cancel a migration in the new, planning, pendingReview, queued, or migrating state.
     /// This member is required.
     public var requestedState: S3TablesClientTypes.MigrationRequestedState?
     /// The Amazon Resource Name (ARN) of the destination table. Updates the table's most recent migration. Until the migration creates the destination table, specify migrationId. Specify either tableARN or migrationId, not both.
@@ -4452,7 +5139,7 @@ public struct UpdateTableMigrationOutput: Swift.Sendable {
 }
 
 public struct TagResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're applying tags to. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
+    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're applying tags to. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
     /// This member is required.
     public var resourceArn: Swift.String?
     /// The user-defined tag that you want to add to the specified S3 Tables resource. For more information, see [Tagging for cost allocation or attribute-based access control (ABAC)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html).
@@ -4474,7 +5161,7 @@ public struct TagResourceOutput: Swift.Sendable {
 }
 
 public struct UntagResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're removing tags from. The tagged resource can be a table bucket or a table. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
+    /// The Amazon Resource Name (ARN) of the Amazon S3 Tables resource that you're removing tags from. The tagged resource can be a table bucket, a table, or an S3 Storage Lens for Tables configuration. For a list of all S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags).
     /// This member is required.
     public var resourceArn: Swift.String?
     /// The array of tag keys that you're removing from the S3 Tables resource. For more information, see [Tagging for cost allocation or attribute-based access control (ABAC)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html).
@@ -4556,6 +5243,16 @@ extension DeleteNamespaceInput {
             return nil
         }
         return "/namespaces/\(tableBucketARN.urlPercentEncoding())/\(namespace.urlPercentEncoding())"
+    }
+}
+
+extension DeleteStorageLensConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteStorageLensConfigurationInput) -> Swift.String? {
+        guard let storageLensId = value.storageLensId else {
+            return nil
+        }
+        return "/storagelens/\(storageLensId.urlPercentEncoding())"
     }
 }
 
@@ -4716,6 +5413,31 @@ extension DisassociateTableReplicationInput {
     }
 }
 
+extension GetChannelInput {
+
+    static func urlPathProvider(_ value: GetChannelInput) -> Swift.String? {
+        return "/tables/channel"
+    }
+}
+
+extension GetChannelInput {
+
+    static func queryItemProvider(_ value: GetChannelInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let channelId = value.channelId {
+            let channelIdQueryItem = Smithy.URIQueryItem(name: "channelId".urlPercentEncoding(), value: Swift.String(channelId).urlPercentEncoding())
+            items.append(channelIdQueryItem)
+        }
+        guard let tableARN = value.tableARN else {
+            let message = "Creating a URL Query Item failed. tableARN is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let tableARNQueryItem = Smithy.URIQueryItem(name: "tableArn".urlPercentEncoding(), value: Swift.String(tableARN).urlPercentEncoding())
+        items.append(tableARNQueryItem)
+        return items
+    }
+}
+
 extension GetNamespaceInput {
 
     static func urlPathProvider(_ value: GetNamespaceInput) -> Swift.String? {
@@ -4726,6 +5448,16 @@ extension GetNamespaceInput {
             return nil
         }
         return "/namespaces/\(tableBucketARN.urlPercentEncoding())/\(namespace.urlPercentEncoding())"
+    }
+}
+
+extension GetStorageLensConfigurationInput {
+
+    static func urlPathProvider(_ value: GetStorageLensConfigurationInput) -> Swift.String? {
+        guard let storageLensId = value.storageLensId else {
+            return nil
+        }
+        return "/storagelens/\(storageLensId.urlPercentEncoding())"
     }
 }
 
@@ -5084,6 +5816,25 @@ extension ListNamespacesInput {
     }
 }
 
+extension ListStorageLensConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListStorageLensConfigurationsInput) -> Swift.String? {
+        return "/storagelens"
+    }
+}
+
+extension ListStorageLensConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListStorageLensConfigurationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListTableBucketsInput {
 
     static func urlPathProvider(_ value: ListTableBucketsInput) -> Swift.String? {
@@ -5203,6 +5954,55 @@ extension ListTagsForResourceInput {
             return nil
         }
         return "/tag/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension PutRowsInput {
+
+    static func urlPathProvider(_ value: PutRowsInput) -> Swift.String? {
+        return "/tables/rows"
+    }
+}
+
+extension PutRowsInput {
+
+    static func headerProvider(_ value: PutRowsInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let checksumAlgorithm = value.checksumAlgorithm {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-sdk-checksum-algorithm", value: Swift.String(checksumAlgorithm.rawValue)))
+        }
+        if let payloadFormat = value.payloadFormat {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-payload-format", value: Swift.String(payloadFormat.rawValue)))
+        }
+        return items
+    }
+}
+
+extension PutRowsInput {
+
+    static func queryItemProvider(_ value: PutRowsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let channelId = value.channelId {
+            let channelIdQueryItem = Smithy.URIQueryItem(name: "channelId".urlPercentEncoding(), value: Swift.String(channelId).urlPercentEncoding())
+            items.append(channelIdQueryItem)
+        }
+        guard let tableARN = value.tableARN else {
+            let message = "Creating a URL Query Item failed. tableARN is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let tableARNQueryItem = Smithy.URIQueryItem(name: "tableArn".urlPercentEncoding(), value: Swift.String(tableARN).urlPercentEncoding())
+        items.append(tableARNQueryItem)
+        return items
+    }
+}
+
+extension PutStorageLensConfigurationInput {
+
+    static func urlPathProvider(_ value: PutStorageLensConfigurationInput) -> Swift.String? {
+        guard let storageLensId = value.storageLensId else {
+            return nil
+        }
+        return "/storagelens/\(storageLensId.urlPercentEncoding())"
     }
 }
 
@@ -5512,6 +6312,23 @@ extension CreateTableBucketInput {
     }
 }
 
+extension PutRowsInput {
+
+    static func write(value: PutRowsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["payload"].write(value.payload)
+    }
+}
+
+extension PutStorageLensConfigurationInput {
+
+    static func write(value: PutStorageLensConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["storageLensConfiguration"].write(value.storageLensConfiguration, with: S3TablesClientTypes.StorageLensConfiguration.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension PutTableBucketEncryptionInput {
 
     static func write(value: PutTableBucketEncryptionInput?, to writer: SmithyJSON.Writer) throws {
@@ -5705,6 +6522,13 @@ extension DeleteNamespaceOutput {
     }
 }
 
+extension DeleteStorageLensConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteStorageLensConfigurationOutput {
+        return DeleteStorageLensConfigurationOutput()
+    }
+}
+
 extension DeleteTableOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTableOutput {
@@ -5768,6 +6592,21 @@ extension DisassociateTableReplicationOutput {
     }
 }
 
+extension GetChannelOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetChannelOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetChannelOutput()
+        value.approximateNumberOfBufferedRows = try reader["approximateNumberOfBufferedRows"].readIfPresent() ?? 0
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension GetNamespaceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetNamespaceOutput {
@@ -5781,6 +6620,18 @@ extension GetNamespaceOutput {
         value.namespaceId = try reader["namespaceId"].readIfPresent()
         value.ownerAccountId = try reader["ownerAccountId"].readIfPresent() ?? ""
         value.tableBucketId = try reader["tableBucketId"].readIfPresent()
+        return value
+    }
+}
+
+extension GetStorageLensConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetStorageLensConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetStorageLensConfigurationOutput()
+        value.storageLensConfiguration = try reader["storageLensConfiguration"].readIfPresent(with: S3TablesClientTypes.StorageLensConfiguration.read(from:))
         return value
     }
 }
@@ -6089,6 +6940,19 @@ extension ListNamespacesOutput {
     }
 }
 
+extension ListStorageLensConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListStorageLensConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListStorageLensConfigurationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.storageLensConfigurations = try reader["storageLensConfigurations"].readListIfPresent(memberReadingClosure: S3TablesClientTypes.StorageLensConfigurationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListTableBucketsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTableBucketsOutput {
@@ -6136,6 +7000,30 @@ extension ListTagsForResourceOutput {
         let reader = responseReader
         var value = ListTagsForResourceOutput()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PutRowsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutRowsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutRowsOutput()
+        value.acceptedRows = try reader["acceptedRows"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PutStorageLensConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutStorageLensConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutStorageLensConfigurationOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6402,6 +7290,25 @@ enum DeleteNamespaceOutputError {
     }
 }
 
+enum DeleteStorageLensConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteTableOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -6576,6 +7483,25 @@ enum DisassociateTableReplicationOutputError {
     }
 }
 
+enum GetChannelOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetNamespaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -6587,6 +7513,25 @@ enum GetNamespaceOutputError {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetStorageLensConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -7000,6 +7945,25 @@ enum ListNamespacesOutputError {
     }
 }
 
+enum ListStorageLensConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListTableBucketsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -7071,6 +8035,44 @@ enum ListTagsForResourceOutputError {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutRowsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutStorageLensConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -7520,6 +8522,19 @@ extension MethodNotAllowedException {
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
         let reader = baseError.errorBodyReader
         var value = MethodNotAllowedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceUnavailableException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceUnavailableException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -8009,6 +9024,31 @@ extension S3TablesClientTypes.ReportOverview {
     }
 }
 
+extension S3TablesClientTypes.S3BucketDestination {
+
+    static func write(value: S3TablesClientTypes.S3BucketDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["arn"].write(value.arn)
+        try writer["encryption"].write(value.encryption, with: S3TablesClientTypes.EncryptionConfiguration.write(value:to:))
+        try writer["format"].write(value.format)
+        try writer["outputSchemaVersion"].write(value.outputSchemaVersion)
+        try writer["prefix"].write(value.`prefix`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.S3BucketDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.S3BucketDestination()
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.outputSchemaVersion = try reader["outputSchemaVersion"].readIfPresent() ?? .sdkUnknown("")
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        value.encryption = try reader["encryption"].readIfPresent(with: S3TablesClientTypes.EncryptionConfiguration.read(from:))
+        return value
+    }
+}
+
 extension S3TablesClientTypes.SchemaField {
 
     static func write(value: S3TablesClientTypes.SchemaField?, to writer: SmithyJSON.Writer) throws {
@@ -8067,6 +9107,131 @@ extension S3TablesClientTypes.StorageClassConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = S3TablesClientTypes.StorageClassConfiguration()
         value.storageClass = try reader["storageClass"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensAwsOrg {
+
+    static func write(value: S3TablesClientTypes.StorageLensAwsOrg?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensAwsOrg {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensAwsOrg()
+        value.arn = try reader["arn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensConfiguration {
+
+    static func write(value: S3TablesClientTypes.StorageLensConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["advancedMetricsCategories"].writeList(value.advancedMetricsCategories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3TablesClientTypes.StorageLensMetricsCategoryType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["awsOrg"].write(value.awsOrg, with: S3TablesClientTypes.StorageLensAwsOrg.write(value:to:))
+        try writer["dataExport"].write(value.dataExport, with: S3TablesClientTypes.StorageLensDataExport.write(value:to:))
+        try writer["exclude"].write(value.exclude, with: S3TablesClientTypes.StorageLensScope.write(value:to:))
+        try writer["id"].write(value.id)
+        try writer["include"].write(value.include, with: S3TablesClientTypes.StorageLensScope.write(value:to:))
+        try writer["isEnabled"].write(value.isEnabled)
+        try writer["storageLensArn"].write(value.storageLensArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensConfiguration()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.advancedMetricsCategories = try reader["advancedMetricsCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3TablesClientTypes.StorageLensMetricsCategoryType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.include = try reader["include"].readIfPresent(with: S3TablesClientTypes.StorageLensScope.read(from:))
+        value.exclude = try reader["exclude"].readIfPresent(with: S3TablesClientTypes.StorageLensScope.read(from:))
+        value.dataExport = try reader["dataExport"].readIfPresent(with: S3TablesClientTypes.StorageLensDataExport.read(from:))
+        value.isEnabled = try reader["isEnabled"].readIfPresent() ?? false
+        value.awsOrg = try reader["awsOrg"].readIfPresent(with: S3TablesClientTypes.StorageLensAwsOrg.read(from:))
+        value.storageLensArn = try reader["storageLensArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensConfigurationItem {
+
+    static func write(value: S3TablesClientTypes.StorageLensConfigurationItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["isEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensConfigurationItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensConfigurationItem()
+        value.isEnabled = try reader["isEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensConfigurationSummary()
+        value.homeRegion = try reader["homeRegion"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.storageLensArn = try reader["storageLensArn"].readIfPresent() ?? ""
+        value.isEnabled = try reader["isEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensDataExport {
+
+    static func write(value: S3TablesClientTypes.StorageLensDataExport?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudWatchMetrics"].write(value.cloudWatchMetrics, with: S3TablesClientTypes.StorageLensConfigurationItem.write(value:to:))
+        try writer["s3BucketDestination"].write(value.s3BucketDestination, with: S3TablesClientTypes.S3BucketDestination.write(value:to:))
+        try writer["storageLensTableDestination"].write(value.storageLensTableDestination, with: S3TablesClientTypes.StorageLensTableDestination.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensDataExport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensDataExport()
+        value.cloudWatchMetrics = try reader["cloudWatchMetrics"].readIfPresent(with: S3TablesClientTypes.StorageLensConfigurationItem.read(from:))
+        value.s3BucketDestination = try reader["s3BucketDestination"].readIfPresent(with: S3TablesClientTypes.S3BucketDestination.read(from:))
+        value.storageLensTableDestination = try reader["storageLensTableDestination"].readIfPresent(with: S3TablesClientTypes.StorageLensTableDestination.read(from:))
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensScope {
+
+    static func write(value: S3TablesClientTypes.StorageLensScope?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["tableBuckets"].writeList(value.tableBuckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensScope()
+        value.tableBuckets = try reader["tableBuckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regions = try reader["regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension S3TablesClientTypes.StorageLensTableDestination {
+
+    static func write(value: S3TablesClientTypes.StorageLensTableDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryption"].write(value.encryption, with: S3TablesClientTypes.EncryptionConfiguration.write(value:to:))
+        try writer["isEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.StorageLensTableDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.StorageLensTableDestination()
+        value.isEnabled = try reader["isEnabled"].readIfPresent() ?? false
+        value.encryption = try reader["encryption"].readIfPresent(with: S3TablesClientTypes.EncryptionConfiguration.read(from:))
         return value
     }
 }

@@ -30,6 +30,7 @@ import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 import func ClientRuntime.initialize
 import protocol AWSClientRuntime.AWSDefaultClientConfiguration
 import protocol AWSClientRuntime.AWSRegionClientConfiguration
@@ -48,13 +49,16 @@ import protocol SmithyIdentity.BearerTokenIdentityResolver
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
 @_spi(AWSEndpointResolverMiddleware) import struct AWSClientRuntime.AWSEndpointResolverMiddleware
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
+import struct AWSClientRuntime.FlexibleChecksumsRequestMiddleware
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct AWSSDKHTTPAuth.SigV4AuthScheme
 import struct ClientRuntime.AuthSchemeMiddleware
+import struct ClientRuntime.BlobBodyMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.BodyMiddleware
 import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.DeserializeMiddleware
+import struct ClientRuntime.HeaderMiddleware
 import struct ClientRuntime.LoggerMiddleware
 import struct ClientRuntime.QueryItemMiddleware
 import struct ClientRuntime.SendableHttpInterceptorProviderBox
@@ -629,7 +633,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -700,7 +704,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -786,7 +790,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -867,7 +871,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -940,7 +944,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -998,6 +1002,76 @@ extension S3TablesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteStorageLensConfiguration` operation on the `S3Tables` service.
+    ///
+    /// Deletes an Amazon S3 Storage Lens for Tables configuration. Send the request to the configuration's home Region. For more information, see [Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:DeleteStorageLensConfiguration permission to use this operation. For more information, see [Setting Amazon S3 Storage Lens for Tables permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-permissions.html) in the Amazon Simple Storage Service User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteStorageLensConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteStorageLensConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `ForbiddenException` : The caller isn't authorized to make the request.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func deleteStorageLensConfiguration(input: DeleteStorageLensConfigurationInput) async throws -> DeleteStorageLensConfigurationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .delete)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteStorageLensConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>(DeleteStorageLensConfigurationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteStorageLensConfigurationOutput>(DeleteStorageLensConfigurationOutput.httpOutput(from:), DeleteStorageLensConfigurationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteStorageLensConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteStorageLensConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteStorageLensConfigurationInput, DeleteStorageLensConfigurationOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteStorageLensConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeleteTable` operation on the `S3Tables` service.
     ///
     /// Deletes a table. For more information, see [Deleting an Amazon S3 table](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-delete.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:DeleteTable permission to use this operation.
@@ -1010,7 +1084,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1081,7 +1155,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1151,7 +1225,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1221,7 +1295,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1291,7 +1365,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1362,7 +1436,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1433,7 +1507,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1504,7 +1578,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1576,7 +1650,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1635,6 +1709,86 @@ extension S3TablesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetChannel` operation on the `S3Tables` service.
+    ///
+    /// Gets the current state of a table's channel in Amazon S3 Tables. The operation returns the following information about the channel:
+    ///
+    /// * The state of the channel
+    ///
+    /// * The approximate number of rows that the channel has buffered and not yet committed to the table
+    ///
+    /// * An error code and a message that describe the error, if an error blocks commits
+    ///
+    ///
+    /// The default channel is created the first time that PutRows writes to the table. Until then, GetChannel fails with a NotFoundException error. Permissions To use this operation, you must have the s3tables:GetChannel permission on the table.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetChannelInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetChannelOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `ForbiddenException` : The caller isn't authorized to make the request.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func getChannel(input: GetChannelInput) async throws -> GetChannelOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getChannel")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetChannelInput, GetChannelOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetChannelInput, GetChannelOutput>(GetChannelInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetChannelInput, GetChannelOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<GetChannelInput, GetChannelOutput>(GetChannelInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetChannelOutput>(GetChannelOutput.httpOutput(from:), GetChannelOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetChannelInput, GetChannelOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetChannelOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, isPutRowsEndpoint: true, region: config.region, tableResourceArn: input.tableARN, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetChannelOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetChannelOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetChannelInput, GetChannelOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetChannelInput, GetChannelOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetChannelInput, GetChannelOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetChannel")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetNamespace` operation on the `S3Tables` service.
     ///
     /// Gets details about a namespace. For more information, see [Table namespaces](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-namespace.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:GetNamespace permission to use this operation.
@@ -1648,7 +1802,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1706,6 +1860,76 @@ extension S3TablesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetStorageLensConfiguration` operation on the `S3Tables` service.
+    ///
+    /// Gets an Amazon S3 Storage Lens for Tables configuration. Send the request to the configuration's home Region. For more information, see [Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens.html) in the Amazon Simple Storage Service User Guide. For a complete list of S3 Storage Lens for Tables metrics, see [Amazon S3 Storage Lens for Tables metrics glossary](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-metrics-glossary.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:GetStorageLensConfiguration permission to use this operation. For more information, see [Setting Amazon S3 Storage Lens for Tables permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-permissions.html) in the Amazon Simple Storage Service User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetStorageLensConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetStorageLensConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `ForbiddenException` : The caller isn't authorized to make the request.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func getStorageLensConfiguration(input: GetStorageLensConfigurationInput) async throws -> GetStorageLensConfigurationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getStorageLensConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>(GetStorageLensConfigurationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetStorageLensConfigurationOutput>(GetStorageLensConfigurationOutput.httpOutput(from:), GetStorageLensConfigurationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetStorageLensConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetStorageLensConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetStorageLensConfigurationInput, GetStorageLensConfigurationOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetStorageLensConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetTable` operation on the `S3Tables` service.
     ///
     /// Gets details about a table. For more information, see [S3 Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-tables.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:GetTable permission to use this operation.
@@ -1719,7 +1943,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1791,7 +2015,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -1931,7 +2155,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2001,7 +2225,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2071,7 +2295,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2141,7 +2365,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2212,7 +2436,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2427,7 +2651,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2497,7 +2721,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2567,7 +2791,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2710,7 +2934,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2923,7 +3147,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -2994,7 +3218,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3136,7 +3360,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3195,6 +3419,77 @@ extension S3TablesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListStorageLensConfigurations` operation on the `S3Tables` service.
+    ///
+    /// Lists the Amazon S3 Storage Lens for Tables configurations in your account whose home Region is the Region that you send the request to. For more information, see [Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens.html) in the Amazon Simple Storage Service User Guide. Results are paginated. To get the next page of results, pass the nextToken from a response in your next request. Continue until a response has no nextToken. Permissions You must have the s3tables:ListStorageLensConfigurations permission to use this operation. For more information, see [Setting Amazon S3 Storage Lens for Tables permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-permissions.html) in the Amazon Simple Storage Service User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListStorageLensConfigurationsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListStorageLensConfigurationsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `ForbiddenException` : The caller isn't authorized to make the request.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func listStorageLensConfigurations(input: ListStorageLensConfigurationsInput) async throws -> ListStorageLensConfigurationsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listStorageLensConfigurations")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>(ListStorageLensConfigurationsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>(ListStorageLensConfigurationsInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListStorageLensConfigurationsOutput>(ListStorageLensConfigurationsOutput.httpOutput(from:), ListStorageLensConfigurationsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListStorageLensConfigurationsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListStorageLensConfigurationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListStorageLensConfigurationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListStorageLensConfigurationsInput, ListStorageLensConfigurationsOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListStorageLensConfigurations")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListTableBuckets` operation on the `S3Tables` service.
     ///
     /// Lists table buckets for your account. For more information, see [S3 Table buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-buckets.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3tables:ListTableBuckets permission to use this operation.
@@ -3208,7 +3503,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3352,7 +3647,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3413,7 +3708,7 @@ extension S3TablesClient {
 
     /// Performs the `ListTagsForResource` operation on the `S3Tables` service.
     ///
-    /// Lists all of the tags applied to a specified Amazon S3 Tables resource. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to resources. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables and table buckets, you must have the s3tables:ListTagsForResource permission to use this operation.
+    /// Lists all of the tags applied to a specified Amazon S3 Tables resource. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to resources. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the s3tables:ListTagsForResource permission to use this operation.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListTagsForResourceInput`)
     ///
@@ -3423,7 +3718,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3481,6 +3776,189 @@ extension S3TablesClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `PutRows` operation on the `S3Tables` service.
+    ///
+    /// The PutRows operation writes rows to a channel of a table in Amazon S3 Tables, so that you can stream data into the table. The following limits apply to each request:
+    ///
+    /// * The maximum payload size is 50 MiB (52,428,800 bytes). If the payload is larger, the request fails with a BadRequestException error.
+    ///
+    /// * The maximum number of rows in a payload is 500,000. If the payload contains more rows, the request fails with a BadRequestException error.
+    ///
+    /// * Only the default channel is supported. If you specify any other channelId, the request fails with a BadRequestException error.
+    ///
+    ///
+    /// You can gzip-compress the request body and set Content-Encoding: gzip. The 50 MiB limit applies to the request body and, if the body is compressed, also to the decompressed body. The data decoded from the payload is also limited to 50 MiB. To send Avro, set payloadFormat to AVRO. The payload of each request must be a single Apache Avro Object Container File (OCF) with at least one row. To write more files, send a separate request for each one. Each field of the writer schema must match a column of the table. The row limit counts the rows in the file. Permissions To use this operation, you must have all of the following permissions on the table. Amazon S3 Tables doesn't have a separate s3tables:PutRows permission.
+    ///
+    /// * s3tables:GetTableData
+    ///
+    /// * s3tables:PutTableData
+    ///
+    /// * s3tables:GetTableMetadataLocation
+    ///
+    /// * s3tables:UpdateTableMetadataLocation
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutRowsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutRowsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
+    /// - `ServiceUnavailableException` : The request failed because the service is temporarily unavailable. Retry your request.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func putRows(input: PutRowsInput) async throws -> PutRowsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putRows")
+                      .withUnsignedPayloadTrait(value: true)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<PutRowsInput, PutRowsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<PutRowsInput, PutRowsOutput>(PutRowsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutRowsInput, PutRowsOutput>())
+        builder.serialize(ClientRuntime.HeaderMiddleware<PutRowsInput, PutRowsOutput>(PutRowsInput.headerProvider(_:)))
+        builder.serialize(ClientRuntime.QueryItemMiddleware<PutRowsInput, PutRowsOutput>(PutRowsInput.queryItemProvider(_:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutRowsInput, PutRowsOutput>(contentType: "application/octet-stream"))
+        builder.serialize(ClientRuntime.BlobBodyMiddleware<PutRowsInput, PutRowsOutput>(keyPath: \.payload))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutRowsInput, PutRowsOutput>(requiresLength: false, unsignedPayload: true))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<PutRowsOutput>(PutRowsOutput.httpOutput(from:), PutRowsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutRowsInput, PutRowsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutRowsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, isPutRowsEndpoint: true, region: config.region, tableResourceArn: input.tableARN, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutRowsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutRowsOutput>())
+        builder.interceptors.add(AWSClientRuntime.FlexibleChecksumsRequestMiddleware<PutRowsInput, PutRowsOutput>(requestChecksumRequired: true, checksumAlgorithm: input.checksumAlgorithm?.rawValue, checksumAlgoHeaderName: "x-amz-sdk-checksum-algorithm"))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutRowsInput, PutRowsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutRowsInput, PutRowsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutRowsInput, PutRowsOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutRows")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutStorageLensConfiguration` operation on the `S3Tables` service.
+    ///
+    /// Creates a new Amazon S3 Storage Lens for Tables configuration, or replaces an existing configuration that has the same ID. A configuration reports daily metrics about how the data in your table buckets is stored, accessed, and maintained. For more information, see [Gaining visibility into your S3 Tables storage activity and usage with Amazon S3 Storage Lens for Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens.html) in the Amazon Simple Storage Service User Guide. For a complete list of S3 Storage Lens for Tables metrics, see [Amazon S3 Storage Lens for Tables metrics glossary](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-metrics-glossary.html) in the Amazon Simple Storage Service User Guide. The Amazon Web Services Region that you send the request to becomes the configuration's home Region, and you can't change it later. You can create a configuration only in a supported home Region. Permissions To use this operation, you must have the following permissions:
+    ///
+    /// * s3tables:PutStorageLensConfiguration
+    ///
+    /// * s3tables:TagResource – Required if you specify tags.
+    ///
+    /// * s3tables:UntagResource – Required if the request removes tags from an existing configuration.
+    ///
+    /// * s3tables:CreateTableBucket and s3tables:PutTableBucketPolicy – Required if you enable storageLensTableDestination. S3 Storage Lens uses them to create the Amazon Web Services managed table bucket aws-s3 in your account.
+    ///
+    /// * organizations:DescribeOrganization and organizations:ListAWSServiceAccessForOrganization – Required if you specify awsOrg.
+    ///
+    /// * organizations:ListDelegatedAdministrators – Required if you specify awsOrg in a delegated administrator account.
+    ///
+    /// * iam:CreateServiceLinkedRole – Required if you specify awsOrg and the service-linked role AWSServiceRoleForS3StorageLens doesn't exist in your account.
+    ///
+    ///
+    /// For more information, see [Setting Amazon S3 Storage Lens for Tables permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-storage-lens-permissions.html) in the Amazon Simple Storage Service User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutStorageLensConfigurationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutStorageLensConfigurationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
+    /// - `BadRequestException` : The request is invalid or malformed.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
+    /// - `ForbiddenException` : The caller isn't authorized to make the request.
+    /// - `InternalServerErrorException` : The request failed due to an internal server error.
+    /// - `TooManyRequestsException` : The limit on the number of requests per second was exceeded.
+    public func putStorageLensConfiguration(input: PutStorageLensConfigurationInput) async throws -> PutStorageLensConfigurationOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .put)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putStorageLensConfiguration")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3tables")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>(PutStorageLensConfigurationInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: PutStorageLensConfigurationInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<PutStorageLensConfigurationOutput>(PutStorageLensConfigurationOutput.httpOutput(from:), PutStorageLensConfigurationOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutStorageLensConfigurationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Tables", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutStorageLensConfigurationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Tables"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutStorageLensConfigurationInput, PutStorageLensConfigurationOutput>(serviceID: serviceName, version: S3TablesClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Tables")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutStorageLensConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `PutTableBucketEncryption` operation on the `S3Tables` service.
     ///
     /// Sets the encryption configuration for a table bucket. Permissions You must have the s3tables:PutTableBucketEncryption permission to use this operation. If you choose SSE-KMS encryption you must grant the S3 Tables maintenance principal access to your KMS key. For more information, see [Permissions requirements for S3 Tables SSE-KMS encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html) in the Amazon Simple Storage Service User Guide.
@@ -3493,7 +3971,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3566,7 +4044,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3639,7 +4117,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3712,7 +4190,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3782,7 +4260,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3877,7 +4355,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -3951,7 +4429,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4024,7 +4502,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4097,7 +4575,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4264,7 +4742,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4338,7 +4816,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4401,11 +4879,11 @@ extension S3TablesClient {
 
     /// Performs the `StartTableMigration` operation on the `S3Tables` service.
     ///
-    /// Starts migrating an Amazon Web Services Glue Data Catalog table into a new table in a table bucket. The migration runs asynchronously: this operation returns the migration ID and its initial state, and you track progress with GetTableMigration. The namespace must already exist, and a table with the specified name must not. The migration creates the table during planning and commits data to it as it runs. Until you call CompleteTableMigration, you can read the table but you can't write to it. If the migration fails or is cancelled, the table and the data already committed to it remain. The migration first checks the source and the destination, and writes the table compatibility and object compatibility reports to the bucket that you specify in migrationOutput. If you set reviewMigrationPlan to true, the migration waits in the pendingReview state so that you can review the reports, and continues only when you call UpdateTableMigration with requestedState set to queued. If you don't continue or cancel the migration within 30 days, the migration fails. Otherwise it continues to migrate the data, and writes the object migration report when the migration ends. If planning fails, the migration writes no object migration report. Permissions
+    /// Starts migrating an Amazon Web Services Glue Data Catalog table into a new table in a table bucket. The migration runs asynchronously: this operation returns the migration ID and its initial state, and you track progress with GetTableMigration. The namespace must already exist. If a table with the specified name already exists, the request fails with a ConflictException. The request has no client token. If a request times out, call ListTableMigrations to check whether the migration started before you retry. The migration creates the table during planning and commits data to it as it runs. Until you call CompleteTableMigration, you can read the table, but you can't write to it. If the migration fails or is cancelled, the table and the data already committed to it remain. The migration first checks the source and the destination, and writes the table compatibility and object compatibility reports to the bucket that you specify in migrationOutput. If you set reviewMigrationPlan to true, the migration waits in the pendingReview state so that you can review the reports, and continues only when you call UpdateTableMigration with requestedState set to queued. Otherwise, it continues to migrate the data, and writes the object migration report when the migration ends. If planning fails, the migration writes no object migration report. Permissions
     ///
     /// * You must have the s3tables:StartTableMigration permission to use this operation.
     ///
-    /// * You must have the iam:PassRole permission on the role that you specify in roleARN, with a condition that allows passing it to migration.s3tables.amazonaws.com. The associated resource is the table bucket.
+    /// * You must have the iam:PassRole permission on the role that you specify in roleARN, with a condition that allows passing it to migration.s3tables.amazonaws.com. Set the iam:AssociatedResourceArn condition key to the table bucket ARN.
     ///
     /// * If destinationTable specifies SSE-KMS encryption, you must have the kms:DescribeKey and kms:GenerateDataKey permissions on the KMS key. You must also grant the S3 Tables maintenance principal access to the key. For more information, see [Permissions requirements for S3 Tables SSE-KMS encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html).
     ///
@@ -4418,7 +4896,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4481,11 +4959,11 @@ extension S3TablesClient {
 
     /// Performs the `SyncTableMigration` operation on the `S3Tables` service.
     ///
-    /// Migrates the changes in the source table since the previous start or sync, such as added and deleted source objects, into the destination table. The sync runs asynchronously: this operation returns the migration ID of the sync and its initial state, and you track progress with GetTableMigration. A sync uses the source, destination and data migration settings of the table's migration, and plans the work and writes its reports in the same way as StartTableMigration. You can sync after a start or sync that succeeded, failed or was cancelled, if an earlier start or sync of the table has a valid plan (hasValidPlan). You can't sync a table while a start or sync is in progress for it, and you can sync a table until you call CompleteTableMigration for it. If a source object that an earlier migration migrated has since been overwritten, the sync fails. Permissions
+    /// Migrates the changes in the source table since the previous start or sync, such as added and deleted source objects, into the destination table. The sync runs asynchronously: this operation returns the migration ID of the sync and its initial state, and you track progress with GetTableMigration. A sync uses the source, destination, and data migration settings of the table's migration, and plans the work and writes its reports in the same way as StartTableMigration. You can sync after a start or sync that succeeded, failed, or was cancelled, if an earlier start or sync of the table has a valid plan (hasValidPlan). You can't sync a table while a start or sync is in progress for it, and you can sync a table until you call CompleteTableMigration for it. If you overwrite a source object after an earlier migration migrated it, the sync fails. If no earlier start or sync of the table has a valid plan, you can't sync the table. To migrate it again, delete the destination table and start a new migration. Permissions
     ///
     /// * You must have the s3tables:SyncTableMigration permission to use this operation.
     ///
-    /// * You must have the iam:PassRole permission on the role that you specify in roleARN, with a condition that allows passing it to migration.s3tables.amazonaws.com. The associated resource is the table.
+    /// * You must have the iam:PassRole permission on the role that you specify in roleARN, with a condition that allows passing it to migration.s3tables.amazonaws.com. Set the iam:AssociatedResourceArn condition key to the table ARN.
     ///
     /// - Parameter input: [no documentation found] (Type: `SyncTableMigrationInput`)
     ///
@@ -4496,7 +4974,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4559,7 +5037,7 @@ extension S3TablesClient {
 
     /// Performs the `TagResource` operation on the `S3Tables` service.
     ///
-    /// Applies one or more user-defined tags to an Amazon S3 Tables resource or updates existing tags. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to your resources. You can add up to 50 tags for each S3 resource. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables and table buckets, you must have the s3tables:TagResource permission to use this operation.
+    /// Applies one or more user-defined tags to an Amazon S3 Tables resource or updates existing tags. Each tag is a label consisting of a key and value pair. Tags can help you organize, track costs for, and control access to your resources. You can add up to 50 tags for each S3 resource. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the s3tables:TagResource permission to use this operation.
     ///
     /// - Parameter input: [no documentation found] (Type: `TagResourceInput`)
     ///
@@ -4569,7 +5047,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4632,7 +5110,7 @@ extension S3TablesClient {
 
     /// Performs the `UntagResource` operation on the `S3Tables` service.
     ///
-    /// Removes the specified user-defined tags from an Amazon S3 Tables resource. You can pass one or more tag keys. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables and table buckets, you must have the s3tables:UntagResource permission to use this operation.
+    /// Removes the specified user-defined tags from an Amazon S3 Tables resource. You can pass one or more tag keys. For a list of S3 resources that support tagging, see [Managing tags for Amazon S3 resources](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#manage-tags). Permissions For tables, table buckets, and S3 Storage Lens for Tables configurations, you must have the s3tables:UntagResource permission to use this operation.
     ///
     /// - Parameter input: [no documentation found] (Type: `UntagResourceInput`)
     ///
@@ -4642,7 +5120,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4713,7 +5191,7 @@ extension S3TablesClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.
@@ -4776,7 +5254,7 @@ extension S3TablesClient {
 
     /// Performs the `UpdateTableMigration` operation on the `S3Tables` service.
     ///
-    /// Requests a state change for a migration. Identify the migration by its migrationId or by the tableARN of its destination table. Set requestedState to queued to continue a migration in the pendingReview state; the migration moves to queued or migrating. Set it to cancelled to cancel a migration in the new, planning, pendingReview, queued or migrating state; the migration moves to cancelling, finishes the work in progress, and then ends in the cancelled state, or in the failed state if any objects failed to migrate. Data that the migration already committed stays in the destination table. Permissions
+    /// Requests a state change for a migration. Identify the migration by its migrationId or by the tableARN of its destination table. Set requestedState to queued to continue a migration in the pendingReview state. The migration then moves to queued or migrating. Set it to cancelled to cancel a migration that's new, planning, pendingReview, queued, or migrating. A migration in the new state moves directly to cancelled. From the other states, the migration moves to cancelling and finishes the work in progress. It then ends in the cancelled state, or in the failed state if any objects failed to migrate. Data that the migration already committed stays in the destination table. If you request queued for a migration that's already queued or migrating, the request fails with a ConflictException. From any other state except pendingReview, it fails with a BadRequestException. Permissions
     ///
     /// * You must have the s3tables:UpdateTableMigration permission to use this operation.
     ///
@@ -4789,7 +5267,7 @@ extension S3TablesClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The action cannot be performed because you do not have the required permission.
     /// - `BadRequestException` : The request is invalid or malformed.
-    /// - `ConflictException` : The request failed because there is a conflict with a previous write. You can retry the request.
+    /// - `ConflictException` : The request conflicts with the resource's current state, such as a previous write, an existing table, or a migration that's in progress or already in the requested state. If the conflict is with a concurrent write, you can retry the request.
     /// - `ForbiddenException` : The caller isn't authorized to make the request.
     /// - `InternalServerErrorException` : The request failed due to an internal server error.
     /// - `NotFoundException` : The request was rejected because the specified resource could not be found.

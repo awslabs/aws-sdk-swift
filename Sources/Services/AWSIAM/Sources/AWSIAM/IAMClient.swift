@@ -2433,6 +2433,257 @@ extension IAMClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `CreateWorkloadIdentityProvider` operation on the `IAM` service.
+    ///
+    /// Creates a workload identity provider in your account or in your organization, according to ResourceScope. A provider is the issuer and the trust boundary for every workload identifier minted under it. The provider's name must be unique within the collection it is created in. A name conflict returns EntityAlreadyExistsException. IAM creates one JSON Web Token (JWT) outbound signer for each supported signing algorithm along with the provider.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateWorkloadIdentityProviderInput`)
+    ///
+    /// - Returns: Contains the response to a successful [CreateWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProvider.html) request. (Type: `CreateWorkloadIdentityProviderOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `EntityAlreadyExistsException` : The request was rejected because it attempted to create a resource that already exists.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func createWorkloadIdentityProvider(input: CreateWorkloadIdentityProviderInput) async throws -> CreateWorkloadIdentityProviderOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createWorkloadIdentityProvider")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>(CreateWorkloadIdentityProviderInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateWorkloadIdentityProviderOutput>(CreateWorkloadIdentityProviderOutput.httpOutput(from:), CreateWorkloadIdentityProviderOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkloadIdentityProviderOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateWorkloadIdentityProviderOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateWorkloadIdentityProviderInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkloadIdentityProviderInput, CreateWorkloadIdentityProviderOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateWorkloadIdentityProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateWorkloadIdentityProviderOutboundSigner` operation on the `IAM` service.
+    ///
+    /// Attaches an Amazon Web Services Private CA certificate authority to a workload identity provider as an X.509 outbound signer, in a slot that is empty. An outbound signer is the signing authority a provider uses to issue credentials of one format. It belongs to its provider and has no ARN of its own. IAM groups X.509 signers into slots by key algorithm. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation. The new signer starts in IN_TRANSITION and begins signing after SigningDelayInHours. Until then, the provider issues no X.509 credentials from it. To see the new signer and its StartSigningTime, call [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html) or [ListWorkloadIdentityProviderOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderOutboundSigners.html). If the slot for the certificate authority's key algorithm already holds any signer, the request fails with EntityAlreadyExistsException. That includes a signer that is disabled, VALIDATING or INACTIVE. To replace the authority in a slot, use [UpdateWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateWorkloadIdentityProviderOutboundSigner.html). To free the slot, use [DeleteWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProviderOutboundSigner.html). The certificate authority must meet all of the following requirements, and a certificate authority that fails any of them returns InvalidInputException:
+    ///
+    /// * It is in the US East (N. Virginia) Amazon Web Services Region, us-east-1.
+    ///
+    /// * Its status is ACTIVE.
+    ///
+    /// * Its type is ROOT or SUBORDINATE. A subordinate certificate authority must chain up to a root certificate authority, which is the certificate IAM publishes as the trust anchor.
+    ///
+    /// * Its key algorithm is one of EC_prime256v1, EC_secp384r1, EC_secp521r1, RSA_2048, RSA_3072 or RSA_4096. ML-DSA and SM2 keys are not supported.
+    ///
+    /// * It is a service-affiliated certificate authority created for use with IAM Workload Identity, with a UsageMode of SERVICE_AFFILIATED and a service affiliation code of IAM_WORKLOAD_IDENTITY.
+    ///
+    ///
+    /// IAM chooses the signature algorithm from the certificate authority's key algorithm rather than from the certificate authority's configured signing algorithm:
+    ///
+    /// * EC_prime256v1 signs with ECDSA_SHA_256.
+    ///
+    /// * EC_secp384r1 signs with ECDSA_SHA_384.
+    ///
+    /// * EC_secp521r1 signs with ECDSA_SHA_512.
+    ///
+    /// * RSA_2048 signs with RSASSA_PKCS1_V1_5_SHA_256.
+    ///
+    /// * RSA_3072 and RSA_4096 sign with RSASSA_PKCS1_V1_5_SHA_384.
+    ///
+    ///
+    /// IAM calls Amazon Web Services Private CA with your credentials, so you need the acm-pca permissions on the certificate authority. If the certificate authority is in another account, that certificate authority's resource policy must grant them too.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateWorkloadIdentityProviderOutboundSignerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateWorkloadIdentityProviderOutboundSignerOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `EntityAlreadyExistsException` : The request was rejected because it attempted to create a resource that already exists.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func createWorkloadIdentityProviderOutboundSigner(input: CreateWorkloadIdentityProviderOutboundSignerInput) async throws -> CreateWorkloadIdentityProviderOutboundSignerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createWorkloadIdentityProviderOutboundSigner")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>(CreateWorkloadIdentityProviderOutboundSignerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateWorkloadIdentityProviderOutboundSignerOutput>(CreateWorkloadIdentityProviderOutboundSignerOutput.httpOutput(from:), CreateWorkloadIdentityProviderOutboundSignerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkloadIdentityProviderOutboundSignerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateWorkloadIdentityProviderOutboundSignerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateWorkloadIdentityProviderOutboundSignerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkloadIdentityProviderOutboundSignerInput, CreateWorkloadIdentityProviderOutboundSignerOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateWorkloadIdentityProviderOutboundSigner")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateWorkloadIdentityTemplate` operation on the `IAM` service.
+    ///
+    /// Creates a workload identity template under a workload identity provider. The operation accepts two mutually exclusive modes, and the member you supply decides which one you are in. TemplateDefinition puts the request in template definition mode, and PathPattern puts it in direct authoring mode. Use template definition mode when a service-owned definition already covers the workload you are onboarding. IAM then renders the pattern and the attestation policy for you, so there is less to get wrong. Use direct authoring mode when no definition covers your case, or when you need a pattern or an attestation policy that the available definitions do not offer.
+    ///
+    /// * Template definition mode – You name a service-owned definition through TemplateDefinition and supply only the values that definition leaves open. [WorkloadIdentityTemplateDefinitionType](https://docs.aws.amazon.com/IAM/latest/APIReference/API_WorkloadIdentityTemplateDefinitionType.html) carries which values a given definition leaves open and the name it gives each one. IAM renders PathPattern and AttestationPolicy from the definition, so you author neither. In this mode, Tags is the only other request parameter you can supply.
+    ///
+    /// * Direct authoring mode – You must supply Name, WorkloadIdentityProviderArn and PathPattern yourself, and you can supply Description, PathPrefix, AttestationPolicy and Tags.
+    ///
+    ///
+    /// Because the two modes make different members mandatory, no member of this request is unconditionally required, and every parameter below therefore reads Required: No. The per-mode rules are what govern. TemplateDefinition is required in template definition mode and forbidden in direct authoring mode. Name, WorkloadIdentityProviderArn and PathPattern are required in direct authoring mode and forbidden in template definition mode, where IAM renders all three from the definition. AttestationPolicy is optional on this operation. A policy supplied here is equivalent to one supplied later by [PutWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_PutWorkloadIdentityTemplateAttestationPolicy.html), and a template created without one admits nothing until a policy is set.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateWorkloadIdentityTemplateInput`)
+    ///
+    /// - Returns: Contains the response to a successful [CreateWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityTemplate.html) request. (Type: `CreateWorkloadIdentityTemplateOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `EntityAlreadyExistsException` : The request was rejected because it attempted to create a resource that already exists.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `MalformedPolicyDocumentException` : The request was rejected because the policy document was malformed. The error message describes the specific error.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func createWorkloadIdentityTemplate(input: CreateWorkloadIdentityTemplateInput) async throws -> CreateWorkloadIdentityTemplateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createWorkloadIdentityTemplate")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>(CreateWorkloadIdentityTemplateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateWorkloadIdentityTemplateOutput>(CreateWorkloadIdentityTemplateOutput.httpOutput(from:), CreateWorkloadIdentityTemplateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkloadIdentityTemplateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateWorkloadIdentityTemplateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: CreateWorkloadIdentityTemplateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateWorkloadIdentityTemplateInput, CreateWorkloadIdentityTemplateOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateWorkloadIdentityTemplate")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeactivateMFADevice` operation on the `IAM` service.
     ///
     /// Deactivates the specified MFA device and removes it from association with the user name for which it was originally enabled. For more information about creating and working with virtual MFA devices, see [Enabling a virtual multi-factor authentication (MFA) device](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_VirtualMFA.html) in the IAM User Guide.
@@ -4169,6 +4420,362 @@ extension IAMClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteWorkloadIdentityProvider` operation on the `IAM` service.
+    ///
+    /// Deletes a workload identity provider. The provider must be empty first. A workload identity template that still references it causes DeleteConflictException. Delete every X.509 outbound signer on the provider before you delete the provider itself. A provider that does not exist returns NoSuchEntityException rather than success, so a mis-addressed ARN cannot read as a completed delete. The response carries a DeletionTaskId, a unique token that expires 24 hours after the call. Pass it to [GetWorkloadIdentityProviderDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderDeletionStatus.html) to read the status of the deletion.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteWorkloadIdentityProviderInput`)
+    ///
+    /// - Returns: Contains the response to a successful [DeleteWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProvider.html) request. (Type: `DeleteWorkloadIdentityProviderOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `DeleteConflictException` : The request was rejected because it attempted to delete a resource that has attached subordinate entities. The error message describes these entities.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func deleteWorkloadIdentityProvider(input: DeleteWorkloadIdentityProviderInput) async throws -> DeleteWorkloadIdentityProviderOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteWorkloadIdentityProvider")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>(DeleteWorkloadIdentityProviderInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteWorkloadIdentityProviderOutput>(DeleteWorkloadIdentityProviderOutput.httpOutput(from:), DeleteWorkloadIdentityProviderOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkloadIdentityProviderOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteWorkloadIdentityProviderOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteWorkloadIdentityProviderInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkloadIdentityProviderInput, DeleteWorkloadIdentityProviderOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteWorkloadIdentityProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteWorkloadIdentityProviderOutboundSigner` operation on the `IAM` service.
+    ///
+    /// Permanently removes one X.509 outbound signer entry from a workload identity provider. The provider stops signing with that entry's certificate authority, and IAM stops publishing the entry's trust material. The certificate authority itself is not deleted. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation. Credentials issued by a deleted signer can no longer be verified. To stop signing while keeping existing credentials verifiable, use [DisableWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DisableWorkloadIdentityProviderOutboundSigner.html) and wait until the signer is INACTIVE before you delete it. You can delete a VALIDATING or an INACTIVE entry. IAM rejects an ACTIVE or an IN_TRANSITION entry with InvalidInputException, so disable the signer first. You identify the entry by its certificate authority, through the identifier and the account. IAM removes only that entry, even if the slot holds others. After you delete the last entry in a slot, [CreateWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProviderOutboundSigner.html) can fill the slot again. IAM releases the association in Amazon Web Services Private CA using your credentials. If Amazon Web Services Private CA refuses to release the association, IAM removes nothing. If Amazon Web Services Private CA reports that the association is already gone, the deletion goes ahead. In neither case is the certificate authority or its certificate deleted. The certificate authority remains in Amazon Web Services Private CA in your account, and deleting it there is a separate action that you take yourself. Delete every X.509 outbound signer on a provider before you delete the provider itself.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteWorkloadIdentityProviderOutboundSignerInput`)
+    ///
+    /// - Returns: Contains the response to a successful [DeleteWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProviderOutboundSigner.html) request. (Type: `DeleteWorkloadIdentityProviderOutboundSignerOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func deleteWorkloadIdentityProviderOutboundSigner(input: DeleteWorkloadIdentityProviderOutboundSignerInput) async throws -> DeleteWorkloadIdentityProviderOutboundSignerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteWorkloadIdentityProviderOutboundSigner")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>(DeleteWorkloadIdentityProviderOutboundSignerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteWorkloadIdentityProviderOutboundSignerOutput>(DeleteWorkloadIdentityProviderOutboundSignerOutput.httpOutput(from:), DeleteWorkloadIdentityProviderOutboundSignerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkloadIdentityProviderOutboundSignerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteWorkloadIdentityProviderOutboundSignerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteWorkloadIdentityProviderOutboundSignerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkloadIdentityProviderOutboundSignerInput, DeleteWorkloadIdentityProviderOutboundSignerOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteWorkloadIdentityProviderOutboundSigner")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteWorkloadIdentityProviderResourcePolicy` operation on the `IAM` service.
+    ///
+    /// Removes the resource policy from a workload identity provider and leaves the provider in place. Removing the policy while member accounts hold records bound to this provider leaves those members unable to delete their own records, because [DeleteWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityTemplate.html) requires iam:DisassociateWorkloadIdentityTemplate permission on the provider.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteWorkloadIdentityProviderResourcePolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteWorkloadIdentityProviderResourcePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func deleteWorkloadIdentityProviderResourcePolicy(input: DeleteWorkloadIdentityProviderResourcePolicyInput) async throws -> DeleteWorkloadIdentityProviderResourcePolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteWorkloadIdentityProviderResourcePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>(DeleteWorkloadIdentityProviderResourcePolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteWorkloadIdentityProviderResourcePolicyOutput>(DeleteWorkloadIdentityProviderResourcePolicyOutput.httpOutput(from:), DeleteWorkloadIdentityProviderResourcePolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkloadIdentityProviderResourcePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteWorkloadIdentityProviderResourcePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteWorkloadIdentityProviderResourcePolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkloadIdentityProviderResourcePolicyInput, DeleteWorkloadIdentityProviderResourcePolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteWorkloadIdentityProviderResourcePolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteWorkloadIdentityTemplate` operation on the `IAM` service.
+    ///
+    /// Deletes a workload identity template, addressed by its own ARN. A template that does not exist returns NoSuchEntityException rather than success, so a mis-addressed ARN cannot read as a completed delete.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteWorkloadIdentityTemplateInput`)
+    ///
+    /// - Returns: Contains the response to a successful [DeleteWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityTemplate.html) request. (Type: `DeleteWorkloadIdentityTemplateOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func deleteWorkloadIdentityTemplate(input: DeleteWorkloadIdentityTemplateInput) async throws -> DeleteWorkloadIdentityTemplateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteWorkloadIdentityTemplate")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>(DeleteWorkloadIdentityTemplateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteWorkloadIdentityTemplateOutput>(DeleteWorkloadIdentityTemplateOutput.httpOutput(from:), DeleteWorkloadIdentityTemplateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkloadIdentityTemplateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteWorkloadIdentityTemplateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteWorkloadIdentityTemplateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkloadIdentityTemplateInput, DeleteWorkloadIdentityTemplateOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteWorkloadIdentityTemplate")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteWorkloadIdentityTemplateAttestationPolicy` operation on the `IAM` service.
+    ///
+    /// Removes a workload identity template's attestation policy and leaves the template itself in place. The template admits nothing until a policy is set again. A template that holds no policy returns NoSuchEntityException rather than success.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteWorkloadIdentityTemplateAttestationPolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteWorkloadIdentityTemplateAttestationPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func deleteWorkloadIdentityTemplateAttestationPolicy(input: DeleteWorkloadIdentityTemplateAttestationPolicyInput) async throws -> DeleteWorkloadIdentityTemplateAttestationPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteWorkloadIdentityTemplateAttestationPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(DeleteWorkloadIdentityTemplateAttestationPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(DeleteWorkloadIdentityTemplateAttestationPolicyOutput.httpOutput(from:), DeleteWorkloadIdentityTemplateAttestationPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DeleteWorkloadIdentityTemplateAttestationPolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWorkloadIdentityTemplateAttestationPolicyInput, DeleteWorkloadIdentityTemplateAttestationPolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteWorkloadIdentityTemplateAttestationPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DetachGroupPolicy` operation on the `IAM` service.
     ///
     /// Removes the specified managed policy from the specified IAM group. A group can also have inline policies embedded with it. To delete an inline policy, use [DeleteGroupPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteGroupPolicy.html). For information about policies, see [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
@@ -4371,6 +4978,79 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DetachUserPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DisableOrganizationLevelResources` operation on the `IAM` service.
+    ///
+    /// Disables your organization's ability to create organization-level resources. An organization-level resource is an IAM resource that your organization owns instead of an individual Amazon Web Services account owning it. After you disable this capability, your organization returns to its default state and cannot create organization-level resources until the management account enables the capability again. The organization-level resources that this capability governs include workload identity providers and workload identity templates that you create with a ResourceScope of ORGANIZATION. Delete your organization's organization-level resources before you call this operation. If any organization-level resource still exists, IAM rejects the request with OrganizationLevelResourcesExistException. To delete an organization-scoped workload identity provider or workload identity template, see [DeleteWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProvider.html) and [DeleteWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityTemplate.html). This operation acts on the organization that the calling account belongs to. Only the management account of that organization can call this operation. A delegated administrator for IAM cannot call it.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DisableOrganizationLevelResourcesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DisableOrganizationLevelResourcesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `CallerIsNotManagementAccountException` : The request was rejected because the account making the request is not the management account for the organization.
+    /// - `OrganizationLevelResourcesExistException` : The request was rejected because your organization still has organization-level resources. Delete them before you disable organization-level resources for your organization.
+    /// - `OrganizationNotFoundException` : The request was rejected because no organization is associated with your account.
+    /// - `OrganizationNotInAllFeaturesModeException` : The request was rejected because your organization does not have All features enabled. For more information, see [Available feature sets](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#feature-set) in the Organizations User Guide.
+    /// - `ServiceAccessNotEnabledException` : The request was rejected because trusted access is not enabled for IAM in Organizations. For details, see IAM and Organizations in the Organizations User Guide.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func disableOrganizationLevelResources(input: DisableOrganizationLevelResourcesInput) async throws -> DisableOrganizationLevelResourcesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "disableOrganizationLevelResources")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>(DisableOrganizationLevelResourcesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DisableOrganizationLevelResourcesOutput>(DisableOrganizationLevelResourcesOutput.httpOutput(from:), DisableOrganizationLevelResourcesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DisableOrganizationLevelResourcesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DisableOrganizationLevelResourcesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DisableOrganizationLevelResourcesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableOrganizationLevelResourcesInput, DisableOrganizationLevelResourcesOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisableOrganizationLevelResources")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4593,6 +5273,85 @@ extension IAMClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DisableWorkloadIdentityProviderOutboundSigner` operation on the `IAM` service.
+    ///
+    /// Immediately stops a workload identity provider from issuing X.509 credentials. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation.
+    ///
+    /// * It stops every X.509 signer that is signing or waiting to sign – That includes both halves of a rotation in progress, across all slots. A signing entry gets an EndSigningTime of now, and an entry still in IN_TRANSITION stops before it ever signs.
+    ///
+    /// * It keeps trust material published for 12 hours – Every stopped entry gets a DiscoveryExpirationTime of now plus 12 hours, so credentials it already issued keep verifying. Stopped entries become VALIDATING, then INACTIVE after 12 hours.
+    ///
+    /// * It removes nothing – IAM keeps the certificate authority associations and the signer configuration, so [EnableWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_EnableWorkloadIdentityProviderOutboundSigner.html) can resume signing.
+    ///
+    /// * It is idempotent – Calling it again while a signer is still VALIDATING succeeds and changes nothing.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DisableWorkloadIdentityProviderOutboundSignerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DisableWorkloadIdentityProviderOutboundSignerOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func disableWorkloadIdentityProviderOutboundSigner(input: DisableWorkloadIdentityProviderOutboundSignerInput) async throws -> DisableWorkloadIdentityProviderOutboundSignerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "disableWorkloadIdentityProviderOutboundSigner")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>(DisableWorkloadIdentityProviderOutboundSignerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DisableWorkloadIdentityProviderOutboundSignerOutput>(DisableWorkloadIdentityProviderOutboundSignerOutput.httpOutput(from:), DisableWorkloadIdentityProviderOutboundSignerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DisableWorkloadIdentityProviderOutboundSignerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DisableWorkloadIdentityProviderOutboundSignerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DisableWorkloadIdentityProviderOutboundSignerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableWorkloadIdentityProviderOutboundSignerInput, DisableWorkloadIdentityProviderOutboundSignerOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisableWorkloadIdentityProviderOutboundSigner")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `EnableMFADevice` operation on the `IAM` service.
     ///
     /// Enables the specified MFA device and associates it with the specified IAM user. When enabled, the MFA device is required for every subsequent login by the IAM user associated with the device.
@@ -4655,6 +5414,84 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableMFADevice")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `EnableOrganizationLevelResources` operation on the `IAM` service.
+    ///
+    /// Enables your organization to create organization-level resources. An organization-level resource is an IAM resource that your organization owns instead of an individual Amazon Web Services account owning it. Creating organization-level resources is an opt-in capability. Your organization cannot create organization-level resources until the management account enables the capability by calling this operation. The organization-level resources that this capability governs include workload identity providers and workload identity templates that you create with a ResourceScope of ORGANIZATION. For more information, see [CreateWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProvider.html) and [CreateWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityTemplate.html). This operation acts on the organization that the calling account belongs to. Only the management account of that organization can call this operation. A delegated administrator for IAM cannot call it. Before you call this operation, your organization must be configured with the following settings:
+    ///
+    /// * You must manage your Amazon Web Services accounts in [Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html).
+    ///
+    /// * Your organization must have All features enabled. For more information, see [Available feature sets](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#feature-set) in the Organizations User Guide.
+    ///
+    /// * Enable trusted access for Identity and Access Management in Organizations. For details, see [IAM and Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/services-that-can-integrate-iam.html) in the Organizations User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `EnableOrganizationLevelResourcesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `EnableOrganizationLevelResourcesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `CallerIsNotManagementAccountException` : The request was rejected because the account making the request is not the management account for the organization.
+    /// - `OrganizationNotFoundException` : The request was rejected because no organization is associated with your account.
+    /// - `OrganizationNotInAllFeaturesModeException` : The request was rejected because your organization does not have All features enabled. For more information, see [Available feature sets](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#feature-set) in the Organizations User Guide.
+    /// - `ServiceAccessNotEnabledException` : The request was rejected because trusted access is not enabled for IAM in Organizations. For details, see IAM and Organizations in the Organizations User Guide.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func enableOrganizationLevelResources(input: EnableOrganizationLevelResourcesInput) async throws -> EnableOrganizationLevelResourcesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "enableOrganizationLevelResources")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>(EnableOrganizationLevelResourcesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<EnableOrganizationLevelResourcesOutput>(EnableOrganizationLevelResourcesOutput.httpOutput(from:), EnableOrganizationLevelResourcesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<EnableOrganizationLevelResourcesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<EnableOrganizationLevelResourcesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: EnableOrganizationLevelResourcesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableOrganizationLevelResourcesInput, EnableOrganizationLevelResourcesOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableOrganizationLevelResources")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4875,6 +5712,77 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableOutboundWebIdentityFederation")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `EnableWorkloadIdentityProviderOutboundSigner` operation on the `IAM` service.
+    ///
+    /// Resumes X.509 signing that was stopped with [DisableWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DisableWorkloadIdentityProviderOutboundSigner.html). For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation. In each slot, IAM resumes the entry that stopped signing most recently, even if that entry has already become INACTIVE. Each resumed entry returns to IN_TRANSITION and IAM clears its end and expiration times. The entry starts signing after SigningDelayInHours, so its trust material reaches verifiers again first. Other entries keep retiring on their own schedule. Two rules govern which entries IAM can resume. IAM never resumes an entry that a cancelled rotation stopped before it ever signed, and it does resume an entry that you disabled during its IN_TRANSITION period. IAM does not recheck the certificate authority when it resumes a signer. Confirm that the certificate authority is still active in Amazon Web Services Private CA before you enable the signer. Otherwise, credentials issued after signing resumes fail.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `EnableWorkloadIdentityProviderOutboundSignerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `EnableWorkloadIdentityProviderOutboundSignerOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func enableWorkloadIdentityProviderOutboundSigner(input: EnableWorkloadIdentityProviderOutboundSignerInput) async throws -> EnableWorkloadIdentityProviderOutboundSignerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "enableWorkloadIdentityProviderOutboundSigner")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>(EnableWorkloadIdentityProviderOutboundSignerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<EnableWorkloadIdentityProviderOutboundSignerOutput>(EnableWorkloadIdentityProviderOutboundSignerOutput.httpOutput(from:), EnableWorkloadIdentityProviderOutboundSignerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<EnableWorkloadIdentityProviderOutboundSignerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<EnableWorkloadIdentityProviderOutboundSignerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: EnableWorkloadIdentityProviderOutboundSignerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableWorkloadIdentityProviderOutboundSignerInput, EnableWorkloadIdentityProviderOutboundSignerOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableWorkloadIdentityProviderOutboundSigner")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -7265,6 +8173,356 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetUserPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetWorkloadIdentityProvider` operation on the `IAM` service.
+    ///
+    /// Retrieves a workload identity provider by ARN, including its tags and its outbound signers.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetWorkloadIdentityProviderInput`)
+    ///
+    /// - Returns: Contains the response to a successful [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html) request. (Type: `GetWorkloadIdentityProviderOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func getWorkloadIdentityProvider(input: GetWorkloadIdentityProviderInput) async throws -> GetWorkloadIdentityProviderOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getWorkloadIdentityProvider")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>(GetWorkloadIdentityProviderInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetWorkloadIdentityProviderOutput>(GetWorkloadIdentityProviderOutput.httpOutput(from:), GetWorkloadIdentityProviderOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkloadIdentityProviderOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetWorkloadIdentityProviderOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetWorkloadIdentityProviderInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadIdentityProviderInput, GetWorkloadIdentityProviderOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetWorkloadIdentityProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetWorkloadIdentityProviderDeletionStatus` operation on the `IAM` service.
+    ///
+    /// Reads the status of the deletion whose identifier [DeleteWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProvider.html) returned. Only the account that sent the delete can read it, and only until the identifier expires.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetWorkloadIdentityProviderDeletionStatusInput`)
+    ///
+    /// - Returns: Contains the response to a successful [GetWorkloadIdentityProviderDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderDeletionStatus.html) request. (Type: `GetWorkloadIdentityProviderDeletionStatusOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func getWorkloadIdentityProviderDeletionStatus(input: GetWorkloadIdentityProviderDeletionStatusInput) async throws -> GetWorkloadIdentityProviderDeletionStatusOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getWorkloadIdentityProviderDeletionStatus")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>(GetWorkloadIdentityProviderDeletionStatusInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetWorkloadIdentityProviderDeletionStatusOutput>(GetWorkloadIdentityProviderDeletionStatusOutput.httpOutput(from:), GetWorkloadIdentityProviderDeletionStatusOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkloadIdentityProviderDeletionStatusOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetWorkloadIdentityProviderDeletionStatusOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetWorkloadIdentityProviderDeletionStatusInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadIdentityProviderDeletionStatusOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadIdentityProviderDeletionStatusInput, GetWorkloadIdentityProviderDeletionStatusOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetWorkloadIdentityProviderDeletionStatus")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetWorkloadIdentityProviderResourcePolicy` operation on the `IAM` service.
+    ///
+    /// Reads the resource policy on a workload identity provider. NoSuchEntityException covers both a provider that does not exist and a provider that has no resource policy.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetWorkloadIdentityProviderResourcePolicyInput`)
+    ///
+    /// - Returns: Contains the response to a successful [GetWorkloadIdentityProviderResourcePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProviderResourcePolicy.html) request. (Type: `GetWorkloadIdentityProviderResourcePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func getWorkloadIdentityProviderResourcePolicy(input: GetWorkloadIdentityProviderResourcePolicyInput) async throws -> GetWorkloadIdentityProviderResourcePolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getWorkloadIdentityProviderResourcePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>(GetWorkloadIdentityProviderResourcePolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetWorkloadIdentityProviderResourcePolicyOutput>(GetWorkloadIdentityProviderResourcePolicyOutput.httpOutput(from:), GetWorkloadIdentityProviderResourcePolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkloadIdentityProviderResourcePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetWorkloadIdentityProviderResourcePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetWorkloadIdentityProviderResourcePolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadIdentityProviderResourcePolicyInput, GetWorkloadIdentityProviderResourcePolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetWorkloadIdentityProviderResourcePolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetWorkloadIdentityTemplate` operation on the `IAM` service.
+    ///
+    /// Retrieves a workload identity template, including its tags, addressed by its own ARN rather than by any name. The attestation policy is deliberately not returned here. It is read through [GetWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplateAttestationPolicy.html), so a principal that is granted the template read does not thereby learn what the template will attest.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetWorkloadIdentityTemplateInput`)
+    ///
+    /// - Returns: Contains the response to a successful [GetWorkloadIdentityTemplate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplate.html) request. (Type: `GetWorkloadIdentityTemplateOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func getWorkloadIdentityTemplate(input: GetWorkloadIdentityTemplateInput) async throws -> GetWorkloadIdentityTemplateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getWorkloadIdentityTemplate")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>(GetWorkloadIdentityTemplateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetWorkloadIdentityTemplateOutput>(GetWorkloadIdentityTemplateOutput.httpOutput(from:), GetWorkloadIdentityTemplateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkloadIdentityTemplateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetWorkloadIdentityTemplateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetWorkloadIdentityTemplateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadIdentityTemplateInput, GetWorkloadIdentityTemplateOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetWorkloadIdentityTemplate")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetWorkloadIdentityTemplateAttestationPolicy` operation on the `IAM` service.
+    ///
+    /// Retrieves a workload identity template's attestation policy. NoSuchEntityException covers both a template that does not exist and a template that holds no policy.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetWorkloadIdentityTemplateAttestationPolicyInput`)
+    ///
+    /// - Returns: Contains the response to a successful [GetWorkloadIdentityTemplateAttestationPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityTemplateAttestationPolicy.html) request. (Type: `GetWorkloadIdentityTemplateAttestationPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func getWorkloadIdentityTemplateAttestationPolicy(input: GetWorkloadIdentityTemplateAttestationPolicyInput) async throws -> GetWorkloadIdentityTemplateAttestationPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getWorkloadIdentityTemplateAttestationPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>(GetWorkloadIdentityTemplateAttestationPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetWorkloadIdentityTemplateAttestationPolicyOutput>(GetWorkloadIdentityTemplateAttestationPolicyOutput.httpOutput(from:), GetWorkloadIdentityTemplateAttestationPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkloadIdentityTemplateAttestationPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetWorkloadIdentityTemplateAttestationPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetWorkloadIdentityTemplateAttestationPolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetWorkloadIdentityTemplateAttestationPolicyInput, GetWorkloadIdentityTemplateAttestationPolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetWorkloadIdentityTemplateAttestationPolicy")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -9788,6 +11046,366 @@ extension IAMClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListWorkloadIdentityProviderOutboundSigners` operation on the `IAM` service.
+    ///
+    /// Lists every outbound signer of a workload identity provider: X.509 and JWT, in every status, including retired (INACTIVE) entries. For an organization-scoped provider, any account in the organization can call this operation. [GetWorkloadIdentityProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetWorkloadIdentityProvider.html) also returns the provider's signers, but at most ten per credential format and without retired entries. Use this operation to see every entry, for example to find retired entries to delete.
+    ///
+    /// * One flat list – SignerType on each entry tells you its format and which member of Configuration is set.
+    ///
+    /// * Consistent order, not chronological – Signers are returned in the same order on every call, but that order is not by signing time, so a signer recorded later can appear before one recorded earlier. Sort on StartSigningTime if you need time order.
+    ///
+    /// * Consistent paging – Signers created or deleted between calls do not shift the page boundary, so each entry appears at most once.
+    ///
+    /// * Markers are tied to the request – A marker only works with the same provider ARN, spelled exactly as in the request that returned it.
+    ///
+    ///
+    /// A provider with no signers returns an empty list with IsTruncated set to false. You can paginate the results using the MaxItems and Marker parameters. If IsTruncated is true, pass the returned Marker in the next request to retrieve the next page, and repeat until IsTruncated is false.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListWorkloadIdentityProviderOutboundSignersInput`)
+    ///
+    /// - Returns: Contains the response to a successful [ListWorkloadIdentityProviderOutboundSigners](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderOutboundSigners.html) request. (Type: `ListWorkloadIdentityProviderOutboundSignersOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func listWorkloadIdentityProviderOutboundSigners(input: ListWorkloadIdentityProviderOutboundSignersInput) async throws -> ListWorkloadIdentityProviderOutboundSignersOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listWorkloadIdentityProviderOutboundSigners")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(ListWorkloadIdentityProviderOutboundSignersInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListWorkloadIdentityProviderOutboundSignersOutput>(ListWorkloadIdentityProviderOutboundSignersOutput.httpOutput(from:), ListWorkloadIdentityProviderOutboundSignersOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkloadIdentityProviderOutboundSignersOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListWorkloadIdentityProviderOutboundSignersOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ListWorkloadIdentityProviderOutboundSignersInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkloadIdentityProviderOutboundSignersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkloadIdentityProviderOutboundSignersInput, ListWorkloadIdentityProviderOutboundSignersOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListWorkloadIdentityProviderOutboundSigners")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListWorkloadIdentityProviderTags` operation on the `IAM` service.
+    ///
+    /// Lists the tags that are attached to the specified workload identity provider. If no tags are attached to the specified resource, the response contains an empty list. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. You can paginate the results using the MaxItems and Marker parameters. If IsTruncated is true, pass the returned Marker in the next request to retrieve the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListWorkloadIdentityProviderTagsInput`)
+    ///
+    /// - Returns: Contains the response to a successful [ListWorkloadIdentityProviderTags](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviderTags.html) request. (Type: `ListWorkloadIdentityProviderTagsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func listWorkloadIdentityProviderTags(input: ListWorkloadIdentityProviderTagsInput) async throws -> ListWorkloadIdentityProviderTagsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listWorkloadIdentityProviderTags")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(ListWorkloadIdentityProviderTagsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListWorkloadIdentityProviderTagsOutput>(ListWorkloadIdentityProviderTagsOutput.httpOutput(from:), ListWorkloadIdentityProviderTagsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkloadIdentityProviderTagsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListWorkloadIdentityProviderTagsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ListWorkloadIdentityProviderTagsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkloadIdentityProviderTagsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkloadIdentityProviderTagsInput, ListWorkloadIdentityProviderTagsOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListWorkloadIdentityProviderTags")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListWorkloadIdentityProviders` operation on the `IAM` service.
+    ///
+    /// Lists the workload identity providers in one collection. If there are none, the operation returns an empty list. ResourceScope selects the collection and defaults to ACCOUNT, matching the create default, so you list an organization's providers by passing ORGANIZATION. You can paginate the results using the MaxItems and Marker parameters.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListWorkloadIdentityProvidersInput`)
+    ///
+    /// - Returns: Contains the response to a successful [ListWorkloadIdentityProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityProviders.html) request. (Type: `ListWorkloadIdentityProvidersOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func listWorkloadIdentityProviders(input: ListWorkloadIdentityProvidersInput) async throws -> ListWorkloadIdentityProvidersOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listWorkloadIdentityProviders")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(ListWorkloadIdentityProvidersInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListWorkloadIdentityProvidersOutput>(ListWorkloadIdentityProvidersOutput.httpOutput(from:), ListWorkloadIdentityProvidersOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkloadIdentityProvidersOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListWorkloadIdentityProvidersOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ListWorkloadIdentityProvidersInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkloadIdentityProvidersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkloadIdentityProvidersInput, ListWorkloadIdentityProvidersOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListWorkloadIdentityProviders")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListWorkloadIdentityTemplateTags` operation on the `IAM` service.
+    ///
+    /// Lists the tags that are attached to the specified workload identity template. If no tags are attached to the specified resource, the response contains an empty list. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. You can paginate the results using the MaxItems and Marker parameters. If IsTruncated is true, pass the returned Marker in the next request to retrieve the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListWorkloadIdentityTemplateTagsInput`)
+    ///
+    /// - Returns: Contains the response to a successful [ListWorkloadIdentityTemplateTags](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplateTags.html) request. (Type: `ListWorkloadIdentityTemplateTagsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func listWorkloadIdentityTemplateTags(input: ListWorkloadIdentityTemplateTagsInput) async throws -> ListWorkloadIdentityTemplateTagsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listWorkloadIdentityTemplateTags")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(ListWorkloadIdentityTemplateTagsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListWorkloadIdentityTemplateTagsOutput>(ListWorkloadIdentityTemplateTagsOutput.httpOutput(from:), ListWorkloadIdentityTemplateTagsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkloadIdentityTemplateTagsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListWorkloadIdentityTemplateTagsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ListWorkloadIdentityTemplateTagsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkloadIdentityTemplateTagsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkloadIdentityTemplateTagsInput, ListWorkloadIdentityTemplateTagsOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListWorkloadIdentityTemplateTags")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListWorkloadIdentityTemplates` operation on the `IAM` service.
+    ///
+    /// Lists the workload identity templates under a workload identity provider. If there are none, the operation returns an empty list. You can paginate the results using the MaxItems and Marker parameters.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListWorkloadIdentityTemplatesInput`)
+    ///
+    /// - Returns: Contains the response to a successful [ListWorkloadIdentityTemplates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListWorkloadIdentityTemplates.html) request. (Type: `ListWorkloadIdentityTemplatesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func listWorkloadIdentityTemplates(input: ListWorkloadIdentityTemplatesInput) async throws -> ListWorkloadIdentityTemplatesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listWorkloadIdentityTemplates")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(ListWorkloadIdentityTemplatesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListWorkloadIdentityTemplatesOutput>(ListWorkloadIdentityTemplatesOutput.httpOutput(from:), ListWorkloadIdentityTemplatesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkloadIdentityTemplatesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListWorkloadIdentityTemplatesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: ListWorkloadIdentityTemplatesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWorkloadIdentityTemplatesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWorkloadIdentityTemplatesInput, ListWorkloadIdentityTemplatesOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListWorkloadIdentityTemplates")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `PutAccountProperties` operation on the `IAM` service.
     ///
     /// Sets account-level properties for the caller's Amazon Web Services account. Account properties are configuration settings that control account-wide IAM features such as Role Manager. Specify properties as key-value pairs in Namespace/PropertyName format. All properties in a single request must belong to the same namespace. Use [GetAccountProperties](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountProperties.html) to view the current properties.
@@ -10203,6 +11821,152 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutUserPolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutWorkloadIdentityProviderResourcePolicy` operation on the `IAM` service.
+    ///
+    /// Attaches a resource policy to a workload identity provider, or replaces the one attached. A provider carries at most one resource policy, and the policy is a property of the provider rather than a resource of its own. A member account binding to an organization-scoped provider needs a matching Allow here for iam:AssociateWorkloadIdentityTemplate or iam:DisassociateWorkloadIdentityTemplate, in addition to its own identity policy.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutWorkloadIdentityProviderResourcePolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutWorkloadIdentityProviderResourcePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `MalformedPolicyDocumentException` : The request was rejected because the policy document was malformed. The error message describes the specific error.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func putWorkloadIdentityProviderResourcePolicy(input: PutWorkloadIdentityProviderResourcePolicyInput) async throws -> PutWorkloadIdentityProviderResourcePolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putWorkloadIdentityProviderResourcePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>(PutWorkloadIdentityProviderResourcePolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<PutWorkloadIdentityProviderResourcePolicyOutput>(PutWorkloadIdentityProviderResourcePolicyOutput.httpOutput(from:), PutWorkloadIdentityProviderResourcePolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutWorkloadIdentityProviderResourcePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutWorkloadIdentityProviderResourcePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: PutWorkloadIdentityProviderResourcePolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutWorkloadIdentityProviderResourcePolicyInput, PutWorkloadIdentityProviderResourcePolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutWorkloadIdentityProviderResourcePolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutWorkloadIdentityTemplateAttestationPolicy` operation on the `IAM` service.
+    ///
+    /// Sets a workload identity template's attestation policy. The operation is an upsert, so any previous policy is superseded.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutWorkloadIdentityTemplateAttestationPolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutWorkloadIdentityTemplateAttestationPolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `MalformedPolicyDocumentException` : The request was rejected because the policy document was malformed. The error message describes the specific error.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func putWorkloadIdentityTemplateAttestationPolicy(input: PutWorkloadIdentityTemplateAttestationPolicyInput) async throws -> PutWorkloadIdentityTemplateAttestationPolicyOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putWorkloadIdentityTemplateAttestationPolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>(PutWorkloadIdentityTemplateAttestationPolicyInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<PutWorkloadIdentityTemplateAttestationPolicyOutput>(PutWorkloadIdentityTemplateAttestationPolicyOutput.httpOutput(from:), PutWorkloadIdentityTemplateAttestationPolicyOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutWorkloadIdentityTemplateAttestationPolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutWorkloadIdentityTemplateAttestationPolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: PutWorkloadIdentityTemplateAttestationPolicyInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutWorkloadIdentityTemplateAttestationPolicyInput, PutWorkloadIdentityTemplateAttestationPolicyOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutWorkloadIdentityTemplateAttestationPolicy")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -11663,6 +13427,150 @@ extension IAMClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `TagWorkloadIdentityProvider` operation on the `IAM` service.
+    ///
+    /// Adds tags to the specified workload identity provider. A supplied key replaces the value of an existing tag with that key, and tags with other keys are unchanged. Tag keys are case sensitive. A request that would leave the provider with two tag keys that differ only in case is rejected with InvalidInputException, whether both keys are in the request or one is already attached. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `TagWorkloadIdentityProviderInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `TagWorkloadIdentityProviderOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func tagWorkloadIdentityProvider(input: TagWorkloadIdentityProviderInput) async throws -> TagWorkloadIdentityProviderOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "tagWorkloadIdentityProvider")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>(TagWorkloadIdentityProviderInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<TagWorkloadIdentityProviderOutput>(TagWorkloadIdentityProviderOutput.httpOutput(from:), TagWorkloadIdentityProviderOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<TagWorkloadIdentityProviderOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TagWorkloadIdentityProviderOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: TagWorkloadIdentityProviderInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagWorkloadIdentityProviderInput, TagWorkloadIdentityProviderOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "TagWorkloadIdentityProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `TagWorkloadIdentityTemplate` operation on the `IAM` service.
+    ///
+    /// Adds tags to the specified workload identity template. A supplied key replaces the value of an existing tag with that key, and tags with other keys are unchanged. Tag keys are case sensitive. A request that would leave the template with two tag keys that differ only in case is rejected with InvalidInputException, whether both keys are in the request or one is already attached. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `TagWorkloadIdentityTemplateInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `TagWorkloadIdentityTemplateOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func tagWorkloadIdentityTemplate(input: TagWorkloadIdentityTemplateInput) async throws -> TagWorkloadIdentityTemplateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "tagWorkloadIdentityTemplate")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>(TagWorkloadIdentityTemplateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<TagWorkloadIdentityTemplateOutput>(TagWorkloadIdentityTemplateOutput.httpOutput(from:), TagWorkloadIdentityTemplateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<TagWorkloadIdentityTemplateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TagWorkloadIdentityTemplateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: TagWorkloadIdentityTemplateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagWorkloadIdentityTemplateInput, TagWorkloadIdentityTemplateOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "TagWorkloadIdentityTemplate")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `UntagInstanceProfile` operation on the `IAM` service.
     ///
     /// Removes the specified tags from the IAM instance profile. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
@@ -12217,6 +14125,148 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UntagUser")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UntagWorkloadIdentityProvider` operation on the `IAM` service.
+    ///
+    /// Removes the specified tag keys from the workload identity provider. In a valid request, IAM ignores keys that are not attached to the resource. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UntagWorkloadIdentityProviderInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UntagWorkloadIdentityProviderOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func untagWorkloadIdentityProvider(input: UntagWorkloadIdentityProviderInput) async throws -> UntagWorkloadIdentityProviderOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "untagWorkloadIdentityProvider")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>(UntagWorkloadIdentityProviderInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagWorkloadIdentityProviderOutput>(UntagWorkloadIdentityProviderOutput.httpOutput(from:), UntagWorkloadIdentityProviderOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UntagWorkloadIdentityProviderOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UntagWorkloadIdentityProviderOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: UntagWorkloadIdentityProviderInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagWorkloadIdentityProviderInput, UntagWorkloadIdentityProviderOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UntagWorkloadIdentityProvider")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UntagWorkloadIdentityTemplate` operation on the `IAM` service.
+    ///
+    /// Removes the specified tag keys from the workload identity template. In a valid request, IAM ignores keys that are not attached to the resource. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UntagWorkloadIdentityTemplateInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UntagWorkloadIdentityTemplateOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func untagWorkloadIdentityTemplate(input: UntagWorkloadIdentityTemplateInput) async throws -> UntagWorkloadIdentityTemplateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "untagWorkloadIdentityTemplate")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>(UntagWorkloadIdentityTemplateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagWorkloadIdentityTemplateOutput>(UntagWorkloadIdentityTemplateOutput.httpOutput(from:), UntagWorkloadIdentityTemplateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UntagWorkloadIdentityTemplateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UntagWorkloadIdentityTemplateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: UntagWorkloadIdentityTemplateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagWorkloadIdentityTemplateInput, UntagWorkloadIdentityTemplateOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UntagWorkloadIdentityTemplate")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -13353,6 +15403,89 @@ extension IAMClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateUser")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateWorkloadIdentityProviderOutboundSigner` operation on the `IAM` service.
+    ///
+    /// Rotates the X.509 outbound signer in a slot to a different Amazon Web Services Private CA certificate authority with the same key algorithm. You can also use it to cancel or re-time a rotation that is already in progress. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation. The certificate authority you specify determines what happens:
+    ///
+    /// * A new authority – IAM adds a new entry that starts signing after SigningDelayInHours. The current signer keeps signing until that moment and then stops, so there is no gap and no overlap in signing. The current signer stays VALIDATING for 12 hours after it stops, then becomes INACTIVE.
+    ///
+    /// * The authority that is currently signing – If a rotation is pending, IAM cancels it and signing continues without interruption. If no rotation is pending, the request makes no change.
+    ///
+    /// * The authority that is being rotated in – This changes the rotation's timing. Its start time moves to now plus SigningDelayInHours, and the current signer stops at that same moment. IAM adds no entry. You can shorten the delay, and IAM does not check that the delay leaves verifiers enough time to obtain the new trust material.
+    ///
+    /// * An authority whose entry in the slot has stopped signing – An entry that is disabled, VALIDATING or INACTIVE attaches again as the incoming signer, following the rotation process above.
+    ///
+    ///
+    /// A slot holds at most five entries. When a rotation would exceed that, IAM first deletes the oldest INACTIVE entries in the slot, calling [DeleteWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteWorkloadIdentityProviderOutboundSigner.html) on your behalf. Those deletions are permanent even if the rotation then fails. If there are not enough INACTIVE entries, the request fails with LimitExceededException. This operation only rotates within a slot. The certificate authority must therefore use the same key algorithm as the slot's signer, and it must meet the certificate authority requirements listed under [CreateWorkloadIdentityProviderOutboundSigner](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateWorkloadIdentityProviderOutboundSigner.html). To start using a different key algorithm, use CreateWorkloadIdentityProviderOutboundSigner to fill that slot.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateWorkloadIdentityProviderOutboundSignerInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateWorkloadIdentityProviderOutboundSignerOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `ConcurrentModificationException` : The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+    /// - `InvalidInputException` : The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+    /// - `LimitExceededException` : The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+    /// - `NoSuchEntityException` : The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+    /// - `ServiceFailureException` : The request processing has failed because of an unknown error, exception or failure.
+    public func updateWorkloadIdentityProviderOutboundSigner(input: UpdateWorkloadIdentityProviderOutboundSignerInput) async throws -> UpdateWorkloadIdentityProviderOutboundSignerOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateWorkloadIdentityProviderOutboundSigner")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "iam")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>(UpdateWorkloadIdentityProviderOutboundSignerInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateWorkloadIdentityProviderOutboundSignerOutput>(UpdateWorkloadIdentityProviderOutboundSignerOutput.httpOutput(from:), UpdateWorkloadIdentityProviderOutboundSignerOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateWorkloadIdentityProviderOutboundSignerOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("IAM", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateWorkloadIdentityProviderOutboundSignerOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: UpdateWorkloadIdentityProviderOutboundSignerInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "IAM"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateWorkloadIdentityProviderOutboundSignerInput, UpdateWorkloadIdentityProviderOutboundSignerOutput>(serviceID: serviceName, version: IAMClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "IAM")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateWorkloadIdentityProviderOutboundSigner")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

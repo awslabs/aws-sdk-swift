@@ -618,18 +618,27 @@ extension AgentRegistryControlClient {
 extension AgentRegistryControlClient {
     /// Performs the `AssociatePublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Associate a registry record with a publisher and assign the record a public identifier under the publisher's domain. The registry record must be APPROVED and the publisher must be ACTIVE. A registry record can have only one publisher association. The new association starts in PENDING_APPROVAL until a curator approves or rejects it. A ConflictException (HTTP 409) means the publisher is not ACTIVE yet, the registry record already has an association, or another registry record already holds the public identifier. To retry safely, repeat the request with the same clientToken; a retry returns the original association. If the publisher has reached its association quota, the request fails with ServiceQuotaExceededException (HTTP 402). Remove an unused association or request a quota increase.
+    /// Associates a registry record in Amazon Web Services Agent Registry with a publisher and assigns the record a public identifier under the publisher's verified domain. The registry record must be APPROVED, and the publisher must be ACTIVE. A registry record supports only one publisher association. The new association starts in PENDING_APPROVAL. A curator approves or rejects it by calling UpdatePublisherAssociationApprovalStatus. The request fails with ConflictException in these cases:
+    ///
+    /// * The publisher isn't ACTIVE. Call GetPublisher to check its status.
+    ///
+    /// * The registry record already has an association. To change it, call DisassociatePublisher first.
+    ///
+    /// * Another registry record already uses the same public identifier. Specify a different subdomain or different categories.
+    ///
+    ///
+    /// To retry safely, repeat the request with the same clientToken. A retry returns the original association instead of failing. If the publisher has reached its association quota, the request fails with ServiceQuotaExceededException. You can remove an unused association or request a quota increase. If your account doesn't own the registry record, the request fails with AccessDeniedException. Call the operation from the account that owns the registry record. If a service that the request depends on is temporarily unavailable, the request fails with DependencyException. Retry the request.
     ///
     /// - Parameter input: [no documentation found] (Type: `AssociatePublisherInput`)
     ///
-    /// - Returns: The new association between the registry record and the publisher, including the record's public identifier. A retry with the original clientToken returns the original association. (Type: `AssociatePublisherOutput`)
+    /// - Returns: The association between the registry record and the publisher, including the record's public identifier. A retry with the original clientToken returns the original association. (Type: `AssociatePublisherOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The caller is not authorized to perform the requested action.
     /// - `ConflictException` : The request conflicts with the current state of the resource.
-    /// - `DependencyException` : This exception is thrown on a database (or other dependency) error. Modeled as a server error so SDKs retry it (5xx) and it feeds server-error alarming. Marked @retryable because it represents a transient downstream failure that is safe to retry (matches the forwarder's own retry-on-DependencyException behavior).
+    /// - `DependencyException` : A service that the request depends on returned an error or was unavailable. Retry the request.
     /// - `InternalServerException` : The request failed due to an unexpected internal error; the caller may retry.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota.
     /// - `ThrottlingException` : The request was denied due to request throttling; the caller may retry after a delay.
@@ -693,7 +702,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `CreatePublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Create a publisher for a domain you control. The publisher starts in ACTION_REQUIRED, and the response includes a domainChallenge. To verify the domain, create a DNS TXT record with the challenge's recordName and recordValue. When the registry finds the record, the publisher becomes ACTIVE and you can associate registry records with it. Your account can have one publisher per domain. Creating a second publisher for the same domain fails with ConflictException unless the request repeats the original clientToken, which returns the existing publisher. The request also fails with ConflictException when another account has already verified the domain. If your account has reached its Publisher quota, the request fails with ServiceQuotaExceededException (HTTP 402). Delete an unused Publisher or request a quota increase.
+    /// Creates a publisher for a domain that you control. With a publisher, you can assign public identifiers under your domain to registry records. The publisher starts in ACTION_REQUIRED and becomes ACTIVE after you complete the domainChallenge in the response. Your account can have one publisher for each domain. Creating a second publisher for the same domain fails with ConflictException, unless the request repeats the original clientToken, which returns the existing publisher. The request also fails with ConflictException if another account has already verified the domain. If your account has reached its publisher quota, the request fails with ServiceQuotaExceededException. You can delete an unused publisher or request a quota increase.
     ///
     /// - Parameter input: [no documentation found] (Type: `CreatePublisherInput`)
     ///
@@ -916,7 +925,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `DeletePublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Delete a publisher. A successful call returns an empty response. You can't delete a publisher that has registry record associations; disassociate every registry record from it first. The request fails with ConflictException while the publisher has associations or another delete is in progress. Association removals can take a few seconds to be reflected, so a delete that follows a disassociation can briefly fail with ConflictException; retry after a short wait. If the publisher ARN names your account and the publisher doesn't exist, the request fails with ResourceNotFoundException.
+    /// Deletes a publisher. You can't delete a publisher that has registry record associations. Call DisassociatePublisher for each associated registry record first. The request fails with ConflictException while the publisher has associations or while another delete of the publisher is in progress. Association removals can take a few seconds to take effect, so a delete that follows a disassociation can briefly fail with ConflictException. Retry after a short wait. If the publisher ARN is in your account and the publisher doesn't exist, the request fails with ResourceNotFoundException.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeletePublisherInput`)
     ///
@@ -1126,7 +1135,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `DisassociatePublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Remove a registry record's publisher association and release its public identifier. A successful call returns an empty response. Disassociating a registry record that has no association succeeds. If another account created the association, the request fails with AccessDeniedException.
+    /// Removes the publisher association from a registry record and releases the record's public identifier. Disassociating a registry record that has no association succeeds. If another account created the association, the request fails with AccessDeniedException.
     ///
     /// - Parameter input: [no documentation found] (Type: `DisassociatePublisherInput`)
     ///
@@ -1194,7 +1203,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `GetPublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Get a publisher, including its verification status and the DNS challenge for its domain. If the publisher ARN names your account and the publisher doesn't exist, the request fails with ResourceNotFoundException.
+    /// Gets a publisher, including its domain verification status and the Domain Name System (DNS) challenge for its domain. If the publisher ARN is in your account and the publisher doesn't exist, the request fails with ResourceNotFoundException.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetPublisherInput`)
     ///
@@ -1402,7 +1411,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `ListPublisherAssociations` operation on the `AgentRegistryControl` service.
     ///
-    /// List the registry record associations your account created. Pass publisherArn to list only the associations for that publisher; omit it to list associations across all publishers. Results are eventually consistent, so an association you just created or removed can take a few seconds to appear in or disappear from the list.
+    /// Lists the registry record associations that your account created. Specify publisherArn to list only the associations for that publisher, or omit it to list associations across all of your publishers. Results are eventually consistent, so an association that you just created or removed can take a few seconds to appear in or disappear from the list.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListPublisherAssociationsInput`)
     ///
@@ -1471,7 +1480,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `ListPublishers` operation on the `AgentRegistryControl` service.
     ///
-    /// List the publishers your account owns, followed by the ACTIVE publishers shared with your account.
+    /// Lists the publishers that your account owns, followed by the ACTIVE publishers that are shared with your account.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListPublishersInput`)
     ///
@@ -1751,6 +1760,79 @@ extension AgentRegistryControlClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `QuarantineRegisteredWorkload` operation on the `AgentRegistryControl` service.
+    ///
+    /// Quarantines the workload that a registry record describes. The service denies invocations of the workload and stops its active sessions. The operation is asynchronous, so call GetRegistryRecord to check the quarantine status.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `QuarantineRegisteredWorkloadInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `QuarantineRegisteredWorkloadOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform the requested action.
+    /// - `ConflictException` : The request conflicts with the current state of the resource.
+    /// - `InternalServerException` : The request failed due to an unexpected internal error; the caller may retry.
+    /// - `ResourceNotFoundException` : The requested resource was not found.
+    /// - `ThrottlingException` : The request was denied due to request throttling; the caller may retry after a delay.
+    /// - `ValidationException` : The request failed validation of one or more input fields.
+    public func quarantineRegisteredWorkload(input: QuarantineRegisteredWorkloadInput) async throws -> QuarantineRegisteredWorkloadOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "quarantineRegisteredWorkload")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "agent-registry")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(QuarantineRegisteredWorkloadInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: QuarantineRegisteredWorkloadInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<QuarantineRegisteredWorkloadOutput>(QuarantineRegisteredWorkloadOutput.httpOutput(from:), QuarantineRegisteredWorkloadOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<QuarantineRegisteredWorkloadOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Agent Registry Control", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<QuarantineRegisteredWorkloadOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<QuarantineRegisteredWorkloadOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<QuarantineRegisteredWorkloadInput, QuarantineRegisteredWorkloadOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "AgentRegistryControl")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "QuarantineRegisteredWorkload")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `SubmitRegistryRecordForApproval` operation on the `AgentRegistryControl` service.
     ///
     /// Submits a DRAFT registry record for approval, moving it into the registry's approval workflow. Depending on the registry's approval configuration, the record is either auto-approved or set to PENDING_APPROVAL for a curator to approve or reject.
@@ -1894,6 +1976,76 @@ extension AgentRegistryControlClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `UnquarantineRegisteredWorkload` operation on the `AgentRegistryControl` service.
+    ///
+    /// Lifts the quarantine on the workload that a registry record describes. You can call this operation from any registry that has auto-detection enabled and whose auto-detected record comes from the quarantined workload. This operation is asynchronous. Call GetRegistryRecord to confirm that the record no longer has a quarantine status.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UnquarantineRegisteredWorkloadInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UnquarantineRegisteredWorkloadOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform the requested action.
+    /// - `ConflictException` : The request conflicts with the current state of the resource.
+    /// - `InternalServerException` : The request failed due to an unexpected internal error; the caller may retry.
+    /// - `ResourceNotFoundException` : The requested resource was not found.
+    /// - `ThrottlingException` : The request was denied due to request throttling; the caller may retry after a delay.
+    /// - `ValidationException` : The request failed validation of one or more input fields.
+    public func unquarantineRegisteredWorkload(input: UnquarantineRegisteredWorkloadInput) async throws -> UnquarantineRegisteredWorkloadOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "unquarantineRegisteredWorkload")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "agent-registry")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(UnquarantineRegisteredWorkloadInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UnquarantineRegisteredWorkloadOutput>(UnquarantineRegisteredWorkloadOutput.httpOutput(from:), UnquarantineRegisteredWorkloadOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(clientLogMode: config.clientLogMode))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UnquarantineRegisteredWorkloadOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Agent Registry Control", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UnquarantineRegisteredWorkloadOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UnquarantineRegisteredWorkloadOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Registry Control"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UnquarantineRegisteredWorkloadInput, UnquarantineRegisteredWorkloadOutput>(serviceID: serviceName, version: AgentRegistryControlClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "AgentRegistryControl")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UnquarantineRegisteredWorkload")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `UntagResource` operation on the `AgentRegistryControl` service.
     ///
     /// Removes one or more tags from the specified Amazon Web Services Agent Registry resource. The operation removes only the tags whose keys you supply; other tags on the resource remain unchanged.
@@ -1966,7 +2118,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `UpdatePublisherAssociationApprovalStatus` operation on the `AgentRegistryControl` service.
     ///
-    /// Record the curator's decision (APPROVED or REJECTED) on a registry record's publisher association. A successful call returns an empty response. Repeating the decision the association already holds changes nothing; the same approvalStatus with a different approvalStatusReason updates the reason. If the caller has no publisher association for the registry record, the request fails with AccessDeniedException. A ConflictException (HTTP 409) means the association is not in a state that accepts the decision (e.g. not PENDING_APPROVAL/APPROVED/REJECTED) or it changed while the request was being applied; read it again before deciding whether to resubmit.
+    /// Records a curator's decision, APPROVED or REJECTED, on the publisher association of a registry record. Repeating the decision that the association already has changes nothing. The same approvalStatus with a different approvalStatusReason updates the reason. If you have no access to a publisher association for the registry record, the request fails with AccessDeniedException. The request fails with ConflictException if the association isn't in a status that accepts the decision, such as SUSPENDED, or if it changed while the request was being applied. Get the association again before you decide whether to resubmit.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdatePublisherAssociationApprovalStatusInput`)
     ///
@@ -2258,7 +2410,7 @@ extension AgentRegistryControlClient {
 
     /// Performs the `ValidatePublisher` operation on the `AgentRegistryControl` service.
     ///
-    /// Restart domain verification for a publisher in FAILED or SUSPENDED. The publisher returns to ACTION_REQUIRED with a new domainChallenge, which the response includes. Update the DNS TXT record with the new recordValue; the previous value no longer verifies the domain. The request fails with ConflictException when the publisher is ACTIVE, verification is already in progress (ACTION_REQUIRED), or the publisher is being deleted.
+    /// Restarts domain verification for a publisher that is FAILED or SUSPENDED. The publisher returns to ACTION_REQUIRED with a new domainChallenge, which the response includes. Update the Domain Name System (DNS) TXT record with the new recordValue. The previous value no longer verifies the domain. The request fails with ConflictException if the publisher is ACTIVE, verification is already in progress (ACTION_REQUIRED), or the publisher is being deleted.
     ///
     /// - Parameter input: [no documentation found] (Type: `ValidatePublisherInput`)
     ///

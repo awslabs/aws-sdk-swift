@@ -1084,6 +1084,198 @@ extension EC2Client {
         return try await waiter.waitUntil(options: options, input: input)
     }
 
+    static func secondaryNetworkAclAssociationCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeSecondaryNetworkAclAssociationsInput, result: Swift.Result<DescribeSecondaryNetworkAclAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAclAssociations[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAclAssociations = output.secondaryNetworkAclAssociations
+                let projection: [EC2ClientTypes.SecondaryNetworkAclAssociationState]? = secondaryNetworkAclAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeSecondaryNetworkAclAssociationsInput, result: Swift.Result<DescribeSecondaryNetworkAclAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAclAssociations[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAclAssociations = output.secondaryNetworkAclAssociations
+                let projection: [EC2ClientTypes.SecondaryNetworkAclAssociationState]? = secondaryNetworkAclAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeSecondaryNetworkAclAssociationsInput, result: Swift.Result<DescribeSecondaryNetworkAclAssociationsOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidSecondaryNetworkAclAssociationId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the SecondaryNetworkAclAssociationCreateComplete event on the describeSecondaryNetworkAclAssociations operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeSecondaryNetworkAclAssociationsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilSecondaryNetworkAclAssociationCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeSecondaryNetworkAclAssociationsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeSecondaryNetworkAclAssociationsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.secondaryNetworkAclAssociationCreateCompleteWaiterConfig(), operation: self.describeSecondaryNetworkAclAssociations(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func secondaryNetworkAclAssociationDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeSecondaryNetworkAclAssociationsInput, result: Swift.Result<DescribeSecondaryNetworkAclAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAclAssociations[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAclAssociations = output.secondaryNetworkAclAssociations
+                let projection: [EC2ClientTypes.SecondaryNetworkAclAssociationState]? = secondaryNetworkAclAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeSecondaryNetworkAclAssociationsInput, result: Swift.Result<DescribeSecondaryNetworkAclAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAclAssociations[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAclAssociations = output.secondaryNetworkAclAssociations
+                let projection: [EC2ClientTypes.SecondaryNetworkAclAssociationState]? = secondaryNetworkAclAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclAssociationsInput, DescribeSecondaryNetworkAclAssociationsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the SecondaryNetworkAclAssociationDeleteComplete event on the describeSecondaryNetworkAclAssociations operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeSecondaryNetworkAclAssociationsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilSecondaryNetworkAclAssociationDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeSecondaryNetworkAclAssociationsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeSecondaryNetworkAclAssociationsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.secondaryNetworkAclAssociationDeleteCompleteWaiterConfig(), operation: self.describeSecondaryNetworkAclAssociations(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func secondaryNetworkAclCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeSecondaryNetworkAclsInput, result: Swift.Result<DescribeSecondaryNetworkAclsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAcls[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAcls = output.secondaryNetworkAcls
+                let projection: [EC2ClientTypes.SecondaryNetworkAclState]? = secondaryNetworkAcls?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeSecondaryNetworkAclsInput, result: Swift.Result<DescribeSecondaryNetworkAclsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAcls[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAcls = output.secondaryNetworkAcls
+                let projection: [EC2ClientTypes.SecondaryNetworkAclState]? = secondaryNetworkAcls?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeSecondaryNetworkAclsInput, result: Swift.Result<DescribeSecondaryNetworkAclsOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidSecondaryNetworkAclId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the SecondaryNetworkAclCreateComplete event on the describeSecondaryNetworkAcls operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeSecondaryNetworkAclsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilSecondaryNetworkAclCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeSecondaryNetworkAclsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeSecondaryNetworkAclsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.secondaryNetworkAclCreateCompleteWaiterConfig(), operation: self.describeSecondaryNetworkAcls(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func secondaryNetworkAclDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeSecondaryNetworkAclsInput, result: Swift.Result<DescribeSecondaryNetworkAclsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAcls[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAcls = output.secondaryNetworkAcls
+                let projection: [EC2ClientTypes.SecondaryNetworkAclState]? = secondaryNetworkAcls?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeSecondaryNetworkAclsInput, result: Swift.Result<DescribeSecondaryNetworkAclsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondaryNetworkAcls[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let secondaryNetworkAcls = output.secondaryNetworkAcls
+                let projection: [EC2ClientTypes.SecondaryNetworkAclState]? = secondaryNetworkAcls?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworkAclsInput, DescribeSecondaryNetworkAclsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the SecondaryNetworkAclDeleteComplete event on the describeSecondaryNetworkAcls operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeSecondaryNetworkAclsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilSecondaryNetworkAclDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeSecondaryNetworkAclsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeSecondaryNetworkAclsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.secondaryNetworkAclDeleteCompleteWaiterConfig(), operation: self.describeSecondaryNetworkAcls(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
     static func secondaryNetworkCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworksInput, DescribeSecondaryNetworksOutput> {
         let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeSecondaryNetworksInput, DescribeSecondaryNetworksOutput>.Acceptor] = [
             .init(state: .success, matcher: { (input: DescribeSecondaryNetworksInput, result: Swift.Result<DescribeSecondaryNetworksOutput, Swift.Error>) -> Bool in
@@ -1193,6 +1385,18 @@ extension EC2Client {
                     return state
                 }
                 return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeSecondarySubnetsInput, result: Swift.Result<DescribeSecondarySubnetsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "SecondarySubnets[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let secondarySubnets = output.secondarySubnets
+                let projection: [EC2ClientTypes.SecondarySubnetState]? = secondarySubnets?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
             }),
             .init(state: .failure, matcher: { (input: DescribeSecondarySubnetsInput, result: Swift.Result<DescribeSecondarySubnetsOutput, Swift.Error>) -> Bool in
                 // JMESPath expression: "SecondarySubnets[].State"
@@ -1683,6 +1887,390 @@ extension EC2Client {
     /// `WaiterTimeoutError` if the waiter times out.
     public func waitUntilSubnetAvailable(options: SmithyWaitersAPI.WaiterOptions, input: DescribeSubnetsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeSubnetsOutput> {
         let waiter = SmithyWaitersAPI.Waiter(config: try Self.subnetAvailableWaiterConfig(), operation: self.describeSubnets(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayRouteTableAssociationCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTableAssociations[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTableAssociations = output.virtualEdgeNetworkGatewayRouteTableAssociations
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState]? = virtualEdgeNetworkGatewayRouteTableAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTableAssociations[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTableAssociations = output.virtualEdgeNetworkGatewayRouteTableAssociations
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState]? = virtualEdgeNetworkGatewayRouteTableAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidVirtualEdgeNetworkGatewayRouteTableAssociationId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayRouteTableAssociationCreateComplete event on the describeVirtualEdgeNetworkGatewayRouteTableAssociations operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayRouteTableAssociationCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayRouteTableAssociationCreateCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGatewayRouteTableAssociations(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayRouteTableAssociationDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTableAssociations[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTableAssociations = output.virtualEdgeNetworkGatewayRouteTableAssociations
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState]? = virtualEdgeNetworkGatewayRouteTableAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTableAssociations[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTableAssociations = output.virtualEdgeNetworkGatewayRouteTableAssociations
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableAssociationState]? = virtualEdgeNetworkGatewayRouteTableAssociations?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput, DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayRouteTableAssociationDeleteComplete event on the describeVirtualEdgeNetworkGatewayRouteTableAssociations operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayRouteTableAssociationDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayRouteTableAssociationDeleteCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGatewayRouteTableAssociations(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayRouteTableCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTables[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTables = output.virtualEdgeNetworkGatewayRouteTables
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState]? = virtualEdgeNetworkGatewayRouteTables?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTables[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTables = output.virtualEdgeNetworkGatewayRouteTables
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState]? = virtualEdgeNetworkGatewayRouteTables?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidVirtualEdgeNetworkGatewayRouteTableId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayRouteTableCreateComplete event on the describeVirtualEdgeNetworkGatewayRouteTables operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewayRouteTablesInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayRouteTableCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayRouteTableCreateCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGatewayRouteTables(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayRouteTableDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTables[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTables = output.virtualEdgeNetworkGatewayRouteTables
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState]? = virtualEdgeNetworkGatewayRouteTables?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGatewayRouteTables[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGatewayRouteTables = output.virtualEdgeNetworkGatewayRouteTables
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayRouteTableState]? = virtualEdgeNetworkGatewayRouteTables?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewayRouteTablesInput, DescribeVirtualEdgeNetworkGatewayRouteTablesOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayRouteTableDeleteComplete event on the describeVirtualEdgeNetworkGatewayRouteTables operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewayRouteTablesInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayRouteTableDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewayRouteTablesInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewayRouteTablesOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayRouteTableDeleteCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGatewayRouteTables(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewaysInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewaysOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGateways[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGateways = output.virtualEdgeNetworkGateways
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayState]? = virtualEdgeNetworkGateways?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewaysInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewaysOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGateways[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGateways = output.virtualEdgeNetworkGateways
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayState]? = virtualEdgeNetworkGateways?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeVirtualEdgeNetworkGatewaysInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewaysOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidVirtualEdgeNetworkGatewayId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayCreateComplete event on the describeVirtualEdgeNetworkGateways operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewaysInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewaysInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewaysOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayCreateCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGateways(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkGatewayDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkGatewaysInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewaysOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGateways[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGateways = output.virtualEdgeNetworkGateways
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayState]? = virtualEdgeNetworkGateways?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkGatewaysInput, result: Swift.Result<DescribeVirtualEdgeNetworkGatewaysOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkGateways[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkGateways = output.virtualEdgeNetworkGateways
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkGatewayState]? = virtualEdgeNetworkGateways?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkGatewaysInput, DescribeVirtualEdgeNetworkGatewaysOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkGatewayDeleteComplete event on the describeVirtualEdgeNetworkGateways operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkGatewaysInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkGatewayDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkGatewaysInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkGatewaysOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkGatewayDeleteCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkGateways(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkRouteServerPeerCreateCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkRouteServerPeersInput, result: Swift.Result<DescribeVirtualEdgeNetworkRouteServerPeersOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkRouteServerPeers[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "create-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkRouteServerPeers = output.virtualEdgeNetworkRouteServerPeers
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState]? = virtualEdgeNetworkRouteServerPeers?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkRouteServerPeersInput, result: Swift.Result<DescribeVirtualEdgeNetworkRouteServerPeersOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkRouteServerPeers[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "create-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkRouteServerPeers = output.virtualEdgeNetworkRouteServerPeers
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState]? = virtualEdgeNetworkRouteServerPeers?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "create-failed") }) ?? false
+            }),
+            .init(state: .retry, matcher: { (input: DescribeVirtualEdgeNetworkRouteServerPeersInput, result: Swift.Result<DescribeVirtualEdgeNetworkRouteServerPeersOutput, Swift.Error>) -> Bool in
+                guard case .failure(let error) = result else { return false }
+                return (error as? ClientRuntime.ServiceError)?.typeName == "InvalidVirtualEdgeNetworkRouteServerPeerId.NotFound"
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkRouteServerPeerCreateComplete event on the describeVirtualEdgeNetworkRouteServerPeers operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkRouteServerPeersInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkRouteServerPeerCreateComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkRouteServerPeersInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkRouteServerPeersOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkRouteServerPeerCreateCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkRouteServerPeers(input:))
+        return try await waiter.waitUntil(options: options, input: input)
+    }
+
+    static func virtualEdgeNetworkRouteServerPeerDeleteCompleteWaiterConfig() throws -> SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput> {
+        let acceptors: [SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>.Acceptor] = [
+            .init(state: .success, matcher: { (input: DescribeVirtualEdgeNetworkRouteServerPeersInput, result: Swift.Result<DescribeVirtualEdgeNetworkRouteServerPeersOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkRouteServerPeers[].State"
+                // JMESPath comparator: "allStringEquals"
+                // JMESPath expected value: "delete-complete"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkRouteServerPeers = output.virtualEdgeNetworkRouteServerPeers
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState]? = virtualEdgeNetworkRouteServerPeers?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return (projection?.count ?? 0) >= 1 && (projection?.allSatisfy { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-complete") } ?? false)
+            }),
+            .init(state: .failure, matcher: { (input: DescribeVirtualEdgeNetworkRouteServerPeersInput, result: Swift.Result<DescribeVirtualEdgeNetworkRouteServerPeersOutput, Swift.Error>) -> Bool in
+                // JMESPath expression: "VirtualEdgeNetworkRouteServerPeers[].State"
+                // JMESPath comparator: "anyStringEquals"
+                // JMESPath expected value: "delete-failed"
+                guard case .success(let output) = result else { return false }
+                let virtualEdgeNetworkRouteServerPeers = output.virtualEdgeNetworkRouteServerPeers
+                let projection: [EC2ClientTypes.VirtualEdgeNetworkRouteServerPeerState]? = virtualEdgeNetworkRouteServerPeers?.compactMap { original in
+                    let state = original.state
+                    return state
+                }
+                return projection?.contains(where: { SmithyWaitersAPI.JMESUtils.compare($0, ==, "delete-failed") }) ?? false
+            }),
+        ]
+        return try SmithyWaitersAPI.WaiterConfiguration<DescribeVirtualEdgeNetworkRouteServerPeersInput, DescribeVirtualEdgeNetworkRouteServerPeersOutput>(acceptors: acceptors, minDelay: 10.0, maxDelay: 120.0)
+    }
+
+    /// Initiates waiting for the VirtualEdgeNetworkRouteServerPeerDeleteComplete event on the describeVirtualEdgeNetworkRouteServerPeers operation.
+    /// The operation will be tried and (if necessary) retried until the wait succeeds, fails, or times out.
+    /// Returns a `WaiterOutcome` asynchronously on waiter success, throws an error asynchronously on
+    /// waiter failure or timeout.
+    /// - Parameters:
+    ///   - options: `WaiterOptions` to be used to configure this wait.
+    ///   - input: The `DescribeVirtualEdgeNetworkRouteServerPeersInput` object to be used as a parameter when performing the operation.
+    /// - Returns: A `WaiterOutcome` with the result of the final, successful performance of the operation.
+    /// - Throws: `WaiterFailureError` if the waiter fails due to matching an `Acceptor` with state `failure`
+    /// or there is an error not handled by any `Acceptor.`
+    /// `WaiterTimeoutError` if the waiter times out.
+    public func waitUntilVirtualEdgeNetworkRouteServerPeerDeleteComplete(options: SmithyWaitersAPI.WaiterOptions, input: DescribeVirtualEdgeNetworkRouteServerPeersInput) async throws -> SmithyWaitersAPI.WaiterOutcome<DescribeVirtualEdgeNetworkRouteServerPeersOutput> {
+        let waiter = SmithyWaitersAPI.Waiter(config: try Self.virtualEdgeNetworkRouteServerPeerDeleteCompleteWaiterConfig(), operation: self.describeVirtualEdgeNetworkRouteServerPeers(input:))
         return try await waiter.waitUntil(options: options, input: input)
     }
 
