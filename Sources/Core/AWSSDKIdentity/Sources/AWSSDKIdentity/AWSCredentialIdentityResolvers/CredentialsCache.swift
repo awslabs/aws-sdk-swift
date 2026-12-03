@@ -271,7 +271,7 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
         status = .idle
     }
 
-    /// advisoryWindow returns 5, 15, or 60 minutes based on how long the credentials last, or 0 if they never expire.
+    /// advisoryWindow returns 5, 15, or 60 minutes based on how long the credentials last, or 0 if they  never expire.
     private static func advisoryWindow(forLifetime lifetime: TimeInterval?) -> TimeInterval {
         guard let lifetime else { return 0 }
         if lifetime <= shortLifetimeMax { return shortAdvisoryWindow }
