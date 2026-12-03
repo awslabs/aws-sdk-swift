@@ -8,6 +8,7 @@ import software.amazon.smithy.aws.swift.codegen.customization.PutObjectPresigned
 import software.amazon.smithy.aws.swift.codegen.middleware.AmzSdkInvocationIdMiddleware
 import software.amazon.smithy.aws.swift.codegen.middleware.AmzSdkRequestMiddleware
 import software.amazon.smithy.aws.swift.codegen.middleware.InputTypeGETQueryItemMiddlewareRenderable
+import software.amazon.smithy.aws.swift.codegen.middleware.PresignedURLRequestResetRenderable
 import software.amazon.smithy.aws.swift.codegen.middleware.PutObjectPresignedURLMiddlewareRenderable
 import software.amazon.smithy.codegen.core.Symbol
 import software.amazon.smithy.model.Model
@@ -24,6 +25,7 @@ import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
 import software.amazon.smithy.swift.codegen.integration.middlewares.OperationInputQueryItemMiddleware
 import software.amazon.smithy.swift.codegen.integration.middlewares.handlers.MiddlewareShapeUtils
+import software.amazon.smithy.swift.codegen.integration.serde.SerdeUtils
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator.Companion.ContextAttributeCodegenFlowType.PRESIGN_URL
 import software.amazon.smithy.swift.codegen.middleware.OperationMiddleware
@@ -247,18 +249,32 @@ class PresignableUrlIntegration(
         // in the Input extension where the presigner code is rendered.
         operationMiddlewareCopy.removeMiddleware(op, "RetryMiddleware")
 
+        // Schema-based serde writes every HTTP binding in one serialize step, so the parts that a
+        // presigned URL leaves out are removed after it instead of never being added.
+        val schemaBased = SerdeUtils.useSchemaBased(context)
         when (op.id.toString()) {
             "com.amazonaws.s3#GetObject", "com.amazonaws.polly#SynthesizeSpeech" -> {
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
+                if (schemaBased) {
+                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
+                }
                 operationMiddlewareCopy.appendMiddleware(op, InputTypeGETQueryItemMiddlewareRenderable(inputSymbol))
             }
             "com.amazonaws.s3#PutObject" -> {
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
+                if (schemaBased) {
+                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, false))
+                }
                 operationMiddlewareCopy.appendMiddleware(op, PutObjectPresignedURLMiddlewareRenderable())
             }
             "com.amazonaws.s3#UploadPart", "com.amazonaws.s3#GetPart" -> {
                 operationMiddlewareCopy.removeMiddleware(op, "OperationInputBodyMiddleware")
-                operationMiddlewareCopy.appendMiddleware(op, OperationInputQueryItemMiddleware(context.model, context.symbolProvider))
+                if (schemaBased) {
+                    // The client protocol already wrote the query items, so keep them.
+                    operationMiddlewareCopy.appendMiddleware(op, PresignedURLRequestResetRenderable(inputSymbol, true))
+                } else {
+                    operationMiddlewareCopy.appendMiddleware(op, OperationInputQueryItemMiddleware(context.model, context.symbolProvider))
+                }
             }
         }
 
