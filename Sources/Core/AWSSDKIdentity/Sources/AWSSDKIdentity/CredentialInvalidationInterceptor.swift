@@ -7,6 +7,7 @@
 
 import protocol ClientRuntime.AfterAttempt
 import protocol ClientRuntime.Interceptor
+import protocol ClientRuntime.ModeledError
 import protocol ClientRuntime.ServiceError
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
@@ -32,8 +33,11 @@ public struct CredentialInvalidationInterceptor<InputType, OutputType>: Intercep
         do {
             _ = try context.getOutput()
         } catch {
+            // Skip an error the operation models: a modeled ExpiredToken/InvalidToken/ExpiredTokenException
+            // is a normal service error, not a signal that the signing credentials were rejected.
             guard let code = (error as? ServiceError)?.errorCode,
-                  code == "ExpiredToken" || code == "InvalidToken",
+                  code == "ExpiredToken" || code == "InvalidToken" || code == "ExpiredTokenException",
+                  !(error is ModeledError),
                   let identity = context.getAttributes().selectedAuthScheme?.identity as? AWSCredentialIdentity
             else { return }
             await invalidator.invalidate(identity)
