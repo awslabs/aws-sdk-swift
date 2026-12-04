@@ -4348,8 +4348,6 @@ extension SynthesizeSpeechInput {
 }
 
 public struct SynthesizeSpeechInputGETQueryItemMiddleware {
-    public let id: Swift.String = "SynthesizeSpeechInputGETQueryItemMiddleware"
-
     public init() {}
 }
 extension SynthesizeSpeechInputGETQueryItemMiddleware: Smithy.RequestMessageSerializer {

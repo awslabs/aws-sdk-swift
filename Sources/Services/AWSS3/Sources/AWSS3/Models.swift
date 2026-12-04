@@ -27140,8 +27140,6 @@ extension GetObjectInput {
 }
 
 public struct GetObjectInputGETQueryItemMiddleware {
-    public let id: Swift.String = "GetObjectInputGETQueryItemMiddleware"
-
     public init() {}
 }
 extension GetObjectInputGETQueryItemMiddleware: Smithy.RequestMessageSerializer {
@@ -27368,8 +27366,6 @@ extension PutObjectInput {
 }
 
 public struct PutObjectPresignedURLMiddleware {
-    public let id: Swift.String = "PutObjectPresignedURLMiddleware"
-
     public init() {}
 }
 extension PutObjectPresignedURLMiddleware: Smithy.RequestMessageSerializer {
