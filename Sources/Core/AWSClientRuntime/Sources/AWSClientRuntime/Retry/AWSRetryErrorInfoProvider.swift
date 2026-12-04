@@ -41,6 +41,14 @@ public enum AWSRetryErrorInfoProvider: RetryErrorInfoProvider {
         "RequestTimeoutException",
     ]
 
+    // Credential-rejection codes: retryable (so the retry picks up refreshed credentials) only when the
+    // operation does not model the error. A modeled error is a normal service error, not a rejection.
+    private static let credentialRejectionErrorCodes = [
+        "ExpiredToken",
+        "InvalidToken",
+        "ExpiredTokenException",
+    ]
+
     // "IDPCommunicationError" is retryable only for STS clients.
     private static let stsOnlyTransientErrorCodes = [
         "IDPCommunicationError",
@@ -114,6 +122,14 @@ public enum AWSRetryErrorInfoProvider: RetryErrorInfoProvider {
         }
 
         if let serviceError = error as? ServiceError, let code = serviceError.typeName {
+            // Credential-rejection codes are transient only when the operation does not model them,
+            // so the retry picks up refreshed credentials. A modeled error is a normal service error.
+            if credentialRejectionErrorCodes.contains(code), !(error is ModeledError) {
+                return applyRetryAfterHeader(
+                    info: RetryErrorInfo(errorType: .transient, retryAfterHint: nil, isTimeout: isTimeout),
+                    error: error
+                )
+            }
             // Handle the throttling error codes as errors of retry type "throttling".
             if throttlingErrorCodes.contains(code) {
                 return applyRetryAfterHeader(
