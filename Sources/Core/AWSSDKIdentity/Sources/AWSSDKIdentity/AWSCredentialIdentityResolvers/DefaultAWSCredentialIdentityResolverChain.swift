@@ -70,15 +70,21 @@ struct DefaultAWSCredentialIdentityResolverChainSource: AWSCredentialIdentityRes
     }
 
     func getIdentity(identityProperties: Attributes?) async throws -> AWSCredentialIdentity {
-        // nonRecoverableError is thrown only if no later resolver succeeds.
-        var nonRecoverableError: NonRecoverableCredentialError?
+        // deferredError holds the first non-recoverable or recoverable-while-valid credential error.
+        // It is surfaced only if no later resolver succeeds, so a failed token refresh (e.g. an ended
+        // SSO session) reaches the cache and its re-login path while still allowing fallback to
+        // later resolvers such as ECS or IMDS.
+        var deferredError: Error?
 
         for index in 0..<resolverFactories.count {
             do {
                 let resolver = try resolverFactories[index]()
                 return try await resolver.getIdentity(identityProperties: identityProperties)
             } catch let error as NonRecoverableCredentialError {
-                nonRecoverableError = nonRecoverableError ?? error
+                deferredError = deferredError ?? error
+                logger.debug("\(error)")
+            } catch let error as RecoverableWhileCachedValidError {
+                deferredError = deferredError ?? error
                 logger.debug("\(error)")
             } catch {
                 // Log error & continue to the next resolver factory.
@@ -86,7 +92,7 @@ struct DefaultAWSCredentialIdentityResolverChainSource: AWSCredentialIdentityRes
             }
         }
 
-        if let nonRecoverableError { throw nonRecoverableError }
+        if let deferredError { throw deferredError }
 
         // None of the resolvers successfully resolved credentials.
         // Throw a descriptive error.

@@ -116,6 +116,11 @@ public struct ProfileAWSCredentialIdentityResolver: AWSCredentialIdentityResolve
                 return try await resolver(identityProperties)
             } catch let error as NonRecoverableCredentialError {
                 throw error
+            } catch let error as RecoverableWhileCachedValidError {
+                // Let the cache's recoverable-while-valid signal through instead of dropping it, so a
+                // failed token refresh (e.g. an ended SSO session) reaches the cache and surfaces the
+                // re-login path rather than falling through to the next resolver.
+                throw error
             } catch {
                 // Log error message and continue on.
                 logger.debug(error.localizedDescription)
