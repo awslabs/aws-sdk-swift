@@ -683,7 +683,7 @@ extension AgentDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SearchPublicRecordsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchPublicRecordsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchPublicRecordsInput, SearchPublicRecordsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchPublicRecordsInput, SearchPublicRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchPublicRecordsInput, SearchPublicRecordsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Agent Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchPublicRecordsInput, SearchPublicRecordsOutput>(serviceID: serviceName, version: AgentDiscoveryClient.version, config: config))

@@ -723,6 +723,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSPartnerCentralAccount](/sdk-for-swift/latest/api/awspartnercentralaccount/documentation/awspartnercentralaccount)
 
+[AWSPartnerCentralAnalytics](/sdk-for-swift/latest/api/awspartnercentralanalytics/documentation/awspartnercentralanalytics)
+
 [AWSPartnerCentralBenefits](/sdk-for-swift/latest/api/awspartnercentralbenefits/documentation/awspartnercentralbenefits)
 
 [AWSPartnerCentralChannel](/sdk-for-swift/latest/api/awspartnercentralchannel/documentation/awspartnercentralchannel)

@@ -687,7 +687,7 @@ extension SageMakerRuntimeHTTP2Client {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<InvokeEndpointWithBidirectionalStreamOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InvokeEndpointWithBidirectionalStreamOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InvokeEndpointWithBidirectionalStreamInput, InvokeEndpointWithBidirectionalStreamOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeEndpointWithBidirectionalStreamInput, InvokeEndpointWithBidirectionalStreamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InvokeEndpointWithBidirectionalStreamInput, InvokeEndpointWithBidirectionalStreamOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout, isStreaming: true))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "SageMaker Runtime HTTP2"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InvokeEndpointWithBidirectionalStreamInput, InvokeEndpointWithBidirectionalStreamOutput>(serviceID: serviceName, version: SageMakerRuntimeHTTP2Client.version, config: config))
