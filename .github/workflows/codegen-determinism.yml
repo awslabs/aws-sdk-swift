@@ -39,7 +39,7 @@ jobs:
       - name: Check Codegen Determinism
         run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
       - name: Upload Hash Manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codegen-determinism-manifest-apple
           path: manifest.txt
@@ -65,7 +65,7 @@ jobs:
       - name: Check Codegen Determinism
         run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
       - name: Upload Hash Manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: codegen-determinism-manifest-al2023
           path: manifest.txt
