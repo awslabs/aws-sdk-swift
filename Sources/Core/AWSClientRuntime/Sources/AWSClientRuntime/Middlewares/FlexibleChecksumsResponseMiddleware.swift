@@ -11,8 +11,6 @@ import SmithyHTTPAPI
 
 public struct FlexibleChecksumsResponseMiddleware<OperationStackInput, OperationStackOutput> {
 
-    public let id: String = "FlexibleChecksumsResponseMiddleware"
-
     // The priority to validate response checksums, if multiple are present
     let CHECKSUM_HEADER_VALIDATION_PRIORITY_LIST: [String] = [
         ChecksumAlgorithm.crc32c,

@@ -24,8 +24,6 @@ private let AMZ_SDK_REQUEST_HEADER = "amz-sdk-request"
 /// received from that host.  The estimated skew is measured on every response (see `readAfterTransmit`)
 /// and is shared across operations, so `ttl` may be present on the first attempt of an operation.
 public class AmzSdkRequestMiddleware<InputType, OperationStackOutput> {
-    public var id: String { "AmzSdkRequest" }
-
     private let maxAttempts: Int
     private let socketTimeout: TimeInterval?
     private let isStreaming: Bool

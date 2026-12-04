@@ -3061,8 +3061,6 @@ public struct UpdateMLModelOutput: Swift.Sendable {
 }
 
 public struct PredictInputEndpointURLHostMiddleware {
-    public let id: Swift.String = "PredictInputEndpointURLHostMiddleware"
-
     public init() { }
 }
 extension PredictInputEndpointURLHostMiddleware: ClientRuntime.Interceptor {
