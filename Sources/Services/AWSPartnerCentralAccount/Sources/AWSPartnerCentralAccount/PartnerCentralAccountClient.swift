@@ -62,7 +62,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -651,7 +650,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func acceptConnectionInvitation(input: AcceptConnectionInvitationInput) async throws -> AcceptConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -732,7 +731,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func associateAwsTrainingCertificationEmailDomain(input: AssociateAwsTrainingCertificationEmailDomainInput) async throws -> AssociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -813,7 +812,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnection(input: CancelConnectionInput) async throws -> CancelConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -894,7 +893,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnectionInvitation(input: CancelConnectionInvitationInput) async throws -> CancelConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -975,7 +974,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelProfileUpdateTask(input: CancelProfileUpdateTaskInput) async throws -> CancelProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1057,7 +1056,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createConnectionInvitation(input: CreateConnectionInvitationInput) async throws -> CreateConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1137,7 +1136,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createPartner(input: CreatePartnerInput) async throws -> CreatePartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1217,7 +1216,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func disassociateAwsTrainingCertificationEmailDomain(input: DisassociateAwsTrainingCertificationEmailDomainInput) async throws -> DisassociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1297,7 +1296,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getAllianceLeadContact(input: GetAllianceLeadContactInput) async throws -> GetAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1376,7 +1375,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnection(input: GetConnectionInput) async throws -> GetConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1455,7 +1454,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionInvitation(input: GetConnectionInvitationInput) async throws -> GetConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1533,7 +1532,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionPreferences(input: GetConnectionPreferencesInput) async throws -> GetConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1612,7 +1611,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getPartner(input: GetPartnerInput) async throws -> GetPartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1691,7 +1690,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileUpdateTask(input: GetProfileUpdateTaskInput) async throws -> GetProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1770,7 +1769,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileVisibility(input: GetProfileVisibilityInput) async throws -> GetProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1849,7 +1848,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationDetails(input: GetQualificationsAssociationDetailsInput) async throws -> GetQualificationsAssociationDetailsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1928,7 +1927,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationTask(input: GetQualificationsAssociationTaskInput) async throws -> GetQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2007,7 +2006,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsDisassociationTask(input: GetQualificationsDisassociationTaskInput) async throws -> GetQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2086,7 +2085,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getVerification(input: GetVerificationInput) async throws -> GetVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2164,7 +2163,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnectionInvitations(input: ListConnectionInvitationsInput) async throws -> ListConnectionInvitationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2242,7 +2241,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnections(input: ListConnectionsInput) async throws -> ListConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2320,7 +2319,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listPartners(input: ListPartnersInput) async throws -> ListPartnersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2399,7 +2398,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2478,7 +2477,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putAllianceLeadContact(input: PutAllianceLeadContactInput) async throws -> PutAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2558,7 +2557,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putProfileVisibility(input: PutProfileVisibilityInput) async throws -> PutProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2638,7 +2637,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func rejectConnectionInvitation(input: RejectConnectionInvitationInput) async throws -> RejectConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2718,7 +2717,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func sendEmailVerificationCode(input: SendEmailVerificationCodeInput) async throws -> SendEmailVerificationCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2799,7 +2798,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startProfileUpdateTask(input: StartProfileUpdateTaskInput) async throws -> StartProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2880,7 +2879,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsAssociationTask(input: StartQualificationsAssociationTaskInput) async throws -> StartQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2961,7 +2960,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsDisassociationTask(input: StartQualificationsDisassociationTaskInput) async throws -> StartQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3042,7 +3041,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startVerification(input: StartVerificationInput) async throws -> StartVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3123,7 +3122,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3203,7 +3202,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3282,7 +3281,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateConnectionPreferences(input: UpdateConnectionPreferencesInput) async throws -> UpdateConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

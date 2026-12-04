@@ -61,7 +61,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -647,7 +646,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func batchGetFinancialRecord(input: BatchGetFinancialRecordInput) async throws -> BatchGetFinancialRecordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -725,7 +724,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func getAccountBalance(input: GetAccountBalanceInput) async throws -> GetAccountBalanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -811,7 +810,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func getFinancialRecord(input: GetFinancialRecordInput) async throws -> GetFinancialRecordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -890,7 +889,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func getPaymentInstrument(input: GetPaymentInstrumentInput) async throws -> GetPaymentInstrumentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -968,7 +967,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func listFinancialRecords(input: ListFinancialRecordsInput) async throws -> ListFinancialRecordsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1046,7 +1045,7 @@ extension PaymentsClient {
     /// - `ValidationException` : The request isn't valid. Check reason and fieldList for the cause, correct the request, and try again.
     public func listPaymentInstruments(input: ListPaymentInstrumentsInput) async throws -> ListPaymentInstrumentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

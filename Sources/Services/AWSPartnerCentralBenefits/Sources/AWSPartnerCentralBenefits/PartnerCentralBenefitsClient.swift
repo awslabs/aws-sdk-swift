@@ -62,7 +62,6 @@ import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 import struct Smithy.Document
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -650,7 +649,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func amendBenefitApplication(input: AmendBenefitApplicationInput) async throws -> AmendBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -730,7 +729,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func associateBenefitApplicationResource(input: AssociateBenefitApplicationResourceInput) async throws -> AssociateBenefitApplicationResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -810,7 +809,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func cancelBenefitApplication(input: CancelBenefitApplicationInput) async throws -> CancelBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -890,7 +889,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func createBenefitApplication(input: CreateBenefitApplicationInput) async throws -> CreateBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -970,7 +969,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func disassociateBenefitApplicationResource(input: DisassociateBenefitApplicationResourceInput) async throws -> DisassociateBenefitApplicationResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1049,7 +1048,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func getBenefit(input: GetBenefitInput) async throws -> GetBenefitOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1128,7 +1127,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func getBenefitAllocation(input: GetBenefitAllocationInput) async throws -> GetBenefitAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1208,7 +1207,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func getBenefitApplication(input: GetBenefitApplicationInput) async throws -> GetBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1287,7 +1286,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func listBenefitAllocations(input: ListBenefitAllocationsInput) async throws -> ListBenefitAllocationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1366,7 +1365,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func listBenefitApplications(input: ListBenefitApplicationsInput) async throws -> ListBenefitApplicationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1445,7 +1444,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func listBenefits(input: ListBenefitsInput) async throws -> ListBenefitsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1524,7 +1523,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1604,7 +1603,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func recallBenefitApplication(input: RecallBenefitApplicationInput) async throws -> RecallBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1684,7 +1683,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func submitBenefitApplication(input: SubmitBenefitApplicationInput) async throws -> SubmitBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1765,7 +1764,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1846,7 +1845,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1926,7 +1925,7 @@ extension PartnerCentralBenefitsClient {
     /// - `ValidationException` : Thrown when the request contains invalid parameters or fails input validation requirements.
     public func updateBenefitApplication(input: UpdateBenefitApplicationInput) async throws -> UpdateBenefitApplicationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

@@ -65,7 +65,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -647,7 +646,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func approvePlanExecutionStep(input: ApprovePlanExecutionStepInput) async throws -> ApprovePlanExecutionStepOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -726,7 +725,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func cancelPlanExecution(input: CancelPlanExecutionInput) async throws -> CancelPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -799,7 +798,7 @@ extension ARCRegionswitchClient {
     /// - Returns: [no documentation found] (Type: `CreatePlanOutput`)
     public func createPlan(input: CreatePlanInput) async throws -> CreatePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -878,7 +877,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func deletePlan(input: DeletePlanInput) async throws -> DeletePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -956,7 +955,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlan(input: GetPlanInput) async throws -> GetPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1035,7 +1034,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanEvaluationStatus(input: GetPlanEvaluationStatusInput) async throws -> GetPlanEvaluationStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1114,7 +1113,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanExecution(input: GetPlanExecutionInput) async throws -> GetPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1193,7 +1192,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func getPlanInRegion(input: GetPlanInRegionInput) async throws -> GetPlanInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1272,7 +1271,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listPlanExecutionEvents(input: ListPlanExecutionEventsInput) async throws -> ListPlanExecutionEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1351,7 +1350,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listPlanExecutions(input: ListPlanExecutionsInput) async throws -> ListPlanExecutionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1424,7 +1423,7 @@ extension ARCRegionswitchClient {
     /// - Returns: [no documentation found] (Type: `ListPlansOutput`)
     public func listPlans(input: ListPlansInput) async throws -> ListPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1502,7 +1501,7 @@ extension ARCRegionswitchClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action. HTTP Status Code: 403
     public func listPlansInRegion(input: ListPlansInRegionInput) async throws -> ListPlansInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1583,7 +1582,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listRoute53HealthChecks(input: ListRoute53HealthChecksInput) async throws -> ListRoute53HealthChecksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1664,7 +1663,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listRoute53HealthChecksInRegion(input: ListRoute53HealthChecksInRegionInput) async throws -> ListRoute53HealthChecksInRegionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1743,7 +1742,7 @@ extension ARCRegionswitchClient {
     /// - `InternalServerException` : The request processing has failed because of an unknown error, exception, or failure. HTTP Status Code: 500
     public func listServiceQuotaWarnings(input: ListServiceQuotaWarningsInput) async throws -> ListServiceQuotaWarningsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1822,7 +1821,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1904,7 +1903,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func startPlanExecution(input: StartPlanExecutionInput) async throws -> StartPlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1984,7 +1983,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2063,7 +2062,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2142,7 +2141,7 @@ extension ARCRegionswitchClient {
     /// - `RetryableConflictException` : The request conflicted with a concurrent modification of the same resource and did not take effect.
     public func updatePlan(input: UpdatePlanInput) async throws -> UpdatePlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2222,7 +2221,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func updatePlanExecution(input: UpdatePlanExecutionInput) async throws -> UpdatePlanExecutionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2301,7 +2300,7 @@ extension ARCRegionswitchClient {
     /// - `ResourceNotFoundException` : The specified resource was not found. HTTP Status Code: 404
     public func updatePlanExecutionStep(input: UpdatePlanExecutionStepInput) async throws -> UpdatePlanExecutionStepOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
