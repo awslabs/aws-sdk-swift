@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -74,6 +75,7 @@ public final class PartnerCentralAccountClient: AWSClientRuntime.AWSServiceClien
     public let config: PartnerCentralAccountClient.PartnerCentralAccountClientConfig
     let serviceName = "PartnerCentral Account"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use PartnerCentralAccountClient.PartnerCentralAccountClientConfig instead")
     public typealias Config = PartnerCentralAccountClient.PartnerCentralAccountClientConfiguration
@@ -84,6 +86,7 @@ public final class PartnerCentralAccountClient: AWSClientRuntime.AWSServiceClien
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: PartnerCentralAccountClient.PartnerCentralAccountClientConfig) instead")
@@ -128,6 +131,7 @@ extension PartnerCentralAccountClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Account"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension PartnerCentralAccountClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Account"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -664,7 +682,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -675,7 +694,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -744,7 +763,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateAwsTrainingCertificationEmailDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -755,7 +775,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -824,7 +844,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelConnectionInput, CancelConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelConnectionInput, CancelConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelConnectionInput, CancelConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -835,7 +856,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelConnectionInput, CancelConnectionOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInput, CancelConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInput, CancelConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInput, CancelConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInput, CancelConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -904,7 +925,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -915,7 +937,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -984,7 +1006,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -995,7 +1018,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1065,7 +1088,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1076,7 +1100,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1144,7 +1168,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartnerInput, CreatePartnerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartnerInput, CreatePartnerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartnerInput, CreatePartnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1155,7 +1180,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreatePartnerInput, CreatePartnerOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePartnerInput, CreatePartnerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerInput, CreatePartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerInput, CreatePartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePartnerInput, CreatePartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1223,7 +1248,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateAwsTrainingCertificationEmailDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1234,7 +1260,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1301,7 +1327,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAllianceLeadContactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1312,7 +1339,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1379,7 +1406,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInput, GetConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1390,7 +1418,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionInput, GetConnectionOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInput, GetConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInput, GetConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1457,7 +1485,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1468,7 +1497,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1534,7 +1563,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionPreferencesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1545,7 +1575,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1612,7 +1642,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartnerInput, GetPartnerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartnerInput, GetPartnerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartnerInput, GetPartnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPartnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1623,7 +1654,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPartnerInput, GetPartnerOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPartnerInput, GetPartnerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerInput, GetPartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerInput, GetPartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPartnerInput, GetPartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1690,7 +1721,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1701,7 +1733,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1768,7 +1800,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProfileVisibilityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1779,7 +1812,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1846,7 +1879,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsAssociationDetailsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1857,7 +1891,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1924,7 +1958,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsAssociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1935,7 +1970,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2002,7 +2037,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsDisassociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2013,7 +2049,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2080,7 +2116,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVerificationInput, GetVerificationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetVerificationInput, GetVerificationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVerificationInput, GetVerificationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetVerificationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2091,7 +2128,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetVerificationInput, GetVerificationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVerificationInput, GetVerificationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVerificationInput, GetVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVerificationInput, GetVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVerificationInput, GetVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2157,7 +2194,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionInvitationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2168,7 +2206,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2234,7 +2272,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionsInput, ListConnectionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2245,7 +2284,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListConnectionsInput, ListConnectionsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionsInput, ListConnectionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionsInput, ListConnectionsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2311,7 +2350,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPartnersInput, ListPartnersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPartnersInput, ListPartnersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPartnersInput, ListPartnersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPartnersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2322,7 +2362,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPartnersInput, ListPartnersOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPartnersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartnersInput, ListPartnersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnersInput, ListPartnersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnersInput, ListPartnersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartnersInput, ListPartnersOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2389,7 +2429,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2400,7 +2441,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2467,7 +2508,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutAllianceLeadContactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2478,7 +2520,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2546,7 +2588,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutProfileVisibilityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2557,7 +2600,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2626,7 +2669,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2637,7 +2681,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2704,7 +2748,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendEmailVerificationCodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2715,7 +2760,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendEmailVerificationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2785,7 +2830,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2796,7 +2842,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2865,7 +2911,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartQualificationsAssociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2876,7 +2923,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2945,7 +2992,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartQualificationsDisassociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2956,7 +3004,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3025,7 +3073,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartVerificationInput, StartVerificationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartVerificationInput, StartVerificationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartVerificationInput, StartVerificationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartVerificationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3036,7 +3085,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartVerificationInput, StartVerificationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartVerificationInput, StartVerificationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVerificationInput, StartVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVerificationInput, StartVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartVerificationInput, StartVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3104,7 +3153,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3115,7 +3165,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3183,7 +3233,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3194,7 +3245,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3261,7 +3312,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateConnectionPreferencesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3272,7 +3324,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))

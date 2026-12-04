@@ -29660,6 +29660,8 @@ extension QuickSightClientTypes {
     public struct Capabilities: Swift.Sendable {
         /// The ability to access the native data store for new and existing apps.
         public var accessAppsNativeDataStore: QuickSightClientTypes.CapabilityState?
+        /// The ability to use coding agents.
+        public var acpAgents: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions in external services through Action connectors. Actions allow users to interact with third-party systems.
         public var action: QuickSightClientTypes.CapabilityState?
         /// The ability to add or run anomaly detection.
@@ -29678,6 +29680,10 @@ extension QuickSightClientTypes {
         public var amazonBedrockKRSAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Amazon S3 connectors.
         public var amazonSThreeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Amazon Selling Partner connectors.
+        public var amazonSellingPartnerAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Amplitude connectors.
+        public var amplitudeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform analysis-related actions.
         public var analysis: QuickSightClientTypes.CapabilityState?
         /// The ability to review and approve sharing requests of Flows.
@@ -29692,6 +29698,8 @@ extension QuickSightClientTypes {
         public var auroraDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to perform automate-related actions.
         public var automate: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using AWS Events Central connectors.
+        public var awsEventsCentralAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using BambooHR connectors.
         public var bambooHRAction: QuickSightClientTypes.CapabilityState?
         /// The permission state of a capability in a custom permissions profile. Valid values:
@@ -29710,16 +29718,26 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var boxKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to use briefings.
+        public var briefing: QuickSightClientTypes.CapabilityState?
+        /// The ability to automate browser actions.
+        public var browserAutomation: QuickSightClientTypes.CapabilityState?
         /// The ability to Build Calculation with AI
         public var buildCalculatedFieldWithQ: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Canva Agent connectors.
         public var canvaAgentAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform chat-related actions.
         public var chatAgent: QuickSightClientTypes.CapabilityState?
+        /// The ability to receive chat notifications.
+        public var chatNotifications: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Cisco Webex Meetings connectors.
         public var ciscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Cisco Webex Video Messaging Agent connectors.
         public var ciscoWebexVidcastAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Clio connectors.
+        public var clioAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to execute code locally.
+        public var codeExecution: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Comprehend connectors.
         public var comprehendAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Comprehend Medical connectors.
@@ -29734,6 +29752,8 @@ extension QuickSightClientTypes {
         public var confluenceKnowledgeBase: QuickSightClientTypes.CapabilityState?
         /// The ability to create Adobe Analytics data sources.
         public var createAdobeAnalyticsDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update AWS Events Central actions.
+        public var createAndUpdateAWSEventsCentralAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Adobe Marketing Agent actions.
         public var createAndUpdateAdobeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Airtable actions.
@@ -29746,6 +29766,10 @@ extension QuickSightClientTypes {
         public var createAndUpdateAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Amazon S3 actions.
         public var createAndUpdateAmazonSThreeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Amazon Selling Partner actions.
+        public var createAndUpdateAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Amplitude actions.
+        public var createAndUpdateAmplitudeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create or update apps.
         public var createAndUpdateApps: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Asana actions.
@@ -29768,12 +29792,16 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var createAndUpdateBoxKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update brand kits.
+        public var createAndUpdateBrandKit: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Canva Agent actions.
         public var createAndUpdateCanvaAgentAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Cisco Webex Meetings actions.
         public var createAndUpdateCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Cisco Webex Video Messaging Agent actions.
         public var createAndUpdateCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Clio actions.
+        public var createAndUpdateClioAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Comprehend actions.
         public var createAndUpdateComprehendAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Comprehend Medical actions.
@@ -29792,10 +29820,14 @@ extension QuickSightClientTypes {
         public var createAndUpdateDataSources: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update datasets.
         public var createAndUpdateDatasets: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Docusign actions.
+        public var createAndUpdateDocusignAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Dropbox actions.
         public var createAndUpdateDropboxAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Dun and Bradstreet actions.
         public var createAndUpdateDunAndBradstreetAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Epiq AI actions.
+        public var createAndUpdateEpiqAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update FactSet actions.
         public var createAndUpdateFactSetAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Figma actions.
@@ -29832,6 +29864,8 @@ extension QuickSightClientTypes {
         public var createAndUpdateGoogleSlidesAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update HG Insights Agent actions.
         public var createAndUpdateHGInsightsAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Harvey Legal AI actions.
+        public var createAndUpdateHarveyLegalAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Hubspot actions.
         public var createAndUpdateHubspotAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update HuggingFace actions.
@@ -29842,6 +29876,10 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var createAndUpdateIDCKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Informatica Catalog Discovery actions.
+        public var createAndUpdateInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Informatica Data Exploration Agent actions.
+        public var createAndUpdateInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Intercom actions.
         public var createAndUpdateIntercomAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Jira actions.
@@ -29852,6 +29890,8 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var createAndUpdateKnowledgeBases: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Legora actions.
+        public var createAndUpdateLegoraAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Linear actions.
         public var createAndUpdateLinearAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update local Model Context Protocol (MCP) server configurations. Denying this capability does not by itself deny use of previously configured local MCP servers.
@@ -29862,10 +29902,14 @@ extension QuickSightClientTypes {
         public var createAndUpdateMSExchangeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Microsoft Teams actions.
         public var createAndUpdateMSTeamsAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Meta Ads actions.
+        public var createAndUpdateMetaAdsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Monday actions.
         public var createAndUpdateMondayAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Moody's GenAI Ready Data actions.
         public var createAndUpdateMoodysAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update NetDocuments actions.
+        public var createAndUpdateNetDocumentsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update New Relic actions.
         public var createAndUpdateNewRelicAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Notion actions.
@@ -29934,12 +29978,16 @@ extension QuickSightClientTypes {
         public var createAndUpdateSmartsheetAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Snowflake Cortex Agent actions.
         public var createAndUpdateSnowFlakeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Tableau actions.
+        public var createAndUpdateTableauAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Textract actions.
         public var createAndUpdateTextractAction: QuickSightClientTypes.CapabilityState?
         /// The ability to export to Create and Update themes.
         public var createAndUpdateThemes: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update threshold alerts.
         public var createAndUpdateThresholdAlerts: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and update Verisk Underwriting Intelligence actions.
+        public var createAndUpdateVeriskAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create and update Visier Agent actions.
         public var createAndUpdateVisierAgentAction: QuickSightClientTypes.CapabilityState?
         /// The permission state of a capability in a custom permissions profile. Valid values:
@@ -30066,6 +30114,8 @@ extension QuickSightClientTypes {
         public var denodoDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Amazon DocumentDB data sources.
         public var documentDbDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Docusign connectors.
+        public var docusignAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Dremio data sources.
         public var dremioDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Dropbox connectors.
@@ -30076,6 +30126,10 @@ extension QuickSightClientTypes {
         public var dynamoDbDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to Edit Visual with AI
         public var editVisualWithQ: QuickSightClientTypes.CapabilityState?
+        /// The ability to build and manage engrams.
+        public var engramBuilder: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Epiq AI connectors.
+        public var epiqAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Exasol data sources.
         public var exasolDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to export to CSV files from the UI.
@@ -30140,6 +30194,8 @@ extension QuickSightClientTypes {
         public var googleSheetsDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Google Slides connectors.
         public var googleSlidesAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Harvey Legal AI connectors.
+        public var harveyLegalAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using HG Insights Agent connectors.
         public var hgInsightsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Hubspot connectors.
@@ -30152,12 +30208,18 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var idcKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to generate images.
+        public var imageGeneration: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Impala data sources.
         public var impalaDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to create, view, edit, delete, and run inbound email triggers for flows and automations.
         public var inboundEmailTrigger: QuickSightClientTypes.CapabilityState?
         /// The ability to include content in scheduled email reports.
         public var includeContentInScheduledReportsEmail: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Informatica Catalog Discovery connectors.
+        public var informaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Informatica Data Exploration Agent connectors.
+        public var informaticaDataExplorerAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Intercom connectors.
         public var intercomAction: QuickSightClientTypes.CapabilityState?
         /// The ability to add and invoke AI inference in new and existing apps.
@@ -30168,16 +30230,24 @@ extension QuickSightClientTypes {
         public var jiraDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to use knowledge bases to specify content from external applications.
         public var knowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to create and access knowledge memory.
+        public var knowledgeMemory: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Legora connectors.
+        public var legoraAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Linear connectors.
         public var linearAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and use local Model Context Protocol (MCP) actions. This capability includes CreateAndUpdateLocalMCPAction and UseLocalMCPAction.
         public var localMCPAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, delete and view shared folders (both restricted and unrestricted), ability to add any asset to shared folders, and ability to share the folders. Note: This does not prevent inheriting access to assets that others share with them through folder membership.
         public var manageSharedFolders: QuickSightClientTypes.CapabilityState?
+        /// The ability to manage triggers.
+        public var manageTriggers: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share MariaDB data sources.
         public var mariaDbDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Model Context Protocol connectors.
         public var mcpAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Meta Ads connectors.
+        public var metaAdsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Monday connectors.
         public var mondayAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share MongoDB Atlas data sources.
@@ -30192,6 +30262,8 @@ extension QuickSightClientTypes {
         public var msTeamsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share MySQL data sources.
         public var mySqlDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using NetDocuments connectors.
+        public var netDocumentsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using New Relic connectors.
         public var newRelicAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Notion connectors.
@@ -30220,6 +30292,8 @@ extension QuickSightClientTypes {
         public var payPalDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to use UI Agent step to perform tasks on public websites.
         public var performFlowUiTask: QuickSightClientTypes.CapabilityState?
+        /// The ability to use plugins.
+        public var plugin: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share PostgreSQL data sources.
         public var postgreSqlDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Presto data sources.
@@ -30236,6 +30310,8 @@ extension QuickSightClientTypes {
         public var qBusinessKnowledgeBase: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using QuickBooks connectors.
         public var quickBooksAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use desktop features.
+        public var quickDesktop: QuickSightClientTypes.CapabilityState?
         /// The ability to create, view, edit, delete, and run Quick event triggers for flows and automations.
         public var quickEventTrigger: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Amazon QuickSight data sources.
@@ -30246,6 +30322,8 @@ extension QuickSightClientTypes {
         public var redshiftAutoDiscoveredDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share manually configured Amazon Redshift data sources.
         public var redshiftManualDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to automate remote managed browser actions.
+        public var remoteManagedBrowserAutomation: QuickSightClientTypes.CapabilityState?
         /// The ability to rename shared folders.
         public var renameSharedFolders: QuickSightClientTypes.CapabilityState?
         /// The ability to perform research-related actions.
@@ -30292,6 +30370,14 @@ extension QuickSightClientTypes {
         public var serviceNowAction: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share ServiceNow data sources.
         public var serviceNowDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to publish chat agents that are installed by default for other users.
+        public var setChatAgentDefaultInstall: QuickSightClientTypes.CapabilityState?
+        /// The ability to publish skills that are installed by default for other users.
+        public var setSkillDefaultInstall: QuickSightClientTypes.CapabilityState?
+        /// The ability to publish skills that are installed by default for all users in the namespace.
+        public var setSkillDefaultInstallForNamespace: QuickSightClientTypes.CapabilityState?
+        /// The ability to share AWS Events Central actions.
+        public var shareAWSEventsCentralAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Adobe Marketing Agent actions.
         public var shareAdobeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Adobe Analytics data sources.
@@ -30306,6 +30392,10 @@ extension QuickSightClientTypes {
         public var shareAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Amazon S3 actions.
         public var shareAmazonSThreeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Amazon Selling Partner actions.
+        public var shareAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Amplitude actions.
+        public var shareAmplitudeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share analyses.
         public var shareAnalyses: QuickSightClientTypes.CapabilityState?
         /// The ability to share apps with other users.
@@ -30342,6 +30432,8 @@ extension QuickSightClientTypes {
         public var shareCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Cisco Webex Video Messaging Agent actions.
         public var shareCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Clio actions.
+        public var shareClioAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Comprehend actions.
         public var shareComprehendAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Comprehend Medical actions.
@@ -30368,6 +30460,8 @@ extension QuickSightClientTypes {
         public var shareDenodoDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share Amazon DocumentDB data sources.
         public var shareDocumentDbDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Docusign actions.
+        public var shareDocusignAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Dremio data sources.
         public var shareDremioDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share Dropbox actions.
@@ -30376,6 +30470,8 @@ extension QuickSightClientTypes {
         public var shareDunAndBradstreetAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Amazon DynamoDB data sources.
         public var shareDynamoDbDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Epiq AI actions.
+        public var shareEpiqAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Exasol data sources.
         public var shareExasolDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share FactSet actions.
@@ -30384,6 +30480,10 @@ extension QuickSightClientTypes {
         public var shareFigmaAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share file data sources.
         public var shareFileDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share flows.
+        public var shareFlows: QuickSightClientTypes.CapabilityState?
+        /// The ability to share flows with all users in the namespace.
+        public var shareFlowsWithNamespace: QuickSightClientTypes.CapabilityState?
         /// The ability to share REST API connection actions.
         public var shareGenericHTTPAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share GitHub data sources.
@@ -30424,6 +30524,8 @@ extension QuickSightClientTypes {
         public var shareGoogleSlidesAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share HG Insights Agent actions.
         public var shareHGInsightsAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Harvey Legal AI actions.
+        public var shareHarveyLegalAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Hubspot actions.
         public var shareHubspotAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share HuggingFace actions.
@@ -30436,6 +30538,10 @@ extension QuickSightClientTypes {
         public var shareIDCKnowledgeBase: QuickSightClientTypes.CapabilityState?
         /// The ability to share Impala data sources.
         public var shareImpalaDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Informatica Catalog Discovery actions.
+        public var shareInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Informatica Data Exploration Agent actions.
+        public var shareInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Intercom actions.
         public var shareIntercomAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Jira actions.
@@ -30448,6 +30554,8 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var shareKnowledgeBases: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Legora actions.
+        public var shareLegoraAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Linear actions.
         public var shareLinearAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Model Context Protocol actions.
@@ -30458,6 +30566,8 @@ extension QuickSightClientTypes {
         public var shareMSTeamsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share MariaDB data sources.
         public var shareMariaDbDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Meta Ads actions.
+        public var shareMetaAdsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Monday actions.
         public var shareMondayAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share MongoDB Atlas data sources.
@@ -30468,6 +30578,8 @@ extension QuickSightClientTypes {
         public var shareMoodysAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share MySQL data sources.
         public var shareMySqlDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share NetDocuments actions.
+        public var shareNetDocumentsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share New Relic actions.
         public var shareNewRelicAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Notion actions.
@@ -30494,6 +30606,8 @@ extension QuickSightClientTypes {
         public var sharePagerDutyAgentAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share PayPal data sources.
         public var sharePayPalDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share plugins.
+        public var sharePlugin: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Microsoft SharePoint Online connectors.
         public var sharePointAction: QuickSightClientTypes.CapabilityState?
         /// The permission state of a capability in a custom permissions profile. Valid values:
@@ -30568,6 +30682,10 @@ extension QuickSightClientTypes {
         public var shareSharePointKnowledgeBase: QuickSightClientTypes.CapabilityState?
         /// The ability to share Shopify actions.
         public var shareShopifyAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to share skills.
+        public var shareSkill: QuickSightClientTypes.CapabilityState?
+        /// The ability to share skills with all users in the namespace.
+        public var shareSkillWithNamespace: QuickSightClientTypes.CapabilityState?
         /// The ability to share Slack actions.
         public var shareSlackAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Smartsheet actions.
@@ -30586,6 +30704,8 @@ extension QuickSightClientTypes {
         public var shareSquareDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share Starburst data sources.
         public var shareStarburstDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Tableau actions.
+        public var shareTableauAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Teradata data sources.
         public var shareTeradataDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share Textract actions.
@@ -30596,6 +30716,8 @@ extension QuickSightClientTypes {
         public var shareTrinoDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to share Twitter data sources.
         public var shareTwitterDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to share Verisk Underwriting Intelligence actions.
+        public var shareVeriskAction: QuickSightClientTypes.CapabilityState?
         /// The ability to share Visier Agent actions.
         public var shareVisierAgentAction: QuickSightClientTypes.CapabilityState?
         /// The permission state of a capability in a custom permissions profile. Valid values:
@@ -30616,6 +30738,8 @@ extension QuickSightClientTypes {
         public var shareZoomInfoAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Shopify connectors.
         public var shopifyAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use skills.
+        public var skill: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Slack connectors.
         public var slackAction: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Smartsheet connectors.
@@ -30638,6 +30762,10 @@ extension QuickSightClientTypes {
         public var story: QuickSightClientTypes.CapabilityState?
         /// The ability to subscribe to email reports.
         public var subscribeDashboardEmailReports: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Tableau connectors.
+        public var tableauAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to manage tasks.
+        public var taskManagement: QuickSightClientTypes.CapabilityState?
         /// The ability to create, update, and share Teradata data sources.
         public var teradataDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Textract connectors.
@@ -30742,6 +30870,8 @@ extension QuickSightClientTypes {
         public var updateTrinoDataSource: QuickSightClientTypes.CapabilityState?
         /// The ability to update Twitter data sources.
         public var updateTwitterDataSource: QuickSightClientTypes.CapabilityState?
+        /// The ability to use AWS Events Central actions.
+        public var useAWSEventsCentralAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Adobe Marketing Agent actions.
         public var useAdobeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use internet to enhance results in Chat Agents, Flows, and Quick Research. Web search queries will be processed securely in an Amazon Web Services region us-east-1.
@@ -30756,6 +30886,10 @@ extension QuickSightClientTypes {
         public var useAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Amazon S3 actions.
         public var useAmazonSThreeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Amazon Selling Partner actions.
+        public var useAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Amplitude actions.
+        public var useAmplitudeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Asana actions.
         public var useAsanaAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use BambooHR actions.
@@ -30786,6 +30920,8 @@ extension QuickSightClientTypes {
         public var useCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Cisco Webex Video Messaging Agent actions.
         public var useCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Clio actions.
+        public var useClioAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Comprehend actions.
         public var useComprehendAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Comprehend Medical actions.
@@ -30798,10 +30934,14 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var useConfluenceKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Docusign actions.
+        public var useDocusignAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Dropbox actions.
         public var useDropboxAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Dun and Bradstreet actions.
         public var useDunAndBradstreetAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Epiq AI actions.
+        public var useEpiqAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Amazon Quick through the Microsoft Excel add-in.
         public var useExcelAddInExtension: QuickSightClientTypes.CapabilityState?
         /// The ability to use FactSet actions.
@@ -30840,6 +30980,8 @@ extension QuickSightClientTypes {
         public var useGoogleSlidesAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use HG Insights Agent actions.
         public var useHGInsightsAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Harvey Legal AI actions.
+        public var useHarveyLegalAIAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Hubspot actions.
         public var useHubspotAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use HuggingFace actions.
@@ -30850,10 +30992,16 @@ extension QuickSightClientTypes {
         ///
         /// * ALLOW – Amazon Quick grants this capability to users assigned to the profile. This value is only relevant when governance is enabled for the capability's category. Without governance, the default effect is always ALLOW. In a governed category, this value overrides the category-level deny-by-default behavior for that capability only.
         public var useIDCKnowledgeBase: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Informatica Catalog Discovery actions.
+        public var useInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Informatica Data Exploration Agent actions.
+        public var useInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Intercom actions.
         public var useIntercomAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Jira actions.
         public var useJiraAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Legora actions.
+        public var useLegoraAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Linear actions.
         public var useLinearAction: QuickSightClientTypes.CapabilityState?
         /// The ability to start local Model Context Protocol (MCP) servers and use their actions, including actions from previously configured local MCP servers.
@@ -30864,10 +31012,14 @@ extension QuickSightClientTypes {
         public var useMSExchangeAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Microsoft Teams actions.
         public var useMSTeamsAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Meta Ads actions.
+        public var useMetaAdsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Monday actions.
         public var useMondayAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Moody's GenAI Ready Data actions.
         public var useMoodysAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use NetDocuments actions.
+        public var useNetDocumentsAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use New Relic actions.
         public var useNewRelicAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Notion actions.
@@ -30936,14 +31088,22 @@ extension QuickSightClientTypes {
         public var useShopifyAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Slack actions.
         public var useSlackAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use smart approvals.
+        public var useSmartApprovals: QuickSightClientTypes.CapabilityState?
         /// The ability to use Smartsheet actions.
         public var useSmartsheetAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Snowflake Cortex Agent actions.
         public var useSnowFlakeAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Tableau actions.
+        public var useTableauAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Textract actions.
         public var useTextractAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use Verisk Underwriting Intelligence actions.
+        public var useVeriskAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use Visier Agent actions.
         public var useVisierAgentAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to use voice mode.
+        public var useVoiceMode: QuickSightClientTypes.CapabilityState?
         /// The permission state of a capability in a custom permissions profile. Valid values:
         ///
         /// * DENY – Amazon Quick denies this capability for users assigned to the profile.
@@ -30962,6 +31122,8 @@ extension QuickSightClientTypes {
         public var useZoomAction: QuickSightClientTypes.CapabilityState?
         /// The ability to use ZoomInfo Agent actions.
         public var useZoomInfoAction: QuickSightClientTypes.CapabilityState?
+        /// The ability to perform actions using Verisk Underwriting Intelligence connectors.
+        public var veriskAction: QuickSightClientTypes.CapabilityState?
         /// The ability to view account SPICE capacity.
         public var viewAccountSPICECapacity: QuickSightClientTypes.CapabilityState?
         /// The ability to perform actions using Visier Agent connectors.
@@ -30985,6 +31147,7 @@ extension QuickSightClientTypes {
 
         public init(
             accessAppsNativeDataStore: QuickSightClientTypes.CapabilityState? = nil,
+            acpAgents: QuickSightClientTypes.CapabilityState? = nil,
             action: QuickSightClientTypes.CapabilityState? = nil,
             addOrRunAnomalyDetectionForAnalyses: QuickSightClientTypes.CapabilityState? = nil,
             adobeAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -30994,6 +31157,8 @@ extension QuickSightClientTypes {
             amazonBedrockFSAction: QuickSightClientTypes.CapabilityState? = nil,
             amazonBedrockKRSAction: QuickSightClientTypes.CapabilityState? = nil,
             amazonSThreeAction: QuickSightClientTypes.CapabilityState? = nil,
+            amazonSellingPartnerAction: QuickSightClientTypes.CapabilityState? = nil,
+            amplitudeAction: QuickSightClientTypes.CapabilityState? = nil,
             analysis: QuickSightClientTypes.CapabilityState? = nil,
             approveFlowShareRequests: QuickSightClientTypes.CapabilityState? = nil,
             apps: QuickSightClientTypes.CapabilityState? = nil,
@@ -31001,27 +31166,36 @@ extension QuickSightClientTypes {
             athenaDataSource: QuickSightClientTypes.CapabilityState? = nil,
             auroraDataSource: QuickSightClientTypes.CapabilityState? = nil,
             automate: QuickSightClientTypes.CapabilityState? = nil,
+            awsEventsCentralAction: QuickSightClientTypes.CapabilityState? = nil,
             bambooHRAction: QuickSightClientTypes.CapabilityState? = nil,
             bedrockManagedKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             beeAction: QuickSightClientTypes.CapabilityState? = nil,
             boxAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             boxKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            briefing: QuickSightClientTypes.CapabilityState? = nil,
+            browserAutomation: QuickSightClientTypes.CapabilityState? = nil,
             buildCalculatedFieldWithQ: QuickSightClientTypes.CapabilityState? = nil,
             canvaAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             chatAgent: QuickSightClientTypes.CapabilityState? = nil,
+            chatNotifications: QuickSightClientTypes.CapabilityState? = nil,
             ciscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState? = nil,
             ciscoWebexVidcastAction: QuickSightClientTypes.CapabilityState? = nil,
+            clioAction: QuickSightClientTypes.CapabilityState? = nil,
+            codeExecution: QuickSightClientTypes.CapabilityState? = nil,
             comprehendAction: QuickSightClientTypes.CapabilityState? = nil,
             comprehendMedicalAction: QuickSightClientTypes.CapabilityState? = nil,
             confluenceAction: QuickSightClientTypes.CapabilityState? = nil,
             confluenceKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             createAdobeAnalyticsDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateAWSEventsCentralAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAdobeAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAirtableAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAmazonBedrockARSAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAmazonBedrockFSAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAmazonSThreeAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateAmplitudeAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateApps: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateAsanaAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateBambooHRAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31029,9 +31203,11 @@ extension QuickSightClientTypes {
             createAndUpdateBeeAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateBoxAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateBoxKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateBrandKit: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateCanvaAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateClioAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateComprehendAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateComprehendMedicalAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateConfluenceAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31039,8 +31215,10 @@ extension QuickSightClientTypes {
             createAndUpdateDashboardEmailReports: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateDataSources: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateDatasets: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateDocusignAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateDropboxAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateDunAndBradstreetAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateEpiqAIAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateFactSetAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateFigmaAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateGenericHTTPAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31057,19 +31235,25 @@ extension QuickSightClientTypes {
             createAndUpdateGoogleSheetsAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateGoogleSlidesAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateHGInsightsAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateHarveyLegalAIAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateHubspotAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateHuggingFaceAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateIDCKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateIntercomAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateJiraAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateKnowledgeBases: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateLegoraAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateLinearAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateLocalMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateMSExchangeAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateMSTeamsAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateMetaAdsAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateMondayAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateMoodysAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateNetDocumentsAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateNewRelicAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateNotionAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateOneDriveAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31096,9 +31280,11 @@ extension QuickSightClientTypes {
             createAndUpdateSlackAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateSmartsheetAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateSnowFlakeAction: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateTableauAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateTextractAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateThemes: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateThresholdAlerts: QuickSightClientTypes.CapabilityState? = nil,
+            createAndUpdateVeriskAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateVisierAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateWebCrawlerKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             createAndUpdateWhatsAppAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31160,11 +31346,14 @@ extension QuickSightClientTypes {
             db2DataSource: QuickSightClientTypes.CapabilityState? = nil,
             denodoDataSource: QuickSightClientTypes.CapabilityState? = nil,
             documentDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            docusignAction: QuickSightClientTypes.CapabilityState? = nil,
             dremioDataSource: QuickSightClientTypes.CapabilityState? = nil,
             dropboxAction: QuickSightClientTypes.CapabilityState? = nil,
             dunAndBradstreetAction: QuickSightClientTypes.CapabilityState? = nil,
             dynamoDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
             editVisualWithQ: QuickSightClientTypes.CapabilityState? = nil,
+            engramBuilder: QuickSightClientTypes.CapabilityState? = nil,
+            epiqAIAction: QuickSightClientTypes.CapabilityState? = nil,
             exasolDataSource: QuickSightClientTypes.CapabilityState? = nil,
             exportToCsv: QuickSightClientTypes.CapabilityState? = nil,
             exportToCsvInScheduledReports: QuickSightClientTypes.CapabilityState? = nil,
@@ -31195,23 +31384,31 @@ extension QuickSightClientTypes {
             googleSheetsAction: QuickSightClientTypes.CapabilityState? = nil,
             googleSheetsDataSource: QuickSightClientTypes.CapabilityState? = nil,
             googleSlidesAction: QuickSightClientTypes.CapabilityState? = nil,
+            harveyLegalAIAction: QuickSightClientTypes.CapabilityState? = nil,
             hgInsightsAction: QuickSightClientTypes.CapabilityState? = nil,
             hubspotAction: QuickSightClientTypes.CapabilityState? = nil,
             huggingFaceAction: QuickSightClientTypes.CapabilityState? = nil,
             idcKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            imageGeneration: QuickSightClientTypes.CapabilityState? = nil,
             impalaDataSource: QuickSightClientTypes.CapabilityState? = nil,
             inboundEmailTrigger: QuickSightClientTypes.CapabilityState? = nil,
             includeContentInScheduledReportsEmail: QuickSightClientTypes.CapabilityState? = nil,
+            informaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState? = nil,
+            informaticaDataExplorerAction: QuickSightClientTypes.CapabilityState? = nil,
             intercomAction: QuickSightClientTypes.CapabilityState? = nil,
             invokeAppsAIInference: QuickSightClientTypes.CapabilityState? = nil,
             jiraAction: QuickSightClientTypes.CapabilityState? = nil,
             jiraDataSource: QuickSightClientTypes.CapabilityState? = nil,
             knowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            knowledgeMemory: QuickSightClientTypes.CapabilityState? = nil,
+            legoraAction: QuickSightClientTypes.CapabilityState? = nil,
             linearAction: QuickSightClientTypes.CapabilityState? = nil,
             localMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             manageSharedFolders: QuickSightClientTypes.CapabilityState? = nil,
+            manageTriggers: QuickSightClientTypes.CapabilityState? = nil,
             mariaDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
             mcpAction: QuickSightClientTypes.CapabilityState? = nil,
+            metaAdsAction: QuickSightClientTypes.CapabilityState? = nil,
             mondayAction: QuickSightClientTypes.CapabilityState? = nil,
             mongoAtlasDataSource: QuickSightClientTypes.CapabilityState? = nil,
             mongoDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
@@ -31219,6 +31416,7 @@ extension QuickSightClientTypes {
             msExchangeAction: QuickSightClientTypes.CapabilityState? = nil,
             msTeamsAction: QuickSightClientTypes.CapabilityState? = nil,
             mySqlDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            netDocumentsAction: QuickSightClientTypes.CapabilityState? = nil,
             newRelicAction: QuickSightClientTypes.CapabilityState? = nil,
             notionAction: QuickSightClientTypes.CapabilityState? = nil,
             oneDriveAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31231,17 +31429,20 @@ extension QuickSightClientTypes {
             pagerDutyAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             payPalDataSource: QuickSightClientTypes.CapabilityState? = nil,
             performFlowUiTask: QuickSightClientTypes.CapabilityState? = nil,
+            plugin: QuickSightClientTypes.CapabilityState? = nil,
             postgreSqlDataSource: QuickSightClientTypes.CapabilityState? = nil,
             prestoDataSource: QuickSightClientTypes.CapabilityState? = nil,
             printReports: QuickSightClientTypes.CapabilityState? = nil,
             publishWithoutApproval: QuickSightClientTypes.CapabilityState? = nil,
             qBusinessKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             quickBooksAction: QuickSightClientTypes.CapabilityState? = nil,
+            quickDesktop: QuickSightClientTypes.CapabilityState? = nil,
             quickEventTrigger: QuickSightClientTypes.CapabilityState? = nil,
             radiantDataSource: QuickSightClientTypes.CapabilityState? = nil,
             rdsDataSource: QuickSightClientTypes.CapabilityState? = nil,
             redshiftAutoDiscoveredDataSource: QuickSightClientTypes.CapabilityState? = nil,
             redshiftManualDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            remoteManagedBrowserAutomation: QuickSightClientTypes.CapabilityState? = nil,
             renameSharedFolders: QuickSightClientTypes.CapabilityState? = nil,
             research: QuickSightClientTypes.CapabilityState? = nil,
             s3AnalyticsDataSource: QuickSightClientTypes.CapabilityState? = nil,
@@ -31263,6 +31464,10 @@ extension QuickSightClientTypes {
             selfUpgradeUserRole: QuickSightClientTypes.CapabilityState? = nil,
             serviceNowAction: QuickSightClientTypes.CapabilityState? = nil,
             serviceNowDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            setChatAgentDefaultInstall: QuickSightClientTypes.CapabilityState? = nil,
+            setSkillDefaultInstall: QuickSightClientTypes.CapabilityState? = nil,
+            setSkillDefaultInstallForNamespace: QuickSightClientTypes.CapabilityState? = nil,
+            shareAWSEventsCentralAction: QuickSightClientTypes.CapabilityState? = nil,
             shareAdobeAction: QuickSightClientTypes.CapabilityState? = nil,
             shareAdobeAnalyticsDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareAirtableAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31270,6 +31475,8 @@ extension QuickSightClientTypes {
             shareAmazonBedrockFSAction: QuickSightClientTypes.CapabilityState? = nil,
             shareAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState? = nil,
             shareAmazonSThreeAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareAmplitudeAction: QuickSightClientTypes.CapabilityState? = nil,
             shareAnalyses: QuickSightClientTypes.CapabilityState? = nil,
             shareApps: QuickSightClientTypes.CapabilityState? = nil,
             shareAsanaAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31284,6 +31491,7 @@ extension QuickSightClientTypes {
             shareChatAgents: QuickSightClientTypes.CapabilityState? = nil,
             shareCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState? = nil,
             shareCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareClioAction: QuickSightClientTypes.CapabilityState? = nil,
             shareComprehendAction: QuickSightClientTypes.CapabilityState? = nil,
             shareComprehendMedicalAction: QuickSightClientTypes.CapabilityState? = nil,
             shareConfluenceAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31295,14 +31503,18 @@ extension QuickSightClientTypes {
             shareDb2DataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareDenodoDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareDocumentDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareDocusignAction: QuickSightClientTypes.CapabilityState? = nil,
             shareDremioDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareDropboxAction: QuickSightClientTypes.CapabilityState? = nil,
             shareDunAndBradstreetAction: QuickSightClientTypes.CapabilityState? = nil,
             shareDynamoDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareEpiqAIAction: QuickSightClientTypes.CapabilityState? = nil,
             shareExasolDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareFactSetAction: QuickSightClientTypes.CapabilityState? = nil,
             shareFigmaAction: QuickSightClientTypes.CapabilityState? = nil,
             shareFileDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareFlows: QuickSightClientTypes.CapabilityState? = nil,
+            shareFlowsWithNamespace: QuickSightClientTypes.CapabilityState? = nil,
             shareGenericHTTPAction: QuickSightClientTypes.CapabilityState? = nil,
             shareGitHubDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareGithubAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31321,24 +31533,30 @@ extension QuickSightClientTypes {
             shareGoogleSheetsDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareGoogleSlidesAction: QuickSightClientTypes.CapabilityState? = nil,
             shareHGInsightsAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareHarveyLegalAIAction: QuickSightClientTypes.CapabilityState? = nil,
             shareHubspotAction: QuickSightClientTypes.CapabilityState? = nil,
             shareHuggingFaceAction: QuickSightClientTypes.CapabilityState? = nil,
             shareIDCKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             shareImpalaDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState? = nil,
             shareIntercomAction: QuickSightClientTypes.CapabilityState? = nil,
             shareJiraAction: QuickSightClientTypes.CapabilityState? = nil,
             shareJiraDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareKnowledgeBases: QuickSightClientTypes.CapabilityState? = nil,
+            shareLegoraAction: QuickSightClientTypes.CapabilityState? = nil,
             shareLinearAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMSExchangeAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMSTeamsAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMariaDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareMetaAdsAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMondayAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMongoAtlasDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareMongoDbDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareMoodysAction: QuickSightClientTypes.CapabilityState? = nil,
             shareMySqlDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareNetDocumentsAction: QuickSightClientTypes.CapabilityState? = nil,
             shareNewRelicAction: QuickSightClientTypes.CapabilityState? = nil,
             shareNotionAction: QuickSightClientTypes.CapabilityState? = nil,
             shareOneDriveAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31350,6 +31568,7 @@ extension QuickSightClientTypes {
             sharePagerDutyAction: QuickSightClientTypes.CapabilityState? = nil,
             sharePagerDutyAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             sharePayPalDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            sharePlugin: QuickSightClientTypes.CapabilityState? = nil,
             sharePointAction: QuickSightClientTypes.CapabilityState? = nil,
             sharePointKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             sharePostgreSqlDataSource: QuickSightClientTypes.CapabilityState? = nil,
@@ -31379,6 +31598,8 @@ extension QuickSightClientTypes {
             shareSharePointAction: QuickSightClientTypes.CapabilityState? = nil,
             shareSharePointKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             shareShopifyAction: QuickSightClientTypes.CapabilityState? = nil,
+            shareSkill: QuickSightClientTypes.CapabilityState? = nil,
+            shareSkillWithNamespace: QuickSightClientTypes.CapabilityState? = nil,
             shareSlackAction: QuickSightClientTypes.CapabilityState? = nil,
             shareSmartsheetAction: QuickSightClientTypes.CapabilityState? = nil,
             shareSnowFlakeAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31388,11 +31609,13 @@ extension QuickSightClientTypes {
             shareSqlServerDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareSquareDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareStarburstDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareTableauAction: QuickSightClientTypes.CapabilityState? = nil,
             shareTeradataDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareTextractAction: QuickSightClientTypes.CapabilityState? = nil,
             shareTimestreamDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareTrinoDataSource: QuickSightClientTypes.CapabilityState? = nil,
             shareTwitterDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            shareVeriskAction: QuickSightClientTypes.CapabilityState? = nil,
             shareVisierAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             shareWebCrawlerKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             shareWhatsAppAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31401,6 +31624,7 @@ extension QuickSightClientTypes {
             shareZoomAction: QuickSightClientTypes.CapabilityState? = nil,
             shareZoomInfoAction: QuickSightClientTypes.CapabilityState? = nil,
             shopifyAction: QuickSightClientTypes.CapabilityState? = nil,
+            skill: QuickSightClientTypes.CapabilityState? = nil,
             slackAction: QuickSightClientTypes.CapabilityState? = nil,
             smartsheetAction: QuickSightClientTypes.CapabilityState? = nil,
             snowFlakeAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31412,6 +31636,8 @@ extension QuickSightClientTypes {
             starburstDataSource: QuickSightClientTypes.CapabilityState? = nil,
             story: QuickSightClientTypes.CapabilityState? = nil,
             subscribeDashboardEmailReports: QuickSightClientTypes.CapabilityState? = nil,
+            tableauAction: QuickSightClientTypes.CapabilityState? = nil,
+            taskManagement: QuickSightClientTypes.CapabilityState? = nil,
             teradataDataSource: QuickSightClientTypes.CapabilityState? = nil,
             textractAction: QuickSightClientTypes.CapabilityState? = nil,
             timestreamDataSource: QuickSightClientTypes.CapabilityState? = nil,
@@ -31464,6 +31690,7 @@ extension QuickSightClientTypes {
             updateTimestreamDataSource: QuickSightClientTypes.CapabilityState? = nil,
             updateTrinoDataSource: QuickSightClientTypes.CapabilityState? = nil,
             updateTwitterDataSource: QuickSightClientTypes.CapabilityState? = nil,
+            useAWSEventsCentralAction: QuickSightClientTypes.CapabilityState? = nil,
             useAdobeAction: QuickSightClientTypes.CapabilityState? = nil,
             useAgentWebSearch: QuickSightClientTypes.CapabilityState? = nil,
             useAirtableAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31471,6 +31698,8 @@ extension QuickSightClientTypes {
             useAmazonBedrockFSAction: QuickSightClientTypes.CapabilityState? = nil,
             useAmazonBedrockKRSAction: QuickSightClientTypes.CapabilityState? = nil,
             useAmazonSThreeAction: QuickSightClientTypes.CapabilityState? = nil,
+            useAmazonSellingPartnerAction: QuickSightClientTypes.CapabilityState? = nil,
+            useAmplitudeAction: QuickSightClientTypes.CapabilityState? = nil,
             useAsanaAction: QuickSightClientTypes.CapabilityState? = nil,
             useBambooHRAction: QuickSightClientTypes.CapabilityState? = nil,
             useBedrockManagedKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
@@ -31482,12 +31711,15 @@ extension QuickSightClientTypes {
             useCanvaAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             useCiscoWebexMeetingsAction: QuickSightClientTypes.CapabilityState? = nil,
             useCiscoWebexVidcastAction: QuickSightClientTypes.CapabilityState? = nil,
+            useClioAction: QuickSightClientTypes.CapabilityState? = nil,
             useComprehendAction: QuickSightClientTypes.CapabilityState? = nil,
             useComprehendMedicalAction: QuickSightClientTypes.CapabilityState? = nil,
             useConfluenceAction: QuickSightClientTypes.CapabilityState? = nil,
             useConfluenceKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            useDocusignAction: QuickSightClientTypes.CapabilityState? = nil,
             useDropboxAction: QuickSightClientTypes.CapabilityState? = nil,
             useDunAndBradstreetAction: QuickSightClientTypes.CapabilityState? = nil,
+            useEpiqAIAction: QuickSightClientTypes.CapabilityState? = nil,
             useExcelAddInExtension: QuickSightClientTypes.CapabilityState? = nil,
             useFactSetAction: QuickSightClientTypes.CapabilityState? = nil,
             useFigmaAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31505,18 +31737,24 @@ extension QuickSightClientTypes {
             useGoogleSheetsAction: QuickSightClientTypes.CapabilityState? = nil,
             useGoogleSlidesAction: QuickSightClientTypes.CapabilityState? = nil,
             useHGInsightsAction: QuickSightClientTypes.CapabilityState? = nil,
+            useHarveyLegalAIAction: QuickSightClientTypes.CapabilityState? = nil,
             useHubspotAction: QuickSightClientTypes.CapabilityState? = nil,
             useHuggingFaceAction: QuickSightClientTypes.CapabilityState? = nil,
             useIDCKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
+            useInformaticaCatalogDiscoveryAction: QuickSightClientTypes.CapabilityState? = nil,
+            useInformaticaDataExplorerAction: QuickSightClientTypes.CapabilityState? = nil,
             useIntercomAction: QuickSightClientTypes.CapabilityState? = nil,
             useJiraAction: QuickSightClientTypes.CapabilityState? = nil,
+            useLegoraAction: QuickSightClientTypes.CapabilityState? = nil,
             useLinearAction: QuickSightClientTypes.CapabilityState? = nil,
             useLocalMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             useMCPAction: QuickSightClientTypes.CapabilityState? = nil,
             useMSExchangeAction: QuickSightClientTypes.CapabilityState? = nil,
             useMSTeamsAction: QuickSightClientTypes.CapabilityState? = nil,
+            useMetaAdsAction: QuickSightClientTypes.CapabilityState? = nil,
             useMondayAction: QuickSightClientTypes.CapabilityState? = nil,
             useMoodysAction: QuickSightClientTypes.CapabilityState? = nil,
+            useNetDocumentsAction: QuickSightClientTypes.CapabilityState? = nil,
             useNewRelicAction: QuickSightClientTypes.CapabilityState? = nil,
             useNotionAction: QuickSightClientTypes.CapabilityState? = nil,
             useOneDriveAction: QuickSightClientTypes.CapabilityState? = nil,
@@ -31543,10 +31781,14 @@ extension QuickSightClientTypes {
             useSharePointKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             useShopifyAction: QuickSightClientTypes.CapabilityState? = nil,
             useSlackAction: QuickSightClientTypes.CapabilityState? = nil,
+            useSmartApprovals: QuickSightClientTypes.CapabilityState? = nil,
             useSmartsheetAction: QuickSightClientTypes.CapabilityState? = nil,
             useSnowFlakeAction: QuickSightClientTypes.CapabilityState? = nil,
+            useTableauAction: QuickSightClientTypes.CapabilityState? = nil,
             useTextractAction: QuickSightClientTypes.CapabilityState? = nil,
+            useVeriskAction: QuickSightClientTypes.CapabilityState? = nil,
             useVisierAgentAction: QuickSightClientTypes.CapabilityState? = nil,
+            useVoiceMode: QuickSightClientTypes.CapabilityState? = nil,
             useWebCrawlerKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
             useWhatsAppAction: QuickSightClientTypes.CapabilityState? = nil,
             useWordAddInExtension: QuickSightClientTypes.CapabilityState? = nil,
@@ -31554,6 +31796,7 @@ extension QuickSightClientTypes {
             useZendeskAction: QuickSightClientTypes.CapabilityState? = nil,
             useZoomAction: QuickSightClientTypes.CapabilityState? = nil,
             useZoomInfoAction: QuickSightClientTypes.CapabilityState? = nil,
+            veriskAction: QuickSightClientTypes.CapabilityState? = nil,
             viewAccountSPICECapacity: QuickSightClientTypes.CapabilityState? = nil,
             visierAgentAction: QuickSightClientTypes.CapabilityState? = nil,
             webCrawlerKnowledgeBase: QuickSightClientTypes.CapabilityState? = nil,
@@ -31564,6 +31807,7 @@ extension QuickSightClientTypes {
             zoomInfoAction: QuickSightClientTypes.CapabilityState? = nil
         ) {
             self.accessAppsNativeDataStore = accessAppsNativeDataStore
+            self.acpAgents = acpAgents
             self.action = action
             self.addOrRunAnomalyDetectionForAnalyses = addOrRunAnomalyDetectionForAnalyses
             self.adobeAction = adobeAction
@@ -31573,6 +31817,8 @@ extension QuickSightClientTypes {
             self.amazonBedrockFSAction = amazonBedrockFSAction
             self.amazonBedrockKRSAction = amazonBedrockKRSAction
             self.amazonSThreeAction = amazonSThreeAction
+            self.amazonSellingPartnerAction = amazonSellingPartnerAction
+            self.amplitudeAction = amplitudeAction
             self.analysis = analysis
             self.approveFlowShareRequests = approveFlowShareRequests
             self.apps = apps
@@ -31580,27 +31826,36 @@ extension QuickSightClientTypes {
             self.athenaDataSource = athenaDataSource
             self.auroraDataSource = auroraDataSource
             self.automate = automate
+            self.awsEventsCentralAction = awsEventsCentralAction
             self.bambooHRAction = bambooHRAction
             self.bedrockManagedKnowledgeBase = bedrockManagedKnowledgeBase
             self.beeAction = beeAction
             self.boxAgentAction = boxAgentAction
             self.boxKnowledgeBase = boxKnowledgeBase
+            self.briefing = briefing
+            self.browserAutomation = browserAutomation
             self.buildCalculatedFieldWithQ = buildCalculatedFieldWithQ
             self.canvaAgentAction = canvaAgentAction
             self.chatAgent = chatAgent
+            self.chatNotifications = chatNotifications
             self.ciscoWebexMeetingsAction = ciscoWebexMeetingsAction
             self.ciscoWebexVidcastAction = ciscoWebexVidcastAction
+            self.clioAction = clioAction
+            self.codeExecution = codeExecution
             self.comprehendAction = comprehendAction
             self.comprehendMedicalAction = comprehendMedicalAction
             self.confluenceAction = confluenceAction
             self.confluenceKnowledgeBase = confluenceKnowledgeBase
             self.createAdobeAnalyticsDataSource = createAdobeAnalyticsDataSource
+            self.createAndUpdateAWSEventsCentralAction = createAndUpdateAWSEventsCentralAction
             self.createAndUpdateAdobeAction = createAndUpdateAdobeAction
             self.createAndUpdateAirtableAction = createAndUpdateAirtableAction
             self.createAndUpdateAmazonBedrockARSAction = createAndUpdateAmazonBedrockARSAction
             self.createAndUpdateAmazonBedrockFSAction = createAndUpdateAmazonBedrockFSAction
             self.createAndUpdateAmazonBedrockKRSAction = createAndUpdateAmazonBedrockKRSAction
             self.createAndUpdateAmazonSThreeAction = createAndUpdateAmazonSThreeAction
+            self.createAndUpdateAmazonSellingPartnerAction = createAndUpdateAmazonSellingPartnerAction
+            self.createAndUpdateAmplitudeAction = createAndUpdateAmplitudeAction
             self.createAndUpdateApps = createAndUpdateApps
             self.createAndUpdateAsanaAction = createAndUpdateAsanaAction
             self.createAndUpdateBambooHRAction = createAndUpdateBambooHRAction
@@ -31608,9 +31863,11 @@ extension QuickSightClientTypes {
             self.createAndUpdateBeeAction = createAndUpdateBeeAction
             self.createAndUpdateBoxAgentAction = createAndUpdateBoxAgentAction
             self.createAndUpdateBoxKnowledgeBase = createAndUpdateBoxKnowledgeBase
+            self.createAndUpdateBrandKit = createAndUpdateBrandKit
             self.createAndUpdateCanvaAgentAction = createAndUpdateCanvaAgentAction
             self.createAndUpdateCiscoWebexMeetingsAction = createAndUpdateCiscoWebexMeetingsAction
             self.createAndUpdateCiscoWebexVidcastAction = createAndUpdateCiscoWebexVidcastAction
+            self.createAndUpdateClioAction = createAndUpdateClioAction
             self.createAndUpdateComprehendAction = createAndUpdateComprehendAction
             self.createAndUpdateComprehendMedicalAction = createAndUpdateComprehendMedicalAction
             self.createAndUpdateConfluenceAction = createAndUpdateConfluenceAction
@@ -31618,8 +31875,10 @@ extension QuickSightClientTypes {
             self.createAndUpdateDashboardEmailReports = createAndUpdateDashboardEmailReports
             self.createAndUpdateDataSources = createAndUpdateDataSources
             self.createAndUpdateDatasets = createAndUpdateDatasets
+            self.createAndUpdateDocusignAction = createAndUpdateDocusignAction
             self.createAndUpdateDropboxAction = createAndUpdateDropboxAction
             self.createAndUpdateDunAndBradstreetAction = createAndUpdateDunAndBradstreetAction
+            self.createAndUpdateEpiqAIAction = createAndUpdateEpiqAIAction
             self.createAndUpdateFactSetAction = createAndUpdateFactSetAction
             self.createAndUpdateFigmaAction = createAndUpdateFigmaAction
             self.createAndUpdateGenericHTTPAction = createAndUpdateGenericHTTPAction
@@ -31636,19 +31895,25 @@ extension QuickSightClientTypes {
             self.createAndUpdateGoogleSheetsAction = createAndUpdateGoogleSheetsAction
             self.createAndUpdateGoogleSlidesAction = createAndUpdateGoogleSlidesAction
             self.createAndUpdateHGInsightsAction = createAndUpdateHGInsightsAction
+            self.createAndUpdateHarveyLegalAIAction = createAndUpdateHarveyLegalAIAction
             self.createAndUpdateHubspotAction = createAndUpdateHubspotAction
             self.createAndUpdateHuggingFaceAction = createAndUpdateHuggingFaceAction
             self.createAndUpdateIDCKnowledgeBase = createAndUpdateIDCKnowledgeBase
+            self.createAndUpdateInformaticaCatalogDiscoveryAction = createAndUpdateInformaticaCatalogDiscoveryAction
+            self.createAndUpdateInformaticaDataExplorerAction = createAndUpdateInformaticaDataExplorerAction
             self.createAndUpdateIntercomAction = createAndUpdateIntercomAction
             self.createAndUpdateJiraAction = createAndUpdateJiraAction
             self.createAndUpdateKnowledgeBases = createAndUpdateKnowledgeBases
+            self.createAndUpdateLegoraAction = createAndUpdateLegoraAction
             self.createAndUpdateLinearAction = createAndUpdateLinearAction
             self.createAndUpdateLocalMCPAction = createAndUpdateLocalMCPAction
             self.createAndUpdateMCPAction = createAndUpdateMCPAction
             self.createAndUpdateMSExchangeAction = createAndUpdateMSExchangeAction
             self.createAndUpdateMSTeamsAction = createAndUpdateMSTeamsAction
+            self.createAndUpdateMetaAdsAction = createAndUpdateMetaAdsAction
             self.createAndUpdateMondayAction = createAndUpdateMondayAction
             self.createAndUpdateMoodysAction = createAndUpdateMoodysAction
+            self.createAndUpdateNetDocumentsAction = createAndUpdateNetDocumentsAction
             self.createAndUpdateNewRelicAction = createAndUpdateNewRelicAction
             self.createAndUpdateNotionAction = createAndUpdateNotionAction
             self.createAndUpdateOneDriveAction = createAndUpdateOneDriveAction
@@ -31675,9 +31940,11 @@ extension QuickSightClientTypes {
             self.createAndUpdateSlackAction = createAndUpdateSlackAction
             self.createAndUpdateSmartsheetAction = createAndUpdateSmartsheetAction
             self.createAndUpdateSnowFlakeAction = createAndUpdateSnowFlakeAction
+            self.createAndUpdateTableauAction = createAndUpdateTableauAction
             self.createAndUpdateTextractAction = createAndUpdateTextractAction
             self.createAndUpdateThemes = createAndUpdateThemes
             self.createAndUpdateThresholdAlerts = createAndUpdateThresholdAlerts
+            self.createAndUpdateVeriskAction = createAndUpdateVeriskAction
             self.createAndUpdateVisierAgentAction = createAndUpdateVisierAgentAction
             self.createAndUpdateWebCrawlerKnowledgeBase = createAndUpdateWebCrawlerKnowledgeBase
             self.createAndUpdateWhatsAppAction = createAndUpdateWhatsAppAction
@@ -31739,11 +32006,14 @@ extension QuickSightClientTypes {
             self.db2DataSource = db2DataSource
             self.denodoDataSource = denodoDataSource
             self.documentDbDataSource = documentDbDataSource
+            self.docusignAction = docusignAction
             self.dremioDataSource = dremioDataSource
             self.dropboxAction = dropboxAction
             self.dunAndBradstreetAction = dunAndBradstreetAction
             self.dynamoDbDataSource = dynamoDbDataSource
             self.editVisualWithQ = editVisualWithQ
+            self.engramBuilder = engramBuilder
+            self.epiqAIAction = epiqAIAction
             self.exasolDataSource = exasolDataSource
             self.exportToCsv = exportToCsv
             self.exportToCsvInScheduledReports = exportToCsvInScheduledReports
@@ -31774,23 +32044,31 @@ extension QuickSightClientTypes {
             self.googleSheetsAction = googleSheetsAction
             self.googleSheetsDataSource = googleSheetsDataSource
             self.googleSlidesAction = googleSlidesAction
+            self.harveyLegalAIAction = harveyLegalAIAction
             self.hgInsightsAction = hgInsightsAction
             self.hubspotAction = hubspotAction
             self.huggingFaceAction = huggingFaceAction
             self.idcKnowledgeBase = idcKnowledgeBase
+            self.imageGeneration = imageGeneration
             self.impalaDataSource = impalaDataSource
             self.inboundEmailTrigger = inboundEmailTrigger
             self.includeContentInScheduledReportsEmail = includeContentInScheduledReportsEmail
+            self.informaticaCatalogDiscoveryAction = informaticaCatalogDiscoveryAction
+            self.informaticaDataExplorerAction = informaticaDataExplorerAction
             self.intercomAction = intercomAction
             self.invokeAppsAIInference = invokeAppsAIInference
             self.jiraAction = jiraAction
             self.jiraDataSource = jiraDataSource
             self.knowledgeBase = knowledgeBase
+            self.knowledgeMemory = knowledgeMemory
+            self.legoraAction = legoraAction
             self.linearAction = linearAction
             self.localMCPAction = localMCPAction
             self.manageSharedFolders = manageSharedFolders
+            self.manageTriggers = manageTriggers
             self.mariaDbDataSource = mariaDbDataSource
             self.mcpAction = mcpAction
+            self.metaAdsAction = metaAdsAction
             self.mondayAction = mondayAction
             self.mongoAtlasDataSource = mongoAtlasDataSource
             self.mongoDbDataSource = mongoDbDataSource
@@ -31798,6 +32076,7 @@ extension QuickSightClientTypes {
             self.msExchangeAction = msExchangeAction
             self.msTeamsAction = msTeamsAction
             self.mySqlDataSource = mySqlDataSource
+            self.netDocumentsAction = netDocumentsAction
             self.newRelicAction = newRelicAction
             self.notionAction = notionAction
             self.oneDriveAction = oneDriveAction
@@ -31810,17 +32089,20 @@ extension QuickSightClientTypes {
             self.pagerDutyAgentAction = pagerDutyAgentAction
             self.payPalDataSource = payPalDataSource
             self.performFlowUiTask = performFlowUiTask
+            self.plugin = plugin
             self.postgreSqlDataSource = postgreSqlDataSource
             self.prestoDataSource = prestoDataSource
             self.printReports = printReports
             self.publishWithoutApproval = publishWithoutApproval
             self.qBusinessKnowledgeBase = qBusinessKnowledgeBase
             self.quickBooksAction = quickBooksAction
+            self.quickDesktop = quickDesktop
             self.quickEventTrigger = quickEventTrigger
             self.radiantDataSource = radiantDataSource
             self.rdsDataSource = rdsDataSource
             self.redshiftAutoDiscoveredDataSource = redshiftAutoDiscoveredDataSource
             self.redshiftManualDataSource = redshiftManualDataSource
+            self.remoteManagedBrowserAutomation = remoteManagedBrowserAutomation
             self.renameSharedFolders = renameSharedFolders
             self.research = research
             self.s3AnalyticsDataSource = s3AnalyticsDataSource
@@ -31842,6 +32124,10 @@ extension QuickSightClientTypes {
             self.selfUpgradeUserRole = selfUpgradeUserRole
             self.serviceNowAction = serviceNowAction
             self.serviceNowDataSource = serviceNowDataSource
+            self.setChatAgentDefaultInstall = setChatAgentDefaultInstall
+            self.setSkillDefaultInstall = setSkillDefaultInstall
+            self.setSkillDefaultInstallForNamespace = setSkillDefaultInstallForNamespace
+            self.shareAWSEventsCentralAction = shareAWSEventsCentralAction
             self.shareAdobeAction = shareAdobeAction
             self.shareAdobeAnalyticsDataSource = shareAdobeAnalyticsDataSource
             self.shareAirtableAction = shareAirtableAction
@@ -31849,6 +32135,8 @@ extension QuickSightClientTypes {
             self.shareAmazonBedrockFSAction = shareAmazonBedrockFSAction
             self.shareAmazonBedrockKRSAction = shareAmazonBedrockKRSAction
             self.shareAmazonSThreeAction = shareAmazonSThreeAction
+            self.shareAmazonSellingPartnerAction = shareAmazonSellingPartnerAction
+            self.shareAmplitudeAction = shareAmplitudeAction
             self.shareAnalyses = shareAnalyses
             self.shareApps = shareApps
             self.shareAsanaAction = shareAsanaAction
@@ -31863,6 +32151,7 @@ extension QuickSightClientTypes {
             self.shareChatAgents = shareChatAgents
             self.shareCiscoWebexMeetingsAction = shareCiscoWebexMeetingsAction
             self.shareCiscoWebexVidcastAction = shareCiscoWebexVidcastAction
+            self.shareClioAction = shareClioAction
             self.shareComprehendAction = shareComprehendAction
             self.shareComprehendMedicalAction = shareComprehendMedicalAction
             self.shareConfluenceAction = shareConfluenceAction
@@ -31874,14 +32163,18 @@ extension QuickSightClientTypes {
             self.shareDb2DataSource = shareDb2DataSource
             self.shareDenodoDataSource = shareDenodoDataSource
             self.shareDocumentDbDataSource = shareDocumentDbDataSource
+            self.shareDocusignAction = shareDocusignAction
             self.shareDremioDataSource = shareDremioDataSource
             self.shareDropboxAction = shareDropboxAction
             self.shareDunAndBradstreetAction = shareDunAndBradstreetAction
             self.shareDynamoDbDataSource = shareDynamoDbDataSource
+            self.shareEpiqAIAction = shareEpiqAIAction
             self.shareExasolDataSource = shareExasolDataSource
             self.shareFactSetAction = shareFactSetAction
             self.shareFigmaAction = shareFigmaAction
             self.shareFileDataSource = shareFileDataSource
+            self.shareFlows = shareFlows
+            self.shareFlowsWithNamespace = shareFlowsWithNamespace
             self.shareGenericHTTPAction = shareGenericHTTPAction
             self.shareGitHubDataSource = shareGitHubDataSource
             self.shareGithubAction = shareGithubAction
@@ -31900,24 +32193,30 @@ extension QuickSightClientTypes {
             self.shareGoogleSheetsDataSource = shareGoogleSheetsDataSource
             self.shareGoogleSlidesAction = shareGoogleSlidesAction
             self.shareHGInsightsAction = shareHGInsightsAction
+            self.shareHarveyLegalAIAction = shareHarveyLegalAIAction
             self.shareHubspotAction = shareHubspotAction
             self.shareHuggingFaceAction = shareHuggingFaceAction
             self.shareIDCKnowledgeBase = shareIDCKnowledgeBase
             self.shareImpalaDataSource = shareImpalaDataSource
+            self.shareInformaticaCatalogDiscoveryAction = shareInformaticaCatalogDiscoveryAction
+            self.shareInformaticaDataExplorerAction = shareInformaticaDataExplorerAction
             self.shareIntercomAction = shareIntercomAction
             self.shareJiraAction = shareJiraAction
             self.shareJiraDataSource = shareJiraDataSource
             self.shareKnowledgeBases = shareKnowledgeBases
+            self.shareLegoraAction = shareLegoraAction
             self.shareLinearAction = shareLinearAction
             self.shareMCPAction = shareMCPAction
             self.shareMSExchangeAction = shareMSExchangeAction
             self.shareMSTeamsAction = shareMSTeamsAction
             self.shareMariaDbDataSource = shareMariaDbDataSource
+            self.shareMetaAdsAction = shareMetaAdsAction
             self.shareMondayAction = shareMondayAction
             self.shareMongoAtlasDataSource = shareMongoAtlasDataSource
             self.shareMongoDbDataSource = shareMongoDbDataSource
             self.shareMoodysAction = shareMoodysAction
             self.shareMySqlDataSource = shareMySqlDataSource
+            self.shareNetDocumentsAction = shareNetDocumentsAction
             self.shareNewRelicAction = shareNewRelicAction
             self.shareNotionAction = shareNotionAction
             self.shareOneDriveAction = shareOneDriveAction
@@ -31929,6 +32228,7 @@ extension QuickSightClientTypes {
             self.sharePagerDutyAction = sharePagerDutyAction
             self.sharePagerDutyAgentAction = sharePagerDutyAgentAction
             self.sharePayPalDataSource = sharePayPalDataSource
+            self.sharePlugin = sharePlugin
             self.sharePointAction = sharePointAction
             self.sharePointKnowledgeBase = sharePointKnowledgeBase
             self.sharePostgreSqlDataSource = sharePostgreSqlDataSource
@@ -31958,6 +32258,8 @@ extension QuickSightClientTypes {
             self.shareSharePointAction = shareSharePointAction
             self.shareSharePointKnowledgeBase = shareSharePointKnowledgeBase
             self.shareShopifyAction = shareShopifyAction
+            self.shareSkill = shareSkill
+            self.shareSkillWithNamespace = shareSkillWithNamespace
             self.shareSlackAction = shareSlackAction
             self.shareSmartsheetAction = shareSmartsheetAction
             self.shareSnowFlakeAction = shareSnowFlakeAction
@@ -31967,11 +32269,13 @@ extension QuickSightClientTypes {
             self.shareSqlServerDataSource = shareSqlServerDataSource
             self.shareSquareDataSource = shareSquareDataSource
             self.shareStarburstDataSource = shareStarburstDataSource
+            self.shareTableauAction = shareTableauAction
             self.shareTeradataDataSource = shareTeradataDataSource
             self.shareTextractAction = shareTextractAction
             self.shareTimestreamDataSource = shareTimestreamDataSource
             self.shareTrinoDataSource = shareTrinoDataSource
             self.shareTwitterDataSource = shareTwitterDataSource
+            self.shareVeriskAction = shareVeriskAction
             self.shareVisierAgentAction = shareVisierAgentAction
             self.shareWebCrawlerKnowledgeBase = shareWebCrawlerKnowledgeBase
             self.shareWhatsAppAction = shareWhatsAppAction
@@ -31980,6 +32284,7 @@ extension QuickSightClientTypes {
             self.shareZoomAction = shareZoomAction
             self.shareZoomInfoAction = shareZoomInfoAction
             self.shopifyAction = shopifyAction
+            self.skill = skill
             self.slackAction = slackAction
             self.smartsheetAction = smartsheetAction
             self.snowFlakeAction = snowFlakeAction
@@ -31991,6 +32296,8 @@ extension QuickSightClientTypes {
             self.starburstDataSource = starburstDataSource
             self.story = story
             self.subscribeDashboardEmailReports = subscribeDashboardEmailReports
+            self.tableauAction = tableauAction
+            self.taskManagement = taskManagement
             self.teradataDataSource = teradataDataSource
             self.textractAction = textractAction
             self.timestreamDataSource = timestreamDataSource
@@ -32043,6 +32350,7 @@ extension QuickSightClientTypes {
             self.updateTimestreamDataSource = updateTimestreamDataSource
             self.updateTrinoDataSource = updateTrinoDataSource
             self.updateTwitterDataSource = updateTwitterDataSource
+            self.useAWSEventsCentralAction = useAWSEventsCentralAction
             self.useAdobeAction = useAdobeAction
             self.useAgentWebSearch = useAgentWebSearch
             self.useAirtableAction = useAirtableAction
@@ -32050,6 +32358,8 @@ extension QuickSightClientTypes {
             self.useAmazonBedrockFSAction = useAmazonBedrockFSAction
             self.useAmazonBedrockKRSAction = useAmazonBedrockKRSAction
             self.useAmazonSThreeAction = useAmazonSThreeAction
+            self.useAmazonSellingPartnerAction = useAmazonSellingPartnerAction
+            self.useAmplitudeAction = useAmplitudeAction
             self.useAsanaAction = useAsanaAction
             self.useBambooHRAction = useBambooHRAction
             self.useBedrockManagedKnowledgeBase = useBedrockManagedKnowledgeBase
@@ -32061,12 +32371,15 @@ extension QuickSightClientTypes {
             self.useCanvaAgentAction = useCanvaAgentAction
             self.useCiscoWebexMeetingsAction = useCiscoWebexMeetingsAction
             self.useCiscoWebexVidcastAction = useCiscoWebexVidcastAction
+            self.useClioAction = useClioAction
             self.useComprehendAction = useComprehendAction
             self.useComprehendMedicalAction = useComprehendMedicalAction
             self.useConfluenceAction = useConfluenceAction
             self.useConfluenceKnowledgeBase = useConfluenceKnowledgeBase
+            self.useDocusignAction = useDocusignAction
             self.useDropboxAction = useDropboxAction
             self.useDunAndBradstreetAction = useDunAndBradstreetAction
+            self.useEpiqAIAction = useEpiqAIAction
             self.useExcelAddInExtension = useExcelAddInExtension
             self.useFactSetAction = useFactSetAction
             self.useFigmaAction = useFigmaAction
@@ -32084,18 +32397,24 @@ extension QuickSightClientTypes {
             self.useGoogleSheetsAction = useGoogleSheetsAction
             self.useGoogleSlidesAction = useGoogleSlidesAction
             self.useHGInsightsAction = useHGInsightsAction
+            self.useHarveyLegalAIAction = useHarveyLegalAIAction
             self.useHubspotAction = useHubspotAction
             self.useHuggingFaceAction = useHuggingFaceAction
             self.useIDCKnowledgeBase = useIDCKnowledgeBase
+            self.useInformaticaCatalogDiscoveryAction = useInformaticaCatalogDiscoveryAction
+            self.useInformaticaDataExplorerAction = useInformaticaDataExplorerAction
             self.useIntercomAction = useIntercomAction
             self.useJiraAction = useJiraAction
+            self.useLegoraAction = useLegoraAction
             self.useLinearAction = useLinearAction
             self.useLocalMCPAction = useLocalMCPAction
             self.useMCPAction = useMCPAction
             self.useMSExchangeAction = useMSExchangeAction
             self.useMSTeamsAction = useMSTeamsAction
+            self.useMetaAdsAction = useMetaAdsAction
             self.useMondayAction = useMondayAction
             self.useMoodysAction = useMoodysAction
+            self.useNetDocumentsAction = useNetDocumentsAction
             self.useNewRelicAction = useNewRelicAction
             self.useNotionAction = useNotionAction
             self.useOneDriveAction = useOneDriveAction
@@ -32122,10 +32441,14 @@ extension QuickSightClientTypes {
             self.useSharePointKnowledgeBase = useSharePointKnowledgeBase
             self.useShopifyAction = useShopifyAction
             self.useSlackAction = useSlackAction
+            self.useSmartApprovals = useSmartApprovals
             self.useSmartsheetAction = useSmartsheetAction
             self.useSnowFlakeAction = useSnowFlakeAction
+            self.useTableauAction = useTableauAction
             self.useTextractAction = useTextractAction
+            self.useVeriskAction = useVeriskAction
             self.useVisierAgentAction = useVisierAgentAction
+            self.useVoiceMode = useVoiceMode
             self.useWebCrawlerKnowledgeBase = useWebCrawlerKnowledgeBase
             self.useWhatsAppAction = useWhatsAppAction
             self.useWordAddInExtension = useWordAddInExtension
@@ -32133,6 +32456,7 @@ extension QuickSightClientTypes {
             self.useZendeskAction = useZendeskAction
             self.useZoomAction = useZoomAction
             self.useZoomInfoAction = useZoomInfoAction
+            self.veriskAction = veriskAction
             self.viewAccountSPICECapacity = viewAccountSPICECapacity
             self.visierAgentAction = visierAgentAction
             self.webCrawlerKnowledgeBase = webCrawlerKnowledgeBase
@@ -84122,6 +84446,8 @@ extension QuickSightClientTypes.Capabilities {
 
     static func write(value: QuickSightClientTypes.Capabilities?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["ACPAgents"].write(value.acpAgents)
+        try writer["AWSEventsCentralAction"].write(value.awsEventsCentralAction)
         try writer["AccessAppsNativeDataStore"].write(value.accessAppsNativeDataStore)
         try writer["Action"].write(value.action)
         try writer["AddOrRunAnomalyDetectionForAnalyses"].write(value.addOrRunAnomalyDetectionForAnalyses)
@@ -84132,6 +84458,8 @@ extension QuickSightClientTypes.Capabilities {
         try writer["AmazonBedrockFSAction"].write(value.amazonBedrockFSAction)
         try writer["AmazonBedrockKRSAction"].write(value.amazonBedrockKRSAction)
         try writer["AmazonSThreeAction"].write(value.amazonSThreeAction)
+        try writer["AmazonSellingPartnerAction"].write(value.amazonSellingPartnerAction)
+        try writer["AmplitudeAction"].write(value.amplitudeAction)
         try writer["Analysis"].write(value.analysis)
         try writer["ApproveFlowShareRequests"].write(value.approveFlowShareRequests)
         try writer["Apps"].write(value.apps)
@@ -84144,22 +84472,30 @@ extension QuickSightClientTypes.Capabilities {
         try writer["BeeAction"].write(value.beeAction)
         try writer["BoxAgentAction"].write(value.boxAgentAction)
         try writer["BoxKnowledgeBase"].write(value.boxKnowledgeBase)
+        try writer["Briefing"].write(value.briefing)
+        try writer["BrowserAutomation"].write(value.browserAutomation)
         try writer["BuildCalculatedFieldWithQ"].write(value.buildCalculatedFieldWithQ)
         try writer["CanvaAgentAction"].write(value.canvaAgentAction)
         try writer["ChatAgent"].write(value.chatAgent)
+        try writer["ChatNotifications"].write(value.chatNotifications)
         try writer["CiscoWebexMeetingsAction"].write(value.ciscoWebexMeetingsAction)
         try writer["CiscoWebexVidcastAction"].write(value.ciscoWebexVidcastAction)
+        try writer["ClioAction"].write(value.clioAction)
+        try writer["CodeExecution"].write(value.codeExecution)
         try writer["ComprehendAction"].write(value.comprehendAction)
         try writer["ComprehendMedicalAction"].write(value.comprehendMedicalAction)
         try writer["ConfluenceAction"].write(value.confluenceAction)
         try writer["ConfluenceKnowledgeBase"].write(value.confluenceKnowledgeBase)
         try writer["CreateAdobeAnalyticsDataSource"].write(value.createAdobeAnalyticsDataSource)
+        try writer["CreateAndUpdateAWSEventsCentralAction"].write(value.createAndUpdateAWSEventsCentralAction)
         try writer["CreateAndUpdateAdobeAction"].write(value.createAndUpdateAdobeAction)
         try writer["CreateAndUpdateAirtableAction"].write(value.createAndUpdateAirtableAction)
         try writer["CreateAndUpdateAmazonBedrockARSAction"].write(value.createAndUpdateAmazonBedrockARSAction)
         try writer["CreateAndUpdateAmazonBedrockFSAction"].write(value.createAndUpdateAmazonBedrockFSAction)
         try writer["CreateAndUpdateAmazonBedrockKRSAction"].write(value.createAndUpdateAmazonBedrockKRSAction)
         try writer["CreateAndUpdateAmazonSThreeAction"].write(value.createAndUpdateAmazonSThreeAction)
+        try writer["CreateAndUpdateAmazonSellingPartnerAction"].write(value.createAndUpdateAmazonSellingPartnerAction)
+        try writer["CreateAndUpdateAmplitudeAction"].write(value.createAndUpdateAmplitudeAction)
         try writer["CreateAndUpdateApps"].write(value.createAndUpdateApps)
         try writer["CreateAndUpdateAsanaAction"].write(value.createAndUpdateAsanaAction)
         try writer["CreateAndUpdateBambooHRAction"].write(value.createAndUpdateBambooHRAction)
@@ -84167,9 +84503,11 @@ extension QuickSightClientTypes.Capabilities {
         try writer["CreateAndUpdateBeeAction"].write(value.createAndUpdateBeeAction)
         try writer["CreateAndUpdateBoxAgentAction"].write(value.createAndUpdateBoxAgentAction)
         try writer["CreateAndUpdateBoxKnowledgeBase"].write(value.createAndUpdateBoxKnowledgeBase)
+        try writer["CreateAndUpdateBrandKit"].write(value.createAndUpdateBrandKit)
         try writer["CreateAndUpdateCanvaAgentAction"].write(value.createAndUpdateCanvaAgentAction)
         try writer["CreateAndUpdateCiscoWebexMeetingsAction"].write(value.createAndUpdateCiscoWebexMeetingsAction)
         try writer["CreateAndUpdateCiscoWebexVidcastAction"].write(value.createAndUpdateCiscoWebexVidcastAction)
+        try writer["CreateAndUpdateClioAction"].write(value.createAndUpdateClioAction)
         try writer["CreateAndUpdateComprehendAction"].write(value.createAndUpdateComprehendAction)
         try writer["CreateAndUpdateComprehendMedicalAction"].write(value.createAndUpdateComprehendMedicalAction)
         try writer["CreateAndUpdateConfluenceAction"].write(value.createAndUpdateConfluenceAction)
@@ -84177,8 +84515,10 @@ extension QuickSightClientTypes.Capabilities {
         try writer["CreateAndUpdateDashboardEmailReports"].write(value.createAndUpdateDashboardEmailReports)
         try writer["CreateAndUpdateDataSources"].write(value.createAndUpdateDataSources)
         try writer["CreateAndUpdateDatasets"].write(value.createAndUpdateDatasets)
+        try writer["CreateAndUpdateDocusignAction"].write(value.createAndUpdateDocusignAction)
         try writer["CreateAndUpdateDropboxAction"].write(value.createAndUpdateDropboxAction)
         try writer["CreateAndUpdateDunAndBradstreetAction"].write(value.createAndUpdateDunAndBradstreetAction)
+        try writer["CreateAndUpdateEpiqAIAction"].write(value.createAndUpdateEpiqAIAction)
         try writer["CreateAndUpdateFactSetAction"].write(value.createAndUpdateFactSetAction)
         try writer["CreateAndUpdateFigmaAction"].write(value.createAndUpdateFigmaAction)
         try writer["CreateAndUpdateGenericHTTPAction"].write(value.createAndUpdateGenericHTTPAction)
@@ -84195,19 +84535,25 @@ extension QuickSightClientTypes.Capabilities {
         try writer["CreateAndUpdateGoogleSheetsAction"].write(value.createAndUpdateGoogleSheetsAction)
         try writer["CreateAndUpdateGoogleSlidesAction"].write(value.createAndUpdateGoogleSlidesAction)
         try writer["CreateAndUpdateHGInsightsAction"].write(value.createAndUpdateHGInsightsAction)
+        try writer["CreateAndUpdateHarveyLegalAIAction"].write(value.createAndUpdateHarveyLegalAIAction)
         try writer["CreateAndUpdateHubspotAction"].write(value.createAndUpdateHubspotAction)
         try writer["CreateAndUpdateHuggingFaceAction"].write(value.createAndUpdateHuggingFaceAction)
         try writer["CreateAndUpdateIDCKnowledgeBase"].write(value.createAndUpdateIDCKnowledgeBase)
+        try writer["CreateAndUpdateInformaticaCatalogDiscoveryAction"].write(value.createAndUpdateInformaticaCatalogDiscoveryAction)
+        try writer["CreateAndUpdateInformaticaDataExplorerAction"].write(value.createAndUpdateInformaticaDataExplorerAction)
         try writer["CreateAndUpdateIntercomAction"].write(value.createAndUpdateIntercomAction)
         try writer["CreateAndUpdateJiraAction"].write(value.createAndUpdateJiraAction)
         try writer["CreateAndUpdateKnowledgeBases"].write(value.createAndUpdateKnowledgeBases)
+        try writer["CreateAndUpdateLegoraAction"].write(value.createAndUpdateLegoraAction)
         try writer["CreateAndUpdateLinearAction"].write(value.createAndUpdateLinearAction)
         try writer["CreateAndUpdateLocalMCPAction"].write(value.createAndUpdateLocalMCPAction)
         try writer["CreateAndUpdateMCPAction"].write(value.createAndUpdateMCPAction)
         try writer["CreateAndUpdateMSExchangeAction"].write(value.createAndUpdateMSExchangeAction)
         try writer["CreateAndUpdateMSTeamsAction"].write(value.createAndUpdateMSTeamsAction)
+        try writer["CreateAndUpdateMetaAdsAction"].write(value.createAndUpdateMetaAdsAction)
         try writer["CreateAndUpdateMondayAction"].write(value.createAndUpdateMondayAction)
         try writer["CreateAndUpdateMoodysAction"].write(value.createAndUpdateMoodysAction)
+        try writer["CreateAndUpdateNetDocumentsAction"].write(value.createAndUpdateNetDocumentsAction)
         try writer["CreateAndUpdateNewRelicAction"].write(value.createAndUpdateNewRelicAction)
         try writer["CreateAndUpdateNotionAction"].write(value.createAndUpdateNotionAction)
         try writer["CreateAndUpdateOneDriveAction"].write(value.createAndUpdateOneDriveAction)
@@ -84234,9 +84580,11 @@ extension QuickSightClientTypes.Capabilities {
         try writer["CreateAndUpdateSlackAction"].write(value.createAndUpdateSlackAction)
         try writer["CreateAndUpdateSmartsheetAction"].write(value.createAndUpdateSmartsheetAction)
         try writer["CreateAndUpdateSnowFlakeAction"].write(value.createAndUpdateSnowFlakeAction)
+        try writer["CreateAndUpdateTableauAction"].write(value.createAndUpdateTableauAction)
         try writer["CreateAndUpdateTextractAction"].write(value.createAndUpdateTextractAction)
         try writer["CreateAndUpdateThemes"].write(value.createAndUpdateThemes)
         try writer["CreateAndUpdateThresholdAlerts"].write(value.createAndUpdateThresholdAlerts)
+        try writer["CreateAndUpdateVeriskAction"].write(value.createAndUpdateVeriskAction)
         try writer["CreateAndUpdateVisierAgentAction"].write(value.createAndUpdateVisierAgentAction)
         try writer["CreateAndUpdateWebCrawlerKnowledgeBase"].write(value.createAndUpdateWebCrawlerKnowledgeBase)
         try writer["CreateAndUpdateWhatsAppAction"].write(value.createAndUpdateWhatsAppAction)
@@ -84298,11 +84646,14 @@ extension QuickSightClientTypes.Capabilities {
         try writer["Db2DataSource"].write(value.db2DataSource)
         try writer["DenodoDataSource"].write(value.denodoDataSource)
         try writer["DocumentDbDataSource"].write(value.documentDbDataSource)
+        try writer["DocusignAction"].write(value.docusignAction)
         try writer["DremioDataSource"].write(value.dremioDataSource)
         try writer["DropboxAction"].write(value.dropboxAction)
         try writer["DunAndBradstreetAction"].write(value.dunAndBradstreetAction)
         try writer["DynamoDbDataSource"].write(value.dynamoDbDataSource)
         try writer["EditVisualWithQ"].write(value.editVisualWithQ)
+        try writer["EngramBuilder"].write(value.engramBuilder)
+        try writer["EpiqAIAction"].write(value.epiqAIAction)
         try writer["ExasolDataSource"].write(value.exasolDataSource)
         try writer["ExportToCsv"].write(value.exportToCsv)
         try writer["ExportToCsvInScheduledReports"].write(value.exportToCsvInScheduledReports)
@@ -84334,29 +84685,38 @@ extension QuickSightClientTypes.Capabilities {
         try writer["GoogleSheetsDataSource"].write(value.googleSheetsDataSource)
         try writer["GoogleSlidesAction"].write(value.googleSlidesAction)
         try writer["HGInsightsAction"].write(value.hgInsightsAction)
+        try writer["HarveyLegalAIAction"].write(value.harveyLegalAIAction)
         try writer["HubspotAction"].write(value.hubspotAction)
         try writer["HuggingFaceAction"].write(value.huggingFaceAction)
         try writer["IDCKnowledgeBase"].write(value.idcKnowledgeBase)
+        try writer["ImageGeneration"].write(value.imageGeneration)
         try writer["ImpalaDataSource"].write(value.impalaDataSource)
         try writer["InboundEmailTrigger"].write(value.inboundEmailTrigger)
         try writer["IncludeContentInScheduledReportsEmail"].write(value.includeContentInScheduledReportsEmail)
+        try writer["InformaticaCatalogDiscoveryAction"].write(value.informaticaCatalogDiscoveryAction)
+        try writer["InformaticaDataExplorerAction"].write(value.informaticaDataExplorerAction)
         try writer["IntercomAction"].write(value.intercomAction)
         try writer["InvokeAppsAIInference"].write(value.invokeAppsAIInference)
         try writer["JiraAction"].write(value.jiraAction)
         try writer["JiraDataSource"].write(value.jiraDataSource)
         try writer["KnowledgeBase"].write(value.knowledgeBase)
+        try writer["KnowledgeMemory"].write(value.knowledgeMemory)
+        try writer["LegoraAction"].write(value.legoraAction)
         try writer["LinearAction"].write(value.linearAction)
         try writer["LocalMCPAction"].write(value.localMCPAction)
         try writer["MCPAction"].write(value.mcpAction)
         try writer["MSExchangeAction"].write(value.msExchangeAction)
         try writer["MSTeamsAction"].write(value.msTeamsAction)
         try writer["ManageSharedFolders"].write(value.manageSharedFolders)
+        try writer["ManageTriggers"].write(value.manageTriggers)
         try writer["MariaDbDataSource"].write(value.mariaDbDataSource)
+        try writer["MetaAdsAction"].write(value.metaAdsAction)
         try writer["MondayAction"].write(value.mondayAction)
         try writer["MongoAtlasDataSource"].write(value.mongoAtlasDataSource)
         try writer["MongoDbDataSource"].write(value.mongoDbDataSource)
         try writer["MoodysAction"].write(value.moodysAction)
         try writer["MySqlDataSource"].write(value.mySqlDataSource)
+        try writer["NetDocumentsAction"].write(value.netDocumentsAction)
         try writer["NewRelicAction"].write(value.newRelicAction)
         try writer["NotionAction"].write(value.notionAction)
         try writer["OneDriveAction"].write(value.oneDriveAction)
@@ -84369,17 +84729,20 @@ extension QuickSightClientTypes.Capabilities {
         try writer["PagerDutyAgentAction"].write(value.pagerDutyAgentAction)
         try writer["PayPalDataSource"].write(value.payPalDataSource)
         try writer["PerformFlowUiTask"].write(value.performFlowUiTask)
+        try writer["Plugin"].write(value.plugin)
         try writer["PostgreSqlDataSource"].write(value.postgreSqlDataSource)
         try writer["PrestoDataSource"].write(value.prestoDataSource)
         try writer["PrintReports"].write(value.printReports)
         try writer["PublishWithoutApproval"].write(value.publishWithoutApproval)
         try writer["QBusinessKnowledgeBase"].write(value.qBusinessKnowledgeBase)
         try writer["QuickBooksAction"].write(value.quickBooksAction)
+        try writer["QuickDesktop"].write(value.quickDesktop)
         try writer["QuickEventTrigger"].write(value.quickEventTrigger)
         try writer["RadiantDataSource"].write(value.radiantDataSource)
         try writer["RdsDataSource"].write(value.rdsDataSource)
         try writer["RedshiftAutoDiscoveredDataSource"].write(value.redshiftAutoDiscoveredDataSource)
         try writer["RedshiftManualDataSource"].write(value.redshiftManualDataSource)
+        try writer["RemoteManagedBrowserAutomation"].write(value.remoteManagedBrowserAutomation)
         try writer["RenameSharedFolders"].write(value.renameSharedFolders)
         try writer["Research"].write(value.research)
         try writer["S3AnalyticsDataSource"].write(value.s3AnalyticsDataSource)
@@ -84401,6 +84764,10 @@ extension QuickSightClientTypes.Capabilities {
         try writer["SelfUpgradeUserRole"].write(value.selfUpgradeUserRole)
         try writer["ServiceNowAction"].write(value.serviceNowAction)
         try writer["ServiceNowDataSource"].write(value.serviceNowDataSource)
+        try writer["SetChatAgentDefaultInstall"].write(value.setChatAgentDefaultInstall)
+        try writer["SetSkillDefaultInstall"].write(value.setSkillDefaultInstall)
+        try writer["SetSkillDefaultInstallForNamespace"].write(value.setSkillDefaultInstallForNamespace)
+        try writer["ShareAWSEventsCentralAction"].write(value.shareAWSEventsCentralAction)
         try writer["ShareAdobeAction"].write(value.shareAdobeAction)
         try writer["ShareAdobeAnalyticsDataSource"].write(value.shareAdobeAnalyticsDataSource)
         try writer["ShareAirtableAction"].write(value.shareAirtableAction)
@@ -84408,6 +84775,8 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareAmazonBedrockFSAction"].write(value.shareAmazonBedrockFSAction)
         try writer["ShareAmazonBedrockKRSAction"].write(value.shareAmazonBedrockKRSAction)
         try writer["ShareAmazonSThreeAction"].write(value.shareAmazonSThreeAction)
+        try writer["ShareAmazonSellingPartnerAction"].write(value.shareAmazonSellingPartnerAction)
+        try writer["ShareAmplitudeAction"].write(value.shareAmplitudeAction)
         try writer["ShareAnalyses"].write(value.shareAnalyses)
         try writer["ShareApps"].write(value.shareApps)
         try writer["ShareAsanaAction"].write(value.shareAsanaAction)
@@ -84422,6 +84791,7 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareChatAgents"].write(value.shareChatAgents)
         try writer["ShareCiscoWebexMeetingsAction"].write(value.shareCiscoWebexMeetingsAction)
         try writer["ShareCiscoWebexVidcastAction"].write(value.shareCiscoWebexVidcastAction)
+        try writer["ShareClioAction"].write(value.shareClioAction)
         try writer["ShareComprehendAction"].write(value.shareComprehendAction)
         try writer["ShareComprehendMedicalAction"].write(value.shareComprehendMedicalAction)
         try writer["ShareConfluenceAction"].write(value.shareConfluenceAction)
@@ -84433,14 +84803,18 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareDb2DataSource"].write(value.shareDb2DataSource)
         try writer["ShareDenodoDataSource"].write(value.shareDenodoDataSource)
         try writer["ShareDocumentDbDataSource"].write(value.shareDocumentDbDataSource)
+        try writer["ShareDocusignAction"].write(value.shareDocusignAction)
         try writer["ShareDremioDataSource"].write(value.shareDremioDataSource)
         try writer["ShareDropboxAction"].write(value.shareDropboxAction)
         try writer["ShareDunAndBradstreetAction"].write(value.shareDunAndBradstreetAction)
         try writer["ShareDynamoDbDataSource"].write(value.shareDynamoDbDataSource)
+        try writer["ShareEpiqAIAction"].write(value.shareEpiqAIAction)
         try writer["ShareExasolDataSource"].write(value.shareExasolDataSource)
         try writer["ShareFactSetAction"].write(value.shareFactSetAction)
         try writer["ShareFigmaAction"].write(value.shareFigmaAction)
         try writer["ShareFileDataSource"].write(value.shareFileDataSource)
+        try writer["ShareFlows"].write(value.shareFlows)
+        try writer["ShareFlowsWithNamespace"].write(value.shareFlowsWithNamespace)
         try writer["ShareGenericHTTPAction"].write(value.shareGenericHTTPAction)
         try writer["ShareGitHubDataSource"].write(value.shareGitHubDataSource)
         try writer["ShareGithubAction"].write(value.shareGithubAction)
@@ -84459,24 +84833,30 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareGoogleSheetsDataSource"].write(value.shareGoogleSheetsDataSource)
         try writer["ShareGoogleSlidesAction"].write(value.shareGoogleSlidesAction)
         try writer["ShareHGInsightsAction"].write(value.shareHGInsightsAction)
+        try writer["ShareHarveyLegalAIAction"].write(value.shareHarveyLegalAIAction)
         try writer["ShareHubspotAction"].write(value.shareHubspotAction)
         try writer["ShareHuggingFaceAction"].write(value.shareHuggingFaceAction)
         try writer["ShareIDCKnowledgeBase"].write(value.shareIDCKnowledgeBase)
         try writer["ShareImpalaDataSource"].write(value.shareImpalaDataSource)
+        try writer["ShareInformaticaCatalogDiscoveryAction"].write(value.shareInformaticaCatalogDiscoveryAction)
+        try writer["ShareInformaticaDataExplorerAction"].write(value.shareInformaticaDataExplorerAction)
         try writer["ShareIntercomAction"].write(value.shareIntercomAction)
         try writer["ShareJiraAction"].write(value.shareJiraAction)
         try writer["ShareJiraDataSource"].write(value.shareJiraDataSource)
         try writer["ShareKnowledgeBases"].write(value.shareKnowledgeBases)
+        try writer["ShareLegoraAction"].write(value.shareLegoraAction)
         try writer["ShareLinearAction"].write(value.shareLinearAction)
         try writer["ShareMCPAction"].write(value.shareMCPAction)
         try writer["ShareMSExchangeAction"].write(value.shareMSExchangeAction)
         try writer["ShareMSTeamsAction"].write(value.shareMSTeamsAction)
         try writer["ShareMariaDbDataSource"].write(value.shareMariaDbDataSource)
+        try writer["ShareMetaAdsAction"].write(value.shareMetaAdsAction)
         try writer["ShareMondayAction"].write(value.shareMondayAction)
         try writer["ShareMongoAtlasDataSource"].write(value.shareMongoAtlasDataSource)
         try writer["ShareMongoDbDataSource"].write(value.shareMongoDbDataSource)
         try writer["ShareMoodysAction"].write(value.shareMoodysAction)
         try writer["ShareMySqlDataSource"].write(value.shareMySqlDataSource)
+        try writer["ShareNetDocumentsAction"].write(value.shareNetDocumentsAction)
         try writer["ShareNewRelicAction"].write(value.shareNewRelicAction)
         try writer["ShareNotionAction"].write(value.shareNotionAction)
         try writer["ShareOneDriveAction"].write(value.shareOneDriveAction)
@@ -84488,6 +84868,7 @@ extension QuickSightClientTypes.Capabilities {
         try writer["SharePagerDutyAction"].write(value.sharePagerDutyAction)
         try writer["SharePagerDutyAgentAction"].write(value.sharePagerDutyAgentAction)
         try writer["SharePayPalDataSource"].write(value.sharePayPalDataSource)
+        try writer["SharePlugin"].write(value.sharePlugin)
         try writer["SharePointAction"].write(value.sharePointAction)
         try writer["SharePointKnowledgeBase"].write(value.sharePointKnowledgeBase)
         try writer["SharePostgreSqlDataSource"].write(value.sharePostgreSqlDataSource)
@@ -84517,6 +84898,8 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareSharePointAction"].write(value.shareSharePointAction)
         try writer["ShareSharePointKnowledgeBase"].write(value.shareSharePointKnowledgeBase)
         try writer["ShareShopifyAction"].write(value.shareShopifyAction)
+        try writer["ShareSkill"].write(value.shareSkill)
+        try writer["ShareSkillWithNamespace"].write(value.shareSkillWithNamespace)
         try writer["ShareSlackAction"].write(value.shareSlackAction)
         try writer["ShareSmartsheetAction"].write(value.shareSmartsheetAction)
         try writer["ShareSnowFlakeAction"].write(value.shareSnowFlakeAction)
@@ -84526,11 +84909,13 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareSqlServerDataSource"].write(value.shareSqlServerDataSource)
         try writer["ShareSquareDataSource"].write(value.shareSquareDataSource)
         try writer["ShareStarburstDataSource"].write(value.shareStarburstDataSource)
+        try writer["ShareTableauAction"].write(value.shareTableauAction)
         try writer["ShareTeradataDataSource"].write(value.shareTeradataDataSource)
         try writer["ShareTextractAction"].write(value.shareTextractAction)
         try writer["ShareTimestreamDataSource"].write(value.shareTimestreamDataSource)
         try writer["ShareTrinoDataSource"].write(value.shareTrinoDataSource)
         try writer["ShareTwitterDataSource"].write(value.shareTwitterDataSource)
+        try writer["ShareVeriskAction"].write(value.shareVeriskAction)
         try writer["ShareVisierAgentAction"].write(value.shareVisierAgentAction)
         try writer["ShareWebCrawlerKnowledgeBase"].write(value.shareWebCrawlerKnowledgeBase)
         try writer["ShareWhatsAppAction"].write(value.shareWhatsAppAction)
@@ -84539,6 +84924,7 @@ extension QuickSightClientTypes.Capabilities {
         try writer["ShareZoomAction"].write(value.shareZoomAction)
         try writer["ShareZoomInfoAction"].write(value.shareZoomInfoAction)
         try writer["ShopifyAction"].write(value.shopifyAction)
+        try writer["Skill"].write(value.skill)
         try writer["SlackAction"].write(value.slackAction)
         try writer["SmartsheetAction"].write(value.smartsheetAction)
         try writer["SnowFlakeAction"].write(value.snowFlakeAction)
@@ -84550,6 +84936,8 @@ extension QuickSightClientTypes.Capabilities {
         try writer["StarburstDataSource"].write(value.starburstDataSource)
         try writer["Story"].write(value.story)
         try writer["SubscribeDashboardEmailReports"].write(value.subscribeDashboardEmailReports)
+        try writer["TableauAction"].write(value.tableauAction)
+        try writer["TaskManagement"].write(value.taskManagement)
         try writer["TeradataDataSource"].write(value.teradataDataSource)
         try writer["TextractAction"].write(value.textractAction)
         try writer["TimestreamDataSource"].write(value.timestreamDataSource)
@@ -84602,6 +84990,7 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UpdateTimestreamDataSource"].write(value.updateTimestreamDataSource)
         try writer["UpdateTrinoDataSource"].write(value.updateTrinoDataSource)
         try writer["UpdateTwitterDataSource"].write(value.updateTwitterDataSource)
+        try writer["UseAWSEventsCentralAction"].write(value.useAWSEventsCentralAction)
         try writer["UseAdobeAction"].write(value.useAdobeAction)
         try writer["UseAgentWebSearch"].write(value.useAgentWebSearch)
         try writer["UseAirtableAction"].write(value.useAirtableAction)
@@ -84609,6 +84998,8 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UseAmazonBedrockFSAction"].write(value.useAmazonBedrockFSAction)
         try writer["UseAmazonBedrockKRSAction"].write(value.useAmazonBedrockKRSAction)
         try writer["UseAmazonSThreeAction"].write(value.useAmazonSThreeAction)
+        try writer["UseAmazonSellingPartnerAction"].write(value.useAmazonSellingPartnerAction)
+        try writer["UseAmplitudeAction"].write(value.useAmplitudeAction)
         try writer["UseAsanaAction"].write(value.useAsanaAction)
         try writer["UseBambooHRAction"].write(value.useBambooHRAction)
         try writer["UseBedrockManagedKnowledgeBase"].write(value.useBedrockManagedKnowledgeBase)
@@ -84620,12 +85011,15 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UseCanvaAgentAction"].write(value.useCanvaAgentAction)
         try writer["UseCiscoWebexMeetingsAction"].write(value.useCiscoWebexMeetingsAction)
         try writer["UseCiscoWebexVidcastAction"].write(value.useCiscoWebexVidcastAction)
+        try writer["UseClioAction"].write(value.useClioAction)
         try writer["UseComprehendAction"].write(value.useComprehendAction)
         try writer["UseComprehendMedicalAction"].write(value.useComprehendMedicalAction)
         try writer["UseConfluenceAction"].write(value.useConfluenceAction)
         try writer["UseConfluenceKnowledgeBase"].write(value.useConfluenceKnowledgeBase)
+        try writer["UseDocusignAction"].write(value.useDocusignAction)
         try writer["UseDropboxAction"].write(value.useDropboxAction)
         try writer["UseDunAndBradstreetAction"].write(value.useDunAndBradstreetAction)
+        try writer["UseEpiqAIAction"].write(value.useEpiqAIAction)
         try writer["UseExcelAddInExtension"].write(value.useExcelAddInExtension)
         try writer["UseFactSetAction"].write(value.useFactSetAction)
         try writer["UseFigmaAction"].write(value.useFigmaAction)
@@ -84643,18 +85037,24 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UseGoogleSheetsAction"].write(value.useGoogleSheetsAction)
         try writer["UseGoogleSlidesAction"].write(value.useGoogleSlidesAction)
         try writer["UseHGInsightsAction"].write(value.useHGInsightsAction)
+        try writer["UseHarveyLegalAIAction"].write(value.useHarveyLegalAIAction)
         try writer["UseHubspotAction"].write(value.useHubspotAction)
         try writer["UseHuggingFaceAction"].write(value.useHuggingFaceAction)
         try writer["UseIDCKnowledgeBase"].write(value.useIDCKnowledgeBase)
+        try writer["UseInformaticaCatalogDiscoveryAction"].write(value.useInformaticaCatalogDiscoveryAction)
+        try writer["UseInformaticaDataExplorerAction"].write(value.useInformaticaDataExplorerAction)
         try writer["UseIntercomAction"].write(value.useIntercomAction)
         try writer["UseJiraAction"].write(value.useJiraAction)
+        try writer["UseLegoraAction"].write(value.useLegoraAction)
         try writer["UseLinearAction"].write(value.useLinearAction)
         try writer["UseLocalMCPAction"].write(value.useLocalMCPAction)
         try writer["UseMCPAction"].write(value.useMCPAction)
         try writer["UseMSExchangeAction"].write(value.useMSExchangeAction)
         try writer["UseMSTeamsAction"].write(value.useMSTeamsAction)
+        try writer["UseMetaAdsAction"].write(value.useMetaAdsAction)
         try writer["UseMondayAction"].write(value.useMondayAction)
         try writer["UseMoodysAction"].write(value.useMoodysAction)
+        try writer["UseNetDocumentsAction"].write(value.useNetDocumentsAction)
         try writer["UseNewRelicAction"].write(value.useNewRelicAction)
         try writer["UseNotionAction"].write(value.useNotionAction)
         try writer["UseOneDriveAction"].write(value.useOneDriveAction)
@@ -84681,10 +85081,14 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UseSharePointKnowledgeBase"].write(value.useSharePointKnowledgeBase)
         try writer["UseShopifyAction"].write(value.useShopifyAction)
         try writer["UseSlackAction"].write(value.useSlackAction)
+        try writer["UseSmartApprovals"].write(value.useSmartApprovals)
         try writer["UseSmartsheetAction"].write(value.useSmartsheetAction)
         try writer["UseSnowFlakeAction"].write(value.useSnowFlakeAction)
+        try writer["UseTableauAction"].write(value.useTableauAction)
         try writer["UseTextractAction"].write(value.useTextractAction)
+        try writer["UseVeriskAction"].write(value.useVeriskAction)
         try writer["UseVisierAgentAction"].write(value.useVisierAgentAction)
+        try writer["UseVoiceMode"].write(value.useVoiceMode)
         try writer["UseWebCrawlerKnowledgeBase"].write(value.useWebCrawlerKnowledgeBase)
         try writer["UseWhatsAppAction"].write(value.useWhatsAppAction)
         try writer["UseWordAddInExtension"].write(value.useWordAddInExtension)
@@ -84692,6 +85096,7 @@ extension QuickSightClientTypes.Capabilities {
         try writer["UseZendeskAction"].write(value.useZendeskAction)
         try writer["UseZoomAction"].write(value.useZoomAction)
         try writer["UseZoomInfoAction"].write(value.useZoomInfoAction)
+        try writer["VeriskAction"].write(value.veriskAction)
         try writer["ViewAccountSPICECapacity"].write(value.viewAccountSPICECapacity)
         try writer["VisierAgentAction"].write(value.visierAgentAction)
         try writer["WebCrawlerKnowledgeBase"].write(value.webCrawlerKnowledgeBase)
@@ -85077,6 +85482,62 @@ extension QuickSightClientTypes.Capabilities {
         value.createAndUpdateGongAction = try reader["CreateAndUpdateGongAction"].readIfPresent()
         value.shareGongAction = try reader["ShareGongAction"].readIfPresent()
         value.useGongAction = try reader["UseGongAction"].readIfPresent()
+        value.amplitudeAction = try reader["AmplitudeAction"].readIfPresent()
+        value.createAndUpdateAmplitudeAction = try reader["CreateAndUpdateAmplitudeAction"].readIfPresent()
+        value.shareAmplitudeAction = try reader["ShareAmplitudeAction"].readIfPresent()
+        value.useAmplitudeAction = try reader["UseAmplitudeAction"].readIfPresent()
+        value.amazonSellingPartnerAction = try reader["AmazonSellingPartnerAction"].readIfPresent()
+        value.createAndUpdateAmazonSellingPartnerAction = try reader["CreateAndUpdateAmazonSellingPartnerAction"].readIfPresent()
+        value.shareAmazonSellingPartnerAction = try reader["ShareAmazonSellingPartnerAction"].readIfPresent()
+        value.useAmazonSellingPartnerAction = try reader["UseAmazonSellingPartnerAction"].readIfPresent()
+        value.docusignAction = try reader["DocusignAction"].readIfPresent()
+        value.createAndUpdateDocusignAction = try reader["CreateAndUpdateDocusignAction"].readIfPresent()
+        value.shareDocusignAction = try reader["ShareDocusignAction"].readIfPresent()
+        value.useDocusignAction = try reader["UseDocusignAction"].readIfPresent()
+        value.epiqAIAction = try reader["EpiqAIAction"].readIfPresent()
+        value.createAndUpdateEpiqAIAction = try reader["CreateAndUpdateEpiqAIAction"].readIfPresent()
+        value.shareEpiqAIAction = try reader["ShareEpiqAIAction"].readIfPresent()
+        value.useEpiqAIAction = try reader["UseEpiqAIAction"].readIfPresent()
+        value.informaticaCatalogDiscoveryAction = try reader["InformaticaCatalogDiscoveryAction"].readIfPresent()
+        value.createAndUpdateInformaticaCatalogDiscoveryAction = try reader["CreateAndUpdateInformaticaCatalogDiscoveryAction"].readIfPresent()
+        value.shareInformaticaCatalogDiscoveryAction = try reader["ShareInformaticaCatalogDiscoveryAction"].readIfPresent()
+        value.useInformaticaCatalogDiscoveryAction = try reader["UseInformaticaCatalogDiscoveryAction"].readIfPresent()
+        value.informaticaDataExplorerAction = try reader["InformaticaDataExplorerAction"].readIfPresent()
+        value.createAndUpdateInformaticaDataExplorerAction = try reader["CreateAndUpdateInformaticaDataExplorerAction"].readIfPresent()
+        value.shareInformaticaDataExplorerAction = try reader["ShareInformaticaDataExplorerAction"].readIfPresent()
+        value.useInformaticaDataExplorerAction = try reader["UseInformaticaDataExplorerAction"].readIfPresent()
+        value.netDocumentsAction = try reader["NetDocumentsAction"].readIfPresent()
+        value.createAndUpdateNetDocumentsAction = try reader["CreateAndUpdateNetDocumentsAction"].readIfPresent()
+        value.shareNetDocumentsAction = try reader["ShareNetDocumentsAction"].readIfPresent()
+        value.useNetDocumentsAction = try reader["UseNetDocumentsAction"].readIfPresent()
+        value.veriskAction = try reader["VeriskAction"].readIfPresent()
+        value.createAndUpdateVeriskAction = try reader["CreateAndUpdateVeriskAction"].readIfPresent()
+        value.shareVeriskAction = try reader["ShareVeriskAction"].readIfPresent()
+        value.useVeriskAction = try reader["UseVeriskAction"].readIfPresent()
+        value.harveyLegalAIAction = try reader["HarveyLegalAIAction"].readIfPresent()
+        value.createAndUpdateHarveyLegalAIAction = try reader["CreateAndUpdateHarveyLegalAIAction"].readIfPresent()
+        value.shareHarveyLegalAIAction = try reader["ShareHarveyLegalAIAction"].readIfPresent()
+        value.useHarveyLegalAIAction = try reader["UseHarveyLegalAIAction"].readIfPresent()
+        value.awsEventsCentralAction = try reader["AWSEventsCentralAction"].readIfPresent()
+        value.createAndUpdateAWSEventsCentralAction = try reader["CreateAndUpdateAWSEventsCentralAction"].readIfPresent()
+        value.shareAWSEventsCentralAction = try reader["ShareAWSEventsCentralAction"].readIfPresent()
+        value.useAWSEventsCentralAction = try reader["UseAWSEventsCentralAction"].readIfPresent()
+        value.tableauAction = try reader["TableauAction"].readIfPresent()
+        value.createAndUpdateTableauAction = try reader["CreateAndUpdateTableauAction"].readIfPresent()
+        value.shareTableauAction = try reader["ShareTableauAction"].readIfPresent()
+        value.useTableauAction = try reader["UseTableauAction"].readIfPresent()
+        value.clioAction = try reader["ClioAction"].readIfPresent()
+        value.createAndUpdateClioAction = try reader["CreateAndUpdateClioAction"].readIfPresent()
+        value.shareClioAction = try reader["ShareClioAction"].readIfPresent()
+        value.useClioAction = try reader["UseClioAction"].readIfPresent()
+        value.legoraAction = try reader["LegoraAction"].readIfPresent()
+        value.createAndUpdateLegoraAction = try reader["CreateAndUpdateLegoraAction"].readIfPresent()
+        value.shareLegoraAction = try reader["ShareLegoraAction"].readIfPresent()
+        value.useLegoraAction = try reader["UseLegoraAction"].readIfPresent()
+        value.metaAdsAction = try reader["MetaAdsAction"].readIfPresent()
+        value.createAndUpdateMetaAdsAction = try reader["CreateAndUpdateMetaAdsAction"].readIfPresent()
+        value.shareMetaAdsAction = try reader["ShareMetaAdsAction"].readIfPresent()
+        value.useMetaAdsAction = try reader["UseMetaAdsAction"].readIfPresent()
         value.topic = try reader["Topic"].readIfPresent()
         value.editVisualWithQ = try reader["EditVisualWithQ"].readIfPresent()
         value.buildCalculatedFieldWithQ = try reader["BuildCalculatedFieldWithQ"].readIfPresent()
@@ -85283,6 +85744,31 @@ extension QuickSightClientTypes.Capabilities {
         value.createDynamoDbDataSource = try reader["CreateDynamoDbDataSource"].readIfPresent()
         value.updateDynamoDbDataSource = try reader["UpdateDynamoDbDataSource"].readIfPresent()
         value.shareDynamoDbDataSource = try reader["ShareDynamoDbDataSource"].readIfPresent()
+        value.remoteManagedBrowserAutomation = try reader["RemoteManagedBrowserAutomation"].readIfPresent()
+        value.browserAutomation = try reader["BrowserAutomation"].readIfPresent()
+        value.engramBuilder = try reader["EngramBuilder"].readIfPresent()
+        value.knowledgeMemory = try reader["KnowledgeMemory"].readIfPresent()
+        value.createAndUpdateBrandKit = try reader["CreateAndUpdateBrandKit"].readIfPresent()
+        value.codeExecution = try reader["CodeExecution"].readIfPresent()
+        value.shareFlows = try reader["ShareFlows"].readIfPresent()
+        value.shareFlowsWithNamespace = try reader["ShareFlowsWithNamespace"].readIfPresent()
+        value.imageGeneration = try reader["ImageGeneration"].readIfPresent()
+        value.taskManagement = try reader["TaskManagement"].readIfPresent()
+        value.quickDesktop = try reader["QuickDesktop"].readIfPresent()
+        value.chatNotifications = try reader["ChatNotifications"].readIfPresent()
+        value.skill = try reader["Skill"].readIfPresent()
+        value.shareSkill = try reader["ShareSkill"].readIfPresent()
+        value.shareSkillWithNamespace = try reader["ShareSkillWithNamespace"].readIfPresent()
+        value.plugin = try reader["Plugin"].readIfPresent()
+        value.sharePlugin = try reader["SharePlugin"].readIfPresent()
+        value.useSmartApprovals = try reader["UseSmartApprovals"].readIfPresent()
+        value.useVoiceMode = try reader["UseVoiceMode"].readIfPresent()
+        value.manageTriggers = try reader["ManageTriggers"].readIfPresent()
+        value.briefing = try reader["Briefing"].readIfPresent()
+        value.acpAgents = try reader["ACPAgents"].readIfPresent()
+        value.setSkillDefaultInstall = try reader["SetSkillDefaultInstall"].readIfPresent()
+        value.setSkillDefaultInstallForNamespace = try reader["SetSkillDefaultInstallForNamespace"].readIfPresent()
+        value.setChatAgentDefaultInstall = try reader["SetChatAgentDefaultInstall"].readIfPresent()
         return value
     }
 }

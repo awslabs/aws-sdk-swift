@@ -340,9 +340,9 @@ extension AppFabricClientTypes {
 
 extension AppFabricClientTypes {
 
-    /// Contains information about an Amazon Kinesis Data Firehose delivery stream.
+    /// Contains information about an Amazon Data Firehose delivery stream.
     public struct FirehoseStream: Swift.Sendable {
-        /// The name of the Amazon Kinesis Data Firehose delivery stream.
+        /// The name of the Amazon Data Firehose delivery stream.
         /// This member is required.
         public var streamName: Swift.String?
 
@@ -380,7 +380,7 @@ extension AppFabricClientTypes {
     public enum Destination: Swift.Sendable {
         /// Contains information about an Amazon S3 bucket.
         case s3bucket(AppFabricClientTypes.S3Bucket)
-        /// Contains information about an Amazon Kinesis Data Firehose delivery stream.
+        /// Contains information about an Amazon Data Firehose delivery stream.
         case firehosestream(AppFabricClientTypes.FirehoseStream)
         case sdkUnknown(Swift.String)
     }

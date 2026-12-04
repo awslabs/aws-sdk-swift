@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -74,6 +75,7 @@ public final class PartnerCentralSellingClient: AWSClientRuntime.AWSServiceClien
     public let config: PartnerCentralSellingClient.PartnerCentralSellingClientConfig
     let serviceName = "PartnerCentral Selling"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use PartnerCentralSellingClient.PartnerCentralSellingClientConfig instead")
     public typealias Config = PartnerCentralSellingClient.PartnerCentralSellingClientConfiguration
@@ -84,6 +86,7 @@ public final class PartnerCentralSellingClient: AWSClientRuntime.AWSServiceClien
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: PartnerCentralSellingClient.PartnerCentralSellingClientConfig) instead")
@@ -128,6 +131,7 @@ extension PartnerCentralSellingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Selling"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension PartnerCentralSellingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Selling"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -662,7 +680,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -673,7 +692,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -740,7 +759,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssignOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -751,7 +771,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssignOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -833,7 +853,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -844,7 +865,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -913,7 +934,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -924,7 +946,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -994,7 +1016,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementInput, CreateEngagementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementInput, CreateEngagementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementInput, CreateEngagementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1005,7 +1028,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateEngagementInput, CreateEngagementOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementInput, CreateEngagementOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInput, CreateEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInput, CreateEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementInput, CreateEngagementOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1075,7 +1098,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1086,7 +1110,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1156,7 +1180,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1167,7 +1192,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1245,7 +1270,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1256,7 +1282,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1326,7 +1352,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateResourceSnapshotOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1337,7 +1364,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1407,7 +1434,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1418,7 +1446,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1484,7 +1512,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1495,7 +1524,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1563,7 +1592,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1574,7 +1604,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1641,7 +1671,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1652,7 +1683,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1719,7 +1750,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAwsOpportunitySummaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1730,7 +1762,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1797,7 +1829,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1808,7 +1841,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1875,7 +1908,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1886,7 +1920,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -1954,7 +1988,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountBulkJobReportUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1965,7 +2000,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2031,7 +2066,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountStatisticsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2042,7 +2078,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2109,7 +2145,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEngagementInput, GetEngagementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEngagementInput, GetEngagementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEngagementInput, GetEngagementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEngagementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2120,7 +2157,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetEngagementInput, GetEngagementOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEngagementOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEngagementInput, GetEngagementOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInput, GetEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInput, GetEngagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEngagementInput, GetEngagementOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2187,7 +2224,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2198,7 +2236,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2265,7 +2303,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOpportunityInput, GetOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOpportunityInput, GetOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOpportunityInput, GetOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2276,7 +2315,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetOpportunityInput, GetOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOpportunityInput, GetOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityInput, GetOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityInput, GetOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOpportunityInput, GetOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2344,7 +2383,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOpportunityBulkJobReportUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2355,7 +2395,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2422,7 +2462,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProspectingFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2433,7 +2474,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2500,7 +2541,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourceSnapshotOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2511,7 +2553,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceSnapshotOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2578,7 +2620,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2589,7 +2632,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2656,7 +2699,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSellingSystemSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2667,7 +2711,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2734,7 +2778,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCustomerAccountBulkJobResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2745,7 +2790,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2811,7 +2856,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCustomerAccountBulkJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2822,7 +2868,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2889,7 +2935,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementByAcceptingInvitationTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2900,7 +2947,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -2967,7 +3014,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementFromOpportunityTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2978,7 +3026,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3044,7 +3092,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3055,7 +3104,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3122,7 +3171,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementInvitationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3133,7 +3183,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3200,7 +3250,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementMembersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3211,7 +3262,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementMembersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3278,7 +3329,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementResourceAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3289,7 +3341,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3356,7 +3408,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementsInput, ListEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementsInput, ListEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementsInput, ListEngagementsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3367,7 +3420,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEngagementsInput, ListEngagementsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEngagementsInput, ListEngagementsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementsInput, ListEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEngagementsInput, ListEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEngagementsInput, ListEngagementsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3440,7 +3493,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3451,7 +3505,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3518,7 +3572,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityBulkJobResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3529,7 +3584,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3596,7 +3651,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityBulkJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3607,7 +3663,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3674,7 +3730,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityFromEngagementTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3685,7 +3742,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3751,7 +3808,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProspectingFromEngagementTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3762,7 +3820,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3829,7 +3887,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceSnapshotJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3840,7 +3899,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3917,7 +3976,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceSnapshotsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3928,7 +3988,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceSnapshotsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -3995,7 +4055,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSolutionsInput, ListSolutionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSolutionsInput, ListSolutionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSolutionsInput, ListSolutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSolutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4006,7 +4067,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListSolutionsInput, ListSolutionsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSolutionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSolutionsInput, ListSolutionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSolutionsInput, ListSolutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSolutionsInput, ListSolutionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSolutionsInput, ListSolutionsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4073,7 +4134,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4084,7 +4146,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4151,7 +4213,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutSellingSystemSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4162,7 +4225,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutSellingSystemSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4230,7 +4293,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4241,7 +4305,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectEngagementInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4307,7 +4371,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchCustomerAccountsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4318,7 +4383,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchCustomerAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4384,7 +4449,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchEngagementsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4395,7 +4461,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchEngagementsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4462,7 +4528,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchOpportunitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4473,7 +4540,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchOpportunitiesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4542,7 +4609,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartCustomerAccountBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4553,7 +4621,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4623,7 +4691,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartEngagementByAcceptingInvitationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4634,7 +4703,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4704,7 +4773,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartEngagementFromOpportunityTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4715,7 +4785,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4784,7 +4854,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartOpportunityBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4795,7 +4866,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartOpportunityBulkJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4865,7 +4936,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartOpportunityFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4876,7 +4948,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -4945,7 +5017,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartProspectingFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4956,7 +5029,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5023,7 +5096,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5034,7 +5108,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5101,7 +5175,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5112,7 +5187,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopResourceSnapshotJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5179,7 +5254,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SubmitOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5190,7 +5266,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5258,7 +5334,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5269,7 +5346,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5337,7 +5414,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5348,7 +5426,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5416,7 +5494,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5427,7 +5506,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCustomerAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5496,7 +5575,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEngagementContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5507,7 +5587,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateEngagementContextOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
@@ -5575,7 +5655,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5586,7 +5667,7 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOpportunityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Selling"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(serviceID: serviceName, version: PartnerCentralSellingClient.version, config: config))
