@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -75,6 +76,7 @@ public final class GlueClient: AWSClientRuntime.AWSServiceClient {
     public let config: GlueClient.GlueClientConfig
     let serviceName = "Glue"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use GlueClient.GlueClientConfig instead")
     public typealias Config = GlueClient.GlueClientConfiguration
@@ -85,6 +87,7 @@ public final class GlueClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: GlueClient.GlueClientConfig) instead")
@@ -129,6 +132,7 @@ extension GlueClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -175,6 +179,7 @@ extension GlueClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -201,6 +206,7 @@ extension GlueClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Glue")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -230,6 +236,7 @@ extension GlueClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -256,6 +263,7 @@ extension GlueClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Glue")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -286,6 +294,7 @@ extension GlueClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -316,6 +325,7 @@ extension GlueClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Glue"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -360,6 +370,7 @@ extension GlueClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -406,6 +417,7 @@ extension GlueClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -432,6 +444,7 @@ extension GlueClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Glue")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -461,6 +474,7 @@ extension GlueClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -487,6 +501,7 @@ extension GlueClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Glue")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -517,6 +532,7 @@ extension GlueClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -547,6 +563,7 @@ extension GlueClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Glue"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -581,6 +598,7 @@ extension GlueClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -664,7 +682,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateGlossaryTermsInput, AssociateGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateGlossaryTermsInput, AssociateGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateGlossaryTermsInput, AssociateGlossaryTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateGlossaryTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -745,7 +764,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchCreatePartitionInput, BatchCreatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchCreatePartitionInput, BatchCreatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchCreatePartitionInput, BatchCreatePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchCreatePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -820,7 +840,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDeleteConnectionInput, BatchDeleteConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDeleteConnectionInput, BatchDeleteConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDeleteConnectionInput, BatchDeleteConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDeleteConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -898,7 +919,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDeletePartitionInput, BatchDeletePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDeletePartitionInput, BatchDeletePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDeletePartitionInput, BatchDeletePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDeletePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -978,7 +1000,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDeleteTableInput, BatchDeleteTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDeleteTableInput, BatchDeleteTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDeleteTableInput, BatchDeleteTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDeleteTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1055,7 +1078,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchDeleteTableVersionInput, BatchDeleteTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchDeleteTableVersionInput, BatchDeleteTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchDeleteTableVersionInput, BatchDeleteTableVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchDeleteTableVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1131,7 +1155,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetBlueprintsInput, BatchGetBlueprintsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetBlueprintsInput, BatchGetBlueprintsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetBlueprintsInput, BatchGetBlueprintsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetBlueprintsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1206,7 +1231,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetCrawlersInput, BatchGetCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetCrawlersInput, BatchGetCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetCrawlersInput, BatchGetCrawlersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetCrawlersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1282,7 +1308,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetCustomEntityTypesInput, BatchGetCustomEntityTypesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetCustomEntityTypesInput, BatchGetCustomEntityTypesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetCustomEntityTypesInput, BatchGetCustomEntityTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetCustomEntityTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1358,7 +1385,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetDataQualityResultInput, BatchGetDataQualityResultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetDataQualityResultInput, BatchGetDataQualityResultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetDataQualityResultInput, BatchGetDataQualityResultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetDataQualityResultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1434,7 +1462,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetDataQualityResultV2Input, BatchGetDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetDataQualityResultV2Input, BatchGetDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetDataQualityResultV2Input, BatchGetDataQualityResultV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetDataQualityResultV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1510,7 +1539,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetDataQualityRulesetEvaluationRunInput, BatchGetDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetDataQualityRulesetEvaluationRunInput, BatchGetDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetDataQualityRulesetEvaluationRunInput, BatchGetDataQualityRulesetEvaluationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetDataQualityRulesetEvaluationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1587,7 +1617,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetDevEndpointsInput, BatchGetDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetDevEndpointsInput, BatchGetDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetDevEndpointsInput, BatchGetDevEndpointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetDevEndpointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1665,7 +1696,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetIterableFormsInput, BatchGetIterableFormsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetIterableFormsInput, BatchGetIterableFormsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetIterableFormsInput, BatchGetIterableFormsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetIterableFormsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1741,7 +1773,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetJobsInput, BatchGetJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetJobsInput, BatchGetJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetJobsInput, BatchGetJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1822,7 +1855,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetPartitionInput, BatchGetPartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetPartitionInput, BatchGetPartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetPartitionInput, BatchGetPartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetPartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1900,7 +1934,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetTableOptimizerInput, BatchGetTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetTableOptimizerInput, BatchGetTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetTableOptimizerInput, BatchGetTableOptimizerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetTableOptimizerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1976,7 +2011,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetTriggersInput, BatchGetTriggersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetTriggersInput, BatchGetTriggersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetTriggersInput, BatchGetTriggersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetTriggersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2052,7 +2088,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetWorkflowsInput, BatchGetWorkflowsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetWorkflowsInput, BatchGetWorkflowsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetWorkflowsInput, BatchGetWorkflowsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetWorkflowsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2129,7 +2166,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchPutDataQualityStatisticAnnotationInput, BatchPutDataQualityStatisticAnnotationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchPutDataQualityStatisticAnnotationInput, BatchPutDataQualityStatisticAnnotationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchPutDataQualityStatisticAnnotationInput, BatchPutDataQualityStatisticAnnotationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchPutDataQualityStatisticAnnotationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2205,7 +2243,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchStopJobRunInput, BatchStopJobRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchStopJobRunInput, BatchStopJobRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchStopJobRunInput, BatchStopJobRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchStopJobRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2284,7 +2323,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchUpdatePartitionInput, BatchUpdatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchUpdatePartitionInput, BatchUpdatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchUpdatePartitionInput, BatchUpdatePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchUpdatePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2361,7 +2401,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelDataQualityRuleRecommendationRunInput, CancelDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelDataQualityRuleRecommendationRunInput, CancelDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelDataQualityRuleRecommendationRunInput, CancelDataQualityRuleRecommendationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelDataQualityRuleRecommendationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2438,7 +2479,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelDataQualityRulesetEvaluationRunInput, CancelDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelDataQualityRulesetEvaluationRunInput, CancelDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelDataQualityRulesetEvaluationRunInput, CancelDataQualityRulesetEvaluationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelDataQualityRulesetEvaluationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2515,7 +2557,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelMLTaskRunInput, CancelMLTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelMLTaskRunInput, CancelMLTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelMLTaskRunInput, CancelMLTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelMLTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2594,7 +2637,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelStatementInput, CancelStatementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelStatementInput, CancelStatementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelStatementInput, CancelStatementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelStatementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2670,7 +2714,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CheckSchemaVersionValidityInput, CheckSchemaVersionValidityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CheckSchemaVersionValidityInput, CheckSchemaVersionValidityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CheckSchemaVersionValidityInput, CheckSchemaVersionValidityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CheckSchemaVersionValidityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2748,7 +2793,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateBlueprintInput, CreateBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateBlueprintInput, CreateBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateBlueprintInput, CreateBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2832,7 +2878,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCatalogInput, CreateCatalogOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCatalogInput, CreateCatalogOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCatalogInput, CreateCatalogOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCatalogOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2908,7 +2955,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateClassifierInput, CreateClassifierOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateClassifierInput, CreateClassifierOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateClassifierInput, CreateClassifierOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateClassifierOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2988,7 +3036,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateColumnStatisticsTaskSettingsInput, CreateColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateColumnStatisticsTaskSettingsInput, CreateColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateColumnStatisticsTaskSettingsInput, CreateColumnStatisticsTaskSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateColumnStatisticsTaskSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3066,7 +3115,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateConnectionInput, CreateConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectionInput, CreateConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateConnectionInput, CreateConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3143,7 +3193,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCrawlerInput, CreateCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCrawlerInput, CreateCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCrawlerInput, CreateCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3223,7 +3274,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCustomEntityTypeInput, CreateCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCustomEntityTypeInput, CreateCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCustomEntityTypeInput, CreateCustomEntityTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCustomEntityTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3305,7 +3357,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDataQualityEvaluationConfigInput, CreateDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataQualityEvaluationConfigInput, CreateDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataQualityEvaluationConfigInput, CreateDataQualityEvaluationConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataQualityEvaluationConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3383,7 +3436,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDataQualityRulesetInput, CreateDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataQualityRulesetInput, CreateDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataQualityRulesetInput, CreateDataQualityRulesetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataQualityRulesetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3466,7 +3520,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDatabaseInput, CreateDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDatabaseInput, CreateDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDatabaseInput, CreateDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3547,7 +3602,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateDevEndpointInput, CreateDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDevEndpointInput, CreateDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDevEndpointInput, CreateDevEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDevEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3627,7 +3683,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateGlossaryInput, CreateGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlossaryInput, CreateGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlossaryInput, CreateGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3708,7 +3765,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateGlossaryTermInput, CreateGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlossaryTermInput, CreateGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlossaryTermInput, CreateGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3787,7 +3845,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateGlueIdentityCenterConfigurationInput, CreateGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlueIdentityCenterConfigurationInput, CreateGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlueIdentityCenterConfigurationInput, CreateGlueIdentityCenterConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlueIdentityCenterConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3872,7 +3931,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3953,7 +4013,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateIntegrationResourcePropertyInput, CreateIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIntegrationResourcePropertyInput, CreateIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateIntegrationResourcePropertyInput, CreateIntegrationResourcePropertyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateIntegrationResourcePropertyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4033,7 +4094,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateIntegrationTablePropertiesInput, CreateIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIntegrationTablePropertiesInput, CreateIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateIntegrationTablePropertiesInput, CreateIntegrationTablePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateIntegrationTablePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4113,7 +4175,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateJobInput, CreateJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateJobInput, CreateJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateJobInput, CreateJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4193,7 +4256,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateMLTransformInput, CreateMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMLTransformInput, CreateMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMLTransformInput, CreateMLTransformOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMLTransformOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4273,7 +4337,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartitionInput, CreatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartitionInput, CreatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartitionInput, CreatePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4353,7 +4418,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartitionIndexInput, CreatePartitionIndexOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartitionIndexInput, CreatePartitionIndexOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartitionIndexInput, CreatePartitionIndexOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartitionIndexOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4432,7 +4498,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateRegistryInput, CreateRegistryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateRegistryInput, CreateRegistryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateRegistryInput, CreateRegistryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateRegistryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4512,7 +4579,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSchemaInput, CreateSchemaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSchemaInput, CreateSchemaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSchemaInput, CreateSchemaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSchemaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4588,7 +4656,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateScriptInput, CreateScriptOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateScriptInput, CreateScriptOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateScriptInput, CreateScriptOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateScriptOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4666,7 +4735,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSecurityConfigurationInput, CreateSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSecurityConfigurationInput, CreateSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSecurityConfigurationInput, CreateSecurityConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSecurityConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4748,7 +4818,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateSessionInput, CreateSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSessionInput, CreateSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSessionInput, CreateSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4832,7 +4903,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTableInput, CreateTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTableInput, CreateTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTableInput, CreateTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4912,7 +4984,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTableOptimizerInput, CreateTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTableOptimizerInput, CreateTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTableOptimizerInput, CreateTableOptimizerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTableOptimizerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4993,7 +5066,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTriggerInput, CreateTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTriggerInput, CreateTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTriggerInput, CreateTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5072,7 +5146,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUsageProfileInput, CreateUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUsageProfileInput, CreateUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUsageProfileInput, CreateUsageProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUsageProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5152,7 +5227,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserDefinedFunctionInput, CreateUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserDefinedFunctionInput, CreateUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserDefinedFunctionInput, CreateUserDefinedFunctionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserDefinedFunctionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5231,7 +5307,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateWorkflowInput, CreateWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateWorkflowInput, CreateWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateWorkflowInput, CreateWorkflowOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateWorkflowOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5309,7 +5386,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAssetInput, DeleteAssetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAssetInput, DeleteAssetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAssetInput, DeleteAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5388,7 +5466,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAttachmentInput, DeleteAttachmentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAttachmentInput, DeleteAttachmentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAttachmentInput, DeleteAttachmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAttachmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5464,7 +5543,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteBlueprintInput, DeleteBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5545,7 +5625,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCatalogInput, DeleteCatalogOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCatalogInput, DeleteCatalogOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCatalogInput, DeleteCatalogOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCatalogOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5620,7 +5701,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteClassifierInput, DeleteClassifierOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteClassifierInput, DeleteClassifierOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteClassifierInput, DeleteClassifierOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteClassifierOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5698,7 +5780,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteColumnStatisticsForPartitionInput, DeleteColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteColumnStatisticsForPartitionInput, DeleteColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteColumnStatisticsForPartitionInput, DeleteColumnStatisticsForPartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteColumnStatisticsForPartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5776,7 +5859,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteColumnStatisticsForTableInput, DeleteColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteColumnStatisticsForTableInput, DeleteColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteColumnStatisticsForTableInput, DeleteColumnStatisticsForTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteColumnStatisticsForTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5852,7 +5936,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteColumnStatisticsTaskSettingsInput, DeleteColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteColumnStatisticsTaskSettingsInput, DeleteColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteColumnStatisticsTaskSettingsInput, DeleteColumnStatisticsTaskSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteColumnStatisticsTaskSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5927,7 +6012,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteConnectionInput, DeleteConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteConnectionInput, DeleteConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteConnectionInput, DeleteConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6006,7 +6092,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteConnectionTypeInput, DeleteConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteConnectionTypeInput, DeleteConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteConnectionTypeInput, DeleteConnectionTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteConnectionTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6083,7 +6170,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCrawlerInput, DeleteCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCrawlerInput, DeleteCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCrawlerInput, DeleteCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6161,7 +6249,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCustomEntityTypeInput, DeleteCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCustomEntityTypeInput, DeleteCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCustomEntityTypeInput, DeleteCustomEntityTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCustomEntityTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6239,7 +6328,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDataQualityEvaluationConfigInput, DeleteDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDataQualityEvaluationConfigInput, DeleteDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataQualityEvaluationConfigInput, DeleteDataQualityEvaluationConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataQualityEvaluationConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6316,7 +6406,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDataQualityRulesetInput, DeleteDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDataQualityRulesetInput, DeleteDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataQualityRulesetInput, DeleteDataQualityRulesetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataQualityRulesetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6396,7 +6487,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDatabaseInput, DeleteDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDatabaseInput, DeleteDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDatabaseInput, DeleteDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6473,7 +6565,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDevEndpointInput, DeleteDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDevEndpointInput, DeleteDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDevEndpointInput, DeleteDevEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDevEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6552,7 +6645,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteFormTypeInput, DeleteFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteFormTypeInput, DeleteFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteFormTypeInput, DeleteFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6631,7 +6725,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlossaryInput, DeleteGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteGlossaryInput, DeleteGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlossaryInput, DeleteGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6710,7 +6805,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlossaryTermInput, DeleteGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteGlossaryTermInput, DeleteGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlossaryTermInput, DeleteGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6789,7 +6885,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlueIdentityCenterConfigurationInput, DeleteGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteGlueIdentityCenterConfigurationInput, DeleteGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlueIdentityCenterConfigurationInput, DeleteGlueIdentityCenterConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlueIdentityCenterConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6873,7 +6970,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6953,7 +7051,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteIntegrationResourcePropertyInput, DeleteIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIntegrationResourcePropertyInput, DeleteIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteIntegrationResourcePropertyInput, DeleteIntegrationResourcePropertyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteIntegrationResourcePropertyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7033,7 +7132,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteIntegrationTablePropertiesInput, DeleteIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIntegrationTablePropertiesInput, DeleteIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteIntegrationTablePropertiesInput, DeleteIntegrationTablePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteIntegrationTablePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7109,7 +7209,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteJobInput, DeleteJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteJobInput, DeleteJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteJobInput, DeleteJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7186,7 +7287,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMLTransformInput, DeleteMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMLTransformInput, DeleteMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMLTransformInput, DeleteMLTransformOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMLTransformOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7263,7 +7365,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeletePartitionInput, DeletePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeletePartitionInput, DeletePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeletePartitionInput, DeletePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeletePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7342,7 +7445,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeletePartitionIndexInput, DeletePartitionIndexOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeletePartitionIndexInput, DeletePartitionIndexOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeletePartitionIndexInput, DeletePartitionIndexOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeletePartitionIndexOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7419,7 +7523,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteRegistryInput, DeleteRegistryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteRegistryInput, DeleteRegistryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteRegistryInput, DeleteRegistryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteRegistryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7497,7 +7602,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteResourcePolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7574,7 +7680,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSchemaInput, DeleteSchemaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSchemaInput, DeleteSchemaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSchemaInput, DeleteSchemaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSchemaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7651,7 +7758,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSchemaVersionsInput, DeleteSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSchemaVersionsInput, DeleteSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSchemaVersionsInput, DeleteSchemaVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSchemaVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7728,7 +7836,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSecurityConfigurationInput, DeleteSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSecurityConfigurationInput, DeleteSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSecurityConfigurationInput, DeleteSecurityConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSecurityConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7807,7 +7916,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSessionInput, DeleteSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSessionInput, DeleteSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSessionInput, DeleteSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7888,7 +7998,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTableInput, DeleteTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTableInput, DeleteTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTableInput, DeleteTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7966,7 +8077,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTableOptimizerInput, DeleteTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTableOptimizerInput, DeleteTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTableOptimizerInput, DeleteTableOptimizerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTableOptimizerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8043,7 +8155,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTableVersionInput, DeleteTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTableVersionInput, DeleteTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTableVersionInput, DeleteTableVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTableVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8120,7 +8233,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTriggerInput, DeleteTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTriggerInput, DeleteTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTriggerInput, DeleteTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8197,7 +8311,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUsageProfileInput, DeleteUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUsageProfileInput, DeleteUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUsageProfileInput, DeleteUsageProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUsageProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8274,7 +8389,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserDefinedFunctionInput, DeleteUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserDefinedFunctionInput, DeleteUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserDefinedFunctionInput, DeleteUserDefinedFunctionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserDefinedFunctionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8351,7 +8467,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWorkflowInput, DeleteWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWorkflowInput, DeleteWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWorkflowInput, DeleteWorkflowOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWorkflowOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8428,7 +8545,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeConnectionTypeInput, DescribeConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeConnectionTypeInput, DescribeConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeConnectionTypeInput, DescribeConnectionTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeConnectionTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8508,7 +8626,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeEntityInput, DescribeEntityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeEntityInput, DescribeEntityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeEntityInput, DescribeEntityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeEntityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8590,7 +8709,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeInboundIntegrationsInput, DescribeInboundIntegrationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeInboundIntegrationsInput, DescribeInboundIntegrationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeInboundIntegrationsInput, DescribeInboundIntegrationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeInboundIntegrationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8670,7 +8790,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeIntegrationsInput, DescribeIntegrationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeIntegrationsInput, DescribeIntegrationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeIntegrationsInput, DescribeIntegrationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeIntegrationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8750,7 +8871,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateGlossaryTermsInput, DisassociateGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateGlossaryTermsInput, DisassociateGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateGlossaryTermsInput, DisassociateGlossaryTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateGlossaryTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8828,7 +8950,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAssetInput, GetAssetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAssetInput, GetAssetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAssetInput, GetAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8906,7 +9029,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAssetTypeInput, GetAssetTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAssetTypeInput, GetAssetTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAssetTypeInput, GetAssetTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAssetTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8983,7 +9107,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBlueprintInput, GetBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBlueprintInput, GetBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBlueprintInput, GetBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9059,7 +9184,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBlueprintRunInput, GetBlueprintRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBlueprintRunInput, GetBlueprintRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBlueprintRunInput, GetBlueprintRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetBlueprintRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9136,7 +9262,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBlueprintRunsInput, GetBlueprintRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBlueprintRunsInput, GetBlueprintRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBlueprintRunsInput, GetBlueprintRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetBlueprintRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9217,7 +9344,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCatalogInput, GetCatalogOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCatalogInput, GetCatalogOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCatalogInput, GetCatalogOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCatalogOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9293,7 +9421,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCatalogDiscoveryInput, GetCatalogDiscoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCatalogDiscoveryInput, GetCatalogDiscoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCatalogDiscoveryInput, GetCatalogDiscoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCatalogDiscoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9368,7 +9497,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCatalogImportStatusInput, GetCatalogImportStatusOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCatalogImportStatusInput, GetCatalogImportStatusOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCatalogImportStatusInput, GetCatalogImportStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCatalogImportStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9449,7 +9579,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCatalogsInput, GetCatalogsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCatalogsInput, GetCatalogsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCatalogsInput, GetCatalogsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCatalogsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9524,7 +9655,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetClassifierInput, GetClassifierOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetClassifierInput, GetClassifierOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetClassifierInput, GetClassifierOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetClassifierOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9598,7 +9730,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetClassifiersInput, GetClassifiersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetClassifiersInput, GetClassifiersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetClassifiersInput, GetClassifiersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetClassifiersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9676,7 +9809,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetColumnStatisticsForPartitionInput, GetColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetColumnStatisticsForPartitionInput, GetColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetColumnStatisticsForPartitionInput, GetColumnStatisticsForPartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetColumnStatisticsForPartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9754,7 +9888,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetColumnStatisticsForTableInput, GetColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetColumnStatisticsForTableInput, GetColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetColumnStatisticsForTableInput, GetColumnStatisticsForTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetColumnStatisticsForTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9830,7 +9965,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetColumnStatisticsTaskRunInput, GetColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetColumnStatisticsTaskRunInput, GetColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetColumnStatisticsTaskRunInput, GetColumnStatisticsTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetColumnStatisticsTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9904,7 +10040,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetColumnStatisticsTaskRunsInput, GetColumnStatisticsTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetColumnStatisticsTaskRunsInput, GetColumnStatisticsTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetColumnStatisticsTaskRunsInput, GetColumnStatisticsTaskRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetColumnStatisticsTaskRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9980,7 +10117,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetColumnStatisticsTaskSettingsInput, GetColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetColumnStatisticsTaskSettingsInput, GetColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetColumnStatisticsTaskSettingsInput, GetColumnStatisticsTaskSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetColumnStatisticsTaskSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10057,7 +10195,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInput, GetConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10134,7 +10273,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionsInput, GetConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionsInput, GetConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionsInput, GetConnectionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10209,7 +10349,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCrawlerInput, GetCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCrawlerInput, GetCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCrawlerInput, GetCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10283,7 +10424,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCrawlerMetricsInput, GetCrawlerMetricsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCrawlerMetricsInput, GetCrawlerMetricsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCrawlerMetricsInput, GetCrawlerMetricsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCrawlerMetricsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10357,7 +10499,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCrawlersInput, GetCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCrawlersInput, GetCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCrawlersInput, GetCrawlersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCrawlersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10435,7 +10578,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomEntityTypeInput, GetCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomEntityTypeInput, GetCustomEntityTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomEntityTypeInput, GetCustomEntityTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomEntityTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10513,7 +10657,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDashboardUrlInput, GetDashboardUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDashboardUrlInput, GetDashboardUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDashboardUrlInput, GetDashboardUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDashboardUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10589,7 +10734,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataCatalogEncryptionSettingsInput, GetDataCatalogEncryptionSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataCatalogEncryptionSettingsInput, GetDataCatalogEncryptionSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataCatalogEncryptionSettingsInput, GetDataCatalogEncryptionSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataCatalogEncryptionSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10667,7 +10813,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataCatalogExportConfigurationInput, GetDataCatalogExportConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataCatalogExportConfigurationInput, GetDataCatalogExportConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataCatalogExportConfigurationInput, GetDataCatalogExportConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataCatalogExportConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10745,7 +10892,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityEvaluationConfigInput, GetDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityEvaluationConfigInput, GetDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityEvaluationConfigInput, GetDataQualityEvaluationConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityEvaluationConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10822,7 +10970,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityModelInput, GetDataQualityModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityModelInput, GetDataQualityModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityModelInput, GetDataQualityModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10899,7 +11048,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityModelResultInput, GetDataQualityModelResultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityModelResultInput, GetDataQualityModelResultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityModelResultInput, GetDataQualityModelResultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityModelResultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10976,7 +11126,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityResultInput, GetDataQualityResultOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityResultInput, GetDataQualityResultOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityResultInput, GetDataQualityResultOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityResultOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11053,7 +11204,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityResultV2Input, GetDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityResultV2Input, GetDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityResultV2Input, GetDataQualityResultV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityResultV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11130,7 +11282,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityRuleRecommendationRunInput, GetDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityRuleRecommendationRunInput, GetDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityRuleRecommendationRunInput, GetDataQualityRuleRecommendationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityRuleRecommendationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11207,7 +11360,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityRulesetInput, GetDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityRulesetInput, GetDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityRulesetInput, GetDataQualityRulesetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityRulesetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11284,7 +11438,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataQualityRulesetEvaluationRunInput, GetDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataQualityRulesetEvaluationRunInput, GetDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataQualityRulesetEvaluationRunInput, GetDataQualityRulesetEvaluationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataQualityRulesetEvaluationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11364,7 +11519,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDatabaseInput, GetDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDatabaseInput, GetDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDatabaseInput, GetDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11444,7 +11600,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDatabasesInput, GetDatabasesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDatabasesInput, GetDatabasesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDatabasesInput, GetDatabasesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDatabasesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11520,7 +11677,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataflowGraphInput, GetDataflowGraphOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDataflowGraphInput, GetDataflowGraphOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataflowGraphInput, GetDataflowGraphOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataflowGraphOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11597,7 +11755,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDevEndpointInput, GetDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDevEndpointInput, GetDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDevEndpointInput, GetDevEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDevEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11674,7 +11833,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDevEndpointsInput, GetDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDevEndpointsInput, GetDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDevEndpointsInput, GetDevEndpointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDevEndpointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11754,7 +11914,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEntityRecordsInput, GetEntityRecordsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEntityRecordsInput, GetEntityRecordsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEntityRecordsInput, GetEntityRecordsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEntityRecordsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11832,7 +11993,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetFormTypeInput, GetFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetFormTypeInput, GetFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetFormTypeInput, GetFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11910,7 +12072,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGlossaryInput, GetGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetGlossaryInput, GetGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGlossaryInput, GetGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11988,7 +12151,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGlossaryTermInput, GetGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetGlossaryTermInput, GetGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGlossaryTermInput, GetGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12067,7 +12231,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGlueIdentityCenterConfigurationInput, GetGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetGlueIdentityCenterConfigurationInput, GetGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGlueIdentityCenterConfigurationInput, GetGlueIdentityCenterConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGlueIdentityCenterConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12147,7 +12312,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetIntegrationResourcePropertyInput, GetIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntegrationResourcePropertyInput, GetIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIntegrationResourcePropertyInput, GetIntegrationResourcePropertyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIntegrationResourcePropertyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12227,7 +12393,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetIntegrationTablePropertiesInput, GetIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntegrationTablePropertiesInput, GetIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIntegrationTablePropertiesInput, GetIntegrationTablePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIntegrationTablePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12304,7 +12471,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobInput, GetJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobInput, GetJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobInput, GetJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12388,7 +12556,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobBookmarkInput, GetJobBookmarkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobBookmarkInput, GetJobBookmarkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobBookmarkInput, GetJobBookmarkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobBookmarkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12465,7 +12634,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobRunInput, GetJobRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobRunInput, GetJobRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobRunInput, GetJobRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12542,7 +12712,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobRunsInput, GetJobRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobRunsInput, GetJobRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobRunsInput, GetJobRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12620,7 +12791,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobUpgradeAnalysisInput, GetJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobUpgradeAnalysisInput, GetJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobUpgradeAnalysisInput, GetJobUpgradeAnalysisOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobUpgradeAnalysisOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12697,7 +12869,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobsInput, GetJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetJobsInput, GetJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobsInput, GetJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12775,7 +12948,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLineageNodeInput, GetLineageNodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLineageNodeInput, GetLineageNodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLineageNodeInput, GetLineageNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLineageNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12852,7 +13026,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMLTaskRunInput, GetMLTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMLTaskRunInput, GetMLTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMLTaskRunInput, GetMLTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMLTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12929,7 +13104,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMLTaskRunsInput, GetMLTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMLTaskRunsInput, GetMLTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMLTaskRunsInput, GetMLTaskRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMLTaskRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13006,7 +13182,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMLTransformInput, GetMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMLTransformInput, GetMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMLTransformInput, GetMLTransformOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMLTransformOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13083,7 +13260,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMLTransformsInput, GetMLTransformsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMLTransformsInput, GetMLTransformsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMLTransformsInput, GetMLTransformsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMLTransformsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13160,7 +13338,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMappingInput, GetMappingOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMappingInput, GetMappingOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMappingInput, GetMappingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMappingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13237,7 +13416,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMaterializedViewRefreshTaskRunInput, GetMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMaterializedViewRefreshTaskRunInput, GetMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMaterializedViewRefreshTaskRunInput, GetMaterializedViewRefreshTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMaterializedViewRefreshTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13317,7 +13497,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartitionInput, GetPartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartitionInput, GetPartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartitionInput, GetPartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13395,7 +13576,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartitionIndexesInput, GetPartitionIndexesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartitionIndexesInput, GetPartitionIndexesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartitionIndexesInput, GetPartitionIndexesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPartitionIndexesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13477,7 +13659,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartitionsInput, GetPartitionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartitionsInput, GetPartitionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartitionsInput, GetPartitionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPartitionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13553,7 +13736,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPlanInput, GetPlanOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPlanInput, GetPlanOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPlanInput, GetPlanOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPlanOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13630,7 +13814,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetRegistryInput, GetRegistryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRegistryInput, GetRegistryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRegistryInput, GetRegistryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRegistryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13707,7 +13892,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourcePoliciesInput, GetResourcePoliciesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourcePoliciesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13784,7 +13970,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourcePolicyInput, GetResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourcePolicyInput, GetResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourcePolicyInput, GetResourcePolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourcePolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13861,7 +14048,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSchemaInput, GetSchemaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSchemaInput, GetSchemaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSchemaInput, GetSchemaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSchemaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13938,7 +14126,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSchemaByDefinitionInput, GetSchemaByDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSchemaByDefinitionInput, GetSchemaByDefinitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSchemaByDefinitionInput, GetSchemaByDefinitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSchemaByDefinitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14015,7 +14204,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSchemaVersionInput, GetSchemaVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSchemaVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14092,7 +14282,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSchemaVersionsDiffInput, GetSchemaVersionsDiffOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSchemaVersionsDiffInput, GetSchemaVersionsDiffOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSchemaVersionsDiffInput, GetSchemaVersionsDiffOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSchemaVersionsDiffOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14169,7 +14360,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSecurityConfigurationInput, GetSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSecurityConfigurationInput, GetSecurityConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSecurityConfigurationInput, GetSecurityConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSecurityConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14246,7 +14438,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSecurityConfigurationsInput, GetSecurityConfigurationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSecurityConfigurationsInput, GetSecurityConfigurationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSecurityConfigurationsInput, GetSecurityConfigurationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSecurityConfigurationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14324,7 +14517,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSessionInput, GetSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSessionInput, GetSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSessionInput, GetSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14404,7 +14598,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSessionEndpointInput, GetSessionEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSessionEndpointInput, GetSessionEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSessionEndpointInput, GetSessionEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSessionEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14483,7 +14678,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetStatementInput, GetStatementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetStatementInput, GetStatementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetStatementInput, GetStatementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetStatementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14561,7 +14757,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSystemLogsForJobRunInput, GetSystemLogsForJobRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSystemLogsForJobRunInput, GetSystemLogsForJobRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSystemLogsForJobRunInput, GetSystemLogsForJobRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSystemLogsForJobRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14638,7 +14835,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSystemLogsForSessionInput, GetSystemLogsForSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSystemLogsForSessionInput, GetSystemLogsForSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSystemLogsForSessionInput, GetSystemLogsForSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSystemLogsForSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14716,7 +14914,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSystemTableInput, GetSystemTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSystemTableInput, GetSystemTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSystemTableInput, GetSystemTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSystemTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14797,7 +14996,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTableInput, GetTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTableInput, GetTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTableInput, GetTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14875,7 +15075,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTableOptimizerInput, GetTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTableOptimizerInput, GetTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTableOptimizerInput, GetTableOptimizerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTableOptimizerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14953,7 +15154,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTableVersionInput, GetTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTableVersionInput, GetTableVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTableVersionInput, GetTableVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTableVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15031,7 +15233,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTableVersionsInput, GetTableVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTableVersionsInput, GetTableVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTableVersionsInput, GetTableVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTableVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15111,7 +15314,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTablesInput, GetTablesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTablesInput, GetTablesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTablesInput, GetTablesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTablesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15188,7 +15392,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTagsInput, GetTagsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTagsInput, GetTagsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTagsInput, GetTagsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTagsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15265,7 +15470,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTriggerInput, GetTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTriggerInput, GetTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTriggerInput, GetTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15342,7 +15548,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTriggersInput, GetTriggersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTriggersInput, GetTriggersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTriggersInput, GetTriggersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTriggersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15423,7 +15630,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUnfilteredPartitionMetadataInput, GetUnfilteredPartitionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUnfilteredPartitionMetadataInput, GetUnfilteredPartitionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUnfilteredPartitionMetadataInput, GetUnfilteredPartitionMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUnfilteredPartitionMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15504,7 +15712,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUnfilteredPartitionsMetadataInput, GetUnfilteredPartitionsMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUnfilteredPartitionsMetadataInput, GetUnfilteredPartitionsMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUnfilteredPartitionsMetadataInput, GetUnfilteredPartitionsMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUnfilteredPartitionsMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15585,7 +15794,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUnfilteredTableMetadataInput, GetUnfilteredTableMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUnfilteredTableMetadataInput, GetUnfilteredTableMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUnfilteredTableMetadataInput, GetUnfilteredTableMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUnfilteredTableMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15663,7 +15873,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUsageProfileInput, GetUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUsageProfileInput, GetUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUsageProfileInput, GetUsageProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUsageProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15741,7 +15952,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserDefinedFunctionInput, GetUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserDefinedFunctionInput, GetUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserDefinedFunctionInput, GetUserDefinedFunctionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserDefinedFunctionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15819,7 +16031,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserDefinedFunctionsInput, GetUserDefinedFunctionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserDefinedFunctionsInput, GetUserDefinedFunctionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserDefinedFunctionsInput, GetUserDefinedFunctionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserDefinedFunctionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15896,7 +16109,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkflowInput, GetWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkflowInput, GetWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkflowInput, GetWorkflowOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkflowOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15973,7 +16187,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkflowRunInput, GetWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkflowRunInput, GetWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkflowRunInput, GetWorkflowRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkflowRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16050,7 +16265,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkflowRunPropertiesInput, GetWorkflowRunPropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkflowRunPropertiesInput, GetWorkflowRunPropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkflowRunPropertiesInput, GetWorkflowRunPropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkflowRunPropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16127,7 +16343,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetWorkflowRunsInput, GetWorkflowRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetWorkflowRunsInput, GetWorkflowRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetWorkflowRunsInput, GetWorkflowRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetWorkflowRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16202,7 +16419,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ImportCatalogToGlueInput, ImportCatalogToGlueOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ImportCatalogToGlueInput, ImportCatalogToGlueOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ImportCatalogToGlueInput, ImportCatalogToGlueOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ImportCatalogToGlueOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16279,7 +16497,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAssetTypesInput, ListAssetTypesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAssetTypesInput, ListAssetTypesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAssetTypesInput, ListAssetTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAssetTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16355,7 +16574,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBlueprintsInput, ListBlueprintsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBlueprintsInput, ListBlueprintsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBlueprintsInput, ListBlueprintsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListBlueprintsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16429,7 +16649,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListColumnStatisticsTaskRunsInput, ListColumnStatisticsTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListColumnStatisticsTaskRunsInput, ListColumnStatisticsTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListColumnStatisticsTaskRunsInput, ListColumnStatisticsTaskRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListColumnStatisticsTaskRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16504,7 +16725,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListConnectionTypesInput, ListConnectionTypesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionTypesInput, ListConnectionTypesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionTypesInput, ListConnectionTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16578,7 +16800,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCrawlersInput, ListCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCrawlersInput, ListCrawlersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCrawlersInput, ListCrawlersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCrawlersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16662,7 +16885,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCrawlsInput, ListCrawlsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCrawlsInput, ListCrawlsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCrawlsInput, ListCrawlsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCrawlsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16738,7 +16962,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCustomEntityTypesInput, ListCustomEntityTypesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCustomEntityTypesInput, ListCustomEntityTypesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCustomEntityTypesInput, ListCustomEntityTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCustomEntityTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16815,7 +17040,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityEvaluationConfigsInput, ListDataQualityEvaluationConfigsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityEvaluationConfigsInput, ListDataQualityEvaluationConfigsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityEvaluationConfigsInput, ListDataQualityEvaluationConfigsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityEvaluationConfigsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16891,7 +17117,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityResultsInput, ListDataQualityResultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityResultsInput, ListDataQualityResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityResultsInput, ListDataQualityResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -16967,7 +17194,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityResultsV2Input, ListDataQualityResultsV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityResultsV2Input, ListDataQualityResultsV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityResultsV2Input, ListDataQualityResultsV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityResultsV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17043,7 +17271,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityRuleRecommendationRunsInput, ListDataQualityRuleRecommendationRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityRuleRecommendationRunsInput, ListDataQualityRuleRecommendationRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityRuleRecommendationRunsInput, ListDataQualityRuleRecommendationRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityRuleRecommendationRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17119,7 +17348,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityRulesetEvaluationRunsInput, ListDataQualityRulesetEvaluationRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityRulesetEvaluationRunsInput, ListDataQualityRulesetEvaluationRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityRulesetEvaluationRunsInput, ListDataQualityRulesetEvaluationRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityRulesetEvaluationRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17196,7 +17426,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityRulesetsInput, ListDataQualityRulesetsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityRulesetsInput, ListDataQualityRulesetsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityRulesetsInput, ListDataQualityRulesetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityRulesetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17271,7 +17502,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityStatisticAnnotationsInput, ListDataQualityStatisticAnnotationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityStatisticAnnotationsInput, ListDataQualityStatisticAnnotationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityStatisticAnnotationsInput, ListDataQualityStatisticAnnotationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityStatisticAnnotationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17347,7 +17579,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDataQualityStatisticsInput, ListDataQualityStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDataQualityStatisticsInput, ListDataQualityStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataQualityStatisticsInput, ListDataQualityStatisticsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataQualityStatisticsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17424,7 +17657,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDevEndpointsInput, ListDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDevEndpointsInput, ListDevEndpointsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDevEndpointsInput, ListDevEndpointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDevEndpointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17504,7 +17738,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEntitiesInput, ListEntitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEntitiesInput, ListEntitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEntitiesInput, ListEntitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEntitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17581,7 +17816,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListFormTypesInput, ListFormTypesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListFormTypesInput, ListFormTypesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListFormTypesInput, ListFormTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListFormTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17658,7 +17894,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGlossariesInput, ListGlossariesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGlossariesInput, ListGlossariesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGlossariesInput, ListGlossariesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGlossariesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17735,7 +17972,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGlossaryTermsInput, ListGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGlossaryTermsInput, ListGlossaryTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGlossaryTermsInput, ListGlossaryTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGlossaryTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17815,7 +18053,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListIntegrationResourcePropertiesInput, ListIntegrationResourcePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIntegrationResourcePropertiesInput, ListIntegrationResourcePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListIntegrationResourcePropertiesInput, ListIntegrationResourcePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListIntegrationResourcePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17895,7 +18134,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListIntegrationTablePropertiesInput, ListIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIntegrationTablePropertiesInput, ListIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListIntegrationTablePropertiesInput, ListIntegrationTablePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListIntegrationTablePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -17973,7 +18213,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListIterableFormsInput, ListIterableFormsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIterableFormsInput, ListIterableFormsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListIterableFormsInput, ListIterableFormsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListIterableFormsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18050,7 +18291,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListJobsInput, ListJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListJobsInput, ListJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18127,7 +18369,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMLTransformsInput, ListMLTransformsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMLTransformsInput, ListMLTransformsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMLTransformsInput, ListMLTransformsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMLTransformsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18203,7 +18446,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMaterializedViewRefreshTaskRunsInput, ListMaterializedViewRefreshTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMaterializedViewRefreshTaskRunsInput, ListMaterializedViewRefreshTaskRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMaterializedViewRefreshTaskRunsInput, ListMaterializedViewRefreshTaskRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMaterializedViewRefreshTaskRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18279,7 +18523,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListRegistriesInput, ListRegistriesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListRegistriesInput, ListRegistriesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListRegistriesInput, ListRegistriesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListRegistriesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18356,7 +18601,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSchemaVersionsInput, ListSchemaVersionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSchemaVersionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18433,7 +18679,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSchemasInput, ListSchemasOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSchemasInput, ListSchemasOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSchemasInput, ListSchemasOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSchemasOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18510,7 +18757,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSessionsInput, ListSessionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSessionsInput, ListSessionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSessionsInput, ListSessionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSessionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18589,7 +18837,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListStatementsInput, ListStatementsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListStatementsInput, ListStatementsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListStatementsInput, ListStatementsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListStatementsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18668,7 +18917,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTableOptimizerRunsInput, ListTableOptimizerRunsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTableOptimizerRunsInput, ListTableOptimizerRunsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTableOptimizerRunsInput, ListTableOptimizerRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTableOptimizerRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18745,7 +18995,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTriggersInput, ListTriggersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTriggersInput, ListTriggersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTriggersInput, ListTriggersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTriggersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18822,7 +19073,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUsageProfilesInput, ListUsageProfilesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUsageProfilesInput, ListUsageProfilesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUsageProfilesInput, ListUsageProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUsageProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18898,7 +19150,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWorkflowsInput, ListWorkflowsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWorkflowsInput, ListWorkflowsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWorkflowsInput, ListWorkflowsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListWorkflowsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -18982,7 +19235,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ModifyIntegrationInput, ModifyIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ModifyIntegrationInput, ModifyIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ModifyIntegrationInput, ModifyIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ModifyIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19061,7 +19315,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PostLineageEventInput, PostLineageEventOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PostLineageEventInput, PostLineageEventOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PostLineageEventInput, PostLineageEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PostLineageEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19140,7 +19395,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PublishDataQualityResultV2Input, PublishDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PublishDataQualityResultV2Input, PublishDataQualityResultV2Output>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PublishDataQualityResultV2Input, PublishDataQualityResultV2Output>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PublishDataQualityResultV2Output>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19220,7 +19476,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutAssetInput, PutAssetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutAssetInput, PutAssetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutAssetInput, PutAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19300,7 +19557,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutAttachmentInput, PutAttachmentOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutAttachmentInput, PutAttachmentOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutAttachmentInput, PutAttachmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutAttachmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19378,7 +19636,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutCatalogDiscoveryInput, PutCatalogDiscoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutCatalogDiscoveryInput, PutCatalogDiscoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutCatalogDiscoveryInput, PutCatalogDiscoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutCatalogDiscoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19454,7 +19713,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutDataCatalogEncryptionSettingsInput, PutDataCatalogEncryptionSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutDataCatalogEncryptionSettingsInput, PutDataCatalogEncryptionSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutDataCatalogEncryptionSettingsInput, PutDataCatalogEncryptionSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutDataCatalogEncryptionSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19533,7 +19793,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutDataCatalogExportConfigurationInput, PutDataCatalogExportConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutDataCatalogExportConfigurationInput, PutDataCatalogExportConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutDataCatalogExportConfigurationInput, PutDataCatalogExportConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutDataCatalogExportConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19609,7 +19870,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutDataQualityProfileAnnotationInput, PutDataQualityProfileAnnotationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutDataQualityProfileAnnotationInput, PutDataQualityProfileAnnotationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutDataQualityProfileAnnotationInput, PutDataQualityProfileAnnotationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutDataQualityProfileAnnotationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19688,7 +19950,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutFormTypeInput, PutFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutFormTypeInput, PutFormTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutFormTypeInput, PutFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19766,7 +20029,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutResourcePolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19844,7 +20108,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutSchemaVersionMetadataInput, PutSchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutSchemaVersionMetadataInput, PutSchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutSchemaVersionMetadataInput, PutSchemaVersionMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutSchemaVersionMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -19924,7 +20189,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutWorkflowRunPropertiesInput, PutWorkflowRunPropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutWorkflowRunPropertiesInput, PutWorkflowRunPropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutWorkflowRunPropertiesInput, PutWorkflowRunPropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutWorkflowRunPropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20000,7 +20266,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<QuerySchemaVersionMetadataInput, QuerySchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<QuerySchemaVersionMetadataInput, QuerySchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<QuerySchemaVersionMetadataInput, QuerySchemaVersionMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<QuerySchemaVersionMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20079,7 +20346,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RegisterConnectionTypeInput, RegisterConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RegisterConnectionTypeInput, RegisterConnectionTypeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterConnectionTypeInput, RegisterConnectionTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterConnectionTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20158,7 +20426,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RegisterSchemaVersionInput, RegisterSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RegisterSchemaVersionInput, RegisterSchemaVersionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RegisterSchemaVersionInput, RegisterSchemaVersionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RegisterSchemaVersionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20234,7 +20503,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RemoveSchemaVersionMetadataInput, RemoveSchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RemoveSchemaVersionMetadataInput, RemoveSchemaVersionMetadataOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RemoveSchemaVersionMetadataInput, RemoveSchemaVersionMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RemoveSchemaVersionMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20317,7 +20587,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResetJobBookmarkInput, ResetJobBookmarkOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ResetJobBookmarkInput, ResetJobBookmarkOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResetJobBookmarkInput, ResetJobBookmarkOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ResetJobBookmarkOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20396,7 +20667,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResumeWorkflowRunInput, ResumeWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ResumeWorkflowRunInput, ResumeWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResumeWorkflowRunInput, ResumeWorkflowRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ResumeWorkflowRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20479,7 +20751,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RunStatementInput, RunStatementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RunStatementInput, RunStatementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RunStatementInput, RunStatementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RunStatementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20556,7 +20829,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchAssetsInput, SearchAssetsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchAssetsInput, SearchAssetsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchAssetsInput, SearchAssetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchAssetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20632,7 +20906,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchTablesInput, SearchTablesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchTablesInput, SearchTablesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchTablesInput, SearchTablesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchTablesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20711,7 +20986,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartBlueprintRunInput, StartBlueprintRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartBlueprintRunInput, StartBlueprintRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartBlueprintRunInput, StartBlueprintRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartBlueprintRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20790,7 +21066,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartColumnStatisticsTaskRunInput, StartColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartColumnStatisticsTaskRunInput, StartColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartColumnStatisticsTaskRunInput, StartColumnStatisticsTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartColumnStatisticsTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20867,7 +21144,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartColumnStatisticsTaskRunScheduleInput, StartColumnStatisticsTaskRunScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartColumnStatisticsTaskRunScheduleInput, StartColumnStatisticsTaskRunScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartColumnStatisticsTaskRunScheduleInput, StartColumnStatisticsTaskRunScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartColumnStatisticsTaskRunScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -20943,7 +21221,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartCrawlerInput, StartCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartCrawlerInput, StartCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartCrawlerInput, StartCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21021,7 +21300,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartCrawlerScheduleInput, StartCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartCrawlerScheduleInput, StartCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartCrawlerScheduleInput, StartCrawlerScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartCrawlerScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21098,7 +21378,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartDataQualityRuleRecommendationRunInput, StartDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartDataQualityRuleRecommendationRunInput, StartDataQualityRuleRecommendationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartDataQualityRuleRecommendationRunInput, StartDataQualityRuleRecommendationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartDataQualityRuleRecommendationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21176,7 +21457,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartDataQualityRulesetEvaluationRunInput, StartDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartDataQualityRulesetEvaluationRunInput, StartDataQualityRulesetEvaluationRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartDataQualityRulesetEvaluationRunInput, StartDataQualityRulesetEvaluationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartDataQualityRulesetEvaluationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21253,7 +21535,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartExportLabelsTaskRunInput, StartExportLabelsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartExportLabelsTaskRunInput, StartExportLabelsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartExportLabelsTaskRunInput, StartExportLabelsTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartExportLabelsTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21331,7 +21614,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartImportLabelsTaskRunInput, StartImportLabelsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartImportLabelsTaskRunInput, StartImportLabelsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartImportLabelsTaskRunInput, StartImportLabelsTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartImportLabelsTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21410,7 +21694,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartJobRunInput, StartJobRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartJobRunInput, StartJobRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartJobRunInput, StartJobRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartJobRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21490,7 +21775,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartJobUpgradeAnalysisInput, StartJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartJobUpgradeAnalysisInput, StartJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartJobUpgradeAnalysisInput, StartJobUpgradeAnalysisOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartJobUpgradeAnalysisOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21569,7 +21855,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartMLEvaluationTaskRunInput, StartMLEvaluationTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMLEvaluationTaskRunInput, StartMLEvaluationTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMLEvaluationTaskRunInput, StartMLEvaluationTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMLEvaluationTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21647,7 +21934,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartMLLabelingSetGenerationTaskRunInput, StartMLLabelingSetGenerationTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMLLabelingSetGenerationTaskRunInput, StartMLLabelingSetGenerationTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMLLabelingSetGenerationTaskRunInput, StartMLLabelingSetGenerationTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMLLabelingSetGenerationTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21726,7 +22014,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartMaterializedViewRefreshTaskRunInput, StartMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMaterializedViewRefreshTaskRunInput, StartMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMaterializedViewRefreshTaskRunInput, StartMaterializedViewRefreshTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMaterializedViewRefreshTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21805,7 +22094,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartTriggerInput, StartTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTriggerInput, StartTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartTriggerInput, StartTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21884,7 +22174,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartWorkflowRunInput, StartWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartWorkflowRunInput, StartWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartWorkflowRunInput, StartWorkflowRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartWorkflowRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -21961,7 +22252,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopColumnStatisticsTaskRunInput, StopColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopColumnStatisticsTaskRunInput, StopColumnStatisticsTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopColumnStatisticsTaskRunInput, StopColumnStatisticsTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopColumnStatisticsTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22037,7 +22329,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopColumnStatisticsTaskRunScheduleInput, StopColumnStatisticsTaskRunScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopColumnStatisticsTaskRunScheduleInput, StopColumnStatisticsTaskRunScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopColumnStatisticsTaskRunScheduleInput, StopColumnStatisticsTaskRunScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopColumnStatisticsTaskRunScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22114,7 +22407,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopCrawlerInput, StopCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopCrawlerInput, StopCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopCrawlerInput, StopCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22191,7 +22485,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopCrawlerScheduleInput, StopCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopCrawlerScheduleInput, StopCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopCrawlerScheduleInput, StopCrawlerScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopCrawlerScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22270,7 +22565,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopJobUpgradeAnalysisInput, StopJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopJobUpgradeAnalysisInput, StopJobUpgradeAnalysisOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopJobUpgradeAnalysisInput, StopJobUpgradeAnalysisOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopJobUpgradeAnalysisOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22348,7 +22644,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopMaterializedViewRefreshTaskRunInput, StopMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopMaterializedViewRefreshTaskRunInput, StopMaterializedViewRefreshTaskRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopMaterializedViewRefreshTaskRunInput, StopMaterializedViewRefreshTaskRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopMaterializedViewRefreshTaskRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22427,7 +22724,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopSessionInput, StopSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopSessionInput, StopSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopSessionInput, StopSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22505,7 +22803,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopTriggerInput, StopTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTriggerInput, StopTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTriggerInput, StopTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22583,7 +22882,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopWorkflowRunInput, StopWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopWorkflowRunInput, StopWorkflowRunOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopWorkflowRunInput, StopWorkflowRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopWorkflowRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22660,7 +22960,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22742,7 +23043,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TestConnectionInput, TestConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TestConnectionInput, TestConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TestConnectionInput, TestConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TestConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22819,7 +23121,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22899,7 +23202,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAssetInput, UpdateAssetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAssetInput, UpdateAssetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAssetInput, UpdateAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -22978,7 +23282,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateBlueprintInput, UpdateBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23059,7 +23364,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCatalogInput, UpdateCatalogOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCatalogInput, UpdateCatalogOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCatalogInput, UpdateCatalogOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCatalogOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23136,7 +23442,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClassifierInput, UpdateClassifierOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClassifierInput, UpdateClassifierOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClassifierInput, UpdateClassifierOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClassifierOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23214,7 +23521,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateColumnStatisticsForPartitionInput, UpdateColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateColumnStatisticsForPartitionInput, UpdateColumnStatisticsForPartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateColumnStatisticsForPartitionInput, UpdateColumnStatisticsForPartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateColumnStatisticsForPartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23292,7 +23600,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateColumnStatisticsForTableInput, UpdateColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateColumnStatisticsForTableInput, UpdateColumnStatisticsForTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateColumnStatisticsForTableInput, UpdateColumnStatisticsForTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateColumnStatisticsForTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23370,7 +23679,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateColumnStatisticsTaskSettingsInput, UpdateColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateColumnStatisticsTaskSettingsInput, UpdateColumnStatisticsTaskSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateColumnStatisticsTaskSettingsInput, UpdateColumnStatisticsTaskSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateColumnStatisticsTaskSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23447,7 +23757,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateConnectionInput, UpdateConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectionInput, UpdateConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateConnectionInput, UpdateConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23525,7 +23836,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCrawlerInput, UpdateCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCrawlerInput, UpdateCrawlerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCrawlerInput, UpdateCrawlerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCrawlerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23603,7 +23915,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCrawlerScheduleInput, UpdateCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCrawlerScheduleInput, UpdateCrawlerScheduleOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCrawlerScheduleInput, UpdateCrawlerScheduleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCrawlerScheduleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23682,7 +23995,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDataQualityEvaluationConfigInput, UpdateDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDataQualityEvaluationConfigInput, UpdateDataQualityEvaluationConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDataQualityEvaluationConfigInput, UpdateDataQualityEvaluationConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDataQualityEvaluationConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23762,7 +24076,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDataQualityRulesetInput, UpdateDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDataQualityRulesetInput, UpdateDataQualityRulesetOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDataQualityRulesetInput, UpdateDataQualityRulesetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDataQualityRulesetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23844,7 +24159,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDatabaseInput, UpdateDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDatabaseInput, UpdateDatabaseOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDatabaseInput, UpdateDatabaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDatabaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -23922,7 +24238,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDevEndpointInput, UpdateDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDevEndpointInput, UpdateDevEndpointOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDevEndpointInput, UpdateDevEndpointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDevEndpointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24003,7 +24320,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateGlossaryInput, UpdateGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlossaryInput, UpdateGlossaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlossaryInput, UpdateGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24084,7 +24402,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateGlossaryTermInput, UpdateGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlossaryTermInput, UpdateGlossaryTermOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlossaryTermInput, UpdateGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24163,7 +24482,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateGlueIdentityCenterConfigurationInput, UpdateGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlueIdentityCenterConfigurationInput, UpdateGlueIdentityCenterConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlueIdentityCenterConfigurationInput, UpdateGlueIdentityCenterConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlueIdentityCenterConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24243,7 +24563,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateIntegrationResourcePropertyInput, UpdateIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateIntegrationResourcePropertyInput, UpdateIntegrationResourcePropertyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateIntegrationResourcePropertyInput, UpdateIntegrationResourcePropertyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateIntegrationResourcePropertyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24323,7 +24644,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateIntegrationTablePropertiesInput, UpdateIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateIntegrationTablePropertiesInput, UpdateIntegrationTablePropertiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateIntegrationTablePropertiesInput, UpdateIntegrationTablePropertiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateIntegrationTablePropertiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24401,7 +24723,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateJobInput, UpdateJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateJobInput, UpdateJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateJobInput, UpdateJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24481,7 +24804,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateJobFromSourceControlInput, UpdateJobFromSourceControlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateJobFromSourceControlInput, UpdateJobFromSourceControlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateJobFromSourceControlInput, UpdateJobFromSourceControlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateJobFromSourceControlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24559,7 +24883,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateMLTransformInput, UpdateMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMLTransformInput, UpdateMLTransformOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMLTransformInput, UpdateMLTransformOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMLTransformOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24637,7 +24962,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdatePartitionInput, UpdatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdatePartitionInput, UpdatePartitionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdatePartitionInput, UpdatePartitionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdatePartitionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24715,7 +25041,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateRegistryInput, UpdateRegistryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateRegistryInput, UpdateRegistryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateRegistryInput, UpdateRegistryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateRegistryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24793,7 +25120,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSchemaInput, UpdateSchemaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSchemaInput, UpdateSchemaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSchemaInput, UpdateSchemaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSchemaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24873,7 +25201,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSourceControlFromJobInput, UpdateSourceControlFromJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSourceControlFromJobInput, UpdateSourceControlFromJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSourceControlFromJobInput, UpdateSourceControlFromJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSourceControlFromJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -24954,7 +25283,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSystemTableInput, UpdateSystemTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSystemTableInput, UpdateSystemTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSystemTableInput, UpdateSystemTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSystemTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25038,7 +25368,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTableInput, UpdateTableOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTableInput, UpdateTableOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTableInput, UpdateTableOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTableOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25118,7 +25449,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTableOptimizerInput, UpdateTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTableOptimizerInput, UpdateTableOptimizerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTableOptimizerInput, UpdateTableOptimizerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTableOptimizerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25196,7 +25528,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTriggerInput, UpdateTriggerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTriggerInput, UpdateTriggerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTriggerInput, UpdateTriggerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTriggerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25275,7 +25608,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUsageProfileInput, UpdateUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUsageProfileInput, UpdateUsageProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUsageProfileInput, UpdateUsageProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUsageProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25353,7 +25687,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserDefinedFunctionInput, UpdateUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserDefinedFunctionInput, UpdateUserDefinedFunctionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserDefinedFunctionInput, UpdateUserDefinedFunctionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserDefinedFunctionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -25431,7 +25766,8 @@ extension GlueClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateWorkflowInput, UpdateWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateWorkflowInput, UpdateWorkflowOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateWorkflowInput, UpdateWorkflowOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateWorkflowOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Glue", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

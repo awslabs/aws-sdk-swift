@@ -13,6 +13,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -23,7 +24,7 @@ import class Smithy.ContextBuilder
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -79,6 +80,7 @@ public final class DataZoneClient: AWSClientRuntime.AWSServiceClient {
     public let config: DataZoneClient.DataZoneClientConfig
     let serviceName = "DataZone"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use DataZoneClient.DataZoneClientConfig instead")
     public typealias Config = DataZoneClient.DataZoneClientConfiguration
@@ -89,6 +91,7 @@ public final class DataZoneClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: DataZoneClient.DataZoneClientConfig) instead")
@@ -133,6 +136,7 @@ extension DataZoneClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -179,6 +183,7 @@ extension DataZoneClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -205,6 +210,7 @@ extension DataZoneClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "DataZone")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -234,6 +240,7 @@ extension DataZoneClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -260,6 +267,7 @@ extension DataZoneClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "DataZone")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -290,6 +298,7 @@ extension DataZoneClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -320,6 +329,7 @@ extension DataZoneClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "DataZone"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -364,6 +374,7 @@ extension DataZoneClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -410,6 +421,7 @@ extension DataZoneClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -436,6 +448,7 @@ extension DataZoneClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "DataZone")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -465,6 +478,7 @@ extension DataZoneClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -491,6 +505,7 @@ extension DataZoneClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "DataZone")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -521,6 +536,7 @@ extension DataZoneClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -551,6 +567,7 @@ extension DataZoneClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "DataZone"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -585,6 +602,7 @@ extension DataZoneClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -666,7 +684,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptPredictionsInput, AcceptPredictionsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AcceptPredictionsOutput>(AcceptPredictionsOutput.httpOutput(from:), AcceptPredictionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptPredictionsInput, AcceptPredictionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptPredictionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -741,7 +760,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptSubscriptionRequestInput, AcceptSubscriptionRequestOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AcceptSubscriptionRequestOutput>(AcceptSubscriptionRequestOutput.httpOutput(from:), AcceptSubscriptionRequestOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptSubscriptionRequestInput, AcceptSubscriptionRequestOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptSubscriptionRequestOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -817,7 +837,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddEntityOwnerInput, AddEntityOwnerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AddEntityOwnerOutput>(AddEntityOwnerOutput.httpOutput(from:), AddEntityOwnerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddEntityOwnerInput, AddEntityOwnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddEntityOwnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -892,7 +913,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddPolicyGrantInput, AddPolicyGrantOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AddPolicyGrantOutput>(AddPolicyGrantOutput.httpOutput(from:), AddPolicyGrantOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddPolicyGrantInput, AddPolicyGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddPolicyGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -963,7 +985,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateEnvironmentRoleInput, AssociateEnvironmentRoleOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AssociateEnvironmentRoleOutput>(AssociateEnvironmentRoleOutput.httpOutput(from:), AssociateEnvironmentRoleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateEnvironmentRoleInput, AssociateEnvironmentRoleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateEnvironmentRoleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1037,7 +1060,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateGovernedTermsInput, AssociateGovernedTermsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<AssociateGovernedTermsOutput>(AssociateGovernedTermsOutput.httpOutput(from:), AssociateGovernedTermsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateGovernedTermsInput, AssociateGovernedTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateGovernedTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1108,7 +1132,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<BatchGetAttributesMetadataInput, BatchGetAttributesMetadataOutput>(BatchGetAttributesMetadataInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<BatchGetAttributesMetadataOutput>(BatchGetAttributesMetadataOutput.httpOutput(from:), BatchGetAttributesMetadataOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetAttributesMetadataInput, BatchGetAttributesMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetAttributesMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1183,7 +1208,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchPutAttributesMetadataInput, BatchPutAttributesMetadataOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<BatchPutAttributesMetadataOutput>(BatchPutAttributesMetadataOutput.httpOutput(from:), BatchPutAttributesMetadataOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchPutAttributesMetadataInput, BatchPutAttributesMetadataOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchPutAttributesMetadataOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1260,7 +1286,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelMetadataGenerationRunInput, CancelMetadataGenerationRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CancelMetadataGenerationRunOutput>(CancelMetadataGenerationRunOutput.httpOutput(from:), CancelMetadataGenerationRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelMetadataGenerationRunInput, CancelMetadataGenerationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelMetadataGenerationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1331,7 +1358,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelSubscriptionInput, CancelSubscriptionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CancelSubscriptionOutput>(CancelSubscriptionOutput.httpOutput(from:), CancelSubscriptionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelSubscriptionInput, CancelSubscriptionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelSubscriptionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1406,7 +1434,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccountPoolInput, CreateAccountPoolOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAccountPoolOutput>(CreateAccountPoolOutput.httpOutput(from:), CreateAccountPoolOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAccountPoolInput, CreateAccountPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAccountPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1501,7 +1530,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAssetInput, CreateAssetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAssetOutput>(CreateAssetOutput.httpOutput(from:), CreateAssetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAssetInput, CreateAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1585,7 +1615,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAssetFilterInput, CreateAssetFilterOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAssetFilterOutput>(CreateAssetFilterOutput.httpOutput(from:), CreateAssetFilterOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAssetFilterInput, CreateAssetFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAssetFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1670,7 +1701,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAssetRevisionInput, CreateAssetRevisionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAssetRevisionOutput>(CreateAssetRevisionOutput.httpOutput(from:), CreateAssetRevisionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAssetRevisionInput, CreateAssetRevisionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAssetRevisionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1754,7 +1786,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAssetTypeInput, CreateAssetTypeOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAssetTypeOutput>(CreateAssetTypeOutput.httpOutput(from:), CreateAssetTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAssetTypeInput, CreateAssetTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAssetTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1830,7 +1863,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectionInput, CreateConnectionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateConnectionOutput>(CreateConnectionOutput.httpOutput(from:), CreateConnectionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateConnectionInput, CreateConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1914,7 +1948,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataProductInput, CreateDataProductOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDataProductOutput>(CreateDataProductOutput.httpOutput(from:), CreateDataProductOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataProductInput, CreateDataProductOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataProductOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1997,7 +2032,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataProductRevisionInput, CreateDataProductRevisionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDataProductRevisionOutput>(CreateDataProductRevisionOutput.httpOutput(from:), CreateDataProductRevisionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataProductRevisionInput, CreateDataProductRevisionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataProductRevisionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2073,7 +2109,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDataSourceInput, CreateDataSourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDataSourceOutput>(CreateDataSourceOutput.httpOutput(from:), CreateDataSourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDataSourceInput, CreateDataSourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDataSourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2148,7 +2185,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDesignationInput, CreateDesignationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDesignationOutput>(CreateDesignationOutput.httpOutput(from:), CreateDesignationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDesignationInput, CreateDesignationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDesignationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2224,7 +2262,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDomainOutput>(CreateDomainOutput.httpOutput(from:), CreateDomainOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainInput, CreateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2299,7 +2338,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainUnitInput, CreateDomainUnitOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateDomainUnitOutput>(CreateDomainUnitOutput.httpOutput(from:), CreateDomainUnitOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainUnitInput, CreateDomainUnitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainUnitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2373,7 +2413,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEnvironmentInput, CreateEnvironmentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateEnvironmentOutput>(CreateEnvironmentOutput.httpOutput(from:), CreateEnvironmentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEnvironmentInput, CreateEnvironmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEnvironmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2447,7 +2488,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEnvironmentActionInput, CreateEnvironmentActionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateEnvironmentActionOutput>(CreateEnvironmentActionOutput.httpOutput(from:), CreateEnvironmentActionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEnvironmentActionInput, CreateEnvironmentActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEnvironmentActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2522,7 +2564,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEnvironmentBlueprintInput, CreateEnvironmentBlueprintOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateEnvironmentBlueprintOutput>(CreateEnvironmentBlueprintOutput.httpOutput(from:), CreateEnvironmentBlueprintOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEnvironmentBlueprintInput, CreateEnvironmentBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEnvironmentBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2597,7 +2640,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEnvironmentProfileInput, CreateEnvironmentProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateEnvironmentProfileOutput>(CreateEnvironmentProfileOutput.httpOutput(from:), CreateEnvironmentProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEnvironmentProfileInput, CreateEnvironmentProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEnvironmentProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2680,7 +2724,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateFormTypeInput, CreateFormTypeOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateFormTypeOutput>(CreateFormTypeOutput.httpOutput(from:), CreateFormTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateFormTypeInput, CreateFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2761,7 +2806,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlossaryInput, CreateGlossaryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateGlossaryOutput>(CreateGlossaryOutput.httpOutput(from:), CreateGlossaryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlossaryInput, CreateGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2845,7 +2891,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGlossaryTermInput, CreateGlossaryTermOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateGlossaryTermOutput>(CreateGlossaryTermOutput.httpOutput(from:), CreateGlossaryTermOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGlossaryTermInput, CreateGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2919,7 +2966,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGroupProfileInput, CreateGroupProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateGroupProfileOutput>(CreateGroupProfileOutput.httpOutput(from:), CreateGroupProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGroupProfileInput, CreateGroupProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGroupProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2995,7 +3043,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateListingChangeSetInput, CreateListingChangeSetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateListingChangeSetOutput>(CreateListingChangeSetOutput.httpOutput(from:), CreateListingChangeSetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateListingChangeSetInput, CreateListingChangeSetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateListingChangeSetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3071,7 +3120,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateNotebookInput, CreateNotebookOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateNotebookOutput>(CreateNotebookOutput.httpOutput(from:), CreateNotebookOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateNotebookInput, CreateNotebookOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateNotebookOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3146,7 +3196,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProjectInput, CreateProjectOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateProjectOutput>(CreateProjectOutput.httpOutput(from:), CreateProjectOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProjectInput, CreateProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3219,7 +3270,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProjectMembershipInput, CreateProjectMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateProjectMembershipOutput>(CreateProjectMembershipOutput.httpOutput(from:), CreateProjectMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProjectMembershipInput, CreateProjectMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProjectMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3294,7 +3346,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProjectProfileInput, CreateProjectProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateProjectProfileOutput>(CreateProjectProfileOutput.httpOutput(from:), CreateProjectProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProjectProfileInput, CreateProjectProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateProjectProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3370,7 +3423,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateRuleInput, CreateRuleOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateRuleOutput>(CreateRuleOutput.httpOutput(from:), CreateRuleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateRuleInput, CreateRuleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateRuleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3445,7 +3499,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSubscriptionGrantInput, CreateSubscriptionGrantOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSubscriptionGrantOutput>(CreateSubscriptionGrantOutput.httpOutput(from:), CreateSubscriptionGrantOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSubscriptionGrantInput, CreateSubscriptionGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSubscriptionGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3521,7 +3576,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSubscriptionRequestInput, CreateSubscriptionRequestOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSubscriptionRequestOutput>(CreateSubscriptionRequestOutput.httpOutput(from:), CreateSubscriptionRequestOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSubscriptionRequestInput, CreateSubscriptionRequestOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSubscriptionRequestOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3596,7 +3652,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSubscriptionTargetInput, CreateSubscriptionTargetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateSubscriptionTargetOutput>(CreateSubscriptionTargetOutput.httpOutput(from:), CreateSubscriptionTargetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSubscriptionTargetInput, CreateSubscriptionTargetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSubscriptionTargetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3670,7 +3727,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserProfileInput, CreateUserProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateUserProfileOutput>(CreateUserProfileOutput.httpOutput(from:), CreateUserProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserProfileInput, CreateUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3740,7 +3798,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAccountPoolInput, DeleteAccountPoolOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAccountPoolOutput>(DeleteAccountPoolOutput.httpOutput(from:), DeleteAccountPoolOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAccountPoolInput, DeleteAccountPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAccountPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3821,7 +3880,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAssetInput, DeleteAssetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAssetOutput>(DeleteAssetOutput.httpOutput(from:), DeleteAssetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAssetInput, DeleteAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3898,7 +3958,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAssetFilterInput, DeleteAssetFilterOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAssetFilterOutput>(DeleteAssetFilterOutput.httpOutput(from:), DeleteAssetFilterOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAssetFilterInput, DeleteAssetFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAssetFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3977,7 +4038,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAssetTypeInput, DeleteAssetTypeOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAssetTypeOutput>(DeleteAssetTypeOutput.httpOutput(from:), DeleteAssetTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAssetTypeInput, DeleteAssetTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAssetTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4047,7 +4109,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteConnectionInput, DeleteConnectionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteConnectionOutput>(DeleteConnectionOutput.httpOutput(from:), DeleteConnectionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteConnectionInput, DeleteConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4118,7 +4181,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDataExportConfigurationInput, DeleteDataExportConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDataExportConfigurationOutput>(DeleteDataExportConfigurationOutput.httpOutput(from:), DeleteDataExportConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataExportConfigurationInput, DeleteDataExportConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataExportConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4195,7 +4259,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDataProductInput, DeleteDataProductOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDataProductOutput>(DeleteDataProductOutput.httpOutput(from:), DeleteDataProductOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataProductInput, DeleteDataProductOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataProductOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4269,7 +4334,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<DeleteDataSourceInput, DeleteDataSourceOutput>(DeleteDataSourceInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDataSourceOutput>(DeleteDataSourceOutput.httpOutput(from:), DeleteDataSourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDataSourceInput, DeleteDataSourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDataSourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4340,7 +4406,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDesignationInput, DeleteDesignationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDesignationOutput>(DeleteDesignationOutput.httpOutput(from:), DeleteDesignationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDesignationInput, DeleteDesignationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDesignationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4413,7 +4480,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<DeleteDomainInput, DeleteDomainOutput>(DeleteDomainInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDomainOutput>(DeleteDomainOutput.httpOutput(from:), DeleteDomainOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainInput, DeleteDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4484,7 +4552,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteDomainUnitInput, DeleteDomainUnitOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteDomainUnitOutput>(DeleteDomainUnitOutput.httpOutput(from:), DeleteDomainUnitOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainUnitInput, DeleteDomainUnitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainUnitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4554,7 +4623,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEnvironmentInput, DeleteEnvironmentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEnvironmentOutput>(DeleteEnvironmentOutput.httpOutput(from:), DeleteEnvironmentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEnvironmentInput, DeleteEnvironmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEnvironmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4625,7 +4695,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEnvironmentActionInput, DeleteEnvironmentActionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEnvironmentActionOutput>(DeleteEnvironmentActionOutput.httpOutput(from:), DeleteEnvironmentActionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEnvironmentActionInput, DeleteEnvironmentActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEnvironmentActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4696,7 +4767,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEnvironmentBlueprintInput, DeleteEnvironmentBlueprintOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEnvironmentBlueprintOutput>(DeleteEnvironmentBlueprintOutput.httpOutput(from:), DeleteEnvironmentBlueprintOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEnvironmentBlueprintInput, DeleteEnvironmentBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEnvironmentBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4765,7 +4837,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEnvironmentBlueprintConfigurationInput, DeleteEnvironmentBlueprintConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEnvironmentBlueprintConfigurationOutput>(DeleteEnvironmentBlueprintConfigurationOutput.httpOutput(from:), DeleteEnvironmentBlueprintConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEnvironmentBlueprintConfigurationInput, DeleteEnvironmentBlueprintConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEnvironmentBlueprintConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4835,7 +4908,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteEnvironmentProfileInput, DeleteEnvironmentProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteEnvironmentProfileOutput>(DeleteEnvironmentProfileOutput.httpOutput(from:), DeleteEnvironmentProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteEnvironmentProfileInput, DeleteEnvironmentProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteEnvironmentProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4916,7 +4990,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteFormTypeInput, DeleteFormTypeOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteFormTypeOutput>(DeleteFormTypeOutput.httpOutput(from:), DeleteFormTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteFormTypeInput, DeleteFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4997,7 +5072,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlossaryInput, DeleteGlossaryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteGlossaryOutput>(DeleteGlossaryOutput.httpOutput(from:), DeleteGlossaryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlossaryInput, DeleteGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5076,7 +5152,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGlossaryTermInput, DeleteGlossaryTermOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteGlossaryTermOutput>(DeleteGlossaryTermOutput.httpOutput(from:), DeleteGlossaryTermOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGlossaryTermInput, DeleteGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5146,7 +5223,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteLineageEventInput, DeleteLineageEventOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteLineageEventOutput>(DeleteLineageEventOutput.httpOutput(from:), DeleteLineageEventOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLineageEventInput, DeleteLineageEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLineageEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5217,7 +5295,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteListingInput, DeleteListingOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteListingOutput>(DeleteListingOutput.httpOutput(from:), DeleteListingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteListingInput, DeleteListingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteListingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5287,7 +5366,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteNotebookInput, DeleteNotebookOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteNotebookOutput>(DeleteNotebookOutput.httpOutput(from:), DeleteNotebookOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteNotebookInput, DeleteNotebookOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteNotebookOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5358,7 +5438,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<DeleteProjectInput, DeleteProjectOutput>(DeleteProjectInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteProjectOutput>(DeleteProjectOutput.httpOutput(from:), DeleteProjectOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProjectInput, DeleteProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5432,7 +5513,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteProjectMembershipInput, DeleteProjectMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteProjectMembershipOutput>(DeleteProjectMembershipOutput.httpOutput(from:), DeleteProjectMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProjectMembershipInput, DeleteProjectMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProjectMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5502,7 +5584,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteProjectProfileInput, DeleteProjectProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteProjectProfileOutput>(DeleteProjectProfileOutput.httpOutput(from:), DeleteProjectProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteProjectProfileInput, DeleteProjectProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteProjectProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5573,7 +5656,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteRuleInput, DeleteRuleOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteRuleOutput>(DeleteRuleOutput.httpOutput(from:), DeleteRuleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteRuleInput, DeleteRuleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteRuleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5644,7 +5728,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSubscriptionGrantInput, DeleteSubscriptionGrantOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSubscriptionGrantOutput>(DeleteSubscriptionGrantOutput.httpOutput(from:), DeleteSubscriptionGrantOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSubscriptionGrantInput, DeleteSubscriptionGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSubscriptionGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5715,7 +5800,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSubscriptionRequestInput, DeleteSubscriptionRequestOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSubscriptionRequestOutput>(DeleteSubscriptionRequestOutput.httpOutput(from:), DeleteSubscriptionRequestOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSubscriptionRequestInput, DeleteSubscriptionRequestOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSubscriptionRequestOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5786,7 +5872,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteSubscriptionTargetInput, DeleteSubscriptionTargetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteSubscriptionTargetOutput>(DeleteSubscriptionTargetOutput.httpOutput(from:), DeleteSubscriptionTargetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSubscriptionTargetInput, DeleteSubscriptionTargetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSubscriptionTargetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5858,7 +5945,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<DeleteTimeSeriesDataPointsInput, DeleteTimeSeriesDataPointsOutput>(DeleteTimeSeriesDataPointsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteTimeSeriesDataPointsOutput>(DeleteTimeSeriesDataPointsOutput.httpOutput(from:), DeleteTimeSeriesDataPointsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTimeSeriesDataPointsInput, DeleteTimeSeriesDataPointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTimeSeriesDataPointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5929,7 +6017,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateEnvironmentRoleInput, DisassociateEnvironmentRoleOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DisassociateEnvironmentRoleOutput>(DisassociateEnvironmentRoleOutput.httpOutput(from:), DisassociateEnvironmentRoleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateEnvironmentRoleInput, DisassociateEnvironmentRoleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateEnvironmentRoleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6003,7 +6092,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateGovernedTermsInput, DisassociateGovernedTermsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<DisassociateGovernedTermsOutput>(DisassociateGovernedTermsOutput.httpOutput(from:), DisassociateGovernedTermsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateGovernedTermsInput, DisassociateGovernedTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateGovernedTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6073,7 +6163,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAccountPoolInput, GetAccountPoolOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAccountPoolOutput>(GetAccountPoolOutput.httpOutput(from:), GetAccountPoolOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAccountPoolInput, GetAccountPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAccountPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6150,7 +6241,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetAssetInput, GetAssetOutput>(GetAssetInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAssetOutput>(GetAssetOutput.httpOutput(from:), GetAssetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAssetInput, GetAssetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAssetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6226,7 +6318,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAssetFilterInput, GetAssetFilterOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAssetFilterOutput>(GetAssetFilterOutput.httpOutput(from:), GetAssetFilterOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAssetFilterInput, GetAssetFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAssetFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6303,7 +6396,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetAssetTypeInput, GetAssetTypeOutput>(GetAssetTypeInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAssetTypeOutput>(GetAssetTypeOutput.httpOutput(from:), GetAssetTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAssetTypeInput, GetAssetTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAssetTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6374,7 +6468,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetConnectionInput, GetConnectionOutput>(GetConnectionInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetConnectionOutput>(GetConnectionOutput.httpOutput(from:), GetConnectionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInput, GetConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6444,7 +6539,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataExportConfigurationInput, GetDataExportConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDataExportConfigurationOutput>(GetDataExportConfigurationOutput.httpOutput(from:), GetDataExportConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataExportConfigurationInput, GetDataExportConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataExportConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6521,7 +6617,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetDataProductInput, GetDataProductOutput>(GetDataProductInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDataProductOutput>(GetDataProductOutput.httpOutput(from:), GetDataProductOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataProductInput, GetDataProductOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataProductOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6593,7 +6690,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataSourceInput, GetDataSourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDataSourceOutput>(GetDataSourceOutput.httpOutput(from:), GetDataSourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataSourceInput, GetDataSourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataSourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6665,7 +6763,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDataSourceRunInput, GetDataSourceRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDataSourceRunOutput>(GetDataSourceRunOutput.httpOutput(from:), GetDataSourceRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDataSourceRunInput, GetDataSourceRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDataSourceRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6735,7 +6834,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDesignationInput, GetDesignationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDesignationOutput>(GetDesignationOutput.httpOutput(from:), GetDesignationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDesignationInput, GetDesignationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDesignationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6806,7 +6906,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDomainInput, GetDomainOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDomainOutput>(GetDomainOutput.httpOutput(from:), GetDomainOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDomainInput, GetDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6876,7 +6977,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDomainUnitInput, GetDomainUnitOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetDomainUnitOutput>(GetDomainUnitOutput.httpOutput(from:), GetDomainUnitOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDomainUnitInput, GetDomainUnitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDomainUnitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6946,7 +7048,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentInput, GetEnvironmentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentOutput>(GetEnvironmentOutput.httpOutput(from:), GetEnvironmentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentInput, GetEnvironmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7016,7 +7119,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentActionInput, GetEnvironmentActionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentActionOutput>(GetEnvironmentActionOutput.httpOutput(from:), GetEnvironmentActionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentActionInput, GetEnvironmentActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7086,7 +7190,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentBlueprintInput, GetEnvironmentBlueprintOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentBlueprintOutput>(GetEnvironmentBlueprintOutput.httpOutput(from:), GetEnvironmentBlueprintOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentBlueprintInput, GetEnvironmentBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7156,7 +7261,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentBlueprintConfigurationInput, GetEnvironmentBlueprintConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentBlueprintConfigurationOutput>(GetEnvironmentBlueprintConfigurationOutput.httpOutput(from:), GetEnvironmentBlueprintConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentBlueprintConfigurationInput, GetEnvironmentBlueprintConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentBlueprintConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7226,7 +7332,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentCredentialsInput, GetEnvironmentCredentialsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentCredentialsOutput>(GetEnvironmentCredentialsOutput.httpOutput(from:), GetEnvironmentCredentialsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentCredentialsInput, GetEnvironmentCredentialsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentCredentialsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7296,7 +7403,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEnvironmentProfileInput, GetEnvironmentProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetEnvironmentProfileOutput>(GetEnvironmentProfileOutput.httpOutput(from:), GetEnvironmentProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEnvironmentProfileInput, GetEnvironmentProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEnvironmentProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7378,7 +7486,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetFormTypeInput, GetFormTypeOutput>(GetFormTypeInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetFormTypeOutput>(GetFormTypeOutput.httpOutput(from:), GetFormTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetFormTypeInput, GetFormTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetFormTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7452,7 +7561,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGlossaryInput, GetGlossaryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetGlossaryOutput>(GetGlossaryOutput.httpOutput(from:), GetGlossaryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGlossaryInput, GetGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7528,7 +7638,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGlossaryTermInput, GetGlossaryTermOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetGlossaryTermOutput>(GetGlossaryTermOutput.httpOutput(from:), GetGlossaryTermOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGlossaryTermInput, GetGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7598,7 +7709,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGroupProfileInput, GetGroupProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetGroupProfileOutput>(GetGroupProfileOutput.httpOutput(from:), GetGroupProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGroupProfileInput, GetGroupProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGroupProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7669,7 +7781,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetIamPortalLoginUrlInput, GetIamPortalLoginUrlOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetIamPortalLoginUrlOutput>(GetIamPortalLoginUrlOutput.httpOutput(from:), GetIamPortalLoginUrlOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIamPortalLoginUrlInput, GetIamPortalLoginUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIamPortalLoginUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7739,7 +7852,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetJobRunInput, GetJobRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetJobRunOutput>(GetJobRunOutput.httpOutput(from:), GetJobRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetJobRunInput, GetJobRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetJobRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7809,7 +7923,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLineageEventInput, GetLineageEventOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetLineageEventOutput>(GetLineageEventOutput.httpOutput(from:), GetLineageEventOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLineageEventInput, GetLineageEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLineageEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7880,7 +7995,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetLineageNodeInput, GetLineageNodeOutput>(GetLineageNodeInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetLineageNodeOutput>(GetLineageNodeOutput.httpOutput(from:), GetLineageNodeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLineageNodeInput, GetLineageNodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLineageNodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7951,7 +8067,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetListingInput, GetListingOutput>(GetListingInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetListingOutput>(GetListingOutput.httpOutput(from:), GetListingOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetListingInput, GetListingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetListingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8028,7 +8145,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetMetadataGenerationRunInput, GetMetadataGenerationRunOutput>(GetMetadataGenerationRunInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetMetadataGenerationRunOutput>(GetMetadataGenerationRunOutput.httpOutput(from:), GetMetadataGenerationRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMetadataGenerationRunInput, GetMetadataGenerationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMetadataGenerationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8098,7 +8216,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetNotebookInput, GetNotebookOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetNotebookOutput>(GetNotebookOutput.httpOutput(from:), GetNotebookOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetNotebookInput, GetNotebookOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetNotebookOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8168,7 +8287,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetNotebookExportInput, GetNotebookExportOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetNotebookExportOutput>(GetNotebookExportOutput.httpOutput(from:), GetNotebookExportOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetNotebookExportInput, GetNotebookExportOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetNotebookExportOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8238,7 +8358,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetNotebookRunInput, GetNotebookRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetNotebookRunOutput>(GetNotebookRunOutput.httpOutput(from:), GetNotebookRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetNotebookRunInput, GetNotebookRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetNotebookRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8308,7 +8429,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProjectInput, GetProjectOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetProjectOutput>(GetProjectOutput.httpOutput(from:), GetProjectOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProjectInput, GetProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8378,7 +8500,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProjectProfileInput, GetProjectProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetProjectProfileOutput>(GetProjectProfileOutput.httpOutput(from:), GetProjectProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProjectProfileInput, GetProjectProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProjectProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8449,7 +8572,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetRuleInput, GetRuleOutput>(GetRuleInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetRuleOutput>(GetRuleOutput.httpOutput(from:), GetRuleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRuleInput, GetRuleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRuleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8519,7 +8643,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSubscriptionInput, GetSubscriptionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSubscriptionOutput>(GetSubscriptionOutput.httpOutput(from:), GetSubscriptionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSubscriptionInput, GetSubscriptionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSubscriptionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8589,7 +8714,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSubscriptionGrantInput, GetSubscriptionGrantOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSubscriptionGrantOutput>(GetSubscriptionGrantOutput.httpOutput(from:), GetSubscriptionGrantOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSubscriptionGrantInput, GetSubscriptionGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSubscriptionGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8659,7 +8785,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSubscriptionRequestDetailsInput, GetSubscriptionRequestDetailsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSubscriptionRequestDetailsOutput>(GetSubscriptionRequestDetailsOutput.httpOutput(from:), GetSubscriptionRequestDetailsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSubscriptionRequestDetailsInput, GetSubscriptionRequestDetailsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSubscriptionRequestDetailsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8729,7 +8856,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSubscriptionTargetInput, GetSubscriptionTargetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetSubscriptionTargetOutput>(GetSubscriptionTargetOutput.httpOutput(from:), GetSubscriptionTargetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSubscriptionTargetInput, GetSubscriptionTargetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSubscriptionTargetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8800,7 +8928,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetTimeSeriesDataPointInput, GetTimeSeriesDataPointOutput>(GetTimeSeriesDataPointInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetTimeSeriesDataPointOutput>(GetTimeSeriesDataPointOutput.httpOutput(from:), GetTimeSeriesDataPointOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTimeSeriesDataPointInput, GetTimeSeriesDataPointOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTimeSeriesDataPointOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8871,7 +9000,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetUserProfileInput, GetUserProfileOutput>(GetUserProfileInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetUserProfileOutput>(GetUserProfileOutput.httpOutput(from:), GetUserProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserProfileInput, GetUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8941,7 +9071,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListAccountPoolsInput, ListAccountPoolsOutput>(ListAccountPoolsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAccountPoolsOutput>(ListAccountPoolsOutput.httpOutput(from:), ListAccountPoolsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAccountPoolsInput, ListAccountPoolsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAccountPoolsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9012,7 +9143,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListAccountsInAccountPoolInput, ListAccountsInAccountPoolOutput>(ListAccountsInAccountPoolInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAccountsInAccountPoolOutput>(ListAccountsInAccountPoolOutput.httpOutput(from:), ListAccountsInAccountPoolOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAccountsInAccountPoolInput, ListAccountsInAccountPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAccountsInAccountPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9087,7 +9219,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListAssetFiltersInput, ListAssetFiltersOutput>(ListAssetFiltersInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAssetFiltersOutput>(ListAssetFiltersOutput.httpOutput(from:), ListAssetFiltersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAssetFiltersInput, ListAssetFiltersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAssetFiltersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9166,7 +9299,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListAssetRevisionsInput, ListAssetRevisionsOutput>(ListAssetRevisionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAssetRevisionsOutput>(ListAssetRevisionsOutput.httpOutput(from:), ListAssetRevisionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAssetRevisionsInput, ListAssetRevisionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAssetRevisionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9236,7 +9370,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListConnectionsInput, ListConnectionsOutput>(ListConnectionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListConnectionsOutput>(ListConnectionsOutput.httpOutput(from:), ListConnectionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionsInput, ListConnectionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9313,7 +9448,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDataProductRevisionsInput, ListDataProductRevisionsOutput>(ListDataProductRevisionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDataProductRevisionsOutput>(ListDataProductRevisionsOutput.httpOutput(from:), ListDataProductRevisionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataProductRevisionsInput, ListDataProductRevisionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataProductRevisionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9386,7 +9522,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDataSourceRunActivitiesInput, ListDataSourceRunActivitiesOutput>(ListDataSourceRunActivitiesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDataSourceRunActivitiesOutput>(ListDataSourceRunActivitiesOutput.httpOutput(from:), ListDataSourceRunActivitiesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataSourceRunActivitiesInput, ListDataSourceRunActivitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataSourceRunActivitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9459,7 +9596,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDataSourceRunsInput, ListDataSourceRunsOutput>(ListDataSourceRunsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDataSourceRunsOutput>(ListDataSourceRunsOutput.httpOutput(from:), ListDataSourceRunsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataSourceRunsInput, ListDataSourceRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataSourceRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9532,7 +9670,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDataSourcesInput, ListDataSourcesOutput>(ListDataSourcesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDataSourcesOutput>(ListDataSourcesOutput.httpOutput(from:), ListDataSourcesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDataSourcesInput, ListDataSourcesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDataSourcesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9603,7 +9742,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDesignationsInput, ListDesignationsOutput>(ListDesignationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDesignationsOutput>(ListDesignationsOutput.httpOutput(from:), ListDesignationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDesignationsInput, ListDesignationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDesignationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9673,7 +9813,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDomainUnitsForParentInput, ListDomainUnitsForParentOutput>(ListDomainUnitsForParentInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDomainUnitsForParentOutput>(ListDomainUnitsForParentOutput.httpOutput(from:), ListDomainUnitsForParentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDomainUnitsForParentInput, ListDomainUnitsForParentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDomainUnitsForParentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9746,7 +9887,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListDomainsInput, ListDomainsOutput>(ListDomainsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListDomainsOutput>(ListDomainsOutput.httpOutput(from:), ListDomainsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDomainsInput, ListDomainsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDomainsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9816,7 +9958,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEntityOwnersInput, ListEntityOwnersOutput>(ListEntityOwnersInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEntityOwnersOutput>(ListEntityOwnersOutput.httpOutput(from:), ListEntityOwnersOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEntityOwnersInput, ListEntityOwnersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEntityOwnersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9886,7 +10029,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEnvironmentActionsInput, ListEnvironmentActionsOutput>(ListEnvironmentActionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEnvironmentActionsOutput>(ListEnvironmentActionsOutput.httpOutput(from:), ListEnvironmentActionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEnvironmentActionsInput, ListEnvironmentActionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEnvironmentActionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9957,7 +10101,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEnvironmentBlueprintConfigurationsInput, ListEnvironmentBlueprintConfigurationsOutput>(ListEnvironmentBlueprintConfigurationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEnvironmentBlueprintConfigurationsOutput>(ListEnvironmentBlueprintConfigurationsOutput.httpOutput(from:), ListEnvironmentBlueprintConfigurationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEnvironmentBlueprintConfigurationsInput, ListEnvironmentBlueprintConfigurationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEnvironmentBlueprintConfigurationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10028,7 +10173,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEnvironmentBlueprintsInput, ListEnvironmentBlueprintsOutput>(ListEnvironmentBlueprintsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEnvironmentBlueprintsOutput>(ListEnvironmentBlueprintsOutput.httpOutput(from:), ListEnvironmentBlueprintsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEnvironmentBlueprintsInput, ListEnvironmentBlueprintsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEnvironmentBlueprintsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10098,7 +10244,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEnvironmentProfilesInput, ListEnvironmentProfilesOutput>(ListEnvironmentProfilesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEnvironmentProfilesOutput>(ListEnvironmentProfilesOutput.httpOutput(from:), ListEnvironmentProfilesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEnvironmentProfilesInput, ListEnvironmentProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEnvironmentProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10168,7 +10315,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>(ListEnvironmentsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListEnvironmentsOutput>(ListEnvironmentsOutput.httpOutput(from:), ListEnvironmentsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEnvironmentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10239,7 +10387,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListJobRunsInput, ListJobRunsOutput>(ListJobRunsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListJobRunsOutput>(ListJobRunsOutput.httpOutput(from:), ListJobRunsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListJobRunsInput, ListJobRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListJobRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10309,7 +10458,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListLineageEventsInput, ListLineageEventsOutput>(ListLineageEventsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListLineageEventsOutput>(ListLineageEventsOutput.httpOutput(from:), ListLineageEventsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLineageEventsInput, ListLineageEventsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLineageEventsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10380,7 +10530,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListLineageNodeHistoryInput, ListLineageNodeHistoryOutput>(ListLineageNodeHistoryInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListLineageNodeHistoryOutput>(ListLineageNodeHistoryOutput.httpOutput(from:), ListLineageNodeHistoryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLineageNodeHistoryInput, ListLineageNodeHistoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLineageNodeHistoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10455,7 +10606,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListMetadataGenerationRunsInput, ListMetadataGenerationRunsOutput>(ListMetadataGenerationRunsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListMetadataGenerationRunsOutput>(ListMetadataGenerationRunsOutput.httpOutput(from:), ListMetadataGenerationRunsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMetadataGenerationRunsInput, ListMetadataGenerationRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMetadataGenerationRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10525,7 +10677,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListNotebookRunsInput, ListNotebookRunsOutput>(ListNotebookRunsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListNotebookRunsOutput>(ListNotebookRunsOutput.httpOutput(from:), ListNotebookRunsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotebookRunsInput, ListNotebookRunsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotebookRunsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10595,7 +10748,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListNotebooksInput, ListNotebooksOutput>(ListNotebooksInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListNotebooksOutput>(ListNotebooksOutput.httpOutput(from:), ListNotebooksOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotebooksInput, ListNotebooksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotebooksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10666,7 +10820,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListNotificationsInput, ListNotificationsOutput>(ListNotificationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListNotificationsOutput>(ListNotificationsOutput.httpOutput(from:), ListNotificationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListNotificationsInput, ListNotificationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListNotificationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10736,7 +10891,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListPolicyGrantsInput, ListPolicyGrantsOutput>(ListPolicyGrantsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListPolicyGrantsOutput>(ListPolicyGrantsOutput.httpOutput(from:), ListPolicyGrantsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPolicyGrantsInput, ListPolicyGrantsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPolicyGrantsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10807,7 +10963,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListProjectMembershipsInput, ListProjectMembershipsOutput>(ListProjectMembershipsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListProjectMembershipsOutput>(ListProjectMembershipsOutput.httpOutput(from:), ListProjectMembershipsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProjectMembershipsInput, ListProjectMembershipsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProjectMembershipsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10877,7 +11034,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListProjectProfilesInput, ListProjectProfilesOutput>(ListProjectProfilesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListProjectProfilesOutput>(ListProjectProfilesOutput.httpOutput(from:), ListProjectProfilesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProjectProfilesInput, ListProjectProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProjectProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10947,7 +11105,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListProjectsInput, ListProjectsOutput>(ListProjectsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListProjectsOutput>(ListProjectsOutput.httpOutput(from:), ListProjectsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProjectsInput, ListProjectsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProjectsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11018,7 +11177,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListRulesInput, ListRulesOutput>(ListRulesInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListRulesOutput>(ListRulesOutput.httpOutput(from:), ListRulesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListRulesInput, ListRulesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListRulesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11089,7 +11249,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListSubscriptionGrantsInput, ListSubscriptionGrantsOutput>(ListSubscriptionGrantsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSubscriptionGrantsOutput>(ListSubscriptionGrantsOutput.httpOutput(from:), ListSubscriptionGrantsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSubscriptionGrantsInput, ListSubscriptionGrantsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSubscriptionGrantsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11160,7 +11321,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListSubscriptionRequestsInput, ListSubscriptionRequestsOutput>(ListSubscriptionRequestsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSubscriptionRequestsOutput>(ListSubscriptionRequestsOutput.httpOutput(from:), ListSubscriptionRequestsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSubscriptionRequestsInput, ListSubscriptionRequestsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSubscriptionRequestsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11231,7 +11393,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListSubscriptionTargetsInput, ListSubscriptionTargetsOutput>(ListSubscriptionTargetsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSubscriptionTargetsOutput>(ListSubscriptionTargetsOutput.httpOutput(from:), ListSubscriptionTargetsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSubscriptionTargetsInput, ListSubscriptionTargetsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSubscriptionTargetsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11302,7 +11465,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListSubscriptionsInput, ListSubscriptionsOutput>(ListSubscriptionsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListSubscriptionsOutput>(ListSubscriptionsOutput.httpOutput(from:), ListSubscriptionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSubscriptionsInput, ListSubscriptionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSubscriptionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11372,7 +11536,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListTagsForResourceOutput>(ListTagsForResourceOutput.httpOutput(from:), ListTagsForResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11443,7 +11608,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListTimeSeriesDataPointsInput, ListTimeSeriesDataPointsOutput>(ListTimeSeriesDataPointsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListTimeSeriesDataPointsOutput>(ListTimeSeriesDataPointsOutput.httpOutput(from:), ListTimeSeriesDataPointsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTimeSeriesDataPointsInput, ListTimeSeriesDataPointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTimeSeriesDataPointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11520,7 +11686,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PostLineageEventInput, PostLineageEventOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PostLineageEventOutput>(PostLineageEventOutput.httpOutput(from:), PostLineageEventOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PostLineageEventInput, PostLineageEventOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PostLineageEventOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11596,7 +11763,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PostTimeSeriesDataPointsInput, PostTimeSeriesDataPointsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PostTimeSeriesDataPointsOutput>(PostTimeSeriesDataPointsOutput.httpOutput(from:), PostTimeSeriesDataPointsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PostTimeSeriesDataPointsInput, PostTimeSeriesDataPointsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PostTimeSeriesDataPointsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11678,7 +11846,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutDataExportConfigurationInput, PutDataExportConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PutDataExportConfigurationOutput>(PutDataExportConfigurationOutput.httpOutput(from:), PutDataExportConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutDataExportConfigurationInput, PutDataExportConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutDataExportConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11752,7 +11921,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutEnvironmentBlueprintConfigurationInput, PutEnvironmentBlueprintConfigurationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<PutEnvironmentBlueprintConfigurationOutput>(PutEnvironmentBlueprintConfigurationOutput.httpOutput(from:), PutEnvironmentBlueprintConfigurationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutEnvironmentBlueprintConfigurationInput, PutEnvironmentBlueprintConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutEnvironmentBlueprintConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11825,7 +11995,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<QueryGraphInput, QueryGraphOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<QueryGraphOutput>(QueryGraphOutput.httpOutput(from:), QueryGraphOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<QueryGraphInput, QueryGraphOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<QueryGraphOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11901,7 +12072,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectPredictionsInput, RejectPredictionsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RejectPredictionsOutput>(RejectPredictionsOutput.httpOutput(from:), RejectPredictionsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectPredictionsInput, RejectPredictionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectPredictionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11975,7 +12147,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectSubscriptionRequestInput, RejectSubscriptionRequestOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RejectSubscriptionRequestOutput>(RejectSubscriptionRequestOutput.httpOutput(from:), RejectSubscriptionRequestOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectSubscriptionRequestInput, RejectSubscriptionRequestOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectSubscriptionRequestOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12049,7 +12222,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RemoveEntityOwnerInput, RemoveEntityOwnerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RemoveEntityOwnerOutput>(RemoveEntityOwnerOutput.httpOutput(from:), RemoveEntityOwnerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RemoveEntityOwnerInput, RemoveEntityOwnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RemoveEntityOwnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12122,7 +12296,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RemovePolicyGrantInput, RemovePolicyGrantOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RemovePolicyGrantOutput>(RemovePolicyGrantOutput.httpOutput(from:), RemovePolicyGrantOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RemovePolicyGrantInput, RemovePolicyGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RemovePolicyGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12196,7 +12371,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RevokeSubscriptionInput, RevokeSubscriptionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<RevokeSubscriptionOutput>(RevokeSubscriptionOutput.httpOutput(from:), RevokeSubscriptionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RevokeSubscriptionInput, RevokeSubscriptionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RevokeSubscriptionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12281,7 +12457,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchInput, SearchOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SearchOutput>(SearchOutput.httpOutput(from:), SearchOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchInput, SearchOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12354,7 +12531,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchGroupProfilesInput, SearchGroupProfilesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SearchGroupProfilesOutput>(SearchGroupProfilesOutput.httpOutput(from:), SearchGroupProfilesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchGroupProfilesInput, SearchGroupProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchGroupProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12426,7 +12604,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchListingsInput, SearchListingsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SearchListingsOutput>(SearchListingsOutput.httpOutput(from:), SearchListingsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchListingsInput, SearchListingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchListingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12510,7 +12689,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchTypesInput, SearchTypesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SearchTypesOutput>(SearchTypesOutput.httpOutput(from:), SearchTypesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchTypesInput, SearchTypesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchTypesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12583,7 +12763,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchUserProfilesInput, SearchUserProfilesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SearchUserProfilesOutput>(SearchUserProfilesOutput.httpOutput(from:), SearchUserProfilesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchUserProfilesInput, SearchUserProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchUserProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12659,7 +12840,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartDataSourceRunInput, StartDataSourceRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartDataSourceRunOutput>(StartDataSourceRunOutput.httpOutput(from:), StartDataSourceRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartDataSourceRunInput, StartDataSourceRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartDataSourceRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12745,7 +12927,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMetadataGenerationRunInput, StartMetadataGenerationRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartMetadataGenerationRunOutput>(StartMetadataGenerationRunOutput.httpOutput(from:), StartMetadataGenerationRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMetadataGenerationRunInput, StartMetadataGenerationRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMetadataGenerationRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12821,7 +13004,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartNotebookExportInput, StartNotebookExportOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartNotebookExportOutput>(StartNotebookExportOutput.httpOutput(from:), StartNotebookExportOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartNotebookExportInput, StartNotebookExportOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartNotebookExportOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12897,7 +13081,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartNotebookImportInput, StartNotebookImportOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartNotebookImportOutput>(StartNotebookImportOutput.httpOutput(from:), StartNotebookImportOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartNotebookImportInput, StartNotebookImportOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartNotebookImportOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12973,7 +13158,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartNotebookRunInput, StartNotebookRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartNotebookRunOutput>(StartNotebookRunOutput.httpOutput(from:), StartNotebookRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartNotebookRunInput, StartNotebookRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartNotebookRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13049,7 +13235,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartNotebookSyncInput, StartNotebookSyncOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StartNotebookSyncOutput>(StartNotebookSyncOutput.httpOutput(from:), StartNotebookSyncOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartNotebookSyncInput, StartNotebookSyncOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartNotebookSyncOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13124,7 +13311,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopNotebookRunInput, StopNotebookRunOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<StopNotebookRunOutput>(StopNotebookRunOutput.httpOutput(from:), StopNotebookRunOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopNotebookRunInput, StopNotebookRunOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopNotebookRunOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13197,7 +13385,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<TagResourceOutput>(TagResourceOutput.httpOutput(from:), TagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13267,7 +13456,8 @@ extension DataZoneClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<UntagResourceInput, UntagResourceOutput>(UntagResourceInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagResourceOutput>(UntagResourceOutput.httpOutput(from:), UntagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13342,7 +13532,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAccountPoolInput, UpdateAccountPoolOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateAccountPoolOutput>(UpdateAccountPoolOutput.httpOutput(from:), UpdateAccountPoolOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAccountPoolInput, UpdateAccountPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAccountPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13422,7 +13613,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAssetFilterInput, UpdateAssetFilterOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateAssetFilterOutput>(UpdateAssetFilterOutput.httpOutput(from:), UpdateAssetFilterOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAssetFilterInput, UpdateAssetFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAssetFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13498,7 +13690,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAssetOwnerInput, UpdateAssetOwnerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateAssetOwnerOutput>(UpdateAssetOwnerOutput.httpOutput(from:), UpdateAssetOwnerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAssetOwnerInput, UpdateAssetOwnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAssetOwnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13573,7 +13766,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectionInput, UpdateConnectionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateConnectionOutput>(UpdateConnectionOutput.httpOutput(from:), UpdateConnectionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateConnectionInput, UpdateConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13648,7 +13842,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDataSourceInput, UpdateDataSourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateDataSourceOutput>(UpdateDataSourceOutput.httpOutput(from:), UpdateDataSourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDataSourceInput, UpdateDataSourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDataSourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13722,7 +13917,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDesignationInput, UpdateDesignationOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateDesignationOutput>(UpdateDesignationOutput.httpOutput(from:), UpdateDesignationOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDesignationInput, UpdateDesignationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDesignationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13799,7 +13995,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateDomainOutput>(UpdateDomainOutput.httpOutput(from:), UpdateDomainOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDomainInput, UpdateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13873,7 +14070,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainUnitInput, UpdateDomainUnitOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateDomainUnitOutput>(UpdateDomainUnitOutput.httpOutput(from:), UpdateDomainUnitOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDomainUnitInput, UpdateDomainUnitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDomainUnitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13947,7 +14145,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEnvironmentInput, UpdateEnvironmentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateEnvironmentOutput>(UpdateEnvironmentOutput.httpOutput(from:), UpdateEnvironmentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEnvironmentInput, UpdateEnvironmentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEnvironmentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14021,7 +14220,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEnvironmentActionInput, UpdateEnvironmentActionOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateEnvironmentActionOutput>(UpdateEnvironmentActionOutput.httpOutput(from:), UpdateEnvironmentActionOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEnvironmentActionInput, UpdateEnvironmentActionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEnvironmentActionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14096,7 +14296,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEnvironmentBlueprintInput, UpdateEnvironmentBlueprintOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateEnvironmentBlueprintOutput>(UpdateEnvironmentBlueprintOutput.httpOutput(from:), UpdateEnvironmentBlueprintOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEnvironmentBlueprintInput, UpdateEnvironmentBlueprintOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEnvironmentBlueprintOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14171,7 +14372,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEnvironmentProfileInput, UpdateEnvironmentProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateEnvironmentProfileOutput>(UpdateEnvironmentProfileOutput.httpOutput(from:), UpdateEnvironmentProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEnvironmentProfileInput, UpdateEnvironmentProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEnvironmentProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14254,7 +14456,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlossaryInput, UpdateGlossaryOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateGlossaryOutput>(UpdateGlossaryOutput.httpOutput(from:), UpdateGlossaryOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlossaryInput, UpdateGlossaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlossaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14336,7 +14539,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGlossaryTermInput, UpdateGlossaryTermOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateGlossaryTermOutput>(UpdateGlossaryTermOutput.httpOutput(from:), UpdateGlossaryTermOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGlossaryTermInput, UpdateGlossaryTermOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGlossaryTermOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14409,7 +14613,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGroupProfileInput, UpdateGroupProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateGroupProfileOutput>(UpdateGroupProfileOutput.httpOutput(from:), UpdateGroupProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGroupProfileInput, UpdateGroupProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGroupProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14484,7 +14689,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateNotebookInput, UpdateNotebookOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateNotebookOutput>(UpdateNotebookOutput.httpOutput(from:), UpdateNotebookOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateNotebookInput, UpdateNotebookOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateNotebookOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14559,7 +14765,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateProjectInput, UpdateProjectOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateProjectOutput>(UpdateProjectOutput.httpOutput(from:), UpdateProjectOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateProjectInput, UpdateProjectOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateProjectOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14634,7 +14841,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateProjectProfileInput, UpdateProjectProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateProjectProfileOutput>(UpdateProjectProfileOutput.httpOutput(from:), UpdateProjectProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateProjectProfileInput, UpdateProjectProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateProjectProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14709,7 +14917,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateRootDomainUnitOwnerInput, UpdateRootDomainUnitOwnerOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateRootDomainUnitOwnerOutput>(UpdateRootDomainUnitOwnerOutput.httpOutput(from:), UpdateRootDomainUnitOwnerOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateRootDomainUnitOwnerInput, UpdateRootDomainUnitOwnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateRootDomainUnitOwnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14784,7 +14993,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateRuleInput, UpdateRuleOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateRuleOutput>(UpdateRuleOutput.httpOutput(from:), UpdateRuleOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateRuleInput, UpdateRuleOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateRuleOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14858,7 +15068,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSubscriptionGrantStatusInput, UpdateSubscriptionGrantStatusOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateSubscriptionGrantStatusOutput>(UpdateSubscriptionGrantStatusOutput.httpOutput(from:), UpdateSubscriptionGrantStatusOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSubscriptionGrantStatusInput, UpdateSubscriptionGrantStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSubscriptionGrantStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -14932,7 +15143,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSubscriptionRequestInput, UpdateSubscriptionRequestOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateSubscriptionRequestOutput>(UpdateSubscriptionRequestOutput.httpOutput(from:), UpdateSubscriptionRequestOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSubscriptionRequestInput, UpdateSubscriptionRequestOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSubscriptionRequestOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15006,7 +15218,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSubscriptionTargetInput, UpdateSubscriptionTargetOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateSubscriptionTargetOutput>(UpdateSubscriptionTargetOutput.httpOutput(from:), UpdateSubscriptionTargetOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSubscriptionTargetInput, UpdateSubscriptionTargetOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSubscriptionTargetOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -15079,7 +15292,8 @@ extension DataZoneClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateUserProfileOutput>(UpdateUserProfileOutput.httpOutput(from:), UpdateUserProfileOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserProfileInput, UpdateUserProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("DataZone", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

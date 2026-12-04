@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -74,6 +75,7 @@ public final class PartnerCentralSellingClient: AWSClientRuntime.AWSServiceClien
     public let config: PartnerCentralSellingClient.PartnerCentralSellingClientConfig
     let serviceName = "PartnerCentral Selling"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use PartnerCentralSellingClient.PartnerCentralSellingClientConfig instead")
     public typealias Config = PartnerCentralSellingClient.PartnerCentralSellingClientConfiguration
@@ -84,6 +86,7 @@ public final class PartnerCentralSellingClient: AWSClientRuntime.AWSServiceClien
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: PartnerCentralSellingClient.PartnerCentralSellingClientConfig) instead")
@@ -128,6 +131,7 @@ extension PartnerCentralSellingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Selling"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension PartnerCentralSellingClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension PartnerCentralSellingClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension PartnerCentralSellingClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Selling")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Selling"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension PartnerCentralSellingClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -662,7 +680,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptEngagementInvitationInput, AcceptEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -740,7 +759,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssignOpportunityInput, AssignOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssignOpportunityInput, AssignOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssignOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -833,7 +853,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateOpportunityInput, AssociateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -913,7 +934,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCustomerAccountInput, CreateCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -994,7 +1016,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementInput, CreateEngagementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementInput, CreateEngagementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementInput, CreateEngagementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1075,7 +1098,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementContextInput, CreateEngagementContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1156,7 +1180,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateEngagementInvitationInput, CreateEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1245,7 +1270,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOpportunityInput, CreateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOpportunityInput, CreateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1326,7 +1352,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateResourceSnapshotInput, CreateResourceSnapshotOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateResourceSnapshotOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1407,7 +1434,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateResourceSnapshotJobInput, CreateResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1484,7 +1512,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCustomerAccountInput, DeleteCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1563,7 +1592,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteResourceSnapshotJobInput, DeleteResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1641,7 +1671,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateOpportunityInput, DisassociateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1719,7 +1750,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAwsOpportunitySummaryInput, GetAwsOpportunitySummaryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAwsOpportunitySummaryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1797,7 +1829,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountInput, GetCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1875,7 +1908,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountBulkJobInput, GetCustomerAccountBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1954,7 +1988,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountBulkJobReportUrlInput, GetCustomerAccountBulkJobReportUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountBulkJobReportUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2031,7 +2066,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCustomerAccountStatisticsInput, GetCustomerAccountStatisticsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCustomerAccountStatisticsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2109,7 +2145,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEngagementInput, GetEngagementOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEngagementInput, GetEngagementOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEngagementInput, GetEngagementOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEngagementOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2187,7 +2224,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetEngagementInvitationInput, GetEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2265,7 +2303,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOpportunityInput, GetOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOpportunityInput, GetOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOpportunityInput, GetOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2344,7 +2383,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOpportunityBulkJobReportUrlInput, GetOpportunityBulkJobReportUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOpportunityBulkJobReportUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2422,7 +2462,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProspectingFromEngagementTaskInput, GetProspectingFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProspectingFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2500,7 +2541,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourceSnapshotInput, GetResourceSnapshotOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourceSnapshotOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2578,7 +2620,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetResourceSnapshotJobInput, GetResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2656,7 +2699,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSellingSystemSettingsInput, GetSellingSystemSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSellingSystemSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2734,7 +2778,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCustomerAccountBulkJobResultsInput, ListCustomerAccountBulkJobResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCustomerAccountBulkJobResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2811,7 +2856,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCustomerAccountBulkJobsInput, ListCustomerAccountBulkJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCustomerAccountBulkJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2889,7 +2935,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementByAcceptingInvitationTasksInput, ListEngagementByAcceptingInvitationTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementByAcceptingInvitationTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2967,7 +3014,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementFromOpportunityTasksInput, ListEngagementFromOpportunityTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementFromOpportunityTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3044,7 +3092,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementGroupsInput, ListEngagementGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3122,7 +3171,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementInvitationsInput, ListEngagementInvitationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementInvitationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3200,7 +3250,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementMembersInput, ListEngagementMembersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementMembersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3278,7 +3329,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementResourceAssociationsInput, ListEngagementResourceAssociationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementResourceAssociationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3356,7 +3408,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListEngagementsInput, ListEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEngagementsInput, ListEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListEngagementsInput, ListEngagementsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListEngagementsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3440,7 +3493,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunitiesInput, ListOpportunitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3518,7 +3572,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityBulkJobResultsInput, ListOpportunityBulkJobResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityBulkJobResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3596,7 +3651,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityBulkJobsInput, ListOpportunityBulkJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityBulkJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3674,7 +3730,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOpportunityFromEngagementTasksInput, ListOpportunityFromEngagementTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOpportunityFromEngagementTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3751,7 +3808,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListProspectingFromEngagementTasksInput, ListProspectingFromEngagementTasksOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListProspectingFromEngagementTasksOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3829,7 +3887,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceSnapshotJobsInput, ListResourceSnapshotJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceSnapshotJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3917,7 +3976,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceSnapshotsInput, ListResourceSnapshotsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceSnapshotsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3995,7 +4055,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListSolutionsInput, ListSolutionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSolutionsInput, ListSolutionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSolutionsInput, ListSolutionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSolutionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4073,7 +4134,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4151,7 +4213,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutSellingSystemSettingsInput, PutSellingSystemSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutSellingSystemSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4230,7 +4293,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectEngagementInvitationInput, RejectEngagementInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectEngagementInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4307,7 +4371,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchCustomerAccountsInput, SearchCustomerAccountsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchCustomerAccountsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4384,7 +4449,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchEngagementsInput, SearchEngagementsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchEngagementsInput, SearchEngagementsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchEngagementsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4462,7 +4528,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchOpportunitiesInput, SearchOpportunitiesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchOpportunitiesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4542,7 +4609,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartCustomerAccountBulkJobInput, StartCustomerAccountBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartCustomerAccountBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4623,7 +4691,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartEngagementByAcceptingInvitationTaskInput, StartEngagementByAcceptingInvitationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartEngagementByAcceptingInvitationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4704,7 +4773,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartEngagementFromOpportunityTaskInput, StartEngagementFromOpportunityTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartEngagementFromOpportunityTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4784,7 +4854,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartOpportunityBulkJobInput, StartOpportunityBulkJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartOpportunityBulkJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4865,7 +4936,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartOpportunityFromEngagementTaskInput, StartOpportunityFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartOpportunityFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4945,7 +5017,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartProspectingFromEngagementTaskInput, StartProspectingFromEngagementTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartProspectingFromEngagementTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5023,7 +5096,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartResourceSnapshotJobInput, StartResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5101,7 +5175,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopResourceSnapshotJobInput, StopResourceSnapshotJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopResourceSnapshotJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5179,7 +5254,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SubmitOpportunityInput, SubmitOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SubmitOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5258,7 +5334,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5337,7 +5414,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5416,7 +5494,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCustomerAccountInput, UpdateCustomerAccountOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCustomerAccountOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5496,7 +5575,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateEngagementContextInput, UpdateEngagementContextOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateEngagementContextOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5575,7 +5655,8 @@ extension PartnerCentralSellingClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOpportunityInput, UpdateOpportunityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOpportunityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Selling", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

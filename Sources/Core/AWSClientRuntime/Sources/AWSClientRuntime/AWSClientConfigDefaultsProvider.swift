@@ -202,4 +202,30 @@ public class AWSClientConfigDefaultsProvider: ClientConfigDefaultsProvider {
                 }
             }).value ?? false
     }
+
+    /// Resolves whether clock skew correction is disabled.
+    ///
+    /// The value is taken from the first of these that is set:
+    ///   1. `disableClockSkewCorrection`, as passed to the client's configuration.
+    ///   2. The `AWS_DISABLE_CLOCK_SKEW_CORRECTION` environment variable.
+    ///   3. The `disable_clock_skew_correction` property of the selected shared config profile.
+    ///
+    /// Clock skew correction is enabled if none are set.
+    public static func disableClockSkewCorrection(
+        _ disableClockSkewCorrection: Bool? = nil
+    ) throws -> Bool {
+        let fileBasedConfig = try CRTFileBasedConfiguration.make()
+        return FieldResolver(
+            configValue: disableClockSkewCorrection,
+            envVarName: "AWS_DISABLE_CLOCK_SKEW_CORRECTION",
+            configFieldName: "disable_clock_skew_correction",
+            fileBasedConfig: fileBasedConfig,
+            profileName: nil, converter: { value in
+                switch value {
+                case "true": return true
+                case "false": return false
+                default: return nil
+                }
+            }).value ?? false
+    }
 }
