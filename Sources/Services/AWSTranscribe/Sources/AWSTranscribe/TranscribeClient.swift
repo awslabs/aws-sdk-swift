@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,11 +22,11 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
-import enum ClientRuntime.DefaultClockSkewProvider
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import func ClientRuntime.initialize
@@ -74,6 +75,7 @@ public final class TranscribeClient: AWSClientRuntime.AWSServiceClient {
     public let config: TranscribeClient.TranscribeClientConfig
     let serviceName = "Transcribe"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use TranscribeClient.TranscribeClientConfig instead")
     public typealias Config = TranscribeClient.TranscribeClientConfiguration
@@ -84,6 +86,7 @@ public final class TranscribeClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: TranscribeClient.TranscribeClientConfig) instead")
@@ -128,6 +131,7 @@ extension TranscribeClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension TranscribeClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension TranscribeClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Transcribe")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension TranscribeClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension TranscribeClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Transcribe")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension TranscribeClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension TranscribeClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Transcribe"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension TranscribeClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension TranscribeClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension TranscribeClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Transcribe")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension TranscribeClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension TranscribeClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Transcribe")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension TranscribeClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension TranscribeClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Transcribe"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension TranscribeClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -661,7 +679,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCallAnalyticsCategoryInput, CreateCallAnalyticsCategoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCallAnalyticsCategoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -749,7 +768,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLanguageModelInput, CreateLanguageModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateLanguageModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -829,7 +849,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMedicalVocabularyInput, CreateMedicalVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMedicalVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -909,7 +930,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVocabularyInput, CreateVocabularyOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVocabularyInput, CreateVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVocabularyInput, CreateVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -989,7 +1011,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateVocabularyFilterInput, CreateVocabularyFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateVocabularyFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1068,7 +1091,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCallAnalyticsCategoryInput, DeleteCallAnalyticsCategoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCallAnalyticsCategoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1146,7 +1170,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCallAnalyticsJobInput, DeleteCallAnalyticsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCallAnalyticsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1224,7 +1249,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLanguageModelInput, DeleteLanguageModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLanguageModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1302,7 +1328,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMedicalScribeJobInput, DeleteMedicalScribeJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMedicalScribeJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1380,7 +1407,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMedicalTranscriptionJobInput, DeleteMedicalTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMedicalTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1459,7 +1487,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteMedicalVocabularyInput, DeleteMedicalVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteMedicalVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1537,7 +1566,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTranscriptionJobInput, DeleteTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1616,7 +1646,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVocabularyInput, DeleteVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1695,7 +1726,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteVocabularyFilterInput, DeleteVocabularyFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteVocabularyFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1774,7 +1806,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeLanguageModelInput, DescribeLanguageModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeLanguageModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1853,7 +1886,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCallAnalyticsCategoryInput, GetCallAnalyticsCategoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCallAnalyticsCategoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1932,7 +1966,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCallAnalyticsJobInput, GetCallAnalyticsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCallAnalyticsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2011,7 +2046,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMedicalScribeJobInput, GetMedicalScribeJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMedicalScribeJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2090,7 +2126,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMedicalTranscriptionJobInput, GetMedicalTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMedicalTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2169,7 +2206,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMedicalVocabularyInput, GetMedicalVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMedicalVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2248,7 +2286,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTranscriptionJobInput, GetTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2327,7 +2366,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVocabularyInput, GetVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetVocabularyInput, GetVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVocabularyInput, GetVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2406,7 +2446,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVocabularyFilterInput, GetVocabularyFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetVocabularyFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2484,7 +2525,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCallAnalyticsCategoriesInput, ListCallAnalyticsCategoriesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCallAnalyticsCategoriesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2562,7 +2604,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCallAnalyticsJobsInput, ListCallAnalyticsJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCallAnalyticsJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2640,7 +2683,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLanguageModelsInput, ListLanguageModelsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListLanguageModelsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2718,7 +2762,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMedicalScribeJobsInput, ListMedicalScribeJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMedicalScribeJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2796,7 +2841,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMedicalTranscriptionJobsInput, ListMedicalTranscriptionJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMedicalTranscriptionJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2874,7 +2920,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMedicalVocabulariesInput, ListMedicalVocabulariesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMedicalVocabulariesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2953,7 +3000,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3031,7 +3079,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTranscriptionJobsInput, ListTranscriptionJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTranscriptionJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3109,7 +3158,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListVocabulariesInput, ListVocabulariesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListVocabulariesInput, ListVocabulariesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListVocabulariesInput, ListVocabulariesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListVocabulariesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3187,7 +3237,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListVocabularyFiltersInput, ListVocabularyFiltersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListVocabularyFiltersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3276,7 +3327,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartCallAnalyticsJobInput, StartCallAnalyticsJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartCallAnalyticsJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3368,7 +3420,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMedicalScribeJobInput, StartMedicalScribeJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMedicalScribeJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3462,7 +3515,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartMedicalTranscriptionJobInput, StartMedicalTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartMedicalTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3550,7 +3604,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartTranscriptionJobInput, StartTranscriptionJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartTranscriptionJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3631,7 +3686,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3717,7 +3773,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TranscribeAudioInput, TranscribeAudioOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TranscribeAudioInput, TranscribeAudioOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TranscribeAudioInput, TranscribeAudioOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TranscribeAudioOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3797,7 +3854,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3878,7 +3936,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCallAnalyticsCategoryInput, UpdateCallAnalyticsCategoryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCallAnalyticsCategoryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3959,7 +4018,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateLanguageModelInput, UpdateLanguageModelOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateLanguageModelOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4040,7 +4100,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMedicalVocabularyInput, UpdateMedicalVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMedicalVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4121,7 +4182,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateVocabularyInput, UpdateVocabularyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateVocabularyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4202,7 +4264,8 @@ extension TranscribeClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateVocabularyFilterInput, UpdateVocabularyFilterOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateVocabularyFilterOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Transcribe", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in

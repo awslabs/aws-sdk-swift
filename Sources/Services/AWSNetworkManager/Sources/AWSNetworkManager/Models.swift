@@ -29,6 +29,54 @@ import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
+
+extension NetworkManagerClientTypes {
+
+    public enum ErrorReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case networkManagerServiceAccessNotEnabled
+        case networkManagerServiceLinkedRoleNotAssumable
+        case networkSecurityAnalysisPolicyManagementNotDelegated
+        case networkSecurityAnalysisPolicyTypeNotEnabled
+        case networkSecurityAnalysisServiceAccessNotEnabled
+        case notInOwnerOrganization
+        case scopeOwnerNotNetworkManagerDelegatedAdministrator
+        case scopeOwnerNotOrganizationMember
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ErrorReasonCode] {
+            return [
+                .networkManagerServiceAccessNotEnabled,
+                .networkManagerServiceLinkedRoleNotAssumable,
+                .networkSecurityAnalysisPolicyManagementNotDelegated,
+                .networkSecurityAnalysisPolicyTypeNotEnabled,
+                .networkSecurityAnalysisServiceAccessNotEnabled,
+                .notInOwnerOrganization,
+                .scopeOwnerNotNetworkManagerDelegatedAdministrator,
+                .scopeOwnerNotOrganizationMember
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .networkManagerServiceAccessNotEnabled: return "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+            case .networkManagerServiceLinkedRoleNotAssumable: return "NETWORK_MANAGER_SERVICE_LINKED_ROLE_NOT_ASSUMABLE"
+            case .networkSecurityAnalysisPolicyManagementNotDelegated: return "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+            case .networkSecurityAnalysisPolicyTypeNotEnabled: return "NETWORK_SECURITY_ANALYSIS_POLICY_TYPE_NOT_ENABLED"
+            case .networkSecurityAnalysisServiceAccessNotEnabled: return "NETWORK_SECURITY_ANALYSIS_SERVICE_ACCESS_NOT_ENABLED"
+            case .notInOwnerOrganization: return "NOT_IN_OWNER_ORGANIZATION"
+            case .scopeOwnerNotNetworkManagerDelegatedAdministrator: return "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+            case .scopeOwnerNotOrganizationMember: return "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
 
 /// You do not have sufficient access to perform this action.
 public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
@@ -36,6 +84,8 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
+        /// A prerequisite that you must complete before you retry the request. Only the network scope operations return this value. Branch on this value rather than on Message. These are the same codes that a network scope and a network scope principal carry in StateReason, so a prerequisite that is missing when you make the request and one that is found to be missing later are reported the same way.
+        public internal(set) var reasonCode: NetworkManagerClientTypes.ErrorReasonCode? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -48,9 +98,11 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        reasonCode: NetworkManagerClientTypes.ErrorReasonCode? = nil
     ) {
         self.properties.message = message
+        self.properties.reasonCode = reasonCode
     }
 }
 
@@ -248,6 +300,8 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
         public internal(set) var message: Swift.String? = nil
         /// The reason for the error.
         public internal(set) var reason: NetworkManagerClientTypes.ValidationExceptionReason? = nil
+        /// A prerequisite that you must complete before you retry the request. Only the network scope operations return this value. Branch on this value rather than on Message. These are the same codes that a network scope and a network scope principal carry in StateReason, so a prerequisite that is missing when you make the request and one that is found to be missing later are reported the same way.
+        public internal(set) var reasonCode: NetworkManagerClientTypes.ErrorReasonCode? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -262,11 +316,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public init(
         fields: [NetworkManagerClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
-        reason: NetworkManagerClientTypes.ValidationExceptionReason? = nil
+        reason: NetworkManagerClientTypes.ValidationExceptionReason? = nil,
+        reasonCode: NetworkManagerClientTypes.ErrorReasonCode? = nil
     ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
+        self.properties.reasonCode = reasonCode
     }
 }
 
@@ -1139,6 +1195,167 @@ public struct AssociateLinkOutput: Swift.Sendable {
         linkAssociation: NetworkManagerClientTypes.LinkAssociation? = nil
     ) {
         self.linkAssociation = linkAssociation
+    }
+}
+
+public struct AssociateNetworkScopePrincipalInput: Swift.Sendable {
+    /// The ID of the network scope to associate the principal with.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The 12-digit ID of the AWS account to associate with the network scope.
+    /// This member is required.
+    public var principal: Swift.String?
+
+    public init(
+        networkScopeId: Swift.String? = nil,
+        principal: Swift.String? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+        self.principal = principal
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum NetworkScopePrincipalState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case associated
+        case associating
+        case disassociated
+        case disassociating
+        case failed
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkScopePrincipalState] {
+            return [
+                .associated,
+                .associating,
+                .disassociated,
+                .disassociating,
+                .failed,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .associated: return "ASSOCIATED"
+            case .associating: return "ASSOCIATING"
+            case .disassociated: return "DISASSOCIATED"
+            case .disassociating: return "DISASSOCIATING"
+            case .failed: return "FAILED"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum NetworkScopePrincipalStateReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case networkManagerServiceAccessNotEnabled
+        case networkManagerServiceLinkedRoleNotAssumable
+        case networkSecurityAnalysisPolicyAttachmentLimitExceeded
+        case networkSecurityAnalysisPolicyManagementNotDelegated
+        case notInOwnerOrganization
+        case organizationalUnitDeleted
+        case organizationAccessLost
+        case regionNotEnabled
+        case scopeOwnerNotNetworkManagerDelegatedAdministrator
+        case scopeOwnerNotOrganizationMember
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkScopePrincipalStateReasonCode] {
+            return [
+                .networkManagerServiceAccessNotEnabled,
+                .networkManagerServiceLinkedRoleNotAssumable,
+                .networkSecurityAnalysisPolicyAttachmentLimitExceeded,
+                .networkSecurityAnalysisPolicyManagementNotDelegated,
+                .notInOwnerOrganization,
+                .organizationalUnitDeleted,
+                .organizationAccessLost,
+                .regionNotEnabled,
+                .scopeOwnerNotNetworkManagerDelegatedAdministrator,
+                .scopeOwnerNotOrganizationMember
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .networkManagerServiceAccessNotEnabled: return "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+            case .networkManagerServiceLinkedRoleNotAssumable: return "NETWORK_MANAGER_SERVICE_LINKED_ROLE_NOT_ASSUMABLE"
+            case .networkSecurityAnalysisPolicyAttachmentLimitExceeded: return "NETWORK_SECURITY_ANALYSIS_POLICY_ATTACHMENT_LIMIT_EXCEEDED"
+            case .networkSecurityAnalysisPolicyManagementNotDelegated: return "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+            case .notInOwnerOrganization: return "NOT_IN_OWNER_ORGANIZATION"
+            case .organizationalUnitDeleted: return "ORGANIZATIONAL_UNIT_DELETED"
+            case .organizationAccessLost: return "ORGANIZATION_ACCESS_LOST"
+            case .regionNotEnabled: return "REGION_NOT_ENABLED"
+            case .scopeOwnerNotNetworkManagerDelegatedAdministrator: return "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+            case .scopeOwnerNotOrganizationMember: return "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Contains a code and a message that describe why a network scope principal is in its current state, for example why the account isn't covered in a Region of the network scope.
+    public struct NetworkScopePrincipalStateReason: Swift.Sendable {
+        /// A stable code that identifies why the resource is in its current state. Branch on this value rather than on Message.
+        public var code: NetworkManagerClientTypes.NetworkScopePrincipalStateReasonCode?
+        /// A human-readable description of the reason, including details such as the action that was denied, the account, or the Region. Don't parse this value to determine state.
+        public var message: Swift.String?
+
+        public init(
+            code: NetworkManagerClientTypes.NetworkScopePrincipalStateReasonCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+public struct AssociateNetworkScopePrincipalOutput: Swift.Sendable {
+    /// The ID of the network scope.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The principal.
+    /// This member is required.
+    public var principal: Swift.String?
+    /// The AWS Regions of the network scope. A principal always has all of the Regions of the network scope. To see whether the account is covered in each Region, call ListNetworkScopePrincipals.
+    /// This member is required.
+    public var principalRegions: [Swift.String]?
+    /// The state of the principal, which is ASSOCIATING while the association is being applied.
+    /// This member is required.
+    public var state: NetworkManagerClientTypes.NetworkScopePrincipalState?
+    /// The reason for the current state of the principal, if a reason applies.
+    public var stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason?
+
+    public init(
+        networkScopeId: Swift.String? = nil,
+        principal: Swift.String? = nil,
+        principalRegions: [Swift.String]? = nil,
+        state: NetworkManagerClientTypes.NetworkScopePrincipalState? = nil,
+        stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+        self.principal = principal
+        self.principalRegions = principalRegions
+        self.state = state
+        self.stateReason = stateReason
     }
 }
 
@@ -2970,6 +3187,41 @@ extension NetworkManagerClientTypes {
 
 extension NetworkManagerClientTypes {
 
+    public enum DryRunState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case failed
+        case pending
+        case stale
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DryRunState] {
+            return [
+                .available,
+                .failed,
+                .pending,
+                .stale
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .stale: return "STALE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
     /// Provides details about an error in a core network policy.
     public struct CoreNetworkPolicyError: Swift.Sendable {
         /// The error code associated with a core network policy error.
@@ -3007,6 +3259,12 @@ extension NetworkManagerClientTypes {
         public var createdAt: Foundation.Date?
         /// The description of a core network policy.
         public var description: Swift.String?
+        /// The reason that the dry run failed. The service returns this value only when DryRunState is FAILED.
+        public var dryRunFailureReason: Swift.String?
+        /// The state of the dry run for the policy version. Possible values: PENDING - The dry run is in progress. AVAILABLE - The dry run results are ready. STALE - The dry run no longer reflects the current state of the core network. To get current results, start a new dry run. FAILED - The dry run failed. For the reason, see DryRunFailureReason.
+        public var dryRunState: NetworkManagerClientTypes.DryRunState?
+        /// The timestamp when the dry run state of the policy version was last updated.
+        public var dryRunUpdatedAt: Foundation.Date?
         /// Describes a core network policy.
         public var policyDocument: Swift.String?
         /// Describes any errors in a core network policy.
@@ -3020,6 +3278,9 @@ extension NetworkManagerClientTypes {
             coreNetworkId: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
+            dryRunFailureReason: Swift.String? = nil,
+            dryRunState: NetworkManagerClientTypes.DryRunState? = nil,
+            dryRunUpdatedAt: Foundation.Date? = nil,
             policyDocument: Swift.String? = nil,
             policyErrors: [NetworkManagerClientTypes.CoreNetworkPolicyError]? = nil,
             policyVersionId: Swift.Int? = nil
@@ -3029,6 +3290,9 @@ extension NetworkManagerClientTypes {
             self.coreNetworkId = coreNetworkId
             self.createdAt = createdAt
             self.description = description
+            self.dryRunFailureReason = dryRunFailureReason
+            self.dryRunState = dryRunState
+            self.dryRunUpdatedAt = dryRunUpdatedAt
             self.policyDocument = policyDocument
             self.policyErrors = policyErrors
             self.policyVersionId = policyVersionId
@@ -4075,6 +4339,243 @@ public struct CreateLinkOutput: Swift.Sendable {
     }
 }
 
+extension NetworkManagerClientTypes {
+
+    public enum NetworkScopeAccessMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accounts
+        case organizations
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkScopeAccessMode] {
+            return [
+                .accounts,
+                .organizations
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accounts: return "ACCOUNTS"
+            case .organizations: return "ORGANIZATIONS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateNetworkScopeInput: Swift.Sendable {
+    /// How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+    /// This member is required.
+    public var accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry within 8 hours with the same client token and the same parameters, the operation returns the network scope that the first request created. If that network scope no longer exists, the operation returns ConflictException, and you need a new client token. If you reuse a client token with different parameters, the operation returns ValidationException. If you don't specify a client token, the AWS SDK generates one.
+    public var clientToken: Swift.String?
+    /// The name of the network scope. The name can be up to 128 characters long and can contain letters, numbers, and spaces, as well as the following characters: . _ : / + = @ -
+    /// This member is required.
+    public var name: Swift.String?
+    /// The AWS Regions that the network scope covers. Each Region must be one where AWS Ops Agent for networking is available and can appear only once.
+    /// This member is required.
+    public var networkScopeRegions: [Swift.String]?
+    /// The tags to apply to the resource during creation.
+    public var tags: [NetworkManagerClientTypes.Tag]?
+
+    public init(
+        accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode? = nil,
+        clientToken: Swift.String? = nil,
+        name: Swift.String? = nil,
+        networkScopeRegions: [Swift.String]? = nil,
+        tags: [NetworkManagerClientTypes.Tag]? = nil
+    ) {
+        self.accessMode = accessMode
+        self.clientToken = clientToken
+        self.name = name
+        self.networkScopeRegions = networkScopeRegions
+        self.tags = tags
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum NetworkScopeState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case deleted
+        case deleting
+        case failed
+        case pending
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkScopeState] {
+            return [
+                .available,
+                .deleted,
+                .deleting,
+                .failed,
+                .pending,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum NetworkScopeStateReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case networkManagerServiceAccessNotEnabled
+        case networkSecurityAnalysisPolicyManagementNotDelegated
+        case networkSecurityAnalysisPolicyTypeNotEnabled
+        case networkSecurityAnalysisServiceAccessNotEnabled
+        case principalsNotFullyCovered
+        case scopeOwnerNotNetworkManagerDelegatedAdministrator
+        case scopeOwnerNotOrganizationMember
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkScopeStateReasonCode] {
+            return [
+                .networkManagerServiceAccessNotEnabled,
+                .networkSecurityAnalysisPolicyManagementNotDelegated,
+                .networkSecurityAnalysisPolicyTypeNotEnabled,
+                .networkSecurityAnalysisServiceAccessNotEnabled,
+                .principalsNotFullyCovered,
+                .scopeOwnerNotNetworkManagerDelegatedAdministrator,
+                .scopeOwnerNotOrganizationMember
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .networkManagerServiceAccessNotEnabled: return "NETWORK_MANAGER_SERVICE_ACCESS_NOT_ENABLED"
+            case .networkSecurityAnalysisPolicyManagementNotDelegated: return "NETWORK_SECURITY_ANALYSIS_POLICY_MANAGEMENT_NOT_DELEGATED"
+            case .networkSecurityAnalysisPolicyTypeNotEnabled: return "NETWORK_SECURITY_ANALYSIS_POLICY_TYPE_NOT_ENABLED"
+            case .networkSecurityAnalysisServiceAccessNotEnabled: return "NETWORK_SECURITY_ANALYSIS_SERVICE_ACCESS_NOT_ENABLED"
+            case .principalsNotFullyCovered: return "PRINCIPALS_NOT_FULLY_COVERED"
+            case .scopeOwnerNotNetworkManagerDelegatedAdministrator: return "SCOPE_OWNER_NOT_NETWORK_MANAGER_DELEGATED_ADMINISTRATOR"
+            case .scopeOwnerNotOrganizationMember: return "SCOPE_OWNER_NOT_ORGANIZATION_MEMBER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Contains a code and a message that describe why a network scope is in its current state.
+    public struct NetworkScopeStateReason: Swift.Sendable {
+        /// A stable code that identifies why the resource is in its current state. Branch on this value rather than on Message.
+        public var code: NetworkManagerClientTypes.NetworkScopeStateReasonCode?
+        /// A human-readable description of the reason, including details such as the action that was denied, the account, or the Region. Don't parse this value to determine state.
+        public var message: Swift.String?
+
+        public init(
+            code: NetworkManagerClientTypes.NetworkScopeStateReasonCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a network scope.
+    public struct NetworkScope: Swift.Sendable {
+        /// How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+        /// This member is required.
+        public var accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode?
+        /// The date and time that the network scope was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The name of the network scope.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Amazon Resource Name (ARN) of the network scope.
+        /// This member is required.
+        public var networkScopeArn: Swift.String?
+        /// The ID of the network scope.
+        /// This member is required.
+        public var networkScopeId: Swift.String?
+        /// The AWS Regions that the network scope covers.
+        /// This member is required.
+        public var networkScopeRegions: [Swift.String]?
+        /// The state of the network scope. The possible values are the following:
+        ///
+        /// * PENDING: The network scope is being created.
+        ///
+        /// * AVAILABLE: The network scope is ready to use.
+        ///
+        /// * UPDATING: A change to the Regions of the network scope is being applied.
+        ///
+        /// * DELETING: The network scope is being deleted.
+        ///
+        /// * DELETED: The network scope is deleted. GetNetworkScope and ListNetworkScopes return it for 2 hours.
+        ///
+        /// * FAILED: A prerequisite that you must complete blocked the creation or the deletion of the network scope. The network scope isn't in use, StateReason describes what to complete, and deleting the network scope is the only way to leave this state. A change that's blocked by a prerequisite that you must complete leaves the network scope AVAILABLE with a StateReason. If a change fails for another reason, the network scope stays UPDATING while the change is retried.
+        /// This member is required.
+        public var state: NetworkManagerClientTypes.NetworkScopeState?
+        /// The reason for the current state of the network scope. A FAILED network scope always has a reason. An AVAILABLE network scope has a reason when there's a prerequisite that you must complete. For an AVAILABLE network scope, the reason clears after you resolve the cause and the network scope is next checked. A FAILED network scope keeps its reason until you delete it.
+        public var stateReason: NetworkManagerClientTypes.NetworkScopeStateReason?
+
+        public init(
+            accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode? = nil,
+            createdAt: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            networkScopeArn: Swift.String? = nil,
+            networkScopeId: Swift.String? = nil,
+            networkScopeRegions: [Swift.String]? = nil,
+            state: NetworkManagerClientTypes.NetworkScopeState? = nil,
+            stateReason: NetworkManagerClientTypes.NetworkScopeStateReason? = nil
+        ) {
+            self.accessMode = accessMode
+            self.createdAt = createdAt
+            self.name = name
+            self.networkScopeArn = networkScopeArn
+            self.networkScopeId = networkScopeId
+            self.networkScopeRegions = networkScopeRegions
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+public struct CreateNetworkScopeOutput: Swift.Sendable {
+    /// Information about the network scope.
+    /// This member is required.
+    public var networkScope: NetworkManagerClientTypes.NetworkScope?
+
+    public init(
+        networkScope: NetworkManagerClientTypes.NetworkScope? = nil
+    ) {
+        self.networkScope = networkScope
+    }
+}
+
 public struct CreateSiteInput: Swift.Sendable {
     /// A description of your site. Constraints: Maximum length of 256 characters.
     public var description: Swift.String?
@@ -4272,6 +4773,578 @@ public struct CreateSiteToSiteVpnAttachmentOutput: Swift.Sendable {
         siteToSiteVpnAttachment: NetworkManagerClientTypes.SiteToSiteVpnAttachment? = nil
     ) {
         self.siteToSiteVpnAttachment = siteToSiteVpnAttachment
+    }
+}
+
+/// You have the required permissions. You specified the DryRun parameter, so the request didn't run.
+public struct DryRunOperation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DryRunOperation" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseLicenseModel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsMarketplace
+        case bringYourOwnLicense
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseLicenseModel] {
+            return [
+                .awsMarketplace,
+                .bringYourOwnLicense
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsMarketplace: return "AWS_MARKETPLACE"
+            case .bringYourOwnLicense: return "BRING_YOUR_OWN_LICENSE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateSseConnectInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+    public var clientToken: Swift.String?
+    /// A description of the SSE connect.
+    public var description: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+    public var dryRun: Swift.Bool?
+    /// How you subscribe to the SSE provider. Valid values:
+    ///
+    /// * BRING_YOUR_OWN_LICENSE – You have an agreement directly with the SSE provider. This is the default.
+    ///
+    /// * AWS_MARKETPLACE – You subscribed to the SSE provider through Amazon Web Services Marketplace.
+    public var sseLicenseModel: NetworkManagerClientTypes.SseLicenseModel?
+    /// The Regions where the SSE connect peers with the SSE provider. You must specify at least two Regions, and the SSE provider must be available in each Region.
+    /// This member is required.
+    public var sseRegions: [Swift.String]?
+    /// The SSE provider to connect to. You can't change the SSE provider after you create the SSE connect.
+    /// This member is required.
+    public var sseVendor: Swift.String?
+    /// The tags to apply to the SSE connect.
+    public var tags: [NetworkManagerClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        sseLicenseModel: NetworkManagerClientTypes.SseLicenseModel? = nil,
+        sseRegions: [Swift.String]? = nil,
+        sseVendor: Swift.String? = nil,
+        tags: [NetworkManagerClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.dryRun = dryRun
+        self.sseLicenseModel = sseLicenseModel
+        self.sseRegions = sseRegions
+        self.sseVendor = sseVendor
+        self.tags = tags
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a Region where an SSE connect has attachments.
+    public struct SseConnectAttachmentRegion: Swift.Sendable {
+        /// The name of the Region.
+        public var regionName: Swift.String?
+
+        public init(
+            regionName: Swift.String? = nil
+        ) {
+            self.regionName = regionName
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectPartnerLinkStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case linked
+        case notLinked
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectPartnerLinkStatus] {
+            return [
+                .linked,
+                .notLinked,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .linked: return "LINKED"
+            case .notLinked: return "NOT_LINKED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectPeerHealthStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case healthy
+        case unhealthy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectPeerHealthStatus] {
+            return [
+                .healthy,
+                .unhealthy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .healthy: return "HEALTHY"
+            case .unhealthy: return "UNHEALTHY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a Region where an SSE connect peers with the SSE provider.
+    public struct SseConnectSseRegion: Swift.Sendable {
+        /// The health of the connection between the SSE connect and the SSE provider in the Region.
+        public var peerHealthStatus: NetworkManagerClientTypes.SseConnectPeerHealthStatus?
+        /// The name of the Region.
+        public var regionName: Swift.String?
+
+        public init(
+            peerHealthStatus: NetworkManagerClientTypes.SseConnectPeerHealthStatus? = nil,
+            regionName: Swift.String? = nil
+        ) {
+            self.peerHealthStatus = peerHealthStatus
+            self.regionName = regionName
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleted
+        case deleting
+        case failed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectState] {
+            return [
+                .available,
+                .creating,
+                .deleted,
+                .deleting,
+                .failed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes an SSE connect, which connects your transit gateways or core network to an SSE provider.
+    public struct SseConnect: Swift.Sendable {
+        /// The Regions where the SSE connect has attachments.
+        public var attachmentRegions: [NetworkManagerClientTypes.SseConnectAttachmentRegion]?
+        /// The timestamp when the SSE connect was created.
+        public var createdAt: Foundation.Date?
+        /// The description of the SSE connect.
+        public var description: Swift.String?
+        /// The status of the link between the SSE connect and your account with the SSE provider. The link status is separate from the state of the SSE connect. Link the SSE connect before you add attachments.
+        ///
+        /// * PENDING – Account linking is in progress.
+        ///
+        /// * LINKED – Account linking is complete.
+        ///
+        /// * NOT_LINKED – The SSE connect isn't linked to an account with the SSE provider.
+        public var partnerLinkStatus: NetworkManagerClientTypes.SseConnectPartnerLinkStatus?
+        /// The ARN of the SSE connect.
+        public var sseConnectArn: Swift.String?
+        /// The ID of the SSE connect.
+        public var sseConnectId: Swift.String?
+        /// The Regions where the SSE connect peers with the SSE provider, and the peer health in each Region.
+        public var sseRegions: [NetworkManagerClientTypes.SseConnectSseRegion]?
+        /// The SSE provider.
+        public var sseVendor: Swift.String?
+        /// The state of the SSE connect. Valid values:
+        ///
+        /// * CREATING – The SSE connect is being created.
+        ///
+        /// * AVAILABLE – The SSE connect is available for use.
+        ///
+        /// * UPDATING – An update is in progress.
+        ///
+        /// * FAILED – The operation didn't complete.
+        ///
+        /// * DELETING – The SSE connect is being deleted.
+        ///
+        /// * DELETED – The SSE connect was deleted.
+        public var state: NetworkManagerClientTypes.SseConnectState?
+        /// The tags associated with the SSE connect.
+        public var tags: [NetworkManagerClientTypes.Tag]?
+        /// The timestamp when the SSE connect was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            attachmentRegions: [NetworkManagerClientTypes.SseConnectAttachmentRegion]? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            partnerLinkStatus: NetworkManagerClientTypes.SseConnectPartnerLinkStatus? = nil,
+            sseConnectArn: Swift.String? = nil,
+            sseConnectId: Swift.String? = nil,
+            sseRegions: [NetworkManagerClientTypes.SseConnectSseRegion]? = nil,
+            sseVendor: Swift.String? = nil,
+            state: NetworkManagerClientTypes.SseConnectState? = nil,
+            tags: [NetworkManagerClientTypes.Tag]? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.attachmentRegions = attachmentRegions
+            self.createdAt = createdAt
+            self.description = description
+            self.partnerLinkStatus = partnerLinkStatus
+            self.sseConnectArn = sseConnectArn
+            self.sseConnectId = sseConnectId
+            self.sseRegions = sseRegions
+            self.sseVendor = sseVendor
+            self.state = state
+            self.tags = tags
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateSseConnectOutput: Swift.Sendable {
+    /// Information about the SSE connect.
+    public var sseConnect: NetworkManagerClientTypes.SseConnect?
+
+    public init(
+        sseConnect: NetworkManagerClientTypes.SseConnect? = nil
+    ) {
+        self.sseConnect = sseConnect
+    }
+}
+
+public struct CreateSseConnectAttachmentInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+    public var clientToken: Swift.String?
+    /// The ID of the core network to attach to the SSE connect.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The ARN of the SSE connect.
+    /// This member is required.
+    public var sseConnectArn: Swift.String?
+    /// The tags to apply to the attachment.
+    public var tags: [NetworkManagerClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        sseConnectArn: Swift.String? = nil,
+        tags: [NetworkManagerClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.coreNetworkId = coreNetworkId
+        self.sseConnectArn = sseConnectArn
+        self.tags = tags
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes an attachment between an SSE connect and a Cloud WAN core network.
+    public struct SseConnectAttachment: Swift.Sendable {
+        /// The attachment details.
+        public var attachment: NetworkManagerClientTypes.Attachment?
+        /// The ARN of the SSE connect.
+        public var sseConnectArn: Swift.String?
+
+        public init(
+            attachment: NetworkManagerClientTypes.Attachment? = nil,
+            sseConnectArn: Swift.String? = nil
+        ) {
+            self.attachment = attachment
+            self.sseConnectArn = sseConnectArn
+        }
+    }
+}
+
+public struct CreateSseConnectAttachmentOutput: Swift.Sendable {
+    /// Information about the SSE connect core network attachment.
+    public var sseConnectAttachment: NetworkManagerClientTypes.SseConnectAttachment?
+
+    public init(
+        sseConnectAttachment: NetworkManagerClientTypes.SseConnectAttachment? = nil
+    ) {
+        self.sseConnectAttachment = sseConnectAttachment
+    }
+}
+
+public struct CreateSseConnectTransitGatewayAttachmentInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, the operation returns the result of the original request instead of creating another resource.
+    public var clientToken: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE connect.
+    /// This member is required.
+    public var sseConnectId: Swift.String?
+    /// The tags to apply to the attachment.
+    public var tags: [NetworkManagerClientTypes.Tag]?
+    /// The ARN of the transit gateway to attach.
+    /// This member is required.
+    public var transitGatewayArn: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        sseConnectId: Swift.String? = nil,
+        tags: [NetworkManagerClientTypes.Tag]? = nil,
+        transitGatewayArn: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dryRun = dryRun
+        self.sseConnectId = sseConnectId
+        self.tags = tags
+        self.transitGatewayArn = transitGatewayArn
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectTransitGatewayAttachmentState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleted
+        case deleting
+        case failed
+        case pendingAttachmentAcceptance
+        case rejected
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectTransitGatewayAttachmentState] {
+            return [
+                .available,
+                .creating,
+                .deleted,
+                .deleting,
+                .failed,
+                .pendingAttachmentAcceptance,
+                .rejected,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .pendingAttachmentAcceptance: return "PENDING_ATTACHMENT_ACCEPTANCE"
+            case .rejected: return "REJECTED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectTransitGatewayAttachmentStateReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case transitGatewayOwnerRejected
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectTransitGatewayAttachmentStateReasonCode] {
+            return [
+                .transitGatewayOwnerRejected
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .transitGatewayOwnerRejected: return "TRANSIT_GATEWAY_OWNER_REJECTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes the reason for the state of an SSE connect transit gateway attachment.
+    public struct SseConnectTransitGatewayAttachmentStateReason: Swift.Sendable {
+        /// The reason code. TRANSIT_GATEWAY_OWNER_REJECTED means that the transit gateway owner rejected the attachment.
+        public var code: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReasonCode?
+        /// A message that describes the reason for the state.
+        public var message: Swift.String?
+
+        public init(
+            code: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReasonCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes an attachment between an SSE connect and a transit gateway.
+    public struct SseConnectTransitGatewayAttachment: Swift.Sendable {
+        /// The timestamp when the attachment was created.
+        public var createdAt: Foundation.Date?
+        /// The ID of the account that owns the attachment.
+        public var ownerAccountId: Swift.String?
+        /// The ID of the SSE connect.
+        public var sseConnectId: Swift.String?
+        /// The ARN of the SSE connect transit gateway attachment.
+        public var sseConnectTransitGatewayAttachmentArn: Swift.String?
+        /// The ID of the SSE connect transit gateway attachment.
+        public var sseConnectTransitGatewayAttachmentId: Swift.String?
+        /// The state of the attachment. Valid values:
+        ///
+        /// * CREATING – The attachment is being created.
+        ///
+        /// * PENDING_ATTACHMENT_ACCEPTANCE – The transit gateway owner must accept the attachment.
+        ///
+        /// * AVAILABLE – The attachment is available for routing.
+        ///
+        /// * UPDATING – An update is in progress.
+        ///
+        /// * FAILED – The attachment couldn't be created or updated.
+        ///
+        /// * REJECTED – The transit gateway owner rejected the attachment.
+        ///
+        /// * DELETING – The attachment is being deleted.
+        ///
+        /// * DELETED – The attachment was deleted.
+        public var state: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentState?
+        /// The reason for the current state of the attachment, if available.
+        public var stateReason: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason?
+        /// The tags associated with the attachment.
+        public var tags: [NetworkManagerClientTypes.Tag]?
+        /// The ARN of the transit gateway.
+        public var transitGatewayArn: Swift.String?
+        /// The ID of the underlying transit gateway attachment. Use this ID to accept or reject the attachment and to configure transit gateway route table association and propagation.
+        public var transitGatewayAttachmentId: Swift.String?
+        /// The timestamp when the attachment was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            ownerAccountId: Swift.String? = nil,
+            sseConnectId: Swift.String? = nil,
+            sseConnectTransitGatewayAttachmentArn: Swift.String? = nil,
+            sseConnectTransitGatewayAttachmentId: Swift.String? = nil,
+            state: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentState? = nil,
+            stateReason: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason? = nil,
+            tags: [NetworkManagerClientTypes.Tag]? = nil,
+            transitGatewayArn: Swift.String? = nil,
+            transitGatewayAttachmentId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.ownerAccountId = ownerAccountId
+            self.sseConnectId = sseConnectId
+            self.sseConnectTransitGatewayAttachmentArn = sseConnectTransitGatewayAttachmentArn
+            self.sseConnectTransitGatewayAttachmentId = sseConnectTransitGatewayAttachmentId
+            self.state = state
+            self.stateReason = stateReason
+            self.tags = tags
+            self.transitGatewayArn = transitGatewayArn
+            self.transitGatewayAttachmentId = transitGatewayAttachmentId
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateSseConnectTransitGatewayAttachmentOutput: Swift.Sendable {
+    /// Information about the SSE connect transit gateway attachment.
+    public var sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment?
+
+    public init(
+        sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment? = nil
+    ) {
+        self.sseConnectTransitGatewayAttachment = sseConnectTransitGatewayAttachment
     }
 }
 
@@ -4975,6 +6048,30 @@ public struct DeleteLinkOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteNetworkScopeInput: Swift.Sendable {
+    /// The ID of the network scope to delete.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+
+    public init(
+        networkScopeId: Swift.String? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+    }
+}
+
+public struct DeleteNetworkScopeOutput: Swift.Sendable {
+    /// Information about the network scope.
+    /// This member is required.
+    public var networkScope: NetworkManagerClientTypes.NetworkScope?
+
+    public init(
+        networkScope: NetworkManagerClientTypes.NetworkScope? = nil
+    ) {
+        self.networkScope = networkScope
+    }
+}
+
 public struct DeletePeeringInput: Swift.Sendable {
     /// The ID of the peering connection to delete.
     /// This member is required.
@@ -5040,6 +6137,60 @@ public struct DeleteSiteOutput: Swift.Sendable {
         site: NetworkManagerClientTypes.Site? = nil
     ) {
         self.site = site
+    }
+}
+
+public struct DeleteSseConnectInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE connect to delete.
+    /// This member is required.
+    public var sseConnectId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        sseConnectId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.sseConnectId = sseConnectId
+    }
+}
+
+public struct DeleteSseConnectOutput: Swift.Sendable {
+    /// Information about the SSE connect.
+    public var sseConnect: NetworkManagerClientTypes.SseConnect?
+
+    public init(
+        sseConnect: NetworkManagerClientTypes.SseConnect? = nil
+    ) {
+        self.sseConnect = sseConnect
+    }
+}
+
+public struct DeleteSseConnectTransitGatewayAttachmentInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE connect transit gateway attachment to delete.
+    /// This member is required.
+    public var sseConnectTransitGatewayAttachmentId: Swift.String?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        sseConnectTransitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.dryRun = dryRun
+        self.sseConnectTransitGatewayAttachmentId = sseConnectTransitGatewayAttachmentId
+    }
+}
+
+public struct DeleteSseConnectTransitGatewayAttachmentOutput: Swift.Sendable {
+    /// Information about the SSE connect transit gateway attachment.
+    public var sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment?
+
+    public init(
+        sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment? = nil
+    ) {
+        self.sseConnectTransitGatewayAttachment = sseConnectTransitGatewayAttachment
     }
 }
 
@@ -5302,6 +6453,49 @@ public struct DisassociateLinkOutput: Swift.Sendable {
     }
 }
 
+public struct DisassociateNetworkScopePrincipalInput: Swift.Sendable {
+    /// The ID of the network scope to disassociate the principal from.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The principal to disassociate.
+    /// This member is required.
+    public var principal: Swift.String?
+
+    public init(
+        networkScopeId: Swift.String? = nil,
+        principal: Swift.String? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+        self.principal = principal
+    }
+}
+
+public struct DisassociateNetworkScopePrincipalOutput: Swift.Sendable {
+    /// The ID of the network scope.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The principal.
+    /// This member is required.
+    public var principal: Swift.String?
+    /// The state of the principal, which is DISASSOCIATING while the principal is being removed.
+    /// This member is required.
+    public var state: NetworkManagerClientTypes.NetworkScopePrincipalState?
+    /// The reason for the current state of the principal, if a reason applies. A reason is included only when the removal has already started and is blocked by a prerequisite that you must complete.
+    public var stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason?
+
+    public init(
+        networkScopeId: Swift.String? = nil,
+        principal: Swift.String? = nil,
+        state: NetworkManagerClientTypes.NetworkScopePrincipalState? = nil,
+        stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+        self.principal = principal
+        self.state = state
+        self.stateReason = stateReason
+    }
+}
+
 public struct DisassociateTransitGatewayConnectPeerInput: Swift.Sendable {
     /// The ID of the global network.
     /// This member is required.
@@ -5327,6 +6521,105 @@ public struct DisassociateTransitGatewayConnectPeerOutput: Swift.Sendable {
         transitGatewayConnectPeerAssociation: NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation? = nil
     ) {
         self.transitGatewayConnectPeerAssociation = transitGatewayConnectPeerAssociation
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum DryRunChangeState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case added
+        case noChanges
+        case removed
+        case updated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DryRunChangeState] {
+            return [
+                .added,
+                .noChanges,
+                .removed,
+                .updated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .added: return "ADDED"
+            case .noChanges: return "NO_CHANGES"
+            case .removed: return "REMOVED"
+            case .updated: return "UPDATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum RouteState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case blackhole
+        case pendingDeployment
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteState] {
+            return [
+                .active,
+                .blackhole,
+                .pendingDeployment
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .blackhole: return "BLACKHOLE"
+            case .pendingDeployment: return "PENDING_DEPLOYMENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum RouteType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case propagated
+        case `static`
+        case system
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteType] {
+            return [
+                .propagated,
+                .static,
+                .system
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .propagated: return "PROPAGATED"
+            case .static: return "STATIC"
+            case .system: return "SYSTEM"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -6320,67 +7613,6 @@ extension NetworkManagerClientTypes {
     }
 }
 
-extension NetworkManagerClientTypes {
-
-    public enum RouteState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case active
-        case blackhole
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RouteState] {
-            return [
-                .active,
-                .blackhole
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .active: return "ACTIVE"
-            case .blackhole: return "BLACKHOLE"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension NetworkManagerClientTypes {
-
-    public enum RouteType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case propagated
-        case `static`
-        case system
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RouteType] {
-            return [
-                .propagated,
-                .static,
-                .system
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .propagated: return "PROPAGATED"
-            case .static: return "STATIC"
-            case .system: return "SYSTEM"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
 public struct GetNetworkRoutesInput: Swift.Sendable {
     /// Filter by route table destination. Possible Values: TRANSIT_GATEWAY_ATTACHMENT_ID, RESOURCE_ID, or RESOURCE_TYPE.
     public var destinationFilters: [Swift.String: [Swift.String]]?
@@ -6485,9 +7717,13 @@ extension NetworkManagerClientTypes {
         public var destinationCidrBlock: Swift.String?
         /// The destinations.
         public var destinations: [NetworkManagerClientTypes.NetworkRouteDestination]?
+        /// How the route changes when the policy version is applied, compared to the current routes of the core network. Only ListCoreNetworkDryRunRoutes returns this value. Possible values: ADDED - The policy version adds the route. REMOVED - The policy version removes the route. UPDATED - The policy version changes the route. NO_CHANGES - The policy version doesn't change the route.
+        public var dryRunChangeState: NetworkManagerClientTypes.DryRunChangeState?
+        /// Indicates whether the route overlaps with another route, so that the route used to forward traffic can't be determined. Only ListCoreNetworkDryRunRoutes returns this value.
+        public var isOverlappingRoute: Swift.Bool
         /// The ID of the prefix list.
         public var prefixListId: Swift.String?
-        /// The route state. The possible values are active and blackhole.
+        /// The route state. The possible values are ACTIVE, BLACKHOLE, and PENDING_DEPLOYMENT. PENDING_DEPLOYMENT - The route might not be installed, because routing policies or service insertion act on an overlapping CIDR block. The route is resolved only after the policy version is deployed. Only ListCoreNetworkDryRunRoutes returns this value.
         public var state: NetworkManagerClientTypes.RouteState?
         /// The route type. The possible values are PROPAGATED, STATIC, and SYSTEM. A SYSTEM route is installed by the core network for the NAT CIDR block of an attachment's NAT rule.
         public var type: NetworkManagerClientTypes.RouteType?
@@ -6495,12 +7731,16 @@ extension NetworkManagerClientTypes {
         public init(
             destinationCidrBlock: Swift.String? = nil,
             destinations: [NetworkManagerClientTypes.NetworkRouteDestination]? = nil,
+            dryRunChangeState: NetworkManagerClientTypes.DryRunChangeState? = nil,
+            isOverlappingRoute: Swift.Bool = false,
             prefixListId: Swift.String? = nil,
             state: NetworkManagerClientTypes.RouteState? = nil,
             type: NetworkManagerClientTypes.RouteType? = nil
         ) {
             self.destinationCidrBlock = destinationCidrBlock
             self.destinations = destinations
+            self.dryRunChangeState = dryRunChangeState
+            self.isOverlappingRoute = isOverlappingRoute
             self.prefixListId = prefixListId
             self.state = state
             self.type = type
@@ -6551,7 +7791,7 @@ public struct GetNetworkRoutesOutput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The ARN of the route table.
     public var routeTableArn: Swift.String?
-    /// The route table creation time.
+    /// The time when Network Manager last collected the routes in the route table.
     public var routeTableTimestamp: Foundation.Date?
     /// The route table type.
     public var routeTableType: NetworkManagerClientTypes.RouteTableType?
@@ -6572,6 +7812,30 @@ public struct GetNetworkRoutesOutput: Swift.Sendable {
         self.routeTableArn = routeTableArn
         self.routeTableTimestamp = routeTableTimestamp
         self.routeTableType = routeTableType
+    }
+}
+
+public struct GetNetworkScopeInput: Swift.Sendable {
+    /// The ID of the network scope to describe.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+
+    public init(
+        networkScopeId: Swift.String? = nil
+    ) {
+        self.networkScopeId = networkScopeId
+    }
+}
+
+public struct GetNetworkScopeOutput: Swift.Sendable {
+    /// Information about the network scope.
+    /// This member is required.
+    public var networkScope: NetworkManagerClientTypes.NetworkScope?
+
+    public init(
+        networkScope: NetworkManagerClientTypes.NetworkScope? = nil
+    ) {
+        self.networkScope = networkScope
     }
 }
 
@@ -7113,6 +8377,299 @@ public struct GetSiteToSiteVpnAttachmentOutput: Swift.Sendable {
     }
 }
 
+public struct GetSseConnectInput: Swift.Sendable {
+    /// The ID of the SSE connect.
+    /// This member is required.
+    public var sseConnectId: Swift.String?
+
+    public init(
+        sseConnectId: Swift.String? = nil
+    ) {
+        self.sseConnectId = sseConnectId
+    }
+}
+
+public struct GetSseConnectOutput: Swift.Sendable {
+    /// Information about the SSE connect.
+    public var sseConnect: NetworkManagerClientTypes.SseConnect?
+
+    public init(
+        sseConnect: NetworkManagerClientTypes.SseConnect? = nil
+    ) {
+        self.sseConnect = sseConnect
+    }
+}
+
+public struct GetSseConnectAttachmentInput: Swift.Sendable {
+    /// The ID of the attachment.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+    }
+}
+
+public struct GetSseConnectAttachmentOutput: Swift.Sendable {
+    /// Information about the SSE connect core network attachment.
+    public var sseConnectAttachment: NetworkManagerClientTypes.SseConnectAttachment?
+
+    public init(
+        sseConnectAttachment: NetworkManagerClientTypes.SseConnectAttachment? = nil
+    ) {
+        self.sseConnectAttachment = sseConnectAttachment
+    }
+}
+
+public struct GetSseConnectRoutesInput: Swift.Sendable {
+    /// Filters the routes by route destination. A route matches a filter if any of its destinations has one of the filter values. If you specify more than one filter, a route must match all of them. The following filters are supported:
+    ///
+    /// * sse-connect-transit-gateway-attachment-id – The ID of an SSE connect transit gateway attachment.
+    ///
+    /// * sse-connect-core-network-attachment-id – The ID of an SSE connect core network attachment.
+    ///
+    /// * sse-region – The Region of the SSE provider destination.
+    ///
+    /// * sse-vendor – The SSE provider of the destination.
+    ///
+    /// * sse-route-type – The type of SSE provider route, DEFAULT or SNAT.
+    public var destinationFilters: [Swift.String: [Swift.String]]?
+    /// Returns only the routes whose destination CIDR block exactly matches one of these CIDR blocks.
+    public var exactCidrMatches: [Swift.String]?
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The Region to return routes for. The Region must be one of the Regions of the SSE connect or a Region where the SSE connect has an attachment.
+    /// This member is required.
+    public var regionName: Swift.String?
+    /// The ID of the SSE connect.
+    /// This member is required.
+    public var sseConnectId: Swift.String?
+
+    public init(
+        destinationFilters: [Swift.String: [Swift.String]]? = nil,
+        exactCidrMatches: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        regionName: Swift.String? = nil,
+        sseConnectId: Swift.String? = nil
+    ) {
+        self.destinationFilters = destinationFilters
+        self.exactCidrMatches = exactCidrMatches
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.regionName = regionName
+        self.sseConnectId = sseConnectId
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a core network route destination.
+    public struct SseRouteCoreNetworkDestination: Swift.Sendable {
+        /// The ID of the SSE connect core network attachment.
+        public var sseConnectCoreNetworkAttachmentId: Swift.String?
+
+        public init(
+            sseConnectCoreNetworkAttachmentId: Swift.String? = nil
+        ) {
+            self.sseConnectCoreNetworkAttachmentId = sseConnectCoreNetworkAttachmentId
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseRouteType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case snat
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseRouteType] {
+            return [
+                .default,
+                .snat
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case .snat: return "SNAT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes an SSE provider route destination.
+    public struct SseRouteSseDestination: Swift.Sendable {
+        /// The Region of the SSE provider destination.
+        public var sseRegion: Swift.String?
+        /// The type of SSE provider route. Valid values:
+        ///
+        /// * DEFAULT – A default route that sends traffic from your network to the SSE provider.
+        ///
+        /// * SNAT – A route for the source NAT (SNAT) prefixes that the SSE provider assigned to your account.
+        public var sseRouteType: NetworkManagerClientTypes.SseRouteType?
+        /// The SSE provider.
+        public var sseVendor: Swift.String?
+
+        public init(
+            sseRegion: Swift.String? = nil,
+            sseRouteType: NetworkManagerClientTypes.SseRouteType? = nil,
+            sseVendor: Swift.String? = nil
+        ) {
+            self.sseRegion = sseRegion
+            self.sseRouteType = sseRouteType
+            self.sseVendor = sseVendor
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a transit gateway route destination.
+    public struct SseRouteTransitGatewayDestination: Swift.Sendable {
+        /// The ID of the SSE connect transit gateway attachment.
+        public var sseConnectTransitGatewayAttachmentId: Swift.String?
+
+        public init(
+            sseConnectTransitGatewayAttachmentId: Swift.String? = nil
+        ) {
+            self.sseConnectTransitGatewayAttachmentId = sseConnectTransitGatewayAttachmentId
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a destination of an SSE connect route. Exactly one of the members is set.
+    public struct SseConnectRouteDestination: Swift.Sendable {
+        /// The core network destination, if the route points to an SSE connect core network attachment.
+        public var coreNetworkDestination: NetworkManagerClientTypes.SseRouteCoreNetworkDestination?
+        /// The SSE provider destination, if the route points to the SSE provider.
+        public var sseDestination: NetworkManagerClientTypes.SseRouteSseDestination?
+        /// The transit gateway destination, if the route points to an SSE connect transit gateway attachment.
+        public var transitGatewayDestination: NetworkManagerClientTypes.SseRouteTransitGatewayDestination?
+
+        public init(
+            coreNetworkDestination: NetworkManagerClientTypes.SseRouteCoreNetworkDestination? = nil,
+            sseDestination: NetworkManagerClientTypes.SseRouteSseDestination? = nil,
+            transitGatewayDestination: NetworkManagerClientTypes.SseRouteTransitGatewayDestination? = nil
+        ) {
+            self.coreNetworkDestination = coreNetworkDestination
+            self.sseDestination = sseDestination
+            self.transitGatewayDestination = transitGatewayDestination
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum SseConnectRouteSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case attachedNetwork
+        case sse
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SseConnectRouteSource] {
+            return [
+                .attachedNetwork,
+                .sse
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .attachedNetwork: return "ATTACHED_NETWORK"
+            case .sse: return "SSE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a route of an SSE connect.
+    public struct SseConnectRoute: Swift.Sendable {
+        /// The destination CIDR block of the route.
+        public var destinationCidrBlock: Swift.String?
+        /// The destinations of the route.
+        public var destinations: [NetworkManagerClientTypes.SseConnectRouteDestination]?
+        /// The source of the traffic that this route applies to. Valid values:
+        ///
+        /// * SSE – Traffic that the SSE connect receives from the SSE provider.
+        ///
+        /// * ATTACHED_NETWORK – Traffic that the SSE connect receives from an attached transit gateway or core network.
+        public var source: NetworkManagerClientTypes.SseConnectRouteSource?
+
+        public init(
+            destinationCidrBlock: Swift.String? = nil,
+            destinations: [NetworkManagerClientTypes.SseConnectRouteDestination]? = nil,
+            source: NetworkManagerClientTypes.SseConnectRouteSource? = nil
+        ) {
+            self.destinationCidrBlock = destinationCidrBlock
+            self.destinations = destinations
+            self.source = source
+        }
+    }
+}
+
+public struct GetSseConnectRoutesOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The routes.
+    /// This member is required.
+    public var routes: [NetworkManagerClientTypes.SseConnectRoute]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        routes: [NetworkManagerClientTypes.SseConnectRoute]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.routes = routes
+    }
+}
+
+public struct GetSseConnectTransitGatewayAttachmentInput: Swift.Sendable {
+    /// The ID of the SSE connect transit gateway attachment.
+    /// This member is required.
+    public var sseConnectTransitGatewayAttachmentId: Swift.String?
+
+    public init(
+        sseConnectTransitGatewayAttachmentId: Swift.String? = nil
+    ) {
+        self.sseConnectTransitGatewayAttachmentId = sseConnectTransitGatewayAttachmentId
+    }
+}
+
+public struct GetSseConnectTransitGatewayAttachmentOutput: Swift.Sendable {
+    /// Information about the SSE connect transit gateway attachment.
+    public var sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment?
+
+    public init(
+        sseConnectTransitGatewayAttachment: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment? = nil
+    ) {
+        self.sseConnectTransitGatewayAttachment = sseConnectTransitGatewayAttachment
+    }
+}
+
 public struct GetTransitGatewayConnectPeerAssociationsInput: Swift.Sendable {
     /// The ID of the global network.
     /// This member is required.
@@ -7594,6 +9151,99 @@ public struct ListContextStoresOutput: Swift.Sendable {
     }
 }
 
+public struct ListCoreNetworkDryRunRoutesInput: Swift.Sendable {
+    /// The ID of the core network.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// Filters the routes by destination. Possible values: TRANSIT_GATEWAY_ATTACHMENT_ID, RESOURCE_ID, or RESOURCE_TYPE. You can specify up to 20 filters, with up to 20 values for each filter.
+    public var destinationFilters: [Swift.String: [Swift.String]]?
+    /// The change states that the routes must have. For a description of each change state, see NetworkRoute$DryRunChangeState.
+    public var dryRunChangeStates: [NetworkManagerClientTypes.DryRunChangeState]?
+    /// The edge location to return routes for.
+    /// This member is required.
+    public var edgeLocation: Swift.String?
+    /// The Classless Inter-Domain Routing (CIDR) blocks that the routes must exactly match. You can specify up to 10 values.
+    public var exactCidrMatches: [Swift.String]?
+    /// Specifies whether to return only overlapping routes.
+    public var isOverlappingRoute: Swift.Bool?
+    /// The CIDR blocks for which to return the most specific route (longest prefix match). You can specify up to 10 values.
+    public var longestPrefixMatches: [Swift.String]?
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The name of the network function group to return routes for. You must specify either SegmentName or NetworkFunctionGroupName, but not both.
+    public var networkFunctionGroupName: Swift.String?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of the policy version that the dry run was started for.
+    /// This member is required.
+    public var policyVersionId: Swift.Int?
+    /// The IDs of the prefix lists that the routes must belong to. You can specify up to 10 values.
+    public var prefixListIds: [Swift.String]?
+    /// The name of the segment to return routes for. You must specify either SegmentName or NetworkFunctionGroupName, but not both.
+    public var segmentName: Swift.String?
+    /// The states of the routes to return. You can specify up to 10 values.
+    public var states: [NetworkManagerClientTypes.RouteState]?
+    /// The CIDR blocks that the CIDR blocks of the routes must be subnets of. You can specify up to 10 values.
+    public var subnetOfMatches: [Swift.String]?
+    /// The CIDR blocks that the CIDR blocks of the routes must encompass. For example, if you specify 10.24.34.0/23, the results include 10.24.34.0/22. You can specify up to 10 values.
+    public var supernetOfMatches: [Swift.String]?
+    /// The types of the routes to return. You can specify up to 10 values.
+    public var types: [NetworkManagerClientTypes.RouteType]?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        destinationFilters: [Swift.String: [Swift.String]]? = nil,
+        dryRunChangeStates: [NetworkManagerClientTypes.DryRunChangeState]? = nil,
+        edgeLocation: Swift.String? = nil,
+        exactCidrMatches: [Swift.String]? = nil,
+        isOverlappingRoute: Swift.Bool? = false,
+        longestPrefixMatches: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        networkFunctionGroupName: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        policyVersionId: Swift.Int? = nil,
+        prefixListIds: [Swift.String]? = nil,
+        segmentName: Swift.String? = nil,
+        states: [NetworkManagerClientTypes.RouteState]? = nil,
+        subnetOfMatches: [Swift.String]? = nil,
+        supernetOfMatches: [Swift.String]? = nil,
+        types: [NetworkManagerClientTypes.RouteType]? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.destinationFilters = destinationFilters
+        self.dryRunChangeStates = dryRunChangeStates
+        self.edgeLocation = edgeLocation
+        self.exactCidrMatches = exactCidrMatches
+        self.isOverlappingRoute = isOverlappingRoute
+        self.longestPrefixMatches = longestPrefixMatches
+        self.maxResults = maxResults
+        self.networkFunctionGroupName = networkFunctionGroupName
+        self.nextToken = nextToken
+        self.policyVersionId = policyVersionId
+        self.prefixListIds = prefixListIds
+        self.segmentName = segmentName
+        self.states = states
+        self.subnetOfMatches = subnetOfMatches
+        self.supernetOfMatches = supernetOfMatches
+        self.types = types
+    }
+}
+
+public struct ListCoreNetworkDryRunRoutesOutput: Swift.Sendable {
+    /// The routes that the policy version produces.
+    public var networkRoutes: [NetworkManagerClientTypes.NetworkRoute]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        networkRoutes: [NetworkManagerClientTypes.NetworkRoute]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.networkRoutes = networkRoutes
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListCoreNetworkPolicyVersionsInput: Swift.Sendable {
     /// The ID of a core network.
     /// This member is required.
@@ -7817,6 +9467,169 @@ public struct ListCoreNetworksOutput: Swift.Sendable {
     }
 }
 
+public struct ListNetworkScopePrincipalsInput: Swift.Sendable {
+    /// The maximum number of results to return. Valid values are from 1 to 500.
+    public var maxResults: Swift.Int?
+    /// The ID of the network scope.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The principals to return. Only principals that are associated with the network scope are returned, so a page can contain fewer than MaxResults principals and still include a NextToken. You can specify from 1 to 100 principals.
+    public var principals: [Swift.String]?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        networkScopeId: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        principals: [Swift.String]? = nil
+    ) {
+        self.maxResults = maxResults
+        self.networkScopeId = networkScopeId
+        self.nextToken = nextToken
+        self.principals = principals
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a principal associated with a network scope.
+    public struct NetworkScopePrincipal: Swift.Sendable {
+        /// The ID of the network scope.
+        /// This member is required.
+        public var networkScopeId: Swift.String?
+        /// The principal.
+        /// This member is required.
+        public var principal: Swift.String?
+        /// The AWS Regions of the network scope. A principal always has all of the Regions of the network scope. If the account isn't covered in a Region for a reason that you must fix, StateReason says so.
+        /// This member is required.
+        public var principalRegions: [Swift.String]?
+        /// The state of the principal. The possible values are the following:
+        ///
+        /// * ASSOCIATING: The principal is being associated with the network scope.
+        ///
+        /// * ASSOCIATED: The principal is associated with the network scope.
+        ///
+        /// * FAILED: The principal isn't covered in any Region of the network scope. If you must fix the cause, StateReason describes it. The association is retried, and the principal becomes ASSOCIATED when it's covered in at least one Region.
+        ///
+        /// * DISASSOCIATING: The principal is being disassociated from the network scope.
+        ///
+        /// * DISASSOCIATED: The principal is disassociated from the network scope. The network scope then removes the principal, so ListNetworkScopePrincipals no longer returns it.
+        ///
+        /// * INACTIVE: The principal no longer qualifies for the network scope, because the account left the organization or the network scope's owner lost its standing in the organization. The network scope keeps the principal but doesn't cover it, and StateReason describes the cause. The principal returns to ASSOCIATING when the cause is resolved. This state applies only to network scopes with the ORGANIZATIONS access mode.
+        /// This member is required.
+        public var state: NetworkManagerClientTypes.NetworkScopePrincipalState?
+        /// The reason for the current state of the principal. A reason is always returned for a principal in the INACTIVE state. For a principal in the FAILED state, or in the ASSOCIATED state when it covers only some of the Regions of the network scope, a reason is returned when the cause is one that you must fix. A reason is also returned for a principal in the DISASSOCIATING state when you must complete a prerequisite to finish removing it.
+        public var stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason?
+
+        public init(
+            networkScopeId: Swift.String? = nil,
+            principal: Swift.String? = nil,
+            principalRegions: [Swift.String]? = nil,
+            state: NetworkManagerClientTypes.NetworkScopePrincipalState? = nil,
+            stateReason: NetworkManagerClientTypes.NetworkScopePrincipalStateReason? = nil
+        ) {
+            self.networkScopeId = networkScopeId
+            self.principal = principal
+            self.principalRegions = principalRegions
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+public struct ListNetworkScopePrincipalsOutput: Swift.Sendable {
+    /// Information about the principals.
+    /// This member is required.
+    public var networkScopePrincipals: [NetworkManagerClientTypes.NetworkScopePrincipal]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        networkScopePrincipals: [NetworkManagerClientTypes.NetworkScopePrincipal]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.networkScopePrincipals = networkScopePrincipals
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListNetworkScopesInput: Swift.Sendable {
+    /// The maximum number of results to return. Valid values are from 1 to 500.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a network scope returned by ListNetworkScopes.
+    public struct NetworkScopeSummary: Swift.Sendable {
+        /// How the network scope admits principals. Each principal must be the ID of an AWS account that has the AWS Network Manager service-linked role. With ACCOUNTS, the account can be any AWS account. With ORGANIZATIONS, the account that owns the network scope must be the management account or a delegated administrator for AWS Network Manager in its organization, and each principal must be an active member account of that organization. A delegated administrator can't add the management account. You choose the access mode when you create the network scope, and you can't change it.
+        /// This member is required.
+        public var accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode?
+        /// The date and time that the network scope was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The name of the network scope.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Amazon Resource Name (ARN) of the network scope.
+        /// This member is required.
+        public var networkScopeArn: Swift.String?
+        /// The ID of the network scope.
+        /// This member is required.
+        public var networkScopeId: Swift.String?
+        /// The state of the network scope. To see the Regions of the network scope, call GetNetworkScope.
+        /// This member is required.
+        public var state: NetworkManagerClientTypes.NetworkScopeState?
+        /// The reason for the current state of the network scope, if a reason applies.
+        public var stateReason: NetworkManagerClientTypes.NetworkScopeStateReason?
+
+        public init(
+            accessMode: NetworkManagerClientTypes.NetworkScopeAccessMode? = nil,
+            createdAt: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            networkScopeArn: Swift.String? = nil,
+            networkScopeId: Swift.String? = nil,
+            state: NetworkManagerClientTypes.NetworkScopeState? = nil,
+            stateReason: NetworkManagerClientTypes.NetworkScopeStateReason? = nil
+        ) {
+            self.accessMode = accessMode
+            self.createdAt = createdAt
+            self.name = name
+            self.networkScopeArn = networkScopeArn
+            self.networkScopeId = networkScopeId
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+public struct ListNetworkScopesOutput: Swift.Sendable {
+    /// Information about the network scopes.
+    /// This member is required.
+    public var networkScopes: [NetworkManagerClientTypes.NetworkScopeSummary]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        networkScopes: [NetworkManagerClientTypes.NetworkScopeSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.networkScopes = networkScopes
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListOrganizationServiceAccessStatusInput: Swift.Sendable {
     /// The maximum number of results to return.
     public var maxResults: Swift.Int?
@@ -7917,6 +9730,108 @@ public struct ListPeeringsOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.peerings = peerings
+    }
+}
+
+public struct ListSseConnectsInput: Swift.Sendable {
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListSseConnectsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The SSE connects.
+    /// This member is required.
+    public var sseConnects: [NetworkManagerClientTypes.SseConnect]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sseConnects: [NetworkManagerClientTypes.SseConnect]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sseConnects = sseConnects
+    }
+}
+
+public struct ListSseConnectTransitGatewayAttachmentsInput: Swift.Sendable {
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of an SSE connect. If you specify this parameter, only the attachments of this SSE connect are returned.
+    public var sseConnectId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sseConnectId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sseConnectId = sseConnectId
+    }
+}
+
+public struct ListSseConnectTransitGatewayAttachmentsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The SSE connect transit gateway attachments.
+    /// This member is required.
+    public var sseConnectTransitGatewayAttachments: [NetworkManagerClientTypes.SseConnectTransitGatewayAttachment]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sseConnectTransitGatewayAttachments: [NetworkManagerClientTypes.SseConnectTransitGatewayAttachment]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sseConnectTransitGatewayAttachments = sseConnectTransitGatewayAttachments
+    }
+}
+
+public struct ListSSERegionsInput: Swift.Sendable {
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The SSE provider.
+    /// This member is required.
+    public var sseVendor: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sseVendor: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sseVendor = sseVendor
+    }
+}
+
+public struct ListSSERegionsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The Regions where the SSE provider is available.
+    /// This member is required.
+    public var regions: [Swift.String]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        regions: [Swift.String]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.regions = regions
     }
 }
 
@@ -8162,6 +10077,46 @@ public struct RestoreCoreNetworkPolicyVersionOutput: Swift.Sendable {
         coreNetworkPolicy: NetworkManagerClientTypes.CoreNetworkPolicy? = nil
     ) {
         self.coreNetworkPolicy = coreNetworkPolicy
+    }
+}
+
+public struct StartCoreNetworkPolicyDryRunInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If a dry run is already in the PENDING state for the policy version, the service returns the current DryRunState of that dry run and doesn't start another dry run.
+    public var clientToken: Swift.String?
+    /// The ID of the core network.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The ID of the policy version for which to start the dry run.
+    /// This member is required.
+    public var policyVersionId: Swift.Int?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        policyVersionId: Swift.Int? = nil
+    ) {
+        self.clientToken = clientToken
+        self.coreNetworkId = coreNetworkId
+        self.policyVersionId = policyVersionId
+    }
+}
+
+public struct StartCoreNetworkPolicyDryRunOutput: Swift.Sendable {
+    /// The ID of the core network.
+    public var coreNetworkId: Swift.String?
+    /// The state of the dry run.
+    public var dryRunState: NetworkManagerClientTypes.DryRunState?
+    /// The ID of the policy version.
+    public var policyVersionId: Swift.Int?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        dryRunState: NetworkManagerClientTypes.DryRunState? = nil,
+        policyVersionId: Swift.Int? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.dryRunState = dryRunState
+        self.policyVersionId = policyVersionId
     }
 }
 
@@ -8637,6 +10592,38 @@ public struct UpdateNetworkResourceMetadataOutput: Swift.Sendable {
     }
 }
 
+public struct UpdateNetworkScopeInput: Swift.Sendable {
+    /// The new name of the network scope. The name can be up to 128 characters long and can contain letters, numbers, and spaces, as well as the following characters: . _ : / + = @ -. If you omit this parameter, the name is unchanged.
+    public var name: Swift.String?
+    /// The ID of the network scope to update.
+    /// This member is required.
+    public var networkScopeId: Swift.String?
+    /// The complete set of AWS Regions for the network scope. The Regions that you specify replace the existing Regions of the network scope. Each Region must be one where AWS Ops Agent for networking is available. If you omit this parameter, the Regions are unchanged.
+    public var networkScopeRegions: [Swift.String]?
+
+    public init(
+        name: Swift.String? = nil,
+        networkScopeId: Swift.String? = nil,
+        networkScopeRegions: [Swift.String]? = nil
+    ) {
+        self.name = name
+        self.networkScopeId = networkScopeId
+        self.networkScopeRegions = networkScopeRegions
+    }
+}
+
+public struct UpdateNetworkScopeOutput: Swift.Sendable {
+    /// Information about the network scope.
+    /// This member is required.
+    public var networkScope: NetworkManagerClientTypes.NetworkScope?
+
+    public init(
+        networkScope: NetworkManagerClientTypes.NetworkScope? = nil
+    ) {
+        self.networkScope = networkScope
+    }
+}
+
 public struct UpdateSiteInput: Swift.Sendable {
     /// A description of your site. Constraints: Maximum length of 256 characters.
     public var description: Swift.String?
@@ -8681,6 +10668,41 @@ public struct UpdateSiteOutput: Swift.Sendable {
         site: NetworkManagerClientTypes.Site? = nil
     ) {
         self.site = site
+    }
+}
+
+public struct UpdateSseConnectInput: Swift.Sendable {
+    /// The new description of the SSE connect. If you omit this parameter, the description is unchanged.
+    public var description: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is AccessDeniedException.
+    public var dryRun: Swift.Bool?
+    /// The ID of the SSE connect to update.
+    /// This member is required.
+    public var sseConnectId: Swift.String?
+    /// The complete list of Regions where the SSE connect peers with the SSE provider. This list replaces the current Regions. You must specify at least two Regions, and the SSE provider must be available in each Region. If you omit this parameter, the Regions are unchanged.
+    public var sseRegions: [Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        sseConnectId: Swift.String? = nil,
+        sseRegions: [Swift.String]? = nil
+    ) {
+        self.description = description
+        self.dryRun = dryRun
+        self.sseConnectId = sseConnectId
+        self.sseRegions = sseRegions
+    }
+}
+
+public struct UpdateSseConnectOutput: Swift.Sendable {
+    /// Information about the SSE connect.
+    public var sseConnect: NetworkManagerClientTypes.SseConnect?
+
+    public init(
+        sseConnect: NetworkManagerClientTypes.SseConnect? = nil
+    ) {
+        self.sseConnect = sseConnect
     }
 }
 
@@ -8766,6 +10788,16 @@ extension AssociateLinkInput {
             return nil
         }
         return "/global-networks/\(globalNetworkId.urlPercentEncoding())/link-associations"
+    }
+}
+
+extension AssociateNetworkScopePrincipalInput {
+
+    static func urlPathProvider(_ value: AssociateNetworkScopePrincipalInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())/principals"
     }
 }
 
@@ -8861,6 +10893,13 @@ extension CreateLinkInput {
     }
 }
 
+extension CreateNetworkScopeInput {
+
+    static func urlPathProvider(_ value: CreateNetworkScopeInput) -> Swift.String? {
+        return "/network-scopes"
+    }
+}
+
 extension CreateSiteInput {
 
     static func urlPathProvider(_ value: CreateSiteInput) -> Swift.String? {
@@ -8875,6 +10914,27 @@ extension CreateSiteToSiteVpnAttachmentInput {
 
     static func urlPathProvider(_ value: CreateSiteToSiteVpnAttachmentInput) -> Swift.String? {
         return "/site-to-site-vpn-attachments"
+    }
+}
+
+extension CreateSseConnectInput {
+
+    static func urlPathProvider(_ value: CreateSseConnectInput) -> Swift.String? {
+        return "/sse-connects"
+    }
+}
+
+extension CreateSseConnectAttachmentInput {
+
+    static func urlPathProvider(_ value: CreateSseConnectAttachmentInput) -> Swift.String? {
+        return "/sse-connect-attachments"
+    }
+}
+
+extension CreateSseConnectTransitGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: CreateSseConnectTransitGatewayAttachmentInput) -> Swift.String? {
+        return "/sse-connect-tgw-attachments"
     }
 }
 
@@ -9014,6 +11074,16 @@ extension DeleteLinkInput {
     }
 }
 
+extension DeleteNetworkScopeInput {
+
+    static func urlPathProvider(_ value: DeleteNetworkScopeInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())"
+    }
+}
+
 extension DeletePeeringInput {
 
     static func urlPathProvider(_ value: DeletePeeringInput) -> Swift.String? {
@@ -9044,6 +11114,50 @@ extension DeleteSiteInput {
             return nil
         }
         return "/global-networks/\(globalNetworkId.urlPercentEncoding())/sites/\(siteId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSseConnectInput {
+
+    static func urlPathProvider(_ value: DeleteSseConnectInput) -> Swift.String? {
+        guard let sseConnectId = value.sseConnectId else {
+            return nil
+        }
+        return "/sse-connects/\(sseConnectId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSseConnectInput {
+
+    static func queryItemProvider(_ value: DeleteSseConnectInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let dryRun = value.dryRun {
+            let dryRunQueryItem = Smithy.URIQueryItem(name: "dryRun".urlPercentEncoding(), value: Swift.String(dryRun).urlPercentEncoding())
+            items.append(dryRunQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteSseConnectTransitGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: DeleteSseConnectTransitGatewayAttachmentInput) -> Swift.String? {
+        guard let sseConnectTransitGatewayAttachmentId = value.sseConnectTransitGatewayAttachmentId else {
+            return nil
+        }
+        return "/sse-connect-tgw-attachments/\(sseConnectTransitGatewayAttachmentId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSseConnectTransitGatewayAttachmentInput {
+
+    static func queryItemProvider(_ value: DeleteSseConnectTransitGatewayAttachmentInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let dryRun = value.dryRun {
+            let dryRunQueryItem = Smithy.URIQueryItem(name: "dryRun".urlPercentEncoding(), value: Swift.String(dryRun).urlPercentEncoding())
+            items.append(dryRunQueryItem)
+        }
+        return items
     }
 }
 
@@ -9155,6 +11269,19 @@ extension DisassociateLinkInput {
         let linkIdQueryItem = Smithy.URIQueryItem(name: "linkId".urlPercentEncoding(), value: Swift.String(linkId).urlPercentEncoding())
         items.append(linkIdQueryItem)
         return items
+    }
+}
+
+extension DisassociateNetworkScopePrincipalInput {
+
+    static func urlPathProvider(_ value: DisassociateNetworkScopePrincipalInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        guard let principal = value.principal else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())/principals/\(principal.urlPercentEncoding())"
     }
 }
 
@@ -9695,6 +11822,16 @@ extension GetNetworkRoutesInput {
     }
 }
 
+extension GetNetworkScopeInput {
+
+    static func urlPathProvider(_ value: GetNetworkScopeInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())"
+    }
+}
+
 extension GetNetworkTelemetryInput {
 
     static func urlPathProvider(_ value: GetNetworkTelemetryInput) -> Swift.String? {
@@ -9807,6 +11944,46 @@ extension GetSiteToSiteVpnAttachmentInput {
             return nil
         }
         return "/site-to-site-vpn-attachments/\(attachmentId.urlPercentEncoding())"
+    }
+}
+
+extension GetSseConnectInput {
+
+    static func urlPathProvider(_ value: GetSseConnectInput) -> Swift.String? {
+        guard let sseConnectId = value.sseConnectId else {
+            return nil
+        }
+        return "/sse-connects/\(sseConnectId.urlPercentEncoding())"
+    }
+}
+
+extension GetSseConnectAttachmentInput {
+
+    static func urlPathProvider(_ value: GetSseConnectAttachmentInput) -> Swift.String? {
+        guard let attachmentId = value.attachmentId else {
+            return nil
+        }
+        return "/sse-connect-attachments/\(attachmentId.urlPercentEncoding())"
+    }
+}
+
+extension GetSseConnectRoutesInput {
+
+    static func urlPathProvider(_ value: GetSseConnectRoutesInput) -> Swift.String? {
+        guard let sseConnectId = value.sseConnectId else {
+            return nil
+        }
+        return "/sse-connects/\(sseConnectId.urlPercentEncoding())/routes"
+    }
+}
+
+extension GetSseConnectTransitGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: GetSseConnectTransitGatewayAttachmentInput) -> Swift.String? {
+        guard let sseConnectTransitGatewayAttachmentId = value.sseConnectTransitGatewayAttachmentId else {
+            return nil
+        }
+        return "/sse-connect-tgw-attachments/\(sseConnectTransitGatewayAttachmentId.urlPercentEncoding())"
     }
 }
 
@@ -10122,6 +12299,32 @@ extension ListContextStoresInput {
     }
 }
 
+extension ListCoreNetworkDryRunRoutesInput {
+
+    static func urlPathProvider(_ value: ListCoreNetworkDryRunRoutesInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        return "/core-networks/\(coreNetworkId.urlPercentEncoding())/core-network-dry-run-routes"
+    }
+}
+
+extension ListCoreNetworkDryRunRoutesInput {
+
+    static func queryItemProvider(_ value: ListCoreNetworkDryRunRoutesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListCoreNetworkPolicyVersionsInput {
 
     static func urlPathProvider(_ value: ListCoreNetworkPolicyVersionsInput) -> Swift.String? {
@@ -10227,6 +12430,61 @@ extension ListCoreNetworksInput {
     }
 }
 
+extension ListNetworkScopePrincipalsInput {
+
+    static func urlPathProvider(_ value: ListNetworkScopePrincipalsInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())/principals"
+    }
+}
+
+extension ListNetworkScopePrincipalsInput {
+
+    static func queryItemProvider(_ value: ListNetworkScopePrincipalsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let principals = value.principals {
+            principals.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "principals".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListNetworkScopesInput {
+
+    static func urlPathProvider(_ value: ListNetworkScopesInput) -> Swift.String? {
+        return "/network-scopes"
+    }
+}
+
+extension ListNetworkScopesInput {
+
+    static func queryItemProvider(_ value: ListNetworkScopesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListOrganizationServiceAccessStatusInput {
 
     static func urlPathProvider(_ value: ListOrganizationServiceAccessStatusInput) -> Swift.String? {
@@ -10285,6 +12543,85 @@ extension ListPeeringsInput {
             let edgeLocationQueryItem = Smithy.URIQueryItem(name: "edgeLocation".urlPercentEncoding(), value: Swift.String(edgeLocation).urlPercentEncoding())
             items.append(edgeLocationQueryItem)
         }
+        return items
+    }
+}
+
+extension ListSseConnectsInput {
+
+    static func urlPathProvider(_ value: ListSseConnectsInput) -> Swift.String? {
+        return "/sse-connects"
+    }
+}
+
+extension ListSseConnectsInput {
+
+    static func queryItemProvider(_ value: ListSseConnectsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSseConnectTransitGatewayAttachmentsInput {
+
+    static func urlPathProvider(_ value: ListSseConnectTransitGatewayAttachmentsInput) -> Swift.String? {
+        return "/sse-connect-tgw-attachments"
+    }
+}
+
+extension ListSseConnectTransitGatewayAttachmentsInput {
+
+    static func queryItemProvider(_ value: ListSseConnectTransitGatewayAttachmentsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let sseConnectId = value.sseConnectId {
+            let sseConnectIdQueryItem = Smithy.URIQueryItem(name: "sseConnectId".urlPercentEncoding(), value: Swift.String(sseConnectId).urlPercentEncoding())
+            items.append(sseConnectIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSSERegionsInput {
+
+    static func urlPathProvider(_ value: ListSSERegionsInput) -> Swift.String? {
+        return "/sse-regions"
+    }
+}
+
+extension ListSSERegionsInput {
+
+    static func queryItemProvider(_ value: ListSSERegionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        guard let sseVendor = value.sseVendor else {
+            let message = "Creating a URL Query Item failed. sseVendor is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let sseVendorQueryItem = Smithy.URIQueryItem(name: "sseVendor".urlPercentEncoding(), value: Swift.String(sseVendor).urlPercentEncoding())
+        items.append(sseVendorQueryItem)
         return items
     }
 }
@@ -10369,6 +12706,19 @@ extension RestoreCoreNetworkPolicyVersionInput {
             return nil
         }
         return "/core-networks/\(coreNetworkId.urlPercentEncoding())/core-network-policy-versions/\(policyVersionId)/restore"
+    }
+}
+
+extension StartCoreNetworkPolicyDryRunInput {
+
+    static func urlPathProvider(_ value: StartCoreNetworkPolicyDryRunInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        guard let policyVersionId = value.policyVersionId else {
+            return nil
+        }
+        return "/core-networks/\(coreNetworkId.urlPercentEncoding())/core-network-policy-versions/\(policyVersionId)/dry-run"
     }
 }
 
@@ -10527,6 +12877,16 @@ extension UpdateNetworkResourceMetadataInput {
     }
 }
 
+extension UpdateNetworkScopeInput {
+
+    static func urlPathProvider(_ value: UpdateNetworkScopeInput) -> Swift.String? {
+        guard let networkScopeId = value.networkScopeId else {
+            return nil
+        }
+        return "/network-scopes/\(networkScopeId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateSiteInput {
 
     static func urlPathProvider(_ value: UpdateSiteInput) -> Swift.String? {
@@ -10537,6 +12897,16 @@ extension UpdateSiteInput {
             return nil
         }
         return "/global-networks/\(globalNetworkId.urlPercentEncoding())/sites/\(siteId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateSseConnectInput {
+
+    static func urlPathProvider(_ value: UpdateSseConnectInput) -> Swift.String? {
+        guard let sseConnectId = value.sseConnectId else {
+            return nil
+        }
+        return "/sse-connects/\(sseConnectId.urlPercentEncoding())"
     }
 }
 
@@ -10584,6 +12954,14 @@ extension AssociateLinkInput {
         guard let value else { return }
         try writer["DeviceId"].write(value.deviceId)
         try writer["LinkId"].write(value.linkId)
+    }
+}
+
+extension AssociateNetworkScopePrincipalInput {
+
+    static func write(value: AssociateNetworkScopePrincipalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Principal"].write(value.principal)
     }
 }
 
@@ -10728,6 +13106,18 @@ extension CreateLinkInput {
     }
 }
 
+extension CreateNetworkScopeInput {
+
+    static func write(value: CreateNetworkScopeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessMode"].write(value.accessMode)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["Name"].write(value.name)
+        try writer["NetworkScopeRegions"].writeList(value.networkScopeRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension CreateSiteInput {
 
     static func write(value: CreateSiteInput?, to writer: SmithyJSON.Writer) throws {
@@ -10750,6 +13140,43 @@ extension CreateSiteToSiteVpnAttachmentInput {
         try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VpnConnectionArn"].write(value.vpnConnectionArn)
+    }
+}
+
+extension CreateSseConnectInput {
+
+    static func write(value: CreateSseConnectInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["Description"].write(value.description)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SseLicenseModel"].write(value.sseLicenseModel)
+        try writer["SseRegions"].writeList(value.sseRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SseVendor"].write(value.sseVendor)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateSseConnectAttachmentInput {
+
+    static func write(value: CreateSseConnectAttachmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["SseConnectArn"].write(value.sseConnectArn)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateSseConnectTransitGatewayAttachmentInput {
+
+    static func write(value: CreateSseConnectTransitGatewayAttachmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SseConnectId"].write(value.sseConnectId)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TransitGatewayArn"].write(value.transitGatewayArn)
     }
 }
 
@@ -10810,6 +13237,18 @@ extension GetNetworkRoutesInput {
     }
 }
 
+extension GetSseConnectRoutesInput {
+
+    static func write(value: GetSseConnectRoutesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DestinationFilters"].writeMap(value.destinationFilters, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ExactCidrMatches"].writeList(value.exactCidrMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["RegionName"].write(value.regionName)
+    }
+}
+
 extension ListAttachmentNatConfigurationsInput {
 
     static func write(value: ListAttachmentNatConfigurationsInput?, to writer: SmithyJSON.Writer) throws {
@@ -10819,6 +13258,27 @@ extension ListAttachmentNatConfigurationsInput {
         try writer["Filters"].writeMap(value.filters, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension ListCoreNetworkDryRunRoutesInput {
+
+    static func write(value: ListCoreNetworkDryRunRoutesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DestinationFilters"].writeMap(value.destinationFilters, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DryRunChangeStates"].writeList(value.dryRunChangeStates, memberWritingClosure: SmithyReadWrite.WritingClosureBox<NetworkManagerClientTypes.DryRunChangeState>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EdgeLocation"].write(value.edgeLocation)
+        try writer["ExactCidrMatches"].writeList(value.exactCidrMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IsOverlappingRoute"].write(value.isOverlappingRoute)
+        try writer["LongestPrefixMatches"].writeList(value.longestPrefixMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NetworkFunctionGroupName"].write(value.networkFunctionGroupName)
+        try writer["PolicyVersionId"].write(value.policyVersionId)
+        try writer["PrefixListIds"].writeList(value.prefixListIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SegmentName"].write(value.segmentName)
+        try writer["States"].writeList(value.states, memberWritingClosure: SmithyReadWrite.WritingClosureBox<NetworkManagerClientTypes.RouteState>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SubnetOfMatches"].writeList(value.subnetOfMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SupernetOfMatches"].writeList(value.supernetOfMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<NetworkManagerClientTypes.RouteType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10875,6 +13335,14 @@ extension RegisterTransitGatewayInput {
     static func write(value: RegisterTransitGatewayInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["TransitGatewayArn"].write(value.transitGatewayArn)
+    }
+}
+
+extension StartCoreNetworkPolicyDryRunInput {
+
+    static func write(value: StartCoreNetworkPolicyDryRunInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
     }
 }
 
@@ -10992,12 +13460,31 @@ extension UpdateNetworkResourceMetadataInput {
     }
 }
 
+extension UpdateNetworkScopeInput {
+
+    static func write(value: UpdateNetworkScopeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["NetworkScopeRegions"].writeList(value.networkScopeRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension UpdateSiteInput {
 
     static func write(value: UpdateSiteInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Description"].write(value.description)
         try writer["Location"].write(value.location, with: NetworkManagerClientTypes.Location.write(value:to:))
+    }
+}
+
+extension UpdateSseConnectInput {
+
+    static func write(value: UpdateSseConnectInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["SseRegions"].writeList(value.sseRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -11067,6 +13554,22 @@ extension AssociateLinkOutput {
         let reader = responseReader
         var value = AssociateLinkOutput()
         value.linkAssociation = try reader["LinkAssociation"].readIfPresent(with: NetworkManagerClientTypes.LinkAssociation.read(from:))
+        return value
+    }
+}
+
+extension AssociateNetworkScopePrincipalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateNetworkScopePrincipalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociateNetworkScopePrincipalOutput()
+        value.networkScopeId = try reader["NetworkScopeId"].readIfPresent() ?? ""
+        value.principal = try reader["Principal"].readIfPresent() ?? ""
+        value.principalRegions = try reader["PrincipalRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.NetworkScopePrincipalStateReason.read(from:))
         return value
     }
 }
@@ -11205,6 +13708,18 @@ extension CreateLinkOutput {
     }
 }
 
+extension CreateNetworkScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateNetworkScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateNetworkScopeOutput()
+        value.networkScope = try reader["NetworkScope"].readIfPresent(with: NetworkManagerClientTypes.NetworkScope.read(from:))
+        return value
+    }
+}
+
 extension CreateSiteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSiteOutput {
@@ -11225,6 +13740,42 @@ extension CreateSiteToSiteVpnAttachmentOutput {
         let reader = responseReader
         var value = CreateSiteToSiteVpnAttachmentOutput()
         value.siteToSiteVpnAttachment = try reader["SiteToSiteVpnAttachment"].readIfPresent(with: NetworkManagerClientTypes.SiteToSiteVpnAttachment.read(from:))
+        return value
+    }
+}
+
+extension CreateSseConnectOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSseConnectOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSseConnectOutput()
+        value.sseConnect = try reader["SseConnect"].readIfPresent(with: NetworkManagerClientTypes.SseConnect.read(from:))
+        return value
+    }
+}
+
+extension CreateSseConnectAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSseConnectAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSseConnectAttachmentOutput()
+        value.sseConnectAttachment = try reader["SseConnectAttachment"].readIfPresent(with: NetworkManagerClientTypes.SseConnectAttachment.read(from:))
+        return value
+    }
+}
+
+extension CreateSseConnectTransitGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSseConnectTransitGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSseConnectTransitGatewayAttachmentOutput()
+        value.sseConnectTransitGatewayAttachment = try reader["SseConnectTransitGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment.read(from:))
         return value
     }
 }
@@ -11386,6 +13937,18 @@ extension DeleteLinkOutput {
     }
 }
 
+extension DeleteNetworkScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteNetworkScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteNetworkScopeOutput()
+        value.networkScope = try reader["NetworkScope"].readIfPresent(with: NetworkManagerClientTypes.NetworkScope.read(from:))
+        return value
+    }
+}
+
 extension DeletePeeringOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePeeringOutput {
@@ -11413,6 +13976,30 @@ extension DeleteSiteOutput {
         let reader = responseReader
         var value = DeleteSiteOutput()
         value.site = try reader["Site"].readIfPresent(with: NetworkManagerClientTypes.Site.read(from:))
+        return value
+    }
+}
+
+extension DeleteSseConnectOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSseConnectOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSseConnectOutput()
+        value.sseConnect = try reader["SseConnect"].readIfPresent(with: NetworkManagerClientTypes.SseConnect.read(from:))
+        return value
+    }
+}
+
+extension DeleteSseConnectTransitGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSseConnectTransitGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSseConnectTransitGatewayAttachmentOutput()
+        value.sseConnectTransitGatewayAttachment = try reader["SseConnectTransitGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment.read(from:))
         return value
     }
 }
@@ -11486,6 +14073,21 @@ extension DisassociateLinkOutput {
         let reader = responseReader
         var value = DisassociateLinkOutput()
         value.linkAssociation = try reader["LinkAssociation"].readIfPresent(with: NetworkManagerClientTypes.LinkAssociation.read(from:))
+        return value
+    }
+}
+
+extension DisassociateNetworkScopePrincipalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateNetworkScopePrincipalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisassociateNetworkScopePrincipalOutput()
+        value.networkScopeId = try reader["NetworkScopeId"].readIfPresent() ?? ""
+        value.principal = try reader["Principal"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.NetworkScopePrincipalStateReason.read(from:))
         return value
     }
 }
@@ -11766,6 +14368,18 @@ extension GetNetworkRoutesOutput {
     }
 }
 
+extension GetNetworkScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetNetworkScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetNetworkScopeOutput()
+        value.networkScope = try reader["NetworkScope"].readIfPresent(with: NetworkManagerClientTypes.NetworkScope.read(from:))
+        return value
+    }
+}
+
 extension GetNetworkTelemetryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetNetworkTelemetryOutput {
@@ -11824,6 +14438,55 @@ extension GetSiteToSiteVpnAttachmentOutput {
         let reader = responseReader
         var value = GetSiteToSiteVpnAttachmentOutput()
         value.siteToSiteVpnAttachment = try reader["SiteToSiteVpnAttachment"].readIfPresent(with: NetworkManagerClientTypes.SiteToSiteVpnAttachment.read(from:))
+        return value
+    }
+}
+
+extension GetSseConnectOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSseConnectOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSseConnectOutput()
+        value.sseConnect = try reader["SseConnect"].readIfPresent(with: NetworkManagerClientTypes.SseConnect.read(from:))
+        return value
+    }
+}
+
+extension GetSseConnectAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSseConnectAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSseConnectAttachmentOutput()
+        value.sseConnectAttachment = try reader["SseConnectAttachment"].readIfPresent(with: NetworkManagerClientTypes.SseConnectAttachment.read(from:))
+        return value
+    }
+}
+
+extension GetSseConnectRoutesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSseConnectRoutesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSseConnectRoutesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.routes = try reader["Routes"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnectRoute.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GetSseConnectTransitGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSseConnectTransitGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSseConnectTransitGatewayAttachmentOutput()
+        value.sseConnectTransitGatewayAttachment = try reader["SseConnectTransitGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment.read(from:))
         return value
     }
 }
@@ -11997,6 +14660,19 @@ extension ListContextStoresOutput {
     }
 }
 
+extension ListCoreNetworkDryRunRoutesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCoreNetworkDryRunRoutesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCoreNetworkDryRunRoutesOutput()
+        value.networkRoutes = try reader["NetworkRoutes"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.NetworkRoute.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListCoreNetworkPolicyVersionsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCoreNetworkPolicyVersionsOutput {
@@ -12049,6 +14725,32 @@ extension ListCoreNetworksOutput {
     }
 }
 
+extension ListNetworkScopePrincipalsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListNetworkScopePrincipalsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListNetworkScopePrincipalsOutput()
+        value.networkScopePrincipals = try reader["NetworkScopePrincipals"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.NetworkScopePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListNetworkScopesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListNetworkScopesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListNetworkScopesOutput()
+        value.networkScopes = try reader["NetworkScopes"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.NetworkScopeSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListOrganizationServiceAccessStatusOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListOrganizationServiceAccessStatusOutput {
@@ -12071,6 +14773,45 @@ extension ListPeeringsOutput {
         var value = ListPeeringsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.peerings = try reader["Peerings"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Peering.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListSseConnectsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSseConnectsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSseConnectsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.sseConnects = try reader["SseConnects"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnect.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListSseConnectTransitGatewayAttachmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSseConnectTransitGatewayAttachmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSseConnectTransitGatewayAttachmentsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.sseConnectTransitGatewayAttachments = try reader["SseConnectTransitGatewayAttachments"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnectTransitGatewayAttachment.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListSSERegionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSSERegionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSSERegionsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -12166,6 +14907,20 @@ extension RestoreCoreNetworkPolicyVersionOutput {
         let reader = responseReader
         var value = RestoreCoreNetworkPolicyVersionOutput()
         value.coreNetworkPolicy = try reader["CoreNetworkPolicy"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkPolicy.read(from:))
+        return value
+    }
+}
+
+extension StartCoreNetworkPolicyDryRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartCoreNetworkPolicyDryRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartCoreNetworkPolicyDryRunOutput()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.dryRunState = try reader["DryRunState"].readIfPresent()
+        value.policyVersionId = try reader["PolicyVersionId"].readIfPresent()
         return value
     }
 }
@@ -12320,6 +15075,18 @@ extension UpdateNetworkResourceMetadataOutput {
     }
 }
 
+extension UpdateNetworkScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateNetworkScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateNetworkScopeOutput()
+        value.networkScope = try reader["NetworkScope"].readIfPresent(with: NetworkManagerClientTypes.NetworkScope.read(from:))
+        return value
+    }
+}
+
 extension UpdateSiteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSiteOutput {
@@ -12328,6 +15095,18 @@ extension UpdateSiteOutput {
         let reader = responseReader
         var value = UpdateSiteOutput()
         value.site = try reader["Site"].readIfPresent(with: NetworkManagerClientTypes.Site.read(from:))
+        return value
+    }
+}
+
+extension UpdateSseConnectOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSseConnectOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSseConnectOutput()
+        value.sseConnect = try reader["SseConnect"].readIfPresent(with: NetworkManagerClientTypes.SseConnect.read(from:))
         return value
     }
 }
@@ -12423,6 +15202,26 @@ enum AssociateCustomerGatewayOutputError {
 }
 
 enum AssociateLinkOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateNetworkScopePrincipalOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -12657,6 +15456,25 @@ enum CreateLinkOutputError {
     }
 }
 
+enum CreateNetworkScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateSiteOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -12689,6 +15507,66 @@ enum CreateSiteToSiteVpnAttachmentOutputError {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSseConnectOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DryRunOperation": return try DryRunOperation.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSseConnectAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSseConnectTransitGatewayAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DryRunOperation": return try DryRunOperation.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12944,6 +15822,25 @@ enum DeleteLinkOutputError {
     }
 }
 
+enum DeleteNetworkScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeletePeeringOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -12991,6 +15888,46 @@ enum DeleteSiteOutputError {
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSseConnectOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DryRunOperation": return try DryRunOperation.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSseConnectTransitGatewayAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DryRunOperation": return try DryRunOperation.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -13095,6 +16032,25 @@ enum DisassociateCustomerGatewayOutputError {
 }
 
 enum DisassociateLinkOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateNetworkScopePrincipalOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -13512,6 +16468,24 @@ enum GetNetworkRoutesOutputError {
     }
 }
 
+enum GetNetworkScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetNetworkTelemetryOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -13584,6 +16558,78 @@ enum GetSitesOutputError {
 }
 
 enum GetSiteToSiteVpnAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSseConnectOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSseConnectAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSseConnectRoutesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSseConnectTransitGatewayAttachmentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -13834,6 +16880,24 @@ enum ListContextStoresOutputError {
     }
 }
 
+enum ListCoreNetworkDryRunRoutesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListCoreNetworkPolicyVersionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -13905,6 +16969,41 @@ enum ListCoreNetworksOutputError {
     }
 }
 
+enum ListNetworkScopePrincipalsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListNetworkScopesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListOrganizationServiceAccessStatusOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -13919,6 +17018,58 @@ enum ListOrganizationServiceAccessStatusOutputError {
 }
 
 enum ListPeeringsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSseConnectsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSseConnectTransitGatewayAttachmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSSERegionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -14071,6 +17222,25 @@ enum RemoveAttachmentRoutingPolicyLabelOutputError {
 }
 
 enum RestoreCoreNetworkPolicyVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartCoreNetworkPolicyDryRunOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -14339,6 +17509,25 @@ enum UpdateNetworkResourceMetadataOutputError {
     }
 }
 
+enum UpdateNetworkScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateSiteOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -14349,6 +17538,26 @@ enum UpdateSiteOutputError {
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateSseConnectOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DryRunOperation": return try DryRunOperation.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -14383,6 +17592,7 @@ extension AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.reasonCode = try reader["ReasonCode"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -14463,6 +17673,7 @@ extension ValidationException {
         value.properties.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
         value.properties.reason = try reader["Reason"].readIfPresent()
+        value.properties.reasonCode = try reader["ReasonCode"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -14493,6 +17704,19 @@ extension CoreNetworkPolicyException {
         let reader = baseError.errorBodyReader
         var value = CoreNetworkPolicyException()
         value.properties.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DryRunOperation {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DryRunOperation {
+        let reader = baseError.errorBodyReader
+        var value = DryRunOperation()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -14976,6 +18200,9 @@ extension NetworkManagerClientTypes.CoreNetworkPolicy {
         value.changeSetState = try reader["ChangeSetState"].readIfPresent()
         value.policyErrors = try reader["PolicyErrors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        value.dryRunState = try reader["DryRunState"].readIfPresent()
+        value.dryRunUpdatedAt = try reader["DryRunUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dryRunFailureReason = try reader["DryRunFailureReason"].readIfPresent()
         return value
     }
 }
@@ -15295,6 +18522,8 @@ extension NetworkManagerClientTypes.NetworkRoute {
         value.prefixListId = try reader["PrefixListId"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
         value.type = try reader["Type"].readIfPresent()
+        value.isOverlappingRoute = try reader["IsOverlappingRoute"].readIfPresent() ?? false
+        value.dryRunChangeState = try reader["DryRunChangeState"].readIfPresent()
         return value
     }
 }
@@ -15311,6 +18540,75 @@ extension NetworkManagerClientTypes.NetworkRouteDestination {
         value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
         value.resourceId = try reader["ResourceId"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkScope {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkScope()
+        value.networkScopeId = try reader["NetworkScopeId"].readIfPresent() ?? ""
+        value.networkScopeArn = try reader["NetworkScopeArn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.accessMode = try reader["AccessMode"].readIfPresent() ?? .sdkUnknown("")
+        value.networkScopeRegions = try reader["NetworkScopeRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.NetworkScopeStateReason.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkScopePrincipal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkScopePrincipal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkScopePrincipal()
+        value.networkScopeId = try reader["NetworkScopeId"].readIfPresent() ?? ""
+        value.principal = try reader["Principal"].readIfPresent() ?? ""
+        value.principalRegions = try reader["PrincipalRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.NetworkScopePrincipalStateReason.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkScopePrincipalStateReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkScopePrincipalStateReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkScopePrincipalStateReason()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkScopeStateReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkScopeStateReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkScopeStateReason()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkScopeSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkScopeSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkScopeSummary()
+        value.networkScopeId = try reader["NetworkScopeId"].readIfPresent() ?? ""
+        value.networkScopeArn = try reader["NetworkScopeArn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.accessMode = try reader["AccessMode"].readIfPresent() ?? .sdkUnknown("")
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.NetworkScopeStateReason.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -15597,6 +18895,145 @@ extension NetworkManagerClientTypes.SiteToSiteVpnAttachment {
         var value = NetworkManagerClientTypes.SiteToSiteVpnAttachment()
         value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
         value.vpnConnectionArn = try reader["VpnConnectionArn"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnect {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnect {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnect()
+        value.sseConnectId = try reader["SseConnectId"].readIfPresent()
+        value.sseConnectArn = try reader["SseConnectArn"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.sseRegions = try reader["SseRegions"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnectSseRegion.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachmentRegions = try reader["AttachmentRegions"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnectAttachmentRegion.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sseVendor = try reader["SseVendor"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.partnerLinkStatus = try reader["PartnerLinkStatus"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectAttachment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectAttachment()
+        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        value.sseConnectArn = try reader["SseConnectArn"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectAttachmentRegion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectAttachmentRegion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectAttachmentRegion()
+        value.regionName = try reader["RegionName"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectRoute {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectRoute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectRoute()
+        value.destinationCidrBlock = try reader["DestinationCidrBlock"].readIfPresent()
+        value.destinations = try reader["Destinations"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.SseConnectRouteDestination.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.source = try reader["Source"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectRouteDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectRouteDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectRouteDestination()
+        value.sseDestination = try reader["SseDestination"].readIfPresent(with: NetworkManagerClientTypes.SseRouteSseDestination.read(from:))
+        value.transitGatewayDestination = try reader["TransitGatewayDestination"].readIfPresent(with: NetworkManagerClientTypes.SseRouteTransitGatewayDestination.read(from:))
+        value.coreNetworkDestination = try reader["CoreNetworkDestination"].readIfPresent(with: NetworkManagerClientTypes.SseRouteCoreNetworkDestination.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectSseRegion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectSseRegion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectSseRegion()
+        value.regionName = try reader["RegionName"].readIfPresent()
+        value.peerHealthStatus = try reader["PeerHealthStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectTransitGatewayAttachment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectTransitGatewayAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectTransitGatewayAttachment()
+        value.sseConnectTransitGatewayAttachmentId = try reader["SseConnectTransitGatewayAttachmentId"].readIfPresent()
+        value.sseConnectTransitGatewayAttachmentArn = try reader["SseConnectTransitGatewayAttachmentArn"].readIfPresent()
+        value.sseConnectId = try reader["SseConnectId"].readIfPresent()
+        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
+        value.transitGatewayArn = try reader["TransitGatewayArn"].readIfPresent()
+        value.transitGatewayAttachmentId = try reader["TransitGatewayAttachmentId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent(with: NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseConnectTransitGatewayAttachmentStateReason()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseRouteCoreNetworkDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseRouteCoreNetworkDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseRouteCoreNetworkDestination()
+        value.sseConnectCoreNetworkAttachmentId = try reader["SseConnectCoreNetworkAttachmentId"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseRouteSseDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseRouteSseDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseRouteSseDestination()
+        value.sseRegion = try reader["SseRegion"].readIfPresent()
+        value.sseVendor = try reader["SseVendor"].readIfPresent()
+        value.sseRouteType = try reader["SseRouteType"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.SseRouteTransitGatewayDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SseRouteTransitGatewayDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.SseRouteTransitGatewayDestination()
+        value.sseConnectTransitGatewayAttachmentId = try reader["SseConnectTransitGatewayAttachmentId"].readIfPresent()
         return value
     }
 }

@@ -1757,6 +1757,32 @@ extension DrsClientTypes {
 
 extension DrsClientTypes {
 
+    public enum MultiAzEnabledType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multiAzEnabledVolume
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultiAzEnabledType] {
+            return [
+                .multiAzEnabledVolume
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multiAzEnabledVolume: return "MULTI_AZ_ENABLED_VOLUME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
     /// Replication direction designates if this is a failover replication, or a failback replication. When a DRS agent is installed on an instance, the replication direction is failover. In cases where a recovery launch was made in the recovery location and a new recovery instance was created, and then a failback replication was initiated from that recovery instance back to the origin location, then the replication direction will be failback.
     public enum ReplicationDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case failback
@@ -2048,6 +2074,8 @@ extension DrsClientTypes {
         public var lastLaunchResult: DrsClientTypes.LastLaunchResult?
         /// The lifecycle information of this Source Server.
         public var lifeCycle: DrsClientTypes.LifeCycle?
+        /// Specifies whether Multi-AZ is enabled for the source server.
+        public var multiAzEnabledType: DrsClientTypes.MultiAzEnabledType?
         /// The ID of the Recovery Instance associated with this Source Server.
         public var recoveryInstanceId: Swift.String?
         /// Replication direction of the Source Server.
@@ -2073,6 +2101,7 @@ extension DrsClientTypes {
             dataReplicationInfo: DrsClientTypes.DataReplicationInfo? = nil,
             lastLaunchResult: DrsClientTypes.LastLaunchResult? = nil,
             lifeCycle: DrsClientTypes.LifeCycle? = nil,
+            multiAzEnabledType: DrsClientTypes.MultiAzEnabledType? = nil,
             recoveryInstanceId: Swift.String? = nil,
             replicationDirection: DrsClientTypes.ReplicationDirection? = nil,
             reversedDirectionSourceServerArn: Swift.String? = nil,
@@ -2088,6 +2117,7 @@ extension DrsClientTypes {
             self.dataReplicationInfo = dataReplicationInfo
             self.lastLaunchResult = lastLaunchResult
             self.lifeCycle = lifeCycle
+            self.multiAzEnabledType = multiAzEnabledType
             self.recoveryInstanceId = recoveryInstanceId
             self.replicationDirection = replicationDirection
             self.reversedDirectionSourceServerArn = reversedDirectionSourceServerArn
@@ -2103,7 +2133,7 @@ extension DrsClientTypes {
 
 extension DrsClientTypes.SourceServer: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SourceServer(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
+        "SourceServer(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), multiAzEnabledType: \(Swift.String(describing: multiAzEnabledType)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateExtendedSourceServerOutput: Swift.Sendable {
@@ -4912,6 +4942,8 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
     public var lastLaunchResult: DrsClientTypes.LastLaunchResult?
     /// The lifecycle information of this Source Server.
     public var lifeCycle: DrsClientTypes.LifeCycle?
+    /// Specifies whether Multi-AZ is enabled for the source server.
+    public var multiAzEnabledType: DrsClientTypes.MultiAzEnabledType?
     /// The ID of the Recovery Instance associated with this Source Server.
     public var recoveryInstanceId: Swift.String?
     /// Replication direction of the Source Server.
@@ -4937,6 +4969,7 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
         dataReplicationInfo: DrsClientTypes.DataReplicationInfo? = nil,
         lastLaunchResult: DrsClientTypes.LastLaunchResult? = nil,
         lifeCycle: DrsClientTypes.LifeCycle? = nil,
+        multiAzEnabledType: DrsClientTypes.MultiAzEnabledType? = nil,
         recoveryInstanceId: Swift.String? = nil,
         replicationDirection: DrsClientTypes.ReplicationDirection? = nil,
         reversedDirectionSourceServerArn: Swift.String? = nil,
@@ -4952,6 +4985,7 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
         self.dataReplicationInfo = dataReplicationInfo
         self.lastLaunchResult = lastLaunchResult
         self.lifeCycle = lifeCycle
+        self.multiAzEnabledType = multiAzEnabledType
         self.recoveryInstanceId = recoveryInstanceId
         self.replicationDirection = replicationDirection
         self.reversedDirectionSourceServerArn = reversedDirectionSourceServerArn
@@ -4966,7 +5000,7 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
 
 extension DisconnectSourceServerOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DisconnectSourceServerOutput(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
+        "DisconnectSourceServerOutput(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), multiAzEnabledType: \(Swift.String(describing: multiAzEnabledType)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetRecoveryPlanInput: Swift.Sendable {
@@ -6525,6 +6559,7 @@ extension DrsClientTypes {
         case gp2
         case gp3
         case io1
+        case io2
         case sc1
         case st1
         case standard
@@ -6536,6 +6571,7 @@ extension DrsClientTypes {
                 .gp2,
                 .gp3,
                 .io1,
+                .io2,
                 .sc1,
                 .st1,
                 .standard
@@ -6553,6 +6589,7 @@ extension DrsClientTypes {
             case .gp2: return "GP2"
             case .gp3: return "GP3"
             case .io1: return "IO1"
+            case .io2: return "IO2"
             case .sc1: return "SC1"
             case .st1: return "ST1"
             case .standard: return "STANDARD"
@@ -6705,6 +6742,8 @@ public struct RetryDataReplicationOutput: Swift.Sendable {
     public var lastLaunchResult: DrsClientTypes.LastLaunchResult?
     /// The lifecycle information of this Source Server.
     public var lifeCycle: DrsClientTypes.LifeCycle?
+    /// Specifies whether Multi-AZ is enabled for the source server.
+    public var multiAzEnabledType: DrsClientTypes.MultiAzEnabledType?
     /// The ID of the Recovery Instance associated with this Source Server.
     public var recoveryInstanceId: Swift.String?
     /// Replication direction of the Source Server.
@@ -6730,6 +6769,7 @@ public struct RetryDataReplicationOutput: Swift.Sendable {
         dataReplicationInfo: DrsClientTypes.DataReplicationInfo? = nil,
         lastLaunchResult: DrsClientTypes.LastLaunchResult? = nil,
         lifeCycle: DrsClientTypes.LifeCycle? = nil,
+        multiAzEnabledType: DrsClientTypes.MultiAzEnabledType? = nil,
         recoveryInstanceId: Swift.String? = nil,
         replicationDirection: DrsClientTypes.ReplicationDirection? = nil,
         reversedDirectionSourceServerArn: Swift.String? = nil,
@@ -6745,6 +6785,7 @@ public struct RetryDataReplicationOutput: Swift.Sendable {
         self.dataReplicationInfo = dataReplicationInfo
         self.lastLaunchResult = lastLaunchResult
         self.lifeCycle = lifeCycle
+        self.multiAzEnabledType = multiAzEnabledType
         self.recoveryInstanceId = recoveryInstanceId
         self.replicationDirection = replicationDirection
         self.reversedDirectionSourceServerArn = reversedDirectionSourceServerArn
@@ -6759,7 +6800,7 @@ public struct RetryDataReplicationOutput: Swift.Sendable {
 
 extension RetryDataReplicationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RetryDataReplicationOutput(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
+        "RetryDataReplicationOutput(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), multiAzEnabledType: \(Swift.String(describing: multiAzEnabledType)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
 }
 
 extension DrsClientTypes {
@@ -8807,6 +8848,7 @@ extension DisconnectSourceServerOutput {
         value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.DataReplicationInfo.read(from:))
         value.lastLaunchResult = try reader["lastLaunchResult"].readIfPresent()
         value.lifeCycle = try reader["lifeCycle"].readIfPresent(with: DrsClientTypes.LifeCycle.read(from:))
+        value.multiAzEnabledType = try reader["multiAzEnabledType"].readIfPresent()
         value.recoveryInstanceId = try reader["recoveryInstanceId"].readIfPresent()
         value.replicationDirection = try reader["replicationDirection"].readIfPresent()
         value.reversedDirectionSourceServerArn = try reader["reversedDirectionSourceServerArn"].readIfPresent()
@@ -9104,6 +9146,7 @@ extension RetryDataReplicationOutput {
         value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.DataReplicationInfo.read(from:))
         value.lastLaunchResult = try reader["lastLaunchResult"].readIfPresent()
         value.lifeCycle = try reader["lifeCycle"].readIfPresent(with: DrsClientTypes.LifeCycle.read(from:))
+        value.multiAzEnabledType = try reader["multiAzEnabledType"].readIfPresent()
         value.recoveryInstanceId = try reader["recoveryInstanceId"].readIfPresent()
         value.replicationDirection = try reader["replicationDirection"].readIfPresent()
         value.reversedDirectionSourceServerArn = try reader["reversedDirectionSourceServerArn"].readIfPresent()
@@ -11860,6 +11903,7 @@ extension DrsClientTypes.SourceServer {
         value.reversedDirectionSourceServerArn = try reader["reversedDirectionSourceServerArn"].readIfPresent()
         value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
         value.agentVersion = try reader["agentVersion"].readIfPresent()
+        value.multiAzEnabledType = try reader["multiAzEnabledType"].readIfPresent()
         return value
     }
 }

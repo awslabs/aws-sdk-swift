@@ -2655,8 +2655,10 @@ extension MgnClientTypes {
     public enum VolumeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case gp2
         case gp3
+        case gp3a
         case io1
         case io2
+        case io2a
         case sc1
         case st1
         case standard
@@ -2666,8 +2668,10 @@ extension MgnClientTypes {
             return [
                 .gp2,
                 .gp3,
+                .gp3a,
                 .io1,
                 .io2,
+                .io2a,
                 .sc1,
                 .st1,
                 .standard
@@ -2683,8 +2687,10 @@ extension MgnClientTypes {
             switch self {
             case .gp2: return "gp2"
             case .gp3: return "gp3"
+            case .gp3a: return "gp3a"
             case .io1: return "io1"
             case .io2: return "io2"
+            case .io2a: return "io2a"
             case .sc1: return "sc1"
             case .st1: return "st1"
             case .standard: return "standard"
@@ -10448,9 +10454,9 @@ extension MgnClientTypes {
     public struct SourceServerVolumeConfiguration: Swift.Sendable {
         /// Specifies whether the volume is deleted when the launched instance terminates.
         public var deleteOnTermination: MgnClientTypes.DeleteOnTermination?
-        /// Provisioned IOPS, for io1, io2 and gp3 volumes.
+        /// Provisioned IOPS, for io1, io2, io2a, gp3 and gp3a volumes.
         public var iops: Swift.Int?
-        /// Throughput in MiB/s, for gp3 volumes only.
+        /// Throughput in MiB/s, for gp3 and gp3a volumes only.
         public var throughput: Swift.Int?
         /// Provisioned rate for volume initialization, in MiB/s.
         public var volumeInitializationRate: Swift.Int?

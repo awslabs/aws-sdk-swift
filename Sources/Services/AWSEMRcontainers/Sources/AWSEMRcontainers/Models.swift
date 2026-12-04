@@ -1381,16 +1381,22 @@ extension EMRcontainersClientTypes {
 
     public enum VirtualClusterState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case arrested
+        case bootstrapping
         case running
+        case submitted
         case terminated
+        case terminatedWithErrors
         case terminating
         case sdkUnknown(Swift.String)
 
         public static var allCases: [VirtualClusterState] {
             return [
                 .arrested,
+                .bootstrapping,
                 .running,
+                .submitted,
                 .terminated,
+                .terminatedWithErrors,
                 .terminating
             ]
         }
@@ -1403,8 +1409,11 @@ extension EMRcontainersClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .arrested: return "ARRESTED"
+            case .bootstrapping: return "BOOTSTRAPPING"
             case .running: return "RUNNING"
+            case .submitted: return "SUBMITTED"
             case .terminated: return "TERMINATED"
+            case .terminatedWithErrors: return "TERMINATED_WITH_ERRORS"
             case .terminating: return "TERMINATING"
             case let .sdkUnknown(s): return s
             }
@@ -1422,6 +1431,8 @@ extension EMRcontainersClientTypes {
         public var containerProvider: EMRcontainersClientTypes.ContainerProvider?
         /// The date and time when the virtual cluster is created.
         public var createdAt: Foundation.Date?
+        /// The reason for the virtual cluster to be in its current state.
+        public var failureReason: EMRcontainersClientTypes.FailureReason?
         /// The ID of the virtual cluster.
         public var id: Swift.String?
         /// The name of the virtual cluster.
@@ -1434,8 +1445,24 @@ extension EMRcontainersClientTypes {
         public var securityConfigurationId: Swift.String?
         /// Specifies whether the virtual cluster has session support enabled.
         public var sessionEnabled: Swift.Bool?
-        /// The state of the virtual cluster.
+        /// The state of the virtual cluster. Virtual clusters that are created asynchronously start in SUBMITTED and move through BOOTSTRAPPING to RUNNING. Valid values:
+        ///
+        /// * SUBMITTED - The service accepted the request to create the virtual cluster, and creation hasn't started yet.
+        ///
+        /// * BOOTSTRAPPING - The service is provisioning the virtual cluster.
+        ///
+        /// * RUNNING - The virtual cluster is ready.
+        ///
+        /// * TERMINATING - The virtual cluster is being deleted, or is being cleaned up after its creation failed.
+        ///
+        /// * TERMINATED - The virtual cluster is deleted. This is a terminal state.
+        ///
+        /// * TERMINATED_WITH_ERRORS - The virtual cluster terminated with errors. This is a terminal state. For the cause, see stateDetails and failureReason.
+        ///
+        /// * ARRESTED - The virtual cluster can't be used, and action is required before it can return to service.
         public var state: EMRcontainersClientTypes.VirtualClusterState?
+        /// The details about the current state of the virtual cluster.
+        public var stateDetails: Swift.String?
         /// The assigned tags of the virtual cluster.
         public var tags: [Swift.String: Swift.String]?
 
@@ -1443,6 +1470,7 @@ extension EMRcontainersClientTypes {
             arn: Swift.String? = nil,
             containerProvider: EMRcontainersClientTypes.ContainerProvider? = nil,
             createdAt: Foundation.Date? = nil,
+            failureReason: EMRcontainersClientTypes.FailureReason? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             schedulerConfiguration: EMRcontainersClientTypes.SchedulerConfiguration? = nil,
@@ -1450,11 +1478,13 @@ extension EMRcontainersClientTypes {
             securityConfigurationId: Swift.String? = nil,
             sessionEnabled: Swift.Bool? = nil,
             state: EMRcontainersClientTypes.VirtualClusterState? = nil,
+            stateDetails: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
         ) {
             self.arn = arn
             self.containerProvider = containerProvider
             self.createdAt = createdAt
+            self.failureReason = failureReason
             self.id = id
             self.name = name
             self.schedulerConfiguration = schedulerConfiguration
@@ -1462,6 +1492,7 @@ extension EMRcontainersClientTypes {
             self.securityConfigurationId = securityConfigurationId
             self.sessionEnabled = sessionEnabled
             self.state = state
+            self.stateDetails = stateDetails
             self.tags = tags
         }
     }
@@ -4431,6 +4462,8 @@ extension EMRcontainersClientTypes.VirtualCluster {
         value.sessionEnabled = try reader["sessionEnabled"].readIfPresent()
         value.schedulerConfiguration = try reader["schedulerConfiguration"].readIfPresent(with: EMRcontainersClientTypes.SchedulerConfiguration.read(from:))
         value.schedulerStatus = try reader["schedulerStatus"].readIfPresent(with: EMRcontainersClientTypes.SchedulerStatus.read(from:))
+        value.stateDetails = try reader["stateDetails"].readIfPresent()
+        value.failureReason = try reader["failureReason"].readIfPresent()
         return value
     }
 }

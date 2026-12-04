@@ -969,6 +969,7 @@ extension CloudFormationClientTypes {
 
     public enum Category: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case activated
+        case awsManaged
         case awsTypes
         case registered
         case thirdParty
@@ -977,6 +978,7 @@ extension CloudFormationClientTypes {
         public static var allCases: [Category] {
             return [
                 .activated,
+                .awsManaged,
                 .awsTypes,
                 .registered,
                 .thirdParty
@@ -991,6 +993,7 @@ extension CloudFormationClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .activated: return "ACTIVATED"
+            case .awsManaged: return "AWS_MANAGED"
             case .awsTypes: return "AWS_TYPES"
             case .registered: return "REGISTERED"
             case .thirdParty: return "THIRD_PARTY"
@@ -2454,11 +2457,11 @@ public struct CreateChangeSetInput: Swift.Sendable {
     public var notificationARNs: [Swift.String]?
     /// Determines what action will be taken if stack creation fails. If this parameter is specified, the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation must not be specified. This must be one of these values:
     ///
-    /// * DELETE - Deletes the change set if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
+    /// * DELETE – Deletes the stack if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
     ///
-    /// * DO_NOTHING - if the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * DO_NOTHING – If the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
-    /// * ROLLBACK - if the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * ROLLBACK – If the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
     ///
     /// For nested stacks, when the OnStackFailure parameter is set to DELETE for the change set for the parent stack, any failure in a child stack will cause the parent stack creation to fail and all stacks to be deleted.
@@ -3978,11 +3981,11 @@ public struct DescribeChangeSetOutput: Swift.Sendable {
     public var notificationARNs: [Swift.String]?
     /// Determines what action will be taken if stack creation fails. When this parameter is specified, the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation must not be specified. This must be one of these values:
     ///
-    /// * DELETE - Deletes the change set if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
+    /// * DELETE – Deletes the stack if the stack creation fails. This is only valid when the ChangeSetType parameter is set to CREATE. If the deletion of the stack fails, the status of the stack is DELETE_FAILED.
     ///
-    /// * DO_NOTHING - if the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * DO_NOTHING – If the stack creation fails, do nothing. This is equivalent to specifying true for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     ///
-    /// * ROLLBACK - if the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
+    /// * ROLLBACK – If the stack creation fails, roll back the stack. This is equivalent to specifying false for the DisableRollback parameter to the [ExecuteChangeSet](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ExecuteChangeSet.html) API operation.
     public var onStackFailure: CloudFormationClientTypes.OnStackFailure?
     /// A list of Parameter structures that describes the input parameters and their values used to create the change set. For more information, see the [Parameter](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_Parameter.html) data type.
     public var parameters: [CloudFormationClientTypes.Parameter]?
@@ -8715,6 +8718,35 @@ public struct ListGeneratedTemplatesOutput: Swift.Sendable {
 
 extension CloudFormationClientTypes {
 
+    public enum HookCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case managed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HookCategory] {
+            return [
+                .custom,
+                .managed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .managed: return "MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CloudFormationClientTypes {
+
     public enum ListHookResultsTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case changeSet
         case cloudControl
@@ -8749,6 +8781,8 @@ extension CloudFormationClientTypes {
 }
 
 public struct ListHookResultsInput: Swift.Sendable {
+    /// Filters results by Hook category. Can be used alone or with a CHANGE_SET target. Can't be used with TypeArn or Status. Valid values are: MANAGED Results from Hooks managed by Amazon Web Services. CUSTOM Results from all other Hooks, including Amazon Web Services published Hooks that you activate.
+    public var hookCategory: CloudFormationClientTypes.HookCategory?
     /// The token for the next set of items to return. (You received this token from a previous call.)
     public var nextToken: Swift.String?
     /// Filters results by the status of Hook invocations. Can only be used in combination with TypeArn. Valid values are:
@@ -8769,12 +8803,14 @@ public struct ListHookResultsInput: Swift.Sendable {
     public var typeArn: Swift.String?
 
     public init(
+        hookCategory: CloudFormationClientTypes.HookCategory? = nil,
         nextToken: Swift.String? = nil,
         status: CloudFormationClientTypes.HookStatus? = nil,
         targetId: Swift.String? = nil,
         targetType: CloudFormationClientTypes.ListHookResultsTargetType? = nil,
         typeArn: Swift.String? = nil
     ) {
+        self.hookCategory = hookCategory
         self.nextToken = nextToken
         self.status = status
         self.targetId = targetId
@@ -8789,6 +8825,8 @@ extension CloudFormationClientTypes {
     public struct HookResultSummary: Swift.Sendable {
         /// The failure mode of the invocation.
         public var failureMode: CloudFormationClientTypes.HookFailureMode?
+        /// The category of the Hook, either MANAGED or CUSTOM.
+        public var hookCategory: CloudFormationClientTypes.HookCategory?
         /// The Amazon Resource Name (ARN) of the target stack or request token of the Cloud Control API operation. Only shown in responses when the request does not specify TargetType and TargetId filters.
         public var hookExecutionTarget: Swift.String?
         /// The unique identifier for this Hook invocation result.
@@ -8824,6 +8862,7 @@ extension CloudFormationClientTypes {
 
         public init(
             failureMode: CloudFormationClientTypes.HookFailureMode? = nil,
+            hookCategory: CloudFormationClientTypes.HookCategory? = nil,
             hookExecutionTarget: Swift.String? = nil,
             hookResultId: Swift.String? = nil,
             hookStatusReason: Swift.String? = nil,
@@ -8838,6 +8877,7 @@ extension CloudFormationClientTypes {
             typeVersionId: Swift.String? = nil
         ) {
             self.failureMode = failureMode
+            self.hookCategory = hookCategory
             self.hookExecutionTarget = hookExecutionTarget
             self.hookResultId = hookResultId
             self.hookStatusReason = hookStatusReason
@@ -10465,22 +10505,14 @@ extension CloudFormationClientTypes {
 
     /// Filter criteria to use in determining which extensions to return.
     public struct TypeFilters: Swift.Sendable {
-        /// The category of extensions to return.
-        ///
-        /// * REGISTERED: Private extensions that have been registered for this account and Region.
-        ///
-        /// * ACTIVATED: Public extensions that have been activated for this account and Region.
-        ///
-        /// * THIRD_PARTY: Extensions available for use from publishers other than Amazon. This includes:
+        /// The category of extensions to return. REGISTERED Private extensions that have been registered for this account and Region. ACTIVATED Public extensions that have been activated for this account and Region. THIRD_PARTY Extensions available for use from publishers other than Amazon. This includes:
         ///
         /// * Private extensions registered in the account.
         ///
         /// * Public extensions from publishers other than Amazon, whether activated or not.
         ///
         ///
-        ///
-        ///
-        /// * AWS_TYPES: Extensions available for use from Amazon.
+        /// AWS_TYPES Extensions available for use from Amazon. AWS_MANAGED Hooks managed by Amazon. Use with Type set to HOOK and Visibility set to PUBLIC.
         public var category: CloudFormationClientTypes.Category?
         /// The id of the publisher of the extension. Extensions published by Amazon aren't assigned a publisher ID. Use the AWS_TYPES category to specify a list of types published by Amazon.
         public var publisherId: Swift.String?
@@ -13277,6 +13309,7 @@ extension ListHookResultsInput {
 
     static func write(value: ListHookResultsInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["HookCategory"].write(value.hookCategory)
         try writer["NextToken"].write(value.nextToken)
         try writer["Status"].write(value.status)
         try writer["TargetId"].write(value.targetId)
@@ -16895,6 +16928,7 @@ extension CloudFormationClientTypes.HookResultSummary {
         value.targetId = try reader["TargetId"].readIfPresent()
         value.typeArn = try reader["TypeArn"].readIfPresent()
         value.hookExecutionTarget = try reader["HookExecutionTarget"].readIfPresent()
+        value.hookCategory = try reader["HookCategory"].readIfPresent()
         return value
     }
 }
