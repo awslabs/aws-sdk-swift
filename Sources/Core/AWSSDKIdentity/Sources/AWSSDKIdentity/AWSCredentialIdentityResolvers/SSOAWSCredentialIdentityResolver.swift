@@ -6,6 +6,7 @@
 //
 
 @_spi(FileBasedConfig) import AWSSDKCommon
+import InternalAWSSSOOIDC
 import struct Foundation.Data
 import struct Foundation.Date
 import class Foundation.FileManager
@@ -79,7 +80,12 @@ public struct SSOAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                     configFilePath: configFilePath,
                     credentialFeatureIDs: credentialFeatureIDs + tokenFeatureIDs
                 ).getIdentity(identityProperties: identityProperties)
-            } catch let error as ClientError {
+            } catch let error where error is ClientError || error is InvalidGrantException {
+                // An expired or ended SSO session surfaces either as a ClientError or, when CreateToken
+                // rejects the refresh grant, as InvalidGrantException (a modeled service error, not a
+                // ClientError). Either way the token cannot be refreshed without `aws sso login`, so
+                // signal the cache to keep serving still-valid cached credentials and surface the
+                // re-login message once they expire.
                 throw RecoverableWhileCachedValidError(
                     underlying: error,
                     actionableMessage: "Failed to resolve SSO token. Sign in again, for example with `aws sso login`."
