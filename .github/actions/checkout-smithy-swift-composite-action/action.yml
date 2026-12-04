@@ -10,42 +10,46 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Set up SSH key
-      if: ${{ github.repository != 'awslabs/aws-sdk-swift' }}
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ inputs.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}" > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
-        ssh-keyscan github.com >> ~/.ssh/known_hosts
-      shell: bash
     - name: Select staging smithy-swift branch
       if: ${{ github.repository != 'awslabs/aws-sdk-swift' }}
       run: |
+        # Hold the deploy key in a short-lived ssh-agent instead of writing it to disk,
+        # so it is not readable by later steps in the job.
+        mkdir -p ~/.ssh
+        ssh-keyscan github.com >> ~/.ssh/known_hosts
+        eval "$(ssh-agent -s)" > /dev/null
+        trap 'ssh-agent -k > /dev/null' EXIT
+        ssh-add - <<< "${INPUTS_STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY}"
         cd aws-sdk-swift
-        ORIGINAL_REPO_HEAD_REF="$GITHUB_HEAD_REF" \
-        DEPENDENCY_REPO_URL="git@github.com:${{ inputs.STAGING_PARTNER_REPO }}.git" \
+        ORIGINAL_REPO_HEAD_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
+        DEPENDENCY_REPO_URL="git@github.com:${INPUTS_STAGING_PARTNER_REPO}.git" \
         ./scripts/ci_steps/select_dependency_branch.sh
       shell: bash
+      env:
+        INPUTS_STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY: ${{ inputs.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+        INPUTS_STAGING_PARTNER_REPO: ${{ inputs.STAGING_PARTNER_REPO }}
     - name: Checkout staging smithy-swift
       if: ${{ github.repository != 'awslabs/aws-sdk-swift' }}
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         repository: ${{ inputs.STAGING_PARTNER_REPO }}
         ref: ${{ env.DEPENDENCY_REPO_SHA }}
         path: smithy-swift
         ssh-key: ${{ inputs.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+        persist-credentials: false
     - name: Select smithy-swift branch
       if: ${{ github.repository == 'awslabs/aws-sdk-swift' }}
       run: |
         cd aws-sdk-swift
-        ORIGINAL_REPO_HEAD_REF="$GITHUB_HEAD_REF" \
+        ORIGINAL_REPO_HEAD_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
         DEPENDENCY_REPO_URL="https://github.com/smithy-lang/smithy-swift.git" \
         ./scripts/ci_steps/select_dependency_branch.sh
       shell: bash
     - name: Checkout smithy-swift
       if: ${{ github.repository == 'awslabs/aws-sdk-swift' }}
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         repository: smithy-lang/smithy-swift
         ref: ${{ env.DEPENDENCY_REPO_SHA }}
         path: smithy-swift
+        persist-credentials: false

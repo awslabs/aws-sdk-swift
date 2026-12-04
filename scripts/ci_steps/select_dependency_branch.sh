@@ -26,7 +26,7 @@ if [[ ! -z "${DEPENDENCY_BRANCH_SHA}" ]]; then
   echo "DEPENDENCY_REPO_SHA=$DEPENDENCY_BRANCH_SHA" >> "$GITHUB_ENV"
 else
   echo "Ref $ORIGINAL_REPO_HEAD_REF was not found on dependency repo at SHA $DEPENDENCY_BRANCH_SHA"
-  DEPENDENCY_MAIN_SHA=`git ls-remote --heads "$ORIGINAL_REPO_HEAD_REF" "refs/heads/main" | awk '{print $1}'`
+  DEPENDENCY_MAIN_SHA=`git ls-remote --heads "$DEPENDENCY_REPO_URL" "refs/heads/main" | awk '{print $1}'`
   echo "Selecting dependency repo main branch at $DEPENDENCY_MAIN_SHA"
   echo "DEPENDENCY_REPO_SHA=$DEPENDENCY_MAIN_SHA" >> "$GITHUB_ENV"
 fi
