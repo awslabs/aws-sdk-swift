@@ -63,7 +63,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -668,7 +667,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func addTagsToCertificate(input: AddTagsToCertificateInput) async throws -> AddTagsToCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -752,7 +751,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func createAcmeDomainValidation(input: CreateAcmeDomainValidationInput) async throws -> CreateAcmeDomainValidationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -836,7 +835,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func createAcmeEndpoint(input: CreateAcmeEndpointInput) async throws -> CreateAcmeEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -921,7 +920,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func createAcmeExternalAccountBinding(input: CreateAcmeExternalAccountBindingInput) async throws -> CreateAcmeExternalAccountBindingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1004,7 +1003,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteAcmeDomainValidation(input: DeleteAcmeDomainValidationInput) async throws -> DeleteAcmeDomainValidationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1086,7 +1085,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteAcmeEndpoint(input: DeleteAcmeEndpointInput) async throws -> DeleteAcmeEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1167,7 +1166,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteAcmeExternalAccountBinding(input: DeleteAcmeExternalAccountBindingInput) async throws -> DeleteAcmeExternalAccountBindingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1251,7 +1250,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteCertificate(input: DeleteCertificateInput) async throws -> DeleteCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1334,7 +1333,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteMemberCertificate(input: DeleteMemberCertificateInput) async throws -> DeleteMemberCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1417,7 +1416,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func deleteMemberCertificateAuthority(input: DeleteMemberCertificateAuthorityInput) async throws -> DeleteMemberCertificateAuthorityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1499,7 +1498,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func describeAcmeAccount(input: DescribeAcmeAccountInput) async throws -> DescribeAcmeAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1581,7 +1580,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func describeAcmeDomainValidation(input: DescribeAcmeDomainValidationInput) async throws -> DescribeAcmeDomainValidationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1663,7 +1662,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func describeAcmeEndpoint(input: DescribeAcmeEndpointInput) async throws -> DescribeAcmeEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1745,7 +1744,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func describeAcmeExternalAccountBinding(input: DescribeAcmeExternalAccountBindingInput) async throws -> DescribeAcmeExternalAccountBindingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1825,7 +1824,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func describeCertificate(input: DescribeCertificateInput) async throws -> DescribeCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1907,7 +1906,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func exportCertificate(input: ExportCertificateInput) async throws -> ExportCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1986,7 +1985,7 @@ extension ACMClient {
     /// - `ThrottlingException` : The request was denied because it exceeded a quota.
     public func getAccountConfiguration(input: GetAccountConfigurationInput) async throws -> GetAccountConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2068,7 +2067,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func getAcmeExternalAccountBindingCredentials(input: GetAcmeExternalAccountBindingCredentialsInput) async throws -> GetAcmeExternalAccountBindingCredentialsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2149,7 +2148,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func getCertificate(input: GetCertificateInput) async throws -> GetCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2230,7 +2229,7 @@ extension ACMClient {
     /// - `ThrottlingException` : The request was denied because it exceeded a quota.
     public func getInventoryConfiguration(input: GetInventoryConfigurationInput) async throws -> GetInventoryConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2311,7 +2310,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func getInventoryInsights(input: GetInventoryInsightsInput) async throws -> GetInventoryInsightsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2422,7 +2421,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func importCertificate(input: ImportCertificateInput) async throws -> ImportCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2504,7 +2503,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listAcmeAccounts(input: ListAcmeAccountsInput) async throws -> ListAcmeAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2586,7 +2585,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listAcmeDomainValidations(input: ListAcmeDomainValidationsInput) async throws -> ListAcmeDomainValidationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2667,7 +2666,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listAcmeEndpoints(input: ListAcmeEndpointsInput) async throws -> ListAcmeEndpointsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2749,7 +2748,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listAcmeExternalAccountBindings(input: ListAcmeExternalAccountBindingsInput) async throws -> ListAcmeExternalAccountBindingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2830,7 +2829,7 @@ extension ACMClient {
     /// - `ThrottlingException` : The request was denied because it exceeded a quota.
     public func listCertificateDomainValidations(input: ListCertificateDomainValidationsInput) async throws -> ListCertificateDomainValidationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2909,7 +2908,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listCertificates(input: ListCertificatesInput) async throws -> ListCertificatesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2998,7 +2997,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listInventoryFindings(input: ListInventoryFindingsInput) async throws -> ListInventoryFindingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3080,7 +3079,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listInventoryRelatedResources(input: ListInventoryRelatedResourcesInput) async throws -> ListInventoryRelatedResourcesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3162,7 +3161,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listInventoryUsages(input: ListInventoryUsagesInput) async throws -> ListInventoryUsagesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3242,7 +3241,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listTagsForCertificate(input: ListTagsForCertificateInput) async throws -> ListTagsForCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3321,7 +3320,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3402,7 +3401,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func putAccountConfiguration(input: PutAccountConfigurationInput) async throws -> PutAccountConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3493,7 +3492,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func putInventoryConfiguration(input: PutInventoryConfigurationInput) async throws -> PutInventoryConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3577,7 +3576,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func removeTagsFromCertificate(input: RemoveTagsFromCertificateInput) async throws -> RemoveTagsFromCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3658,7 +3657,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func renewCertificate(input: RenewCertificateInput) async throws -> RenewCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3773,7 +3772,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func renewMemberCertificate(input: RenewMemberCertificateInput) async throws -> RenewMemberCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3857,7 +3856,7 @@ extension ACMClient {
     /// - `TooManyTagsException` : The request contains too many tags. Try the request again with fewer tags.
     public func requestCertificate(input: RequestCertificateInput) async throws -> RequestCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3939,7 +3938,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func resendValidationEmail(input: ResendValidationEmailInput) async throws -> ResendValidationEmailOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4022,7 +4021,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func restoreMemberCertificateAuthority(input: RestoreMemberCertificateAuthorityInput) async throws -> RestoreMemberCertificateAuthorityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4105,7 +4104,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func revokeAcmeAccount(input: RevokeAcmeAccountInput) async throws -> RevokeAcmeAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4188,7 +4187,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func revokeAcmeExternalAccountBinding(input: RevokeAcmeExternalAccountBindingInput) async throws -> RevokeAcmeExternalAccountBindingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4272,7 +4271,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func revokeCertificate(input: RevokeCertificateInput) async throws -> RevokeCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4355,7 +4354,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func revokeMemberCertificate(input: RevokeMemberCertificateInput) async throws -> RevokeMemberCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4438,7 +4437,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func revokeMemberIssuedCertificate(input: RevokeMemberIssuedCertificateInput) async throws -> RevokeMemberIssuedCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4518,7 +4517,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func searchCertificates(input: SearchCertificatesInput) async throws -> SearchCertificatesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4609,7 +4608,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func searchInventory(input: SearchInventoryInput) async throws -> SearchInventoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4689,7 +4688,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4768,7 +4767,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4851,7 +4850,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func updateAcmeDomainValidation(input: UpdateAcmeDomainValidationInput) async throws -> UpdateAcmeDomainValidationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4934,7 +4933,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func updateAcmeEndpoint(input: UpdateAcmeEndpointInput) async throws -> UpdateAcmeEndpointOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5017,7 +5016,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func updateCertificateOptions(input: UpdateCertificateOptionsInput) async throws -> UpdateCertificateOptionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5132,7 +5131,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func updateMemberCertificateAuthority(input: UpdateMemberCertificateAuthorityInput) async throws -> UpdateMemberCertificateAuthorityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5215,7 +5214,7 @@ extension ACMClient {
     /// - `ValidationException` : The supplied input failed to satisfy constraints of an Amazon Web Services service.
     public func updateMemberCertificateOptions(input: UpdateMemberCertificateOptionsInput) async throws -> UpdateMemberCertificateOptionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

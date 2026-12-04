@@ -65,7 +65,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -655,7 +654,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func associateAccounts(input: AssociateAccountsInput) async throws -> AssociateAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -744,7 +743,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func createAutomationRule(input: CreateAutomationRuleInput) async throws -> CreateAutomationRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -832,7 +831,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func deleteAutomationRule(input: DeleteAutomationRuleInput) async throws -> DeleteAutomationRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -920,7 +919,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func deleteOrganizationEnrollmentConfiguration(input: DeleteOrganizationEnrollmentConfigurationInput) async throws -> DeleteOrganizationEnrollmentConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1008,7 +1007,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func disassociateAccounts(input: DisassociateAccountsInput) async throws -> DisassociateAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1094,7 +1093,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func getAutomationEvent(input: GetAutomationEventInput) async throws -> GetAutomationEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1179,7 +1178,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func getAutomationRule(input: GetAutomationRuleInput) async throws -> GetAutomationRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1264,7 +1263,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func getEnrollmentConfiguration(input: GetEnrollmentConfigurationInput) async throws -> GetEnrollmentConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1348,7 +1347,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAccounts(input: ListAccountsInput) async throws -> ListAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1433,7 +1432,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationEventSteps(input: ListAutomationEventStepsInput) async throws -> ListAutomationEventStepsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1517,7 +1516,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationEventSummaries(input: ListAutomationEventSummariesInput) async throws -> ListAutomationEventSummariesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1601,7 +1600,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationEvents(input: ListAutomationEventsInput) async throws -> ListAutomationEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1685,7 +1684,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationRulePreview(input: ListAutomationRulePreviewInput) async throws -> ListAutomationRulePreviewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1769,7 +1768,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationRulePreviewSummaries(input: ListAutomationRulePreviewSummariesInput) async throws -> ListAutomationRulePreviewSummariesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1853,7 +1852,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listAutomationRules(input: ListAutomationRulesInput) async throws -> ListAutomationRulesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1937,7 +1936,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listOrganizationEnrollmentConfigurations(input: ListOrganizationEnrollmentConfigurationsInput) async throws -> ListOrganizationEnrollmentConfigurationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2021,7 +2020,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listOrganizationalUnits(input: ListOrganizationalUnitsInput) async throws -> ListOrganizationalUnitsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2105,7 +2104,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listRecommendedActionSummaries(input: ListRecommendedActionSummariesInput) async throws -> ListRecommendedActionSummariesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2189,7 +2188,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listRecommendedActions(input: ListRecommendedActionsInput) async throws -> ListRecommendedActionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2274,7 +2273,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2361,7 +2360,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func putOrganizationEnrollmentConfiguration(input: PutOrganizationEnrollmentConfigurationInput) async throws -> PutOrganizationEnrollmentConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2449,7 +2448,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func rollbackAutomationEvent(input: RollbackAutomationEventInput) async throws -> RollbackAutomationEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2538,7 +2537,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func startAutomationEvent(input: StartAutomationEventInput) async throws -> StartAutomationEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2626,7 +2625,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2714,7 +2713,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2802,7 +2801,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func updateAutomationRule(input: UpdateAutomationRuleInput) async throws -> UpdateAutomationRuleOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2891,7 +2890,7 @@ extension ComputeOptimizerAutomationClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func updateEnrollmentConfiguration(input: UpdateEnrollmentConfigurationInput) async throws -> UpdateEnrollmentConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

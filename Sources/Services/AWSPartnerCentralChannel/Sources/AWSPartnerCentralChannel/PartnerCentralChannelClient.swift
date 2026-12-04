@@ -63,7 +63,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -665,7 +664,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func acceptChannelHandshake(input: AcceptChannelHandshakeInput) async throws -> AcceptChannelHandshakeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -746,7 +745,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func cancelChannelContract(input: CancelChannelContractInput) async throws -> CancelChannelContractOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -827,7 +826,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func cancelChannelHandshake(input: CancelChannelHandshakeInput) async throws -> CancelChannelHandshakeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -909,7 +908,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createChannelContract(input: CreateChannelContractInput) async throws -> CreateChannelContractOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -992,7 +991,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createChannelHandshake(input: CreateChannelHandshakeInput) async throws -> CreateChannelHandshakeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1075,7 +1074,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createProgramManagementAccount(input: CreateProgramManagementAccountInput) async throws -> CreateProgramManagementAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1158,7 +1157,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createRelationship(input: CreateRelationshipInput) async throws -> CreateRelationshipOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1240,7 +1239,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func deleteProgramManagementAccount(input: DeleteProgramManagementAccountInput) async throws -> DeleteProgramManagementAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1322,7 +1321,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func deleteRelationship(input: DeleteRelationshipInput) async throws -> DeleteRelationshipOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1403,7 +1402,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getChannelContract(input: GetChannelContractInput) async throws -> GetChannelContractOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1483,7 +1482,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRelationship(input: GetRelationshipInput) async throws -> GetRelationshipOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1563,7 +1562,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listChannelContracts(input: ListChannelContractsInput) async throws -> ListChannelContractsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1643,7 +1642,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listChannelHandshakes(input: ListChannelHandshakesInput) async throws -> ListChannelHandshakesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1723,7 +1722,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listProgramManagementAccounts(input: ListProgramManagementAccountsInput) async throws -> ListProgramManagementAccountsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1803,7 +1802,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listRelationships(input: ListRelationshipsInput) async throws -> ListRelationshipsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1883,7 +1882,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1963,7 +1962,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func rejectChannelHandshake(input: RejectChannelHandshakeInput) async throws -> RejectChannelHandshakeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2044,7 +2043,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2125,7 +2124,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2206,7 +2205,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateProgramManagementAccount(input: UpdateProgramManagementAccountInput) async throws -> UpdateProgramManagementAccountOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2287,7 +2286,7 @@ extension PartnerCentralChannelClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateRelationship(input: UpdateRelationshipInput) async throws -> UpdateRelationshipOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

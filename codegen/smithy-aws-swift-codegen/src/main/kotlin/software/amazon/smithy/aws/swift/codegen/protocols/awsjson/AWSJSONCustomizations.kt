@@ -21,7 +21,7 @@ class AWSJSONCustomizations(
 
     override val defaultTimestampFormat = TimestampFormatTrait.Format.EPOCH_SECONDS
 
-    override val plugins: List<Plugin> = listOf(AWSJSONPlugin(), UnknownAWSHTTPServiceErrorPlugin())
+    override val plugins: List<Plugin> = listOf(UnknownAWSHTTPServiceErrorPlugin())
 
     override fun renderClientProtocol(writer: SwiftWriter): String =
         writer.format("\$N(version: .v\$L)", SmithyAWSJSONTypes.HTTPClientProtocol, version)

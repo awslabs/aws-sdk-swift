@@ -64,7 +64,6 @@ import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 import struct Smithy.Document
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -651,7 +650,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func batchGetEvent(input: BatchGetEventInput) async throws -> BatchGetEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -734,7 +733,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func createEvent(input: CreateEventInput) async throws -> CreateEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -818,7 +817,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func createMemory(input: CreateMemoryInput) async throws -> CreateMemoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -902,7 +901,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func createSpace(input: CreateSpaceInput) async throws -> CreateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -985,7 +984,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func deleteEvent(input: DeleteEventInput) async throws -> DeleteEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1067,7 +1066,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func deleteMemory(input: DeleteMemoryInput) async throws -> DeleteMemoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1150,7 +1149,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func deleteSpace(input: DeleteSpaceInput) async throws -> DeleteSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1232,7 +1231,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func getEvent(input: GetEventInput) async throws -> GetEventOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1314,7 +1313,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func getMemory(input: GetMemoryInput) async throws -> GetMemoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1396,7 +1395,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func getSpace(input: GetSpaceInput) async throws -> GetSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1478,7 +1477,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func listEvents(input: ListEventsInput) async throws -> ListEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1560,7 +1559,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func listMemories(input: ListMemoriesInput) async throws -> ListMemoriesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1641,7 +1640,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func listSpaces(input: ListSpacesInput) async throws -> ListSpacesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1723,7 +1722,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1805,7 +1804,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func searchEvents(input: SearchEventsInput) async throws -> SearchEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1887,7 +1886,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func searchMemories(input: SearchMemoriesInput) async throws -> SearchMemoriesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1969,7 +1968,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2051,7 +2050,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2134,7 +2133,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func updateMemory(input: UpdateMemoryInput) async throws -> UpdateMemoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2218,7 +2217,7 @@ extension OpenSearchMemoryClient {
     /// - `ValidationException` : The request isn't valid. The reason, message, and fieldList members describe the problem. Fix the request, and then try again.
     public func updateSpace(input: UpdateSpaceInput) async throws -> UpdateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
