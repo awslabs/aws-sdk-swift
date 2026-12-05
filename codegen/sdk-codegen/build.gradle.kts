@@ -417,7 +417,7 @@ val w11_restJson1 = listOf( // 16 svcs
 // Uncomment a wave to roll it out.
 val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w01_restJson1)
-    // addAll(w02_restJson1)
+    addAll(w02_restJson1)
     // addAll(w03_restJson1)
     // addAll(w04_restJson1)
     // addAll(w05_restJson1)

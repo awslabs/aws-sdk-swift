@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.xray#AWSXRay",
+    "modelPath": "codegen/sdk-codegen/aws-models/xray.json"
+}

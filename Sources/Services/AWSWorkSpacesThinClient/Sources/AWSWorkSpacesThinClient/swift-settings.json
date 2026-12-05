@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.workspacesthinclient#ThinClient",
+    "modelPath": "codegen/sdk-codegen/aws-models/workspaces-thin-client.json"
+}
