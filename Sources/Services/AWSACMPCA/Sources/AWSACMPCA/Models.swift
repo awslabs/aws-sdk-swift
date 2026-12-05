@@ -15,7 +15,17 @@ import protocol ClientRuntime.ModeledError
 import protocol ClientRuntime.ServiceError
 
 
+public struct CreateCertificateAuthorityAssociationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct CreatePermissionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteCertificateAuthorityAssociationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -338,6 +348,342 @@ public struct InvalidArgsException: ClientRuntime.ModeledError, ClientRuntime.Se
         message: Swift.String? = nil
     ) {
         self.properties.message = message
+    }
+}
+
+/// The requested Amazon Resource Name (ARN) does not refer to an existing resource.
+public struct InvalidArnException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidArnException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The state of the private CA does not allow this action to occur.
+public struct InvalidStateException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidStateException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// A resource such as a private CA, S3 bucket, certificate, audit report, or policy cannot be found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    /// Tags are labels that you can use to identify and organize your private CAs. Each tag consists of a key and an optional value. You can associate up to 50 tags with a private CA. To add one or more tags to a private CA, call the [TagCertificateAuthority](https://docs.aws.amazon.com/privateca/latest/APIReference/API_TagCertificateAuthority.html) action. To remove a tag, call the [UntagCertificateAuthority](https://docs.aws.amazon.com/privateca/latest/APIReference/API_UntagCertificateAuthority.html) action.
+    public struct Tag: Swift.Sendable {
+        /// Key (name) of the tag.
+        /// This member is required.
+        public var key: Swift.String?
+        /// Value of the tag.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    /// Describes a replica to create in a [BatchCreateCertificateAuthorityReplica](https://docs.aws.amazon.com/privateca/latest/APIReference/API_BatchCreateCertificateAuthorityReplica.html) request.
+    public struct BatchCreateCertificateAuthorityReplicaRequestEntry: Swift.Sendable {
+        /// A unique, case-sensitive string that ensures the BatchCreateCertificateAuthorityReplica request for this Region completes no more than one time. If this token matches a previous request, Amazon Web Services Private CA returns the same replica instead of creating another one.
+        /// This member is required.
+        public var idempotencyToken: Swift.String?
+        /// The Amazon Web Services Region in which to create the replica. Specify a Region other than the Region of the primary CA. If the Region is an opt-in Region, you must enable it for your account first.
+        /// This member is required.
+        public var replicaRegion: Swift.String?
+        /// The key-value pairs to attach to the replica. You can attach up to 50 tags to a private CA. Amazon Web Services Private CA doesn't copy the tags of the primary CA to the replica.
+        public var tags: [ACMPCAClientTypes.Tag]?
+
+        public init(
+            idempotencyToken: Swift.String? = nil,
+            replicaRegion: Swift.String? = nil,
+            tags: [ACMPCAClientTypes.Tag]? = nil
+        ) {
+            self.idempotencyToken = idempotencyToken
+            self.replicaRegion = replicaRegion
+            self.tags = tags
+        }
+    }
+}
+
+public struct BatchCreateCertificateAuthorityReplicaInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the primary CA to replicate. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// The replicas to create, one entry for each replica Region. You can specify up to 20 entries.
+    /// This member is required.
+    public var replicas: [ACMPCAClientTypes.BatchCreateCertificateAuthorityReplicaRequestEntry]?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        replicas: [ACMPCAClientTypes.BatchCreateCertificateAuthorityReplicaRequestEntry]? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.replicas = replicas
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    public enum ReplicaFailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case conflict
+        case invalidTag
+        case limitExceeded
+        case other
+        case requestInProgress
+        case requestTimedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicaFailureReason] {
+            return [
+                .conflict,
+                .invalidTag,
+                .limitExceeded,
+                .other,
+                .requestInProgress,
+                .requestTimedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .conflict: return "CONFLICT"
+            case .invalidTag: return "INVALID_TAG"
+            case .limitExceeded: return "LIMIT_EXCEEDED"
+            case .other: return "OTHER"
+            case .requestInProgress: return "REQUEST_IN_PROGRESS"
+            case .requestTimedOut: return "REQUEST_TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    /// Describes a replica Region where a [BatchCreateCertificateAuthorityReplica](https://docs.aws.amazon.com/privateca/latest/APIReference/API_BatchCreateCertificateAuthorityReplica.html) request failed.
+    public struct FailedReplica: Swift.Sendable {
+        /// The reason Amazon Web Services Private CA could not create the replica. Valid values:
+        ///
+        /// * CONFLICT – The Region already has a replica of the CA. You don't need to retry this Region.
+        ///
+        /// * INVALID_TAG – A tag for the replica is not valid. Fix the tag, and then retry the Region.
+        ///
+        /// * LIMIT_EXCEEDED – The Region is at its quota for CAs. Delete a CA in the Region or request a quota increase, and then retry the Region.
+        ///
+        /// * OTHER – The request failed for another reason. For details, see Message.
+        ///
+        /// * REQUEST_IN_PROGRESS – An earlier request with the same idempotency token hasn't finished. Retry the Region later.
+        ///
+        /// * REQUEST_TIMED_OUT – The request for the Region didn't finish in time. Retry the Region.
+        /// This member is required.
+        public var failureReason: ACMPCAClientTypes.ReplicaFailureReason?
+        /// A description of the failure.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The replica Region where the request failed.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            failureReason: ACMPCAClientTypes.ReplicaFailureReason? = nil,
+            message: Swift.String? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.failureReason = failureReason
+            self.message = message
+            self.region = region
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    public enum FailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case other
+        case requestTimedOut
+        case unsupportedAlgorithm
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FailureReason] {
+            return [
+                .other,
+                .requestTimedOut,
+                .unsupportedAlgorithm
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .other: return "OTHER"
+            case .requestTimedOut: return "REQUEST_TIMED_OUT"
+            case .unsupportedAlgorithm: return "UNSUPPORTED_ALGORITHM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    public enum CertificateAuthorityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleted
+        case disabled
+        case expired
+        case failed
+        case pendingCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateAuthorityStatus] {
+            return [
+                .active,
+                .creating,
+                .deleted,
+                .disabled,
+                .expired,
+                .failed,
+                .pendingCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .disabled: return "DISABLED"
+            case .expired: return "EXPIRED"
+            case .failed: return "FAILED"
+            case .pendingCertificate: return "PENDING_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    /// Contains information about a replica of a multi-Region private certificate authority (CA).
+    public struct Replica: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the replica.
+        public var arn: Swift.String?
+        /// The reason Amazon Web Services Private CA could not create the replica.
+        public var failureReason: ACMPCAClientTypes.FailureReason?
+        /// The Amazon Web Services Region of the replica.
+        public var region: Swift.String?
+        /// The status of the replica. Valid values:
+        ///
+        /// * CREATING – Amazon Web Services Private CA is creating the replica.
+        ///
+        /// * ACTIVE – The replica is active.
+        ///
+        /// * DISABLED – The replica is disabled.
+        ///
+        /// * FAILED – Amazon Web Services Private CA could not create the replica. For the cause, see FailureReason.
+        public var status: ACMPCAClientTypes.CertificateAuthorityStatus?
+
+        public init(
+            arn: Swift.String? = nil,
+            failureReason: ACMPCAClientTypes.FailureReason? = nil,
+            region: Swift.String? = nil,
+            status: ACMPCAClientTypes.CertificateAuthorityStatus? = nil
+        ) {
+            self.arn = arn
+            self.failureReason = failureReason
+            self.region = region
+            self.status = status
+        }
+    }
+}
+
+public struct BatchCreateCertificateAuthorityReplicaOutput: Swift.Sendable {
+    /// The replica Regions where the request failed, with the reason for each failure.
+    public var failed: [ACMPCAClientTypes.FailedReplica]?
+    /// The replicas that Amazon Web Services Private CA started to create. A new replica has the status CREATING. If you retry an entry with the same idempotency token, Amazon Web Services Private CA returns the replica from the original request.
+    public var successful: [ACMPCAClientTypes.Replica]?
+
+    public init(
+        failed: [ACMPCAClientTypes.FailedReplica]? = nil,
+        successful: [ACMPCAClientTypes.Replica]? = nil
+    ) {
+        self.failed = failed
+        self.successful = successful
     }
 }
 
@@ -887,20 +1233,16 @@ extension ACMPCAClientTypes {
 
 extension ACMPCAClientTypes {
 
-    /// Tags are labels that you can use to identify and organize your private CAs. Each tag consists of a key and an optional value. You can associate up to 50 tags with a private CA. To add one or more tags to a private CA, call the [TagCertificateAuthority](https://docs.aws.amazon.com/privateca/latest/APIReference/API_TagCertificateAuthority.html) action. To remove a tag, call the [UntagCertificateAuthority](https://docs.aws.amazon.com/privateca/latest/APIReference/API_UntagCertificateAuthority.html) action.
-    public struct Tag: Swift.Sendable {
-        /// Key (name) of the tag.
+    /// Contains service-affiliation details, such as the affiliated Amazon Web Services service code, for a service-affiliated private certificate authority (CA). Only the Amazon Web Services service that the CA is affiliated with can issue certificates from it. This field is present only for service-affiliated CAs.
+    public struct ServiceAffiliation: Swift.Sendable {
+        /// A code identifying the Amazon Web Services service that the private CA is affiliated with.
         /// This member is required.
-        public var key: Swift.String?
-        /// Value of the tag.
-        public var value: Swift.String?
+        public var serviceAffiliationCode: Swift.String?
 
         public init(
-            key: Swift.String? = nil,
-            value: Swift.String? = nil
+            serviceAffiliationCode: Swift.String? = nil
         ) {
-            self.key = key
-            self.value = value
+            self.serviceAffiliationCode = serviceAffiliationCode
         }
     }
 }
@@ -909,12 +1251,15 @@ extension ACMPCAClientTypes {
 
     public enum CertificateAuthorityUsageMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case generalPurpose
+        /// Only the Amazon Web Services service that the CA is affiliated with can issue certificates from it, on behalf of its resources.
+        case serviceAffiliated
         case shortLivedCertificate
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CertificateAuthorityUsageMode] {
             return [
                 .generalPurpose,
+                .serviceAffiliated,
                 .shortLivedCertificate
             ]
         }
@@ -927,6 +1272,7 @@ extension ACMPCAClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .generalPurpose: return "GENERAL_PURPOSE"
+            case .serviceAffiliated: return "SERVICE_AFFILIATED"
             case .shortLivedCertificate: return "SHORT_LIVED_CERTIFICATE"
             case let .sdkUnknown(s): return s
             }
@@ -958,9 +1304,11 @@ public struct CreateCertificateAuthorityInput: Swift.Sendable {
     ///
     /// For more information, see the [OcspConfiguration](https://docs.aws.amazon.com/privateca/latest/APIReference/API_OcspConfiguration.html) and [CrlConfiguration](https://docs.aws.amazon.com/privateca/latest/APIReference/API_CrlConfiguration.html) types.
     public var revocationConfiguration: ACMPCAClientTypes.RevocationConfiguration?
+    /// Specifies the Amazon Web Services service that can issue certificates from the new private CA. Specify this parameter when you set UsageMode to SERVICE_AFFILIATED. You can't change the service affiliation after you create the CA.
+    public var serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation?
     /// Key-value pairs that will be attached to the new private CA. You can associate up to 50 tags with a private CA. For information using tags with IAM to manage permissions, see [Controlling Access Using IAM Tags](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_iam-tags.html).
     public var tags: [ACMPCAClientTypes.Tag]?
-    /// Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, or short-lived certificates that may optionally omit revocation because they expire quickly. Short-lived certificate validity is limited to seven days. The default value is GENERAL_PURPOSE.
+    /// Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, short-lived certificates that might omit revocation because they expire quickly, or certificates that only an affiliated Amazon Web Services service can issue. Short-lived certificate validity is limited to seven days. For SERVICE_AFFILIATED, you must also specify ServiceAffiliation. You can't change the usage mode after you create the CA. The default value is GENERAL_PURPOSE.
     public var usageMode: ACMPCAClientTypes.CertificateAuthorityUsageMode?
 
     public init(
@@ -969,6 +1317,7 @@ public struct CreateCertificateAuthorityInput: Swift.Sendable {
         idempotencyToken: Swift.String? = nil,
         keyStorageSecurityStandard: ACMPCAClientTypes.KeyStorageSecurityStandard? = nil,
         revocationConfiguration: ACMPCAClientTypes.RevocationConfiguration? = nil,
+        serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation? = nil,
         tags: [ACMPCAClientTypes.Tag]? = nil,
         usageMode: ACMPCAClientTypes.CertificateAuthorityUsageMode? = nil
     ) {
@@ -977,6 +1326,7 @@ public struct CreateCertificateAuthorityInput: Swift.Sendable {
         self.idempotencyToken = idempotencyToken
         self.keyStorageSecurityStandard = keyStorageSecurityStandard
         self.revocationConfiguration = revocationConfiguration
+        self.serviceAffiliation = serviceAffiliation
         self.tags = tags
         self.usageMode = usageMode
     }
@@ -993,15 +1343,19 @@ public struct CreateCertificateAuthorityOutput: Swift.Sendable {
     }
 }
 
-/// The requested Amazon Resource Name (ARN) does not refer to an existing resource.
-public struct InvalidArnException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+/// The request was rejected because it conflicts with the current state of the specified resource.
+public struct ConflictException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
+        /// This member is required.
         public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource involved in the conflict.
+        /// This member is required.
+        public internal(set) var resourceId: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidArnException" }
+    public static var typeName: Swift.String { "ConflictException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -1010,21 +1364,40 @@ public struct InvalidArnException: ClientRuntime.ModeledError, ClientRuntime.Ser
     public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil
     ) {
         self.properties.message = message
+        self.properties.resourceId = resourceId
     }
 }
 
-/// The state of the private CA does not allow this action to occur.
-public struct InvalidStateException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+public struct CreateCertificateAuthorityAssociationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Amazon Web Services resource to associate with the private CA.
+    /// This member is required.
+    public var associatedResourceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the service-affiliated private CA to associate the resource with.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+
+    public init(
+        associatedResourceArn: Swift.String? = nil,
+        certificateAuthorityArn: Swift.String? = nil
+    ) {
+        self.associatedResourceArn = associatedResourceArn
+        self.certificateAuthorityArn = certificateAuthorityArn
+    }
+}
+
+/// The request action cannot be performed or is prohibited.
+public struct InvalidRequestException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
     public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidStateException" }
+    public static var typeName: Swift.String { "InvalidRequestException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -1071,29 +1444,6 @@ public struct RequestInProgressException: ClientRuntime.ModeledError, ClientRunt
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "RequestInProgressException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// A resource such as a private CA, S3 bucket, certificate, audit report, or policy cannot be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -1174,6 +1524,42 @@ public struct CreateCertificateAuthorityAuditReportOutput: Swift.Sendable {
     }
 }
 
+public struct CreateCertificateAuthorityReplicaInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the primary CA to replicate. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// A unique, case-sensitive string that ensures the request completes no more than one time. If this token matches a previous request, Amazon Web Services Private CA returns the same replica instead of creating another one. If you don't specify an idempotency token, the Amazon Web Services SDK generates one for you.
+    public var idempotencyToken: Swift.String?
+    /// The Amazon Web Services Region in which to create the replica. Specify a Region other than the Region of the primary CA. If the Region is an opt-in Region, you must enable it for your account first.
+    /// This member is required.
+    public var replicaRegion: Swift.String?
+    /// The key-value pairs to attach to the replica. You can attach up to 50 tags to a private CA. Amazon Web Services Private CA doesn't copy the tags of the primary CA to the replica.
+    public var tags: [ACMPCAClientTypes.Tag]?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        idempotencyToken: Swift.String? = nil,
+        replicaRegion: Swift.String? = nil,
+        tags: [ACMPCAClientTypes.Tag]? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.idempotencyToken = idempotencyToken
+        self.replicaRegion = replicaRegion
+        self.tags = tags
+    }
+}
+
+public struct CreateCertificateAuthorityReplicaOutput: Swift.Sendable {
+    /// The replica that Amazon Web Services Private CA started to create. A new replica has the status CREATING. If you retry the request with the same idempotency token, Amazon Web Services Private CA returns the replica from the original request.
+    public var replica: ACMPCAClientTypes.Replica?
+
+    public init(
+        replica: ACMPCAClientTypes.Replica? = nil
+    ) {
+        self.replica = replica
+    }
+}
+
 /// The designated permission has already been given to the user.
 public struct PermissionAlreadyExistsException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1200,14 +1586,22 @@ public struct PermissionAlreadyExistsException: ClientRuntime.ModeledError, Clie
 extension ACMPCAClientTypes {
 
     public enum ActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case createcertificateauthorityassociation
+        case deletecertificateauthorityassociation
+        case describecertificateauthority
         case getcertificate
+        case getcertificateauthoritycertificate
         case issuecertificate
         case listpermissions
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ActionType] {
             return [
+                .createcertificateauthorityassociation,
+                .deletecertificateauthorityassociation,
+                .describecertificateauthority,
                 .getcertificate,
+                .getcertificateauthoritycertificate,
                 .issuecertificate,
                 .listpermissions
             ]
@@ -1220,7 +1614,11 @@ extension ACMPCAClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .createcertificateauthorityassociation: return "CreateCertificateAuthorityAssociation"
+            case .deletecertificateauthorityassociation: return "DeleteCertificateAuthorityAssociation"
+            case .describecertificateauthority: return "DescribeCertificateAuthority"
             case .getcertificate: return "GetCertificate"
+            case .getcertificateauthoritycertificate: return "GetCertificateAuthorityCertificate"
             case .issuecertificate: return "IssueCertificate"
             case .listpermissions: return "ListPermissions"
             case let .sdkUnknown(s): return s
@@ -1278,6 +1676,29 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, Clien
     }
 }
 
+/// The requested resource can not be deleted or modified because it is currently in use.
+public struct ResourceInUseException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceInUseException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 public struct DeleteCertificateAuthorityInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) that was returned when you called [CreateCertificateAuthority](https://docs.aws.amazon.com/privateca/latest/APIReference/API_CreateCertificateAuthority.html). This must have the following form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012 .
     /// This member is required.
@@ -1291,6 +1712,23 @@ public struct DeleteCertificateAuthorityInput: Swift.Sendable {
     ) {
         self.certificateAuthorityArn = certificateAuthorityArn
         self.permanentDeletionTimeInDays = permanentDeletionTimeInDays
+    }
+}
+
+public struct DeleteCertificateAuthorityAssociationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the associated Amazon Web Services resource to remove.
+    /// This member is required.
+    public var associatedResourceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the service-affiliated private CA whose association you want to remove.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+
+    public init(
+        associatedResourceArn: Swift.String? = nil,
+        certificateAuthorityArn: Swift.String? = nil
+    ) {
+        self.associatedResourceArn = associatedResourceArn
+        self.certificateAuthorityArn = certificateAuthorityArn
     }
 }
 
@@ -1364,17 +1802,15 @@ public struct DescribeCertificateAuthorityInput: Swift.Sendable {
 
 extension ACMPCAClientTypes {
 
-    public enum FailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case other
-        case requestTimedOut
-        case unsupportedAlgorithm
+    public enum MultiRegionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case primary
+        case replica
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [FailureReason] {
+        public static var allCases: [MultiRegionType] {
             return [
-                .other,
-                .requestTimedOut,
-                .unsupportedAlgorithm
+                .primary,
+                .replica
             ]
         }
 
@@ -1385,9 +1821,8 @@ extension ACMPCAClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .other: return "OTHER"
-            case .requestTimedOut: return "REQUEST_TIMED_OUT"
-            case .unsupportedAlgorithm: return "UNSUPPORTED_ALGORITHM"
+            case .primary: return "PRIMARY"
+            case .replica: return "REPLICA"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1396,44 +1831,15 @@ extension ACMPCAClientTypes {
 
 extension ACMPCAClientTypes {
 
-    public enum CertificateAuthorityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case active
-        case creating
-        case deleted
-        case disabled
-        case expired
-        case failed
-        case pendingCertificate
-        case sdkUnknown(Swift.String)
+    /// Contains information about the role of a private CA in a multi-Region CA.
+    public struct MultiRegionConfiguration: Swift.Sendable {
+        /// Whether the private CA is the primary (PRIMARY) or a replica (REPLICA) of a multi-Region CA.
+        public var multiRegionType: ACMPCAClientTypes.MultiRegionType?
 
-        public static var allCases: [CertificateAuthorityStatus] {
-            return [
-                .active,
-                .creating,
-                .deleted,
-                .disabled,
-                .expired,
-                .failed,
-                .pendingCertificate
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .active: return "ACTIVE"
-            case .creating: return "CREATING"
-            case .deleted: return "DELETED"
-            case .disabled: return "DISABLED"
-            case .expired: return "EXPIRED"
-            case .failed: return "FAILED"
-            case .pendingCertificate: return "PENDING_CERTIFICATE"
-            case let .sdkUnknown(s): return s
-            }
+        public init(
+            multiRegionType: ACMPCAClientTypes.MultiRegionType? = nil
+        ) {
+            self.multiRegionType = multiRegionType
         }
     }
 }
@@ -1454,6 +1860,8 @@ extension ACMPCAClientTypes {
         public var keyStorageSecurityStandard: ACMPCAClientTypes.KeyStorageSecurityStandard?
         /// Date and time at which your private CA was last updated.
         public var lastStateChangeAt: Foundation.Date?
+        /// The multi-Region configuration of the private CA. This field is present only when the private CA is the primary or a replica of a multi-Region CA.
+        public var multiRegionConfiguration: ACMPCAClientTypes.MultiRegionConfiguration?
         /// Date and time after which your private CA certificate is not valid.
         public var notAfter: Foundation.Date?
         /// Date and time before which your private CA certificate is not valid.
@@ -1466,11 +1874,13 @@ extension ACMPCAClientTypes {
         public var revocationConfiguration: ACMPCAClientTypes.RevocationConfiguration?
         /// Serial number of your private CA.
         public var serial: Swift.String?
+        /// Service-affiliation details for the CA. Present only when the CA is service-affiliated.
+        public var serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation?
         /// Status of your private CA.
         public var status: ACMPCAClientTypes.CertificateAuthorityStatus?
         /// Type of your private CA.
         public var type: ACMPCAClientTypes.CertificateAuthorityType?
-        /// Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, or short-lived certificates that may optionally omit revocation because they expire quickly. Short-lived certificate validity is limited to seven days. The default value is GENERAL_PURPOSE.
+        /// Specifies whether the CA issues general-purpose certificates that typically require a revocation mechanism, short-lived certificates that might omit revocation because they expire quickly, or certificates that only an affiliated Amazon Web Services service can issue. Short-lived certificate validity is limited to seven days. For SERVICE_AFFILIATED, you must also specify ServiceAffiliation. You can't change the usage mode after you create the CA. The default value is GENERAL_PURPOSE.
         public var usageMode: ACMPCAClientTypes.CertificateAuthorityUsageMode?
 
         public init(
@@ -1480,12 +1890,14 @@ extension ACMPCAClientTypes {
             failureReason: ACMPCAClientTypes.FailureReason? = nil,
             keyStorageSecurityStandard: ACMPCAClientTypes.KeyStorageSecurityStandard? = nil,
             lastStateChangeAt: Foundation.Date? = nil,
+            multiRegionConfiguration: ACMPCAClientTypes.MultiRegionConfiguration? = nil,
             notAfter: Foundation.Date? = nil,
             notBefore: Foundation.Date? = nil,
             ownerAccount: Swift.String? = nil,
             restorableUntil: Foundation.Date? = nil,
             revocationConfiguration: ACMPCAClientTypes.RevocationConfiguration? = nil,
             serial: Swift.String? = nil,
+            serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation? = nil,
             status: ACMPCAClientTypes.CertificateAuthorityStatus? = nil,
             type: ACMPCAClientTypes.CertificateAuthorityType? = nil,
             usageMode: ACMPCAClientTypes.CertificateAuthorityUsageMode? = nil
@@ -1496,12 +1908,14 @@ extension ACMPCAClientTypes {
             self.failureReason = failureReason
             self.keyStorageSecurityStandard = keyStorageSecurityStandard
             self.lastStateChangeAt = lastStateChangeAt
+            self.multiRegionConfiguration = multiRegionConfiguration
             self.notAfter = notAfter
             self.notBefore = notBefore
             self.ownerAccount = ownerAccount
             self.restorableUntil = restorableUntil
             self.revocationConfiguration = revocationConfiguration
             self.serial = serial
+            self.serviceAffiliation = serviceAffiliation
             self.status = status
             self.type = type
             self.usageMode = usageMode
@@ -1706,29 +2120,6 @@ public struct CertificateMismatchException: ClientRuntime.ModeledError, ClientRu
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "CertificateMismatchException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The request action cannot be performed or is prohibited.
-public struct InvalidRequestException: ClientRuntime.ModeledError, ClientRuntime.ServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidRequestException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -2039,6 +2430,35 @@ extension ACMPCAClientTypes {
 
 extension ACMPCAClientTypes {
 
+    public enum IssueCertificateReturnValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arn
+        case certificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IssueCertificateReturnValue] {
+            return [
+                .arn,
+                .certificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arn: return "ARN"
+            case .certificate: return "CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ACMPCAClientTypes {
+
     public enum ValidityPeriodType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case absolute
         case days
@@ -2128,6 +2548,8 @@ public struct IssueCertificateInput: Swift.Sendable {
     public var csr: Foundation.Data?
     /// Alphanumeric string that can be used to distinguish between calls to the IssueCertificate action. Idempotency tokens for IssueCertificate time out after five minutes. Therefore, if you call IssueCertificate multiple times with the same idempotency token within five minutes, Amazon Web Services Private CA recognizes that you are requesting only one certificate and will issue only one. If you change the idempotency token for each call, Amazon Web Services Private CA recognizes that you are requesting multiple certificates.
     public var idempotencyToken: Swift.String?
+    /// Specifies what the response contains. With ARN, the default, the response contains only the ARN of the issued certificate. With CERTIFICATE, the response also contains the issued certificate and its certificate chain. To use CERTIFICATE, you must have the acm-pca:GetCertificate permission on the private CA.
+    public var returnValues: ACMPCAClientTypes.IssueCertificateReturnValue?
     /// The name of the algorithm that will be used to sign the certificate to be issued. This parameter should not be confused with the SigningAlgorithm parameter used to sign a CSR in the CreateCertificateAuthority action. The specified signing algorithm family (RSA or ECDSA) must match the algorithm family of the CA's secret key.
     /// This member is required.
     public var signingAlgorithm: ACMPCAClientTypes.SigningAlgorithm?
@@ -2144,6 +2566,7 @@ public struct IssueCertificateInput: Swift.Sendable {
         certificateAuthorityArn: Swift.String? = nil,
         csr: Foundation.Data? = nil,
         idempotencyToken: Swift.String? = nil,
+        returnValues: ACMPCAClientTypes.IssueCertificateReturnValue? = nil,
         signingAlgorithm: ACMPCAClientTypes.SigningAlgorithm? = nil,
         templateArn: Swift.String? = nil,
         validity: ACMPCAClientTypes.Validity? = nil,
@@ -2153,6 +2576,7 @@ public struct IssueCertificateInput: Swift.Sendable {
         self.certificateAuthorityArn = certificateAuthorityArn
         self.csr = csr
         self.idempotencyToken = idempotencyToken
+        self.returnValues = returnValues
         self.signingAlgorithm = signingAlgorithm
         self.templateArn = templateArn
         self.validity = validity
@@ -2161,13 +2585,21 @@ public struct IssueCertificateInput: Swift.Sendable {
 }
 
 public struct IssueCertificateOutput: Swift.Sendable {
+    /// The base64 PEM-encoded issued certificate. This field is present only when the ReturnValues parameter is CERTIFICATE.
+    public var certificate: Swift.String?
     /// The Amazon Resource Name (ARN) of the issued certificate and the certificate serial number. This is of the form: arn:aws:acm-pca:region:account:certificate-authority/12345678-1234-1234-1234-123456789012/certificate/286535153982981100925020015808220737245
     public var certificateArn: Swift.String?
+    /// The base64 PEM-encoded certificate chain that chains up to the root CA certificate. This field is present only when the ReturnValues parameter is CERTIFICATE.
+    public var certificateChain: Swift.String?
 
     public init(
-        certificateArn: Swift.String? = nil
+        certificate: Swift.String? = nil,
+        certificateArn: Swift.String? = nil,
+        certificateChain: Swift.String? = nil
     ) {
+        self.certificate = certificate
         self.certificateArn = certificateArn
+        self.certificateChain = certificateChain
     }
 }
 
@@ -2254,6 +2686,103 @@ public struct ListCertificateAuthoritiesOutput: Swift.Sendable {
     ) {
         self.certificateAuthorities = certificateAuthorities
         self.nextToken = nextToken
+    }
+}
+
+public struct ListCertificateAuthorityAssociationsInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the service-affiliated private CA whose associations you want to list.
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// Use this parameter when paginating results to specify the maximum number of associations to return in the response on each page. If additional associations exist beyond the number you specify, the NextToken element is sent in the response. Use this NextToken value in a subsequent request to retrieve additional associations.
+    public var maxResults: Swift.Int?
+    /// Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
+    public var nextToken: Swift.String?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ACMPCAClientTypes {
+
+    /// Represents an association between a service-affiliated private certificate authority (CA) and an Amazon Web Services resource. The affiliated Amazon Web Services service uses the private CA to issue certificates for the associated resource.
+    public struct Association: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services resource associated with the private CA.
+        public var associatedResourceArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the service-affiliated private CA.
+        public var certificateAuthorityArn: Swift.String?
+        /// The date and time at which the association was created.
+        public var createdAt: Foundation.Date?
+
+        public init(
+            associatedResourceArn: Swift.String? = nil,
+            certificateAuthorityArn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil
+        ) {
+            self.associatedResourceArn = associatedResourceArn
+            self.certificateAuthorityArn = certificateAuthorityArn
+            self.createdAt = createdAt
+        }
+    }
+}
+
+public struct ListCertificateAuthorityAssociationsOutput: Swift.Sendable {
+    /// Summary information about each Amazon Web Services resource associated with the private CA.
+    public var associations: [ACMPCAClientTypes.Association]?
+    /// When the list is truncated, this value is present and should be used for the NextToken parameter in a subsequent pagination request.
+    public var nextToken: Swift.String?
+    /// Service-affiliation details for the CA whose associations are listed. Present only when the CA is service-affiliated.
+    public var serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation?
+
+    public init(
+        associations: [ACMPCAClientTypes.Association]? = nil,
+        nextToken: Swift.String? = nil,
+        serviceAffiliation: ACMPCAClientTypes.ServiceAffiliation? = nil
+    ) {
+        self.associations = associations
+        self.nextToken = nextToken
+        self.serviceAffiliation = serviceAffiliation
+    }
+}
+
+public struct ListCertificateAuthorityReplicasInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the primary CA whose replicas you want to list. This must be of the form: arn:aws:acm-pca:region:account:certificate-authority/a1b2c3d4-5678-90ab-cdef-EXAMPLE11111
+    /// This member is required.
+    public var certificateAuthorityArn: Swift.String?
+    /// The maximum number of replicas to return on each page. If more replicas exist, the response includes a NextToken value that you can use in a subsequent request to retrieve them.
+    public var maxResults: Swift.Int?
+    /// Use this parameter when paginating results in a subsequent request after you receive a response with truncated results. Set it to the value of the NextToken parameter from the response you just received.
+    public var nextToken: Swift.String?
+
+    public init(
+        certificateAuthorityArn: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.certificateAuthorityArn = certificateAuthorityArn
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCertificateAuthorityReplicasOutput: Swift.Sendable {
+    /// When the list is truncated, the response includes this value. To retrieve the next page, pass it as the NextToken parameter in a subsequent request.
+    public var nextToken: Swift.String?
+    /// Summary information about each replica of the primary CA.
+    public var replicas: [ACMPCAClientTypes.Replica]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        replicas: [ACMPCAClientTypes.Replica]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.replicas = replicas
     }
 }
 

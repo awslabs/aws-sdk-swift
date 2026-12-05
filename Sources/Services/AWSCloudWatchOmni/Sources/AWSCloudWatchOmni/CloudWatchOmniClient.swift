@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,11 +22,11 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
-import enum ClientRuntime.DefaultClockSkewProvider
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import func ClientRuntime.initialize
@@ -75,6 +76,7 @@ public final class CloudWatchOmniClient: AWSClientRuntime.AWSServiceClient {
     public let config: CloudWatchOmniClient.CloudWatchOmniClientConfig
     let serviceName = "CloudWatchOmni"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use CloudWatchOmniClient.CloudWatchOmniClientConfig instead")
     public typealias Config = CloudWatchOmniClient.CloudWatchOmniClientConfiguration
@@ -85,6 +87,7 @@ public final class CloudWatchOmniClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: CloudWatchOmniClient.CloudWatchOmniClientConfig) instead")
@@ -129,6 +132,7 @@ extension CloudWatchOmniClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -175,6 +179,7 @@ extension CloudWatchOmniClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -201,6 +206,7 @@ extension CloudWatchOmniClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "CloudWatchOmni")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -230,6 +236,7 @@ extension CloudWatchOmniClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -256,6 +263,7 @@ extension CloudWatchOmniClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "CloudWatchOmni")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -286,6 +294,7 @@ extension CloudWatchOmniClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -316,6 +325,7 @@ extension CloudWatchOmniClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "CloudWatchOmni"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -360,6 +370,7 @@ extension CloudWatchOmniClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -406,6 +417,7 @@ extension CloudWatchOmniClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -432,6 +444,7 @@ extension CloudWatchOmniClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "CloudWatchOmni")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -461,6 +474,7 @@ extension CloudWatchOmniClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -487,6 +501,7 @@ extension CloudWatchOmniClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "CloudWatchOmni")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -517,6 +532,7 @@ extension CloudWatchOmniClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -547,6 +563,7 @@ extension CloudWatchOmniClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "CloudWatchOmni"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -581,6 +598,7 @@ extension CloudWatchOmniClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -614,6 +632,171 @@ extension CloudWatchOmniClient {
 }
 
 extension CloudWatchOmniClient {
+    /// Performs the `BatchGetOmniSloReport` operation on the `CloudWatchOmni` service.
+    ///
+    /// Returns the current measurements of up to 50 SLOs in one space: state, attainment, error budget consumed, burn rate over one recent window, and the estimated time the budget runs out. GetOmniSlo and ListOmniSlos report the measurement taken when the state last changed; this operation reports it as of now. Each requested SLO appears exactly once, in reports or in errors. An SLO that does not exist in the space is a NOT_FOUND entry in errors, not a failure of the call.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `BatchGetOmniSloReportInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `BatchGetOmniSloReportOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func batchGetOmniSloReport(input: BatchGetOmniSloReportInput) async throws -> BatchGetOmniSloReportOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.batchGetOmniSloReportOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "batchGetOmniSloReport")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetOmniSloReportOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<BatchGetOmniSloReportOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetOmniSloReportOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetOmniSloReportInput, BatchGetOmniSloReportOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "BatchGetOmniSloReport")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CompleteExperimentRun` operation on the `CloudWatchOmni` service.
+    ///
+    /// Completes a run that is reported from the caller's code. Call this after reporting the run's cases with PutExperimentRunResults. The run's status becomes COMPLETED, and the service computes its summary and, when it has a rule, its verdict. Cases that were never reported count as not run. The run record is written to the run's log stream in the experiment's results log group. After the run ends, PutExperimentRunResults calls for it fail with a ConflictException (RUN_TERMINAL).
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CompleteExperimentRunInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CompleteExperimentRunOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func completeExperimentRun(input: CompleteExperimentRunInput) async throws -> CompleteExperimentRunOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.completeExperimentRunOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "completeExperimentRun")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CompleteExperimentRunOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CompleteExperimentRunOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CompleteExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteExperimentRunInput, CompleteExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CompleteExperimentRun")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `CreateAccessGrant` operation on the `CloudWatchOmni` service.
     ///
     /// Creates an AccessGrant that authorizes a principal to perform a set of actions on resources in a space. Optionally narrow the grant with scoped actions that limit it to specific resources and fields. Use ListAccessGrants and GetAccessGrant to retrieve grants, and DeleteAccessGrant to remove them.
@@ -666,7 +849,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAccessGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -679,7 +863,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccessGrantInput, CreateAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -750,7 +934,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAccessProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -763,7 +948,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccessProfileInput, CreateAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -834,7 +1019,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateAlertInput, CreateAlertOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAlertInput, CreateAlertOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAlertInput, CreateAlertOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateAlertOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -847,7 +1033,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAlertInput, CreateAlertOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAlertInput, CreateAlertOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAlertInput, CreateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAlertInput, CreateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAlertInput, CreateAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -917,7 +1103,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateDomainInput, CreateDomainOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainInput, CreateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -930,7 +1117,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainInput, CreateDomainOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainInput, CreateDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainInput, CreateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainInput, CreateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainInput, CreateDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1001,7 +1188,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainAccessGrantForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1014,7 +1202,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainAccessGrantForOrganizationInput, CreateDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1083,7 +1271,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateDomainForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1096,13 +1285,97 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateDomainForOrganizationInput, CreateDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateDomainForOrganization")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateExperiment` operation on the `CloudWatchOmni` service.
+    ///
+    /// Creates an experiment. An experiment defines the target its runs are tested against and the configuration for its type; each run specifies the dataset it tests and the evaluators it is scored with. The name, description, and configuration can be changed later, but the target and type cannot. Use GetExperiment to retrieve the experiment, ListExperiments to enumerate experiments, UpdateExperiment to modify it, and DeleteExperiment to remove it.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateExperimentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateExperimentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func createExperiment(input: CreateExperimentInput) async throws -> CreateExperimentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.createExperimentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createExperiment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateExperimentInput, CreateExperimentOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateExperimentInput, CreateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateExperimentInput, CreateExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateExperimentInput, CreateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateExperimentInput, CreateExperimentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateExperimentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateExperimentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateExperimentInput, CreateExperimentOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<CreateExperimentInput, CreateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateExperimentInput, CreateExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateExperimentInput, CreateExperimentOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateExperimentInput, CreateExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateExperimentInput, CreateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateExperimentInput, CreateExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateExperiment")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1166,7 +1439,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1179,13 +1453,97 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIntegrationInput, CreateIntegrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIntegrationInput, CreateIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateIntegration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateLookup` operation on the `CloudWatchOmni` service.
+    ///
+    /// Creates a lookup table from CSV content. A lookup table is a named set of rows that telemetry queries can join against. Every column is stored as a string. Lookup table names must be unique within the account and Region.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateLookupInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateLookupOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func createLookup(input: CreateLookupInput) async throws -> CreateLookupOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.createLookupOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createLookup")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateLookupInput, CreateLookupOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateLookupInput, CreateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateLookupInput, CreateLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLookupInput, CreateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateLookupInput, CreateLookupOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateLookupOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateLookupOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateLookupInput, CreateLookupOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<CreateLookupInput, CreateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateLookupInput, CreateLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateLookupInput, CreateLookupOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateLookupInput, CreateLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateLookupInput, CreateLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateLookupInput, CreateLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateLookup")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1250,7 +1608,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOmniDashboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1263,13 +1622,98 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOmniDashboardInput, CreateOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateOmniDashboard")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateOmniSlo` operation on the `CloudWatchOmni` service.
+    ///
+    /// Creates a service level objective (SLO) within a space. The SLO measures a service against a reliability target over a time window.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateOmniSloInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateOmniSloOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func createOmniSlo(input: CreateOmniSloInput) async throws -> CreateOmniSloOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.createOmniSloOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createOmniSlo")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateOmniSloOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateOmniSloOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOmniSloInput, CreateOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOmniSloInput, CreateOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateOmniSlo")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1331,7 +1775,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateOneTimeDeepLinkCodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1344,13 +1789,98 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOneTimeDeepLinkCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOneTimeDeepLinkCodeInput, CreateOneTimeDeepLinkCodeOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateOneTimeDeepLinkCode")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateProvisioningRolesForOrganization` operation on the `CloudWatchOmni` service.
+    ///
+    /// Creates the IAM roles that an organization member account needs before a space can be set up in it: the provisioning role, the space data access role, and the dataset integration role. It also creates an AgentCore evaluation role when agentCoreEvaluationRoleConfiguration is set. The provisioning role is reused when it already exists in the target account. The other roles are created once per clientToken: retrying with the same token and input returns the same roles. The caller must be the organization's management account or a delegated administrator with an access grant on the organization domain. The target account must be an active member of the same organization as the domain, and must not be the management account. Fails with ServiceQuotaExceededException when the target member account already has the maximum number of roles of a type the call creates, or has reached an IAM quota.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateProvisioningRolesForOrganizationInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateProvisioningRolesForOrganizationOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func createProvisioningRolesForOrganization(input: CreateProvisioningRolesForOrganizationInput) async throws -> CreateProvisioningRolesForOrganizationOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.createProvisioningRolesForOrganizationOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createProvisioningRolesForOrganization")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateProvisioningRolesForOrganizationOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateProvisioningRolesForOrganizationOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateProvisioningRolesForOrganizationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateProvisioningRolesForOrganizationInput, CreateProvisioningRolesForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateProvisioningRolesForOrganization")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1415,7 +1945,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateSpaceInput, CreateSpaceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateSpaceInput, CreateSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1428,7 +1959,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateSpaceInput, CreateSpaceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateSpaceInput, CreateSpaceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSpaceInput, CreateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateSpaceInput, CreateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateSpaceInput, CreateSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1497,7 +2028,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateViewInput, CreateViewOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateViewInput, CreateViewOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateViewInput, CreateViewOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateViewOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1510,7 +2042,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateViewInput, CreateViewOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateViewInput, CreateViewOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateViewInput, CreateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateViewInput, CreateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateViewInput, CreateViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1578,7 +2110,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAccessGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1591,7 +2124,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAccessGrantInput, DeleteAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1659,7 +2192,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAccessProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1672,7 +2206,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAccessProfileInput, DeleteAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1739,7 +2273,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteAlertInput, DeleteAlertOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAlertInput, DeleteAlertOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAlertInput, DeleteAlertOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAlertOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1752,7 +2287,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteAlertInput, DeleteAlertOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAlertInput, DeleteAlertOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAlertInput, DeleteAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAlertInput, DeleteAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAlertInput, DeleteAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1820,7 +2355,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteDomainInput, DeleteDomainOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainInput, DeleteDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1833,7 +2369,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainInput, DeleteDomainOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainInput, DeleteDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainInput, DeleteDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainInput, DeleteDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainInput, DeleteDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1901,7 +2437,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainAccessGrantForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1914,7 +2451,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainAccessGrantForOrganizationInput, DeleteDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -1982,7 +2519,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteDomainForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1995,13 +2533,178 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteDomainForOrganizationInput, DeleteDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteDomainForOrganization")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteExperiment` operation on the `CloudWatchOmni` service.
+    ///
+    /// Deletes an experiment and its runs. The runs' stored results and cases are also deleted; records in the caller's log group are kept. Fails with a ConflictException while a run is RUNNING or STOPPING; stop the runs first. Deleting an experiment that does not exist or was already deleted succeeds. A large experiment can take more than one call: while the delete is still in progress, the call fails with a ConflictException (DELETE_IN_PROGRESS), and repeating the call continues it.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteExperimentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteExperimentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func deleteExperiment(input: DeleteExperimentInput) async throws -> DeleteExperimentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.deleteExperimentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteExperiment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteExperimentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteExperimentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExperimentInput, DeleteExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExperimentInput, DeleteExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteExperiment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteExperimentRun` operation on the `CloudWatchOmni` service.
+    ///
+    /// Deletes a run that has ended. Also deletes the run's stored results and cases, and the live control run of a target run. Records in the experiment's results log group, in the log stream {experimentId}/{runId}, are kept, so a deleted run's ID cannot be reused: PutExperimentRunResults fails with a ConflictException (RUN_ID_DELETED). Deleting a run that does not exist or was already deleted succeeds, but the experiment must exist. Fails with a ConflictException (RUN_ACTIVE) while the run is RUNNING or STOPPING; stop or complete it first. Also fails with RUN_REFERENCED for a live control run while its target run exists, and for the control of a RUNNING or STOPPING run. A run with many cases can need more than one call: DELETE_IN_PROGRESS means the delete is still in progress, and repeating the call continues it.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteExperimentRunInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteExperimentRunOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func deleteExperimentRun(input: DeleteExperimentRunInput) async throws -> DeleteExperimentRunOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.deleteExperimentRunOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteExperimentRun")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteExperimentRunOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteExperimentRunOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteExperimentRunInput, DeleteExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteExperimentRun")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2062,7 +2765,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2075,13 +2779,95 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIntegrationInput, DeleteIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteIntegration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteLookup` operation on the `CloudWatchOmni` service.
+    ///
+    /// Deletes the specified lookup table. Queries that join against the lookup table fail after it is deleted.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteLookupInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteLookupOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func deleteLookup(input: DeleteLookupInput) async throws -> DeleteLookupOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.deleteLookupOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteLookup")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteLookupInput, DeleteLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteLookupInput, DeleteLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLookupInput, DeleteLookupOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteLookupInput, DeleteLookupOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteLookupOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteLookupOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteLookupInput, DeleteLookupOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<DeleteLookupInput, DeleteLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteLookupInput, DeleteLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteLookupInput, DeleteLookupOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteLookupInput, DeleteLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteLookupInput, DeleteLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteLookupInput, DeleteLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteLookup")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2143,7 +2929,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOmniDashboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2156,13 +2943,95 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOmniDashboardInput, DeleteOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteOmniDashboard")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteOmniSlo` operation on the `CloudWatchOmni` service.
+    ///
+    /// Deletes an SLO by its identifier and stops its evaluation. Idempotent: deleting an SLO that has already been removed succeeds without error. An SLO that alerts reference is refused with a ConflictException (conflictType RESOURCE_IN_USE) unless force is true. The error does not name the alerts; ListAlerts with filterCriteria.sloIds lists them. With force, the alerts are not changed: the SLO's metrics stop being published, so they report their noData state (NODATA by default) until they are deleted or pointed at another SLO.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteOmniSloInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteOmniSloOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func deleteOmniSlo(input: DeleteOmniSloInput) async throws -> DeleteOmniSloOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.deleteOmniSloOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteOmniSlo")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteOmniSloOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteOmniSloOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOmniSloInput, DeleteOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteOmniSlo")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2224,7 +3093,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2237,7 +3107,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteSpaceInput, DeleteSpaceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteSpaceInput, DeleteSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2305,7 +3175,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteViewInput, DeleteViewOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteViewInput, DeleteViewOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteViewInput, DeleteViewOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteViewOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2318,7 +3189,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteViewInput, DeleteViewOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteViewInput, DeleteViewOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteViewInput, DeleteViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteViewInput, DeleteViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteViewInput, DeleteViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2386,7 +3257,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAccessGrantInput, GetAccessGrantOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAccessGrantOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2399,7 +3271,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAccessGrantInput, GetAccessGrantOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccessGrantOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccessGrantInput, GetAccessGrantOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccessGrantInput, GetAccessGrantOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2467,7 +3339,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAccessProfileInput, GetAccessProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAccessProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2480,7 +3353,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAccessProfileInput, GetAccessProfileOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAccessProfileInput, GetAccessProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAccessProfileInput, GetAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2548,7 +3421,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAlertInput, GetAlertOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAlertInput, GetAlertOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAlertInput, GetAlertOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAlertOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2561,7 +3435,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAlertInput, GetAlertOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAlertInput, GetAlertOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAlertInput, GetAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAlertInput, GetAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAlertInput, GetAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2628,7 +3502,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetContextGraphInput, GetContextGraphOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetContextGraphInput, GetContextGraphOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetContextGraphInput, GetContextGraphOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetContextGraphOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2641,7 +3516,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetContextGraphInput, GetContextGraphOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetContextGraphOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetContextGraphInput, GetContextGraphOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetContextGraphInput, GetContextGraphOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetContextGraphInput, GetContextGraphOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetContextGraphInput, GetContextGraphOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2709,7 +3584,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetDomainInput, GetDomainOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainInput, GetDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDomainInput, GetDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2722,7 +3598,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainInput, GetDomainOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainInput, GetDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainInput, GetDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainInput, GetDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainInput, GetDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2790,7 +3666,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDomainAccessGrantForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2803,7 +3680,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainAccessGrantForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainAccessGrantForOrganizationInput, GetDomainAccessGrantForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2871,7 +3748,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDomainForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2884,13 +3762,177 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDomainForOrganizationInput, GetDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetDomainForOrganization")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetExperiment` operation on the `CloudWatchOmni` service.
+    ///
+    /// Retrieves the details of an experiment by ID. The response includes the experiment's target, type, configuration, run count, latest run, and baseline run. To read the experiment's tags, call ListTagsForResource with its ARN. Use ListExperiments to enumerate experiments.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetExperimentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetExperimentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func getExperiment(input: GetExperimentInput) async throws -> GetExperimentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.getExperimentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getExperiment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetExperimentInput, GetExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetExperimentInput, GetExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExperimentInput, GetExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetExperimentInput, GetExperimentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetExperimentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetExperimentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetExperimentInput, GetExperimentOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetExperimentInput, GetExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetExperimentInput, GetExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExperimentInput, GetExperimentOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExperimentInput, GetExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExperimentInput, GetExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExperimentInput, GetExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetExperiment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetExperimentRun` operation on the `CloudWatchOmni` service.
+    ///
+    /// Retrieves the details of a run. The response includes the run's status, progress, case summary, evaluator metrics and, when it has a rule, its verdict and the checks behind it. For a hosted run, it also includes the batch evaluation's progress.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetExperimentRunInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetExperimentRunOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func getExperimentRun(input: GetExperimentRunInput) async throws -> GetExperimentRunOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.getExperimentRunOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getExperimentRun")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetExperimentRunOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetExperimentRunOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetExperimentRunInput, GetExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetExperimentRunInput, GetExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetExperimentRun")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2952,7 +3994,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetIntegrationInput, GetIntegrationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntegrationInput, GetIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIntegrationInput, GetIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2965,7 +4008,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntegrationInput, GetIntegrationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIntegrationInput, GetIntegrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntegrationInput, GetIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntegrationInput, GetIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIntegrationInput, GetIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -2986,7 +4029,7 @@ extension CloudWatchOmniClient {
 
     /// Performs the `GetIntelligenceConfiguration` operation on the `CloudWatchOmni` service.
     ///
-    /// Retrieves the intelligence configuration for the calling account. Account is identified via FAS (caller identity). Returns the default configuration if none exists yet.
+    /// Retrieves the intelligence configuration for the calling account in the current Region. The account is the account of the caller's credentials; the request does not name it. If the account has no configuration yet, the response is the default configuration, with intelligenceEnabled set to false.
     ///
     /// - Parameter input: The request for retrieving the intelligence configuration of the calling account. (Type: `GetIntelligenceConfigurationInput`)
     ///
@@ -3031,7 +4074,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIntelligenceConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3044,13 +4088,177 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIntelligenceConfigurationInput, GetIntelligenceConfigurationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetIntelligenceConfiguration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetLookup` operation on the `CloudWatchOmni` service.
+    ///
+    /// Returns the metadata of the specified lookup table.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetLookupInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetLookupOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func getLookup(input: GetLookupInput) async throws -> GetLookupOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.getLookupOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getLookup")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLookupInput, GetLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetLookupInput, GetLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLookupInput, GetLookupOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLookupInput, GetLookupOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetLookupOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetLookupOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetLookupInput, GetLookupOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetLookupInput, GetLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetLookupInput, GetLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLookupInput, GetLookupOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLookupInput, GetLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLookupInput, GetLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLookupInput, GetLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetLookup")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetLookupData` operation on the `CloudWatchOmni` service.
+    ///
+    /// Returns the content of the specified lookup table as CSV.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetLookupDataInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetLookupDataOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func getLookupData(input: GetLookupDataInput) async throws -> GetLookupDataOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.getLookupDataOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getLookupData")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLookupDataInput, GetLookupDataOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetLookupDataInput, GetLookupDataOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLookupDataInput, GetLookupDataOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLookupDataInput, GetLookupDataOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetLookupDataOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetLookupDataOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetLookupDataInput, GetLookupDataOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetLookupDataInput, GetLookupDataOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetLookupDataInput, GetLookupDataOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLookupDataInput, GetLookupDataOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLookupDataOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLookupDataInput, GetLookupDataOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLookupDataInput, GetLookupDataOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLookupDataInput, GetLookupDataOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetLookupData")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -3112,7 +4320,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetOmniDashboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3125,13 +4334,95 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOmniDashboardInput, GetOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetOmniDashboard")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetOmniSlo` operation on the `CloudWatchOmni` service.
+    ///
+    /// Retrieves a single service level objective (SLO) by its identifier, including its definition and its current state. The state reports the measurement taken when the state last changed, not a live figure. Use ListOmniSlos to enumerate the SLOs in a space.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetOmniSloInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetOmniSloOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func getOmniSlo(input: GetOmniSloInput) async throws -> GetOmniSloOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.getOmniSloOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getOmniSlo")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetOmniSloInput, GetOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetOmniSloInput, GetOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOmniSloInput, GetOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetOmniSloInput, GetOmniSloOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetOmniSloOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOmniSloOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetOmniSloInput, GetOmniSloOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetOmniSloInput, GetOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetOmniSloInput, GetOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetOmniSloInput, GetOmniSloOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOmniSloInput, GetOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOmniSloInput, GetOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOmniSloInput, GetOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetOmniSlo")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -3193,7 +4484,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetSpaceInput, GetSpaceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceInput, GetSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSpaceInput, GetSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3206,7 +4498,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceInput, GetSpaceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceInput, GetSpaceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceInput, GetSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceInput, GetSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceInput, GetSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3274,7 +4566,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSpaceCredentialsForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3287,7 +4580,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceCredentialsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceCredentialsForOrganizationInput, GetSpaceCredentialsForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3356,7 +4649,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSpaceDataAccessOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3369,7 +4663,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSpaceDataAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSpaceDataAccessInput, GetSpaceDataAccessOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3437,7 +4731,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTelemetryQueryResultsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3450,7 +4745,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTelemetryQueryResultsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTelemetryQueryResultsInput, GetTelemetryQueryResultsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3517,7 +4812,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetViewInput, GetViewOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetViewInput, GetViewOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetViewInput, GetViewOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetViewOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3530,7 +4826,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetViewInput, GetViewOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetViewInput, GetViewOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetViewInput, GetViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetViewInput, GetViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetViewInput, GetViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3598,7 +4894,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAccessGrantsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3611,7 +4908,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessGrantsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessGrantsInput, ListAccessGrantsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3679,7 +4976,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAccessProfilesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3692,7 +4990,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccessProfilesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccessProfilesInput, ListAccessProfilesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3760,7 +5058,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAlertsInput, ListAlertsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAlertsInput, ListAlertsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAlertsInput, ListAlertsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListAlertsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3773,13 +5072,94 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAlertsInput, ListAlertsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAlertsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAlertsInput, ListAlertsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAlertsInput, ListAlertsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAlertsInput, ListAlertsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAlertsInput, ListAlertsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListAlerts")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListAnomalies` operation on the `CloudWatchOmni` service.
+    ///
+    /// This operation is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Retrieves the anomalies matching the given filters.
+    ///
+    /// - Parameter input: Input filters for the ListAnomalies operation. (Type: `ListAnomaliesInput`)
+    ///
+    /// - Returns: Output of the ListAnomalies operation. (Type: `ListAnomaliesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listAnomalies(input: ListAnomaliesInput) async throws -> ListAnomaliesOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listAnomaliesOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listAnomalies")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListAnomaliesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListAnomaliesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAnomaliesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAnomaliesInput, ListAnomaliesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAnomaliesInput, ListAnomaliesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListAnomalies")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -3841,7 +5221,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDomainAccessGrantsForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3854,7 +5235,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainAccessGrantsForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainAccessGrantsForOrganizationInput, ListDomainAccessGrantsForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -3921,7 +5302,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListDomainsInput, ListDomainsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDomainsInput, ListDomainsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDomainsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3934,13 +5316,176 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDomainsInput, ListDomainsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDomainsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDomainsInput, ListDomainsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainsInput, ListDomainsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDomainsInput, ListDomainsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDomainsInput, ListDomainsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListDomains")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListExperimentRuns` operation on the `CloudWatchOmni` service.
+    ///
+    /// Lists the runs of an experiment. Returns a summary for each run, newest first. Use GetExperimentRun to retrieve a single run's full details.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListExperimentRunsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListExperimentRunsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listExperimentRuns(input: ListExperimentRunsInput) async throws -> ListExperimentRunsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listExperimentRunsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listExperimentRuns")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListExperimentRunsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListExperimentRunsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExperimentRunsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExperimentRunsInput, ListExperimentRunsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListExperimentRuns")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListExperiments` operation on the `CloudWatchOmni` service.
+    ///
+    /// Lists the experiments in the caller's account. Returns a summary for each experiment, newest first. Results can be filtered by experiment type, target service name, and creation time. An experiment is returned only when it matches every specified filter. Use GetExperiment to retrieve a single experiment's full detail. To find experiments by tag, use the Resource Groups Tagging API.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListExperimentsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListExperimentsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listExperiments(input: ListExperimentsInput) async throws -> ListExperimentsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listExperimentsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listExperiments")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListExperimentsInput, ListExperimentsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListExperimentsInput, ListExperimentsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExperimentsInput, ListExperimentsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListExperimentsInput, ListExperimentsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListExperimentsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListExperimentsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListExperimentsInput, ListExperimentsOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListExperimentsInput, ListExperimentsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListExperimentsInput, ListExperimentsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListExperimentsInput, ListExperimentsOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListExperimentsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListExperimentsInput, ListExperimentsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListExperimentsInput, ListExperimentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListExperimentsInput, ListExperimentsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListExperiments")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4001,7 +5546,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIntegrationsInput, ListIntegrationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListIntegrationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4014,13 +5560,174 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIntegrationsInput, ListIntegrationsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIntegrationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIntegrationsInput, ListIntegrationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIntegrationsInput, ListIntegrationsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListIntegrations")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListLookups` operation on the `CloudWatchOmni` service.
+    ///
+    /// Lists the lookup tables in the caller's account and Region. Returns a summary for each table. Content is not included.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListLookupsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListLookupsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listLookups(input: ListLookupsInput) async throws -> ListLookupsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listLookupsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listLookups")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListLookupsInput, ListLookupsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListLookupsInput, ListLookupsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLookupsInput, ListLookupsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListLookupsInput, ListLookupsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListLookupsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListLookupsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListLookupsInput, ListLookupsOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListLookupsInput, ListLookupsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListLookupsInput, ListLookupsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListLookupsInput, ListLookupsOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListLookupsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListLookupsInput, ListLookupsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListLookupsInput, ListLookupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListLookupsInput, ListLookupsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListLookups")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListObservations` operation on the `CloudWatchOmni` service.
+    ///
+    /// This operation is part of Observations, which is in preview release for Amazon CloudWatch Omni and is subject to change. Lists observations matching the given filters.
+    ///
+    /// - Parameter input: The request for listing observations. (Type: `ListObservationsInput`)
+    ///
+    /// - Returns: The response containing the matching observations. (Type: `ListObservationsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listObservations(input: ListObservationsInput) async throws -> ListObservationsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listObservationsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listObservations")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListObservationsInput, ListObservationsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListObservationsInput, ListObservationsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListObservationsInput, ListObservationsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListObservationsInput, ListObservationsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListObservationsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListObservationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListObservationsInput, ListObservationsOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListObservationsInput, ListObservationsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListObservationsInput, ListObservationsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListObservationsInput, ListObservationsOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListObservationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListObservationsInput, ListObservationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListObservationsInput, ListObservationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListObservationsInput, ListObservationsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListObservations")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4082,7 +5789,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListOmniDashboardsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4095,13 +5803,95 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOmniDashboardsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOmniDashboardsInput, ListOmniDashboardsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListOmniDashboards")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListOmniSlos` operation on the `CloudWatchOmni` service.
+    ///
+    /// Lists the SLOs in a space, with their current state, optionally filtered and sorted, with pagination. Each item reports the measurement taken when its state last changed.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListOmniSlosInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListOmniSlosOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func listOmniSlos(input: ListOmniSlosInput) async throws -> ListOmniSlosOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.listOmniSlosOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listOmniSlos")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListOmniSlosOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListOmniSlosOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOmniSlosOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOmniSlosInput, ListOmniSlosOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOmniSlosInput, ListOmniSlosOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListOmniSlos")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4163,7 +5953,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListSpacesInput, ListSpacesOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSpacesInput, ListSpacesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSpacesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4176,7 +5967,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSpacesInput, ListSpacesOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSpacesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSpacesInput, ListSpacesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesInput, ListSpacesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesInput, ListSpacesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSpacesInput, ListSpacesOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4244,7 +6035,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListSpacesForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4257,7 +6049,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListSpacesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListSpacesForOrganizationInput, ListSpacesForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4324,7 +6116,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTelemetryFieldsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4337,7 +6130,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTelemetryFieldsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTelemetryFieldsInput, ListTelemetryFieldsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4403,7 +6196,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTelemetryQuerySessionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4416,7 +6210,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTelemetryQuerySessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTelemetryQuerySessionsInput, ListTelemetryQuerySessionsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4482,7 +6276,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListViewsInput, ListViewsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListViewsInput, ListViewsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListViewsInput, ListViewsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListViewsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4495,7 +6290,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListViewsInput, ListViewsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListViewsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListViewsInput, ListViewsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListViewsInput, ListViewsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListViewsInput, ListViewsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListViewsInput, ListViewsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4514,9 +6309,94 @@ extension CloudWatchOmniClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `PutExperimentRunResults` operation on the `CloudWatchOmni` service.
+    ///
+    /// Reports a batch of scored cases for a run. Applies to runs reported from the caller's code (REPORTED runs). Each call reports up to 25 cases. The first call with a new runId creates the run and must include the run block. Repeat the call to report more cases, then call CompleteExperimentRun to end the run. Fails with a ConflictException (RUN_TERMINAL) for a run that has ended, and (RUN_ID_DELETED) for the runId of a deleted run. The batch is atomic: an invalid item fails the whole request with a ValidationException that names the item and field (for example, results[3].caseId), and nothing is written. A request is at most 1 MB, and each results item at most 256 KB as canonical JSON. A larger item fails with a ValidationException, and a larger request is rejected before it reaches the API.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutExperimentRunResultsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutExperimentRunResultsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func putExperimentRunResults(input: PutExperimentRunResultsInput) async throws -> PutExperimentRunResultsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.putExperimentRunResultsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putExperimentRunResults")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutExperimentRunResultsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutExperimentRunResultsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutExperimentRunResultsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutExperimentRunResultsInput, PutExperimentRunResultsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutExperimentRunResults")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `PutIntelligenceConfiguration` operation on the `CloudWatchOmni` service.
     ///
-    /// Creates or updates the intelligence configuration for the calling account. Account is identified via FAS (caller identity).
+    /// Creates or updates the intelligence configuration for the calling account in the current Region. The account is the account of the caller's credentials; the request does not name it. Set intelligenceEnabled to true to enable Observations, or to false to disable it. A request that sets no setting fails with ValidationException. Each setting that the request sends replaces the stored value, and each setting that it omits stays unchanged. An automatic-investigation entry for the stored integration sent without minimumSeverity keeps the stored minimumSeverity. The service does not check whether the configuration changed after the caller last read it. The request carries no version, so a request based on an earlier GetIntelligenceConfiguration response replaces any change saved after that read, and no error is returned. One exception is a notification target sent with a targetId that is no longer stored, for example because another save removed it, which fails with ValidationException. ConflictException means only that another update was saved while this request was being processed, after the service read the configuration for this request and before it saved the result. The service checks for such a change to the notification targets when the request carries notificationTargets, to the automatic-investigation entries when it carries autoInvestigations, and to the KMS key when it sets a new key or removes the key. A request that adds a notification target or changes its filter also fails with ConflictException if Observations is turned off while the request is being processed. Other updates saved while the request is being processed can also cause ConflictException. When the request fails with ConflictException, nothing is saved. To lower the chance of replacing another caller's change, call GetIntelligenceConfiguration right before saving, and omit each setting that you do not mean to change. The service does not use clientToken to recognize a retry, so a retried request is processed again like a new one (see clientToken).
     ///
     /// - Parameter input: The request for updating the intelligence configuration of the calling account. (Type: `PutIntelligenceConfigurationInput`)
     ///
@@ -4526,6 +6406,7 @@ extension CloudWatchOmniClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
     /// - `InternalServerException` : An unexpected error occurred while processing the request.
     /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
     /// - `ValidationException` : A parameter is specified incorrectly.
@@ -4563,7 +6444,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutIntelligenceConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4576,7 +6458,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutIntelligenceConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutIntelligenceConfigurationInput, PutIntelligenceConfigurationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4644,7 +6526,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SearchPrincipalsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4657,13 +6540,98 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchPrincipalsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchPrincipalsInput, SearchPrincipalsOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "SearchPrincipals")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `StartExperimentRun` operation on the `CloudWatchOmni` service.
+    ///
+    /// Starts a hosted run of an experiment. The service runs the dataset's cases against the given version of the experiment's target with an Amazon Bedrock AgentCore batch evaluation and scores them with the given evaluators. The run starts as RUNNING and ends as COMPLETED, or as DID_NOT_FINISH when it is stopped or fails. Use GetExperimentRun to check the run's progress. When the run has a rule, it gets a verdict when it ends. A target control starts a second, live control run alongside this one.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `StartExperimentRunInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `StartExperimentRunOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ServiceQuotaExceededException` : A service quota was exceeded.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func startExperimentRun(input: StartExperimentRunInput) async throws -> StartExperimentRunOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.startExperimentRunOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "startExperimentRun")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<StartExperimentRunOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartExperimentRunOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartExperimentRunInput, StartExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartExperimentRunInput, StartExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StartExperimentRun")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4724,7 +6692,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartTelemetryQueryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4737,7 +6706,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartTelemetryQueryInput, StartTelemetryQueryOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4805,7 +6774,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartTelemetryQuerySessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4818,13 +6788,96 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartTelemetryQuerySessionInput, StartTelemetryQuerySessionOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StartTelemetryQuerySession")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `StopExperimentRun` operation on the `CloudWatchOmni` service.
+    ///
+    /// Stops a run. Applies to runs reported from the caller's code and to hosted runs. The run ends as DID_NOT_FINISH with statusReason STOPPED; a hosted run is STOPPING until its batch evaluation has stopped. Stopping a run that is STOPPING or has ended returns its current state. Fails with a ConflictException (RUN_TERMINAL) while a CompleteExperimentRun call is finishing the run; retry CompleteExperimentRun instead.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `StopExperimentRunInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `StopExperimentRunOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func stopExperimentRun(input: StopExperimentRunInput) async throws -> StopExperimentRunOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.stopExperimentRunOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "stopExperimentRun")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<StopExperimentRunOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StopExperimentRunOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopExperimentRunInput, StopExperimentRunOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopExperimentRunInput, StopExperimentRunOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StopExperimentRun")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -4886,7 +6939,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTelemetryQueryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4899,7 +6953,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTelemetryQueryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTelemetryQueryInput, StopTelemetryQueryOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -4966,7 +7020,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopTelemetryQuerySessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4979,13 +7034,94 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopTelemetryQuerySessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopTelemetryQuerySessionInput, StopTelemetryQuerySessionOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StopTelemetryQuerySession")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `SubmitFeedback` operation on the `CloudWatchOmni` service.
+    ///
+    /// This operation is in preview release for Amazon CloudWatch Omni and is subject to change. Sends feedback about the CloudWatch Omni observability experience. Describe what was helpful, wrong, or missing in the text member. The feedback is recorded against the calling account, which is taken from the caller's identity rather than from the request.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `SubmitFeedbackInput`)
+    ///
+    /// - Returns: SubmitFeedback returns no body: feedback is opaque to the caller once sent (there is no retrieval path), so the server-minted id is not surfaced. (Type: `SubmitFeedbackOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func submitFeedback(input: SubmitFeedbackInput) async throws -> SubmitFeedbackOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.submitFeedbackOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "submitFeedback")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<SubmitFeedbackOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SubmitFeedbackOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SubmitFeedbackOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SubmitFeedbackInput, SubmitFeedbackOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "SubmitFeedback")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -5049,7 +7185,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAccessProfileOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5062,7 +7199,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAccessProfileOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAccessProfileInput, UpdateAccessProfileOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5131,7 +7268,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateAlertInput, UpdateAlertOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAlertInput, UpdateAlertOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAlertInput, UpdateAlertOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAlertOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5144,7 +7282,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAlertInput, UpdateAlertOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAlertOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAlertInput, UpdateAlertOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAlertInput, UpdateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAlertInput, UpdateAlertOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAlertInput, UpdateAlertOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5214,7 +7352,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateDomainInput, UpdateDomainOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDomainInput, UpdateDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5227,7 +7366,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainInput, UpdateDomainOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainInput, UpdateDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainInput, UpdateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainInput, UpdateDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainInput, UpdateDomainOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5296,7 +7435,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDomainForOrganizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5309,13 +7449,96 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDomainForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDomainForOrganizationInput, UpdateDomainForOrganizationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateDomainForOrganization")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateExperiment` operation on the `CloudWatchOmni` service.
+    ///
+    /// Updates an experiment. Only the provided fields are changed; omitted fields are left unchanged. A request must set at least one of name, description, experimentConfig, or baselineRunId, and the target and type cannot be changed. Fails with a ConflictException if experimentConfig is changed while a run is RUNNING or STOPPING. Changes to the name, description, or baseline run are always allowed.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateExperimentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateExperimentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func updateExperiment(input: UpdateExperimentInput) async throws -> UpdateExperimentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.updateExperimentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateExperiment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateExperimentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateExperimentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateExperimentInput, UpdateExperimentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateExperimentInput, UpdateExperimentOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateExperiment")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -5377,7 +7600,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateIntegrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5390,13 +7614,96 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIntegrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIntegrationInput, UpdateIntegrationOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateIntegration")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateLookup` operation on the `CloudWatchOmni` service.
+    ///
+    /// Replaces a lookup table's content, its description, or both. Only the fields you provide are changed. Replacing the content replaces every row: there is no partial row update.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateLookupInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateLookupOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func updateLookup(input: UpdateLookupInput) async throws -> UpdateLookupOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.updateLookupOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateLookup")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateLookupInput, UpdateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateLookupInput, UpdateLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateLookupInput, UpdateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateLookupInput, UpdateLookupOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateLookupOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateLookupOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateLookupInput, UpdateLookupOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<UpdateLookupInput, UpdateLookupOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateLookupInput, UpdateLookupOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateLookupInput, UpdateLookupOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateLookupInput, UpdateLookupOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateLookupInput, UpdateLookupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateLookupInput, UpdateLookupOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateLookup")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -5460,7 +7767,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOmniDashboardOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5473,13 +7781,96 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOmniDashboardOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOmniDashboardInput, UpdateOmniDashboardOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateOmniDashboard")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateOmniSlo` operation on the `CloudWatchOmni` service.
+    ///
+    /// Updates an existing SLO. Omitted members are left unchanged, and a member that is present replaces that block whole, so read the SLO, change it, and write it back. Changing the SLI starts a new revision, which restarts the window totals.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateOmniSloInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateOmniSloOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The caller is not authorized to perform this action.
+    /// - `ConflictException` : The operation could not be completed because of a conflict with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred while processing the request.
+    /// - `ResourceNotFoundException` : The specified resource does not exist.
+    /// - `ThrottlingException` : The request was throttled due to exceeding the allowed request rate.
+    /// - `ValidationException` : A parameter is specified incorrectly.
+    public func updateOmniSlo(input: UpdateOmniSloInput) async throws -> UpdateOmniSloOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudWatchOmniClient.updateOmniSloOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateOmniSlo")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudwatch")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateOmniSloOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateOmniSloOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOmniSloInput, UpdateOmniSloOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudWatchOmni")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateOmniSlo")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -5543,7 +7934,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSpaceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5556,7 +7948,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSpaceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSpaceInput, UpdateSpaceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSpaceInput, UpdateSpaceOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))
@@ -5625,7 +8017,8 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateViewInput, UpdateViewOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateViewInput, UpdateViewOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateViewInput, UpdateViewOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateViewOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudWatchOmni", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5638,7 +8031,7 @@ extension CloudWatchOmniClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateViewInput, UpdateViewOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateViewOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateViewInput, UpdateViewOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateViewInput, UpdateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateViewInput, UpdateViewOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudWatchOmni"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateViewInput, UpdateViewOutput>(serviceID: serviceName, version: CloudWatchOmniClient.version, config: config))

@@ -80,6 +80,30 @@ public struct UpdateStudioSessionMappingOutput: Swift.Sendable {
     public init() { }
 }
 
+/// You do not have sufficient permissions to perform this operation.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "AccessDeniedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 extension EMRClientTypes {
 
     public enum ActionOnFailure: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -2396,6 +2420,30 @@ extension EMRClientTypes {
             self.minimumCapacityUnits = minimumCapacityUnits
             self.unitType = unitType
         }
+    }
+}
+
+/// The request conflicts with the current state of the resource.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
@@ -4805,6 +4853,300 @@ public struct GetStudioSessionMappingOutput: Swift.Sendable {
     }
 }
 
+/// The request was denied because of request throttling. Retry the request after a delay.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request failed because an input parameter is not valid.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension EMRClientTypes {
+
+    /// An Amazon EMR platform that system tables can be enabled for: EMR_EC2 (Amazon EMR on EC2), EMR_SERVERLESS (Amazon EMR Serverless), or EMR_EKS (Amazon EMR on EKS).
+    public enum SystemTablesPlatform: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case emrEc2
+        case emrEks
+        case emrServerless
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemTablesPlatform] {
+            return [
+                .emrEc2,
+                .emrEks,
+                .emrServerless
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .emrEc2: return "EMR_EC2"
+            case .emrEks: return "EMR_EKS"
+            case .emrServerless: return "EMR_SERVERLESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Input to the GetSystemTablesConfiguration operation.
+public struct GetSystemTablesConfigurationInput: Swift.Sendable {
+    /// The platform to return. If you omit it, the response includes every platform.
+    public var platform: EMRClientTypes.SystemTablesPlatform?
+
+    public init(
+        platform: EMRClientTypes.SystemTablesPlatform? = nil
+    ) {
+        self.platform = platform
+    }
+}
+
+extension EMRClientTypes {
+
+    /// The encryption configuration of the system tables. If you specify a KmsKeyArn, the tables are encrypted with that customer managed KMS key. Otherwise, service-managed encryption is used. You can't change the encryption of tables that already exist.
+    public struct SystemTablesEncryptionConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the customer managed KMS key that encrypts the system tables. Specify the full key ARN; key aliases and key IDs are not accepted.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// Which system tables are enabled for a platform: ALL (every table type) or NONE (no table types).
+    public enum SystemTablesMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemTablesMode] {
+            return [
+                .all,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// Specifies which system tables are enabled for a platform.
+    public struct SystemTablesSelection: Swift.Sendable {
+        /// ALL enables every system table type and NONE disables every system table type.
+        /// This member is required.
+        public var mode: EMRClientTypes.SystemTablesMode?
+
+        public init(
+            mode: EMRClientTypes.SystemTablesMode? = nil
+        ) {
+            self.mode = mode
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// The status of a system table for a platform: DISABLED (the platform doesn't have the table enabled), PROVISIONING (the table is being set up), ACTIVE (the table is ready), or FAILED (the table couldn't be set up; see StatusReason).
+    public enum SystemTableStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case disabled
+        case failed
+        case provisioning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemTableStatus] {
+            return [
+                .active,
+                .disabled,
+                .failed,
+                .provisioning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .disabled: return "DISABLED"
+            case .failed: return "FAILED"
+            case .provisioning: return "PROVISIONING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// The type of a system table: JOB_RUNS (job run history), JOB_LIFECYCLE (job run state changes), SESSIONS (session history), or SESSION_LIFECYCLE (session state changes).
+    public enum SystemTableType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case jobLifecycle
+        case jobRuns
+        case sessions
+        case sessionLifecycle
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemTableType] {
+            return [
+                .jobLifecycle,
+                .jobRuns,
+                .sessions,
+                .sessionLifecycle
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .jobLifecycle: return "JOB_LIFECYCLE"
+            case .jobRuns: return "JOB_RUNS"
+            case .sessions: return "SESSIONS"
+            case .sessionLifecycle: return "SESSION_LIFECYCLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// A system table and its status for a platform.
+    public struct SystemTable: Swift.Sendable {
+        /// The status of the system table for the platform.
+        /// This member is required.
+        public var status: EMRClientTypes.SystemTableStatus?
+        /// Why the table is FAILED. Present only when Status is FAILED.
+        public var statusReason: Swift.String?
+        /// The type of the system table.
+        /// This member is required.
+        public var tableType: EMRClientTypes.SystemTableType?
+
+        public init(
+            status: EMRClientTypes.SystemTableStatus? = nil,
+            statusReason: Swift.String? = nil,
+            tableType: EMRClientTypes.SystemTableType? = nil
+        ) {
+            self.status = status
+            self.statusReason = statusReason
+            self.tableType = tableType
+        }
+    }
+}
+
+extension EMRClientTypes {
+
+    /// The current system tables configuration of one Amazon EMR platform, with the status of each system table.
+    public struct SystemTablesConfigurationSummary: Swift.Sendable {
+        /// The encryption of the system tables. Present only when the tables are encrypted with a customer managed KMS key.
+        public var encryptionConfiguration: EMRClientTypes.SystemTablesEncryptionConfiguration?
+        /// The platform that the configuration applies to.
+        /// This member is required.
+        public var platform: EMRClientTypes.SystemTablesPlatform?
+        /// The system tables that are enabled for the platform. Mode is ALL when the platform's tables are enabled and NONE otherwise.
+        /// This member is required.
+        public var systemTables: EMRClientTypes.SystemTablesSelection?
+        /// The status of each system table type for the platform, including table types that the platform doesn't enable.
+        /// This member is required.
+        public var tables: [EMRClientTypes.SystemTable]?
+
+        public init(
+            encryptionConfiguration: EMRClientTypes.SystemTablesEncryptionConfiguration? = nil,
+            platform: EMRClientTypes.SystemTablesPlatform? = nil,
+            systemTables: EMRClientTypes.SystemTablesSelection? = nil,
+            tables: [EMRClientTypes.SystemTable]? = nil
+        ) {
+            self.encryptionConfiguration = encryptionConfiguration
+            self.platform = platform
+            self.systemTables = systemTables
+            self.tables = tables
+        }
+    }
+}
+
+/// Output of the GetSystemTablesConfiguration operation.
+public struct GetSystemTablesConfigurationOutput: Swift.Sendable {
+    /// The system tables configuration of every platform, or of the platform that you requested. A platform that has never been configured has a Mode of NONE, and each of its tables is DISABLED.
+    /// This member is required.
+    public var configurations: [EMRClientTypes.SystemTablesConfigurationSummary]?
+
+    public init(
+        configurations: [EMRClientTypes.SystemTablesConfigurationSummary]? = nil
+    ) {
+        self.configurations = configurations
+    }
+}
+
 /// This input determines which bootstrap actions to retrieve.
 public struct ListBootstrapActionsInput: Swift.Sendable {
     /// The cluster identifier for the bootstrap actions to list.
@@ -6210,6 +6552,57 @@ public struct PutManagedScalingPolicyInput: Swift.Sendable {
 public struct PutManagedScalingPolicyOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension EMRClientTypes {
+
+    /// The system tables configuration to apply to one Amazon EMR platform.
+    public struct SystemTablesConfiguration: Swift.Sendable {
+        /// The encryption of the system tables. Valid only when Mode is ALL. System tables are shared across platforms, so a KmsKeyArn that you specify for any platform applies to every platform that the request enables, and all platforms that specify a key must use the same KmsKeyArn.
+        public var encryptionConfiguration: EMRClientTypes.SystemTablesEncryptionConfiguration?
+        /// The platform that the configuration applies to.
+        /// This member is required.
+        public var platform: EMRClientTypes.SystemTablesPlatform?
+        /// The system tables to enable for the platform.
+        /// This member is required.
+        public var systemTables: EMRClientTypes.SystemTablesSelection?
+
+        public init(
+            encryptionConfiguration: EMRClientTypes.SystemTablesEncryptionConfiguration? = nil,
+            platform: EMRClientTypes.SystemTablesPlatform? = nil,
+            systemTables: EMRClientTypes.SystemTablesSelection? = nil
+        ) {
+            self.encryptionConfiguration = encryptionConfiguration
+            self.platform = platform
+            self.systemTables = systemTables
+        }
+    }
+}
+
+/// Input to the PutSystemTablesConfiguration operation.
+public struct PutSystemTablesConfigurationInput: Swift.Sendable {
+    /// The system tables configuration to apply to each platform. Specify each platform at most once.
+    /// This member is required.
+    public var platforms: [EMRClientTypes.SystemTablesConfiguration]?
+
+    public init(
+        platforms: [EMRClientTypes.SystemTablesConfiguration]? = nil
+    ) {
+        self.platforms = platforms
+    }
+}
+
+/// Output of the PutSystemTablesConfiguration operation.
+public struct PutSystemTablesConfigurationOutput: Swift.Sendable {
+    /// The resulting system tables configuration of every platform, including platforms that the request didn't change.
+    /// This member is required.
+    public var configurations: [EMRClientTypes.SystemTablesConfigurationSummary]?
+
+    public init(
+        configurations: [EMRClientTypes.SystemTablesConfigurationSummary]? = nil
+    ) {
+        self.configurations = configurations
+    }
 }
 
 public struct RemoveAutoScalingPolicyInput: Swift.Sendable {

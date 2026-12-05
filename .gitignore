@@ -49,3 +49,4 @@ SmokeTests/
 
 # Xcode config that is for the installed copy only
 xcuserdata
+codegen-determinism-manifest.txt

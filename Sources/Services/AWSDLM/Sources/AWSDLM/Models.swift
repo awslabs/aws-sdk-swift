@@ -204,6 +204,60 @@ extension DLMClientTypes {
     }
 }
 
+extension DLMClientTypes {
+
+    public enum CopyIntervalUnitValues: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days
+        case hours
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CopyIntervalUnitValues] {
+            return [
+                .days,
+                .hours
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days: return "DAYS"
+            case .hours: return "HOURS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DLMClientTypes {
+
+    /// [MultiAvailabilityZone policies only] Specifies the interval at which the policy copies snapshots to the destination Regions.
+    public struct CopyInterval: Swift.Sendable {
+        /// The interval between copies, in the unit that you specify for IntervalUnit.
+        /// This member is required.
+        public var interval: Swift.Int?
+        /// The unit of time for the copy interval.
+        ///
+        /// * HOURS; The interval is specified in hours.
+        ///
+        /// * DAYS; The interval is specified in days.
+        /// This member is required.
+        public var intervalUnit: DLMClientTypes.CopyIntervalUnitValues?
+
+        public init(
+            interval: Swift.Int? = nil,
+            intervalUnit: DLMClientTypes.CopyIntervalUnitValues? = nil
+        ) {
+            self.interval = interval
+            self.intervalUnit = intervalUnit
+        }
+    }
+}
+
 /// The service failed in an unexpected way.
 public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -296,7 +350,7 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
 
 extension DLMClientTypes {
 
-    /// [Default policies only] Specifies a destination Region for cross-Region copy actions.
+    /// [Default and MultiAvailabilityZone policies only] Specifies a destination Region for cross-Region copy actions.
     public struct CrossRegionCopyTarget: Swift.Sendable {
         /// The target Region, for example us-east-1.
         public var targetRegion: Swift.String?
@@ -305,6 +359,25 @@ extension DLMClientTypes {
             targetRegion: Swift.String? = nil
         ) {
             self.targetRegion = targetRegion
+        }
+    }
+}
+
+extension DLMClientTypes {
+
+    /// [MultiAvailabilityZone policies only] Specifies the cross-Region copy settings for a MultiAvailabilityZone policy, including the copy interval and destination Regions.
+    public struct CrossRegionCopyConfiguration: Swift.Sendable {
+        /// Specifies how often the policy copies snapshots to the destination Regions. The first cross-Region copy is created after the first snapshot of the volume completes in-region. After that, the policy copies cross-Region at the specified interval, each time copying the most recent completed snapshot of the volume.
+        public var copyInterval: DLMClientTypes.CopyInterval?
+        /// The destination Regions for the snapshot copies, specified as a list of CrossRegionCopyTarget. You can specify up to 3 destinations. You can specify each Region only once, and you can't specify the Region in which the policy is created.
+        public var destinations: [DLMClientTypes.CrossRegionCopyTarget]?
+
+        public init(
+            copyInterval: DLMClientTypes.CopyInterval? = nil,
+            destinations: [DLMClientTypes.CrossRegionCopyTarget]? = nil
+        ) {
+            self.copyInterval = copyInterval
+            self.destinations = destinations
         }
     }
 }
@@ -361,13 +434,13 @@ extension DLMClientTypes {
 
 extension DLMClientTypes {
 
-    /// [Default policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
+    /// [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
     public struct Exclusions: Swift.Sendable {
-        /// [Default policies for EBS snapshots only] Indicates whether to exclude volumes that are attached to instances as the boot volume. If you exclude boot volumes, only volumes attached as data (non-boot) volumes will be backed up by the policy. To exclude boot volumes, specify true.
+        /// [Default and MultiAvailabilityZone policies for EBS snapshots only] Indicates whether to exclude volumes that are attached to instances as the boot volume. If you exclude boot volumes, only volumes attached as data (non-boot) volumes will be backed up by the policy. To exclude boot volumes, specify true.
         public var excludeBootVolumes: Swift.Bool?
-        /// [Default policies for EBS-backed AMIs only] Specifies whether to exclude volumes that have specific tags.
+        /// [Default and MultiAvailabilityZone policies only] Specifies the tags of the volumes or instances to exclude. Resources that have any of the specified tags are not targeted by the policy.
         public var excludeTags: [DLMClientTypes.Tag]?
-        /// [Default policies for EBS snapshots only] Specifies the volume types to exclude. Volumes of the specified types will not be targeted by the policy.
+        /// [Default and MultiAvailabilityZone policies for EBS snapshots only] Specifies the volume types to exclude. Volumes of the specified types will not be targeted by the policy.
         public var excludeVolumeTypes: [Swift.String]?
 
         public init(
@@ -378,6 +451,32 @@ extension DLMClientTypes {
             self.excludeBootVolumes = excludeBootVolumes
             self.excludeTags = excludeTags
             self.excludeVolumeTypes = excludeVolumeTypes
+        }
+    }
+}
+
+extension DLMClientTypes {
+
+    public enum PolicyClassValues: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multiAvailabilityZonePolicy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PolicyClassValues] {
+            return [
+                .multiAvailabilityZonePolicy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multiAvailabilityZonePolicy: return "MULTI_AVAILABILITY_ZONE_POLICY"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -466,7 +565,7 @@ extension DLMClientTypes {
     public struct EventSource: Swift.Sendable {
         /// Information about the event.
         public var parameters: DLMClientTypes.EventParameters?
-        /// The source of the event. Currently only managed CloudWatch Events rules are supported.
+        /// The source of the event. Currently only managed Amazon EventBridge (formerly known as Amazon CloudWatch) events are supported.
         /// This member is required.
         public var type: DLMClientTypes.EventSourceValues?
 
@@ -818,7 +917,7 @@ extension DLMClientTypes {
     ///
     /// * If you need to specify an [ArchiveRule](https://docs.aws.amazon.com/dlm/latest/APIReference/API_ArchiveRule.html) for the schedule, then you must specify a creation frequency of at least 28 days.
     public struct CreateRule: Swift.Sendable {
-        /// The schedule, as a Cron expression. The schedule interval must be between 1 hour and 1 year. For more information, see the [Cron expressions reference](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cron-expressions.html) in the Amazon EventBridge User Guide.
+        /// The schedule, as a Cron expression. The schedule interval must be between 1 hour and 1 year. For more information, see the [Cron and rate expressions](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-scheduled-rule-pattern.html) in the Amazon EventBridge User Guide.
         public var cronExpression: Swift.String?
         /// The interval between snapshots. The supported values are 1, 2, 3, 4, 6, 8, 12, and 24.
         public var interval: Swift.Int?
@@ -1092,15 +1191,17 @@ extension DLMClientTypes {
     public struct PolicyDetails: Swift.Sendable {
         /// [Event-based policies only] The actions to be performed when the event-based policy is activated. You can specify only one action per policy.
         public var actions: [DLMClientTypes.Action]?
-        /// [Default policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI. If you do not specify a value, the default is false. Default: false
+        /// [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI. If you do not specify a value, the default is false. Default: false
         public var copyTags: Swift.Bool?
         /// [Default policies only] Specifies how often the policy should run and create snapshots or AMIs. The creation frequency can range from 1 to 7 days. If you do not specify a value, the default is 1. Default: 1
         public var createInterval: Swift.Int?
-        /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter.
+        /// [MultiAvailabilityZone policies only] Specifies the cross-Region copy settings for the policy, including the copy interval and destination Regions.
+        public var crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration?
+        /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter. [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
         public var crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]?
         /// [Event-based policies only] The event that activates the event-based policy.
         public var eventSource: DLMClientTypes.EventSource?
-        /// [Default policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
+        /// [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
         public var exclusions: DLMClientTypes.Exclusions?
         /// [Default policies only] Defines the snapshot or AMI retention behavior for the policy if the source volume or instance is deleted, or if the policy enters the error, disabled, or deleted state. By default (ExtendDeletion=false):
         ///
@@ -1115,7 +1216,7 @@ extension DLMClientTypes {
         public var parameters: DLMClientTypes.Parameters?
         /// The type of policy to create. Specify one of the following:
         ///
-        /// * SIMPLIFIED To create a default policy.
+        /// * SIMPLIFIED To create a default or MultiAvailabilityZone policy.
         ///
         /// * STANDARD To create a custom policy.
         public var policyLanguage: DLMClientTypes.PolicyLanguageValues?
@@ -1134,6 +1235,9 @@ extension DLMClientTypes {
         /// * To create a default policy for EBS snapshots, that creates snapshots of all volumes in the Region that do not have recent backups, specify VOLUME.
         ///
         /// * To create a default policy for EBS-backed AMIs, that creates EBS-backed AMIs from all instances in the Region that do not have recent backups, specify INSTANCE.
+        ///
+        ///
+        /// [MultiAvailabilityZone policies only] For MultiAvailabilityZone policies, this value is always VOLUME.
         public var resourceType: DLMClientTypes.ResourceTypeValues?
         /// [Custom snapshot policies only] The target resource type for snapshot and AMI lifecycle policies. Use VOLUME to create snapshots of individual volumes or use INSTANCE to create multi-volume snapshots from the volumes for an instance.
         public var resourceTypes: [DLMClientTypes.ResourceTypeValues]?
@@ -1148,6 +1252,7 @@ extension DLMClientTypes {
             actions: [DLMClientTypes.Action]? = nil,
             copyTags: Swift.Bool? = nil,
             createInterval: Swift.Int? = nil,
+            crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration? = nil,
             crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]? = nil,
             eventSource: DLMClientTypes.EventSource? = nil,
             exclusions: DLMClientTypes.Exclusions? = nil,
@@ -1165,6 +1270,7 @@ extension DLMClientTypes {
             self.actions = actions
             self.copyTags = copyTags
             self.createInterval = createInterval
+            self.crossRegionCopyConfiguration = crossRegionCopyConfiguration
             self.crossRegionCopyTargets = crossRegionCopyTargets
             self.eventSource = eventSource
             self.exclusions = exclusions
@@ -1212,11 +1318,13 @@ extension DLMClientTypes {
 }
 
 public struct CreateLifecyclePolicyInput: Swift.Sendable {
-    /// [Default policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI. If you do not specify a value, the default is false. Default: false
+    /// [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI. If you do not specify a value, the default is false. Default: false
     public var copyTags: Swift.Bool?
     /// [Default policies only] Specifies how often the policy should run and create snapshots or AMIs. The creation frequency can range from 1 to 7 days. If you do not specify a value, the default is 1. Default: 1
     public var createInterval: Swift.Int?
-    /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter.
+    /// [MultiAvailabilityZone policies only] Specifies cross-Region copy settings for the policy. You can copy each snapshot to up to 3 destination Regions, at a minimum copy interval of 1 hour. If you do not want to create cross-Region copies, omit this parameter.
+    public var crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration?
+    /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter. [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
     public var crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]?
     /// [Default policies only] Specify the type of default policy to create.
     ///
@@ -1227,7 +1335,7 @@ public struct CreateLifecyclePolicyInput: Swift.Sendable {
     /// A description of the lifecycle policy. The characters ^[0-9A-Za-z _-]+$ are supported.
     /// This member is required.
     public var description: Swift.String?
-    /// [Default policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
+    /// [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
     public var exclusions: DLMClientTypes.Exclusions?
     /// The Amazon Resource Name (ARN) of the IAM role used to run the operations specified by the lifecycle policy.
     /// This member is required.
@@ -1241,7 +1349,11 @@ public struct CreateLifecyclePolicyInput: Swift.Sendable {
     ///
     /// If you enable extended deletion (ExtendDeletion=true), you override both default behaviors simultaneously. If you do not specify a value, the default is false. Default: false
     public var extendDeletion: Swift.Bool?
-    /// The configuration details of the lifecycle policy. If you create a default policy, you can specify the request parameters either in the request body, or in the PolicyDetails request structure, but not both.
+    /// Specifies the class of the lifecycle policy. A policy's class defines its overall behavior, including target selection, cadence, and retention. Currently, the only supported class is:
+    ///
+    /// * MULTI_AVAILABILITY_ZONE_POLICY - Creates a MultiAvailabilityZone policy that takes a snapshot of each Multi-AZ volume every 15 minutes and retains only the most recent completed snapshot. If a snapshot takes longer than 15 minutes, the policy creates the next snapshot as soon as the previous one completes. MultiAvailabilityZone policies create EBS snapshots only. They do not create EBS-backed AMIs. You can create one MultiAvailabilityZone policy per Region.
+    public var policyClass: DLMClientTypes.PolicyClassValues?
+    /// The configuration details of the lifecycle policy. If you create a default policy, you can specify the request parameters either in the request body, or in the PolicyDetails request structure, but not both. If you create a MultiAvailabilityZone policy, specify the request parameters in the request body. You can't use the PolicyDetails request structure.
     public var policyDetails: DLMClientTypes.PolicyDetails?
     /// [Default policies only] Specifies how long the policy should retain snapshots or AMIs before deleting them. The retention period can range from 2 to 14 days, but it must be greater than the creation frequency to ensure that the policy retains at least 1 snapshot or AMI at any given time. If you do not specify a value, the default is 7. Default: 7
     public var retainInterval: Swift.Int?
@@ -1254,12 +1366,14 @@ public struct CreateLifecyclePolicyInput: Swift.Sendable {
     public init(
         copyTags: Swift.Bool? = nil,
         createInterval: Swift.Int? = nil,
+        crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration? = nil,
         crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]? = nil,
         defaultPolicy: DLMClientTypes.DefaultPolicyTypeValues? = nil,
         description: Swift.String? = nil,
         exclusions: DLMClientTypes.Exclusions? = nil,
         executionRoleArn: Swift.String? = nil,
         extendDeletion: Swift.Bool? = nil,
+        policyClass: DLMClientTypes.PolicyClassValues? = nil,
         policyDetails: DLMClientTypes.PolicyDetails? = nil,
         retainInterval: Swift.Int? = nil,
         state: DLMClientTypes.SettablePolicyStateValues? = nil,
@@ -1267,12 +1381,14 @@ public struct CreateLifecyclePolicyInput: Swift.Sendable {
     ) {
         self.copyTags = copyTags
         self.createInterval = createInterval
+        self.crossRegionCopyConfiguration = crossRegionCopyConfiguration
         self.crossRegionCopyTargets = crossRegionCopyTargets
         self.defaultPolicy = defaultPolicy
         self.description = description
         self.exclusions = exclusions
         self.executionRoleArn = executionRoleArn
         self.extendDeletion = extendDeletion
+        self.policyClass = policyClass
         self.policyDetails = policyDetails
         self.retainInterval = retainInterval
         self.state = state
@@ -1415,6 +1531,10 @@ public struct GetLifecyclePoliciesInput: Swift.Sendable {
     ///
     /// * ALL - To get all default policies
     public var defaultPolicyType: DLMClientTypes.DefaultPoliciesTypeValues?
+    /// Specifies the class of policies to get. A policy's class defines its overall behavior, including target selection, cadence, and retention. Currently, the only supported value is:
+    ///
+    /// * MULTI_AVAILABILITY_ZONE_POLICY - To get only the MultiAvailabilityZone policy.
+    public var policyClass: DLMClientTypes.PolicyClassValues?
     /// The identifiers of the data lifecycle policies.
     public var policyIds: [Swift.String]?
     /// The resource type.
@@ -1428,6 +1548,7 @@ public struct GetLifecyclePoliciesInput: Swift.Sendable {
 
     public init(
         defaultPolicyType: DLMClientTypes.DefaultPoliciesTypeValues? = nil,
+        policyClass: DLMClientTypes.PolicyClassValues? = nil,
         policyIds: [Swift.String]? = nil,
         resourceTypes: [DLMClientTypes.ResourceTypeValues]? = nil,
         state: DLMClientTypes.GettablePolicyStateValues? = nil,
@@ -1435,6 +1556,7 @@ public struct GetLifecyclePoliciesInput: Swift.Sendable {
         targetTags: [Swift.String]? = nil
     ) {
         self.defaultPolicyType = defaultPolicyType
+        self.policyClass = policyClass
         self.policyIds = policyIds
         self.resourceTypes = resourceTypes
         self.state = state
@@ -1455,6 +1577,8 @@ extension DLMClientTypes {
         public var defaultPolicy: Swift.Bool?
         /// The description of the lifecycle policy.
         public var description: Swift.String?
+        /// The class of the lifecycle policy. Returned only for policies that have a class. Currently, the only value returned is MULTI_AVAILABILITY_ZONE_POLICY.
+        public var policyClass: DLMClientTypes.PolicyClassValues?
         /// The identifier of the lifecycle policy.
         public var policyId: Swift.String?
         /// The type of policy. EBS_SNAPSHOT_MANAGEMENT indicates that the policy manages the lifecycle of Amazon EBS snapshots. IMAGE_MANAGEMENT indicates that the policy manages the lifecycle of EBS-backed AMIs. EVENT_BASED_POLICY indicates that the policy automates cross-account snapshot copies for snapshots that are shared with your account.
@@ -1467,6 +1591,7 @@ extension DLMClientTypes {
         public init(
             defaultPolicy: Swift.Bool? = nil,
             description: Swift.String? = nil,
+            policyClass: DLMClientTypes.PolicyClassValues? = nil,
             policyId: Swift.String? = nil,
             policyType: DLMClientTypes.PolicyTypeValues? = nil,
             state: DLMClientTypes.GettablePolicyStateValues? = nil,
@@ -1474,6 +1599,7 @@ extension DLMClientTypes {
         ) {
             self.defaultPolicy = defaultPolicy
             self.description = description
+            self.policyClass = policyClass
             self.policyId = policyId
             self.policyType = policyType
             self.state = state
@@ -1517,7 +1643,7 @@ extension DLMClientTypes {
         ///
         /// * true - the policy is a default policy.
         ///
-        /// * false - the policy is a custom policy.
+        /// * false - the policy is a custom policy or a MultiAvailabilityZone policy.
         public var defaultPolicy: Swift.Bool?
         /// The description of the lifecycle policy.
         public var description: Swift.String?
@@ -1525,6 +1651,8 @@ extension DLMClientTypes {
         public var executionRoleArn: Swift.String?
         /// The Amazon Resource Name (ARN) of the policy.
         public var policyArn: Swift.String?
+        /// The class of the lifecycle policy. Returned only for policies that have a class. Currently, the only value returned is MULTI_AVAILABILITY_ZONE_POLICY.
+        public var policyClass: DLMClientTypes.PolicyClassValues?
         /// The configuration of the lifecycle policy
         public var policyDetails: DLMClientTypes.PolicyDetails?
         /// The identifier of the lifecycle policy.
@@ -1543,6 +1671,7 @@ extension DLMClientTypes {
             description: Swift.String? = nil,
             executionRoleArn: Swift.String? = nil,
             policyArn: Swift.String? = nil,
+            policyClass: DLMClientTypes.PolicyClassValues? = nil,
             policyDetails: DLMClientTypes.PolicyDetails? = nil,
             policyId: Swift.String? = nil,
             state: DLMClientTypes.GettablePolicyStateValues? = nil,
@@ -1555,6 +1684,7 @@ extension DLMClientTypes {
             self.description = description
             self.executionRoleArn = executionRoleArn
             self.policyArn = policyArn
+            self.policyClass = policyClass
             self.policyDetails = policyDetails
             self.policyId = policyId
             self.state = state
@@ -1643,15 +1773,17 @@ public struct UntagResourceOutput: Swift.Sendable {
 }
 
 public struct UpdateLifecyclePolicyInput: Swift.Sendable {
-    /// [Default policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI.
+    /// [Default and MultiAvailabilityZone policies only] Indicates whether the policy should copy tags from the source resource to the snapshot or AMI.
     public var copyTags: Swift.Bool?
     /// [Default policies only] Specifies how often the policy should run and create snapshots or AMIs. The creation frequency can range from 1 to 7 days.
     public var createInterval: Swift.Int?
-    /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter.
+    /// [MultiAvailabilityZone policies only] Specifies a new CrossRegionCopyConfiguration for the policy. The value you specify replaces the existing CrossRegionCopyConfiguration on the policy. To stop creating cross-Region copies, specify an empty configuration ({}). To leave the existing configuration unchanged, omit this parameter.
+    public var crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration?
+    /// [Default policies only] Specifies destination Regions for snapshot or AMI copies. You can specify up to 3 destination Regions. If you do not want to create cross-Region copies, omit this parameter. [MultiAvailabilityZone policies only] Use CrossRegionCopyConfiguration instead.
     public var crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]?
     /// A description of the lifecycle policy.
     public var description: Swift.String?
-    /// [Default policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
+    /// [Default and MultiAvailabilityZone policies only] Specifies exclusion parameters for volumes or instances for which you do not want to create snapshots or AMIs. The policy will not create snapshots or AMIs for target resources that match any of the specified exclusion parameters.
     public var exclusions: DLMClientTypes.Exclusions?
     /// The Amazon Resource Name (ARN) of the IAM role used to run the operations specified by the lifecycle policy.
     public var executionRoleArn: Swift.String?
@@ -1677,6 +1809,7 @@ public struct UpdateLifecyclePolicyInput: Swift.Sendable {
     public init(
         copyTags: Swift.Bool? = nil,
         createInterval: Swift.Int? = nil,
+        crossRegionCopyConfiguration: DLMClientTypes.CrossRegionCopyConfiguration? = nil,
         crossRegionCopyTargets: [DLMClientTypes.CrossRegionCopyTarget]? = nil,
         description: Swift.String? = nil,
         exclusions: DLMClientTypes.Exclusions? = nil,
@@ -1689,6 +1822,7 @@ public struct UpdateLifecyclePolicyInput: Swift.Sendable {
     ) {
         self.copyTags = copyTags
         self.createInterval = createInterval
+        self.crossRegionCopyConfiguration = crossRegionCopyConfiguration
         self.crossRegionCopyTargets = crossRegionCopyTargets
         self.description = description
         self.exclusions = exclusions
@@ -1749,6 +1883,10 @@ extension GetLifecyclePoliciesInput {
         if let state = value.state {
             let stateQueryItem = Smithy.URIQueryItem(name: "state".urlPercentEncoding(), value: Swift.String(state.rawValue).urlPercentEncoding())
             items.append(stateQueryItem)
+        }
+        if let policyClass = value.policyClass {
+            let policyClassQueryItem = Smithy.URIQueryItem(name: "policyClass".urlPercentEncoding(), value: Swift.String(policyClass.rawValue).urlPercentEncoding())
+            items.append(policyClassQueryItem)
         }
         if let policyIds = value.policyIds {
             policyIds.forEach { queryItemValue in
@@ -1842,12 +1980,14 @@ extension CreateLifecyclePolicyInput {
         guard let value else { return }
         try writer["CopyTags"].write(value.copyTags)
         try writer["CreateInterval"].write(value.createInterval)
+        try writer["CrossRegionCopyConfiguration"].write(value.crossRegionCopyConfiguration, with: DLMClientTypes.CrossRegionCopyConfiguration.write(value:to:))
         try writer["CrossRegionCopyTargets"].writeList(value.crossRegionCopyTargets, memberWritingClosure: DLMClientTypes.CrossRegionCopyTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["DefaultPolicy"].write(value.defaultPolicy)
         try writer["Description"].write(value.description)
         try writer["Exclusions"].write(value.exclusions, with: DLMClientTypes.Exclusions.write(value:to:))
         try writer["ExecutionRoleArn"].write(value.executionRoleArn)
         try writer["ExtendDeletion"].write(value.extendDeletion)
+        try writer["PolicyClass"].write(value.policyClass)
         try writer["PolicyDetails"].write(value.policyDetails, with: DLMClientTypes.PolicyDetails.write(value:to:))
         try writer["RetainInterval"].write(value.retainInterval)
         try writer["State"].write(value.state)
@@ -1869,6 +2009,7 @@ extension UpdateLifecyclePolicyInput {
         guard let value else { return }
         try writer["CopyTags"].write(value.copyTags)
         try writer["CreateInterval"].write(value.createInterval)
+        try writer["CrossRegionCopyConfiguration"].write(value.crossRegionCopyConfiguration, with: DLMClientTypes.CrossRegionCopyConfiguration.write(value:to:))
         try writer["CrossRegionCopyTargets"].writeList(value.crossRegionCopyTargets, memberWritingClosure: DLMClientTypes.CrossRegionCopyTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Description"].write(value.description)
         try writer["Exclusions"].write(value.exclusions, with: DLMClientTypes.Exclusions.write(value:to:))
@@ -2031,6 +2172,7 @@ enum ListTagsForResourceOutputError {
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2047,6 +2189,7 @@ enum TagResourceOutputError {
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2063,6 +2206,7 @@ enum UntagResourceOutputError {
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2194,6 +2338,23 @@ extension DLMClientTypes.ArchiveRule {
     }
 }
 
+extension DLMClientTypes.CopyInterval {
+
+    static func write(value: DLMClientTypes.CopyInterval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Interval"].write(value.interval)
+        try writer["IntervalUnit"].write(value.intervalUnit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DLMClientTypes.CopyInterval {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DLMClientTypes.CopyInterval()
+        value.interval = try reader["Interval"].readIfPresent() ?? 0
+        value.intervalUnit = try reader["IntervalUnit"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension DLMClientTypes.CreateRule {
 
     static func write(value: DLMClientTypes.CreateRule?, to writer: SmithyJSON.Writer) throws {
@@ -2234,6 +2395,23 @@ extension DLMClientTypes.CrossRegionCopyAction {
         value.target = try reader["Target"].readIfPresent() ?? ""
         value.encryptionConfiguration = try reader["EncryptionConfiguration"].readIfPresent(with: DLMClientTypes.EncryptionConfiguration.read(from:))
         value.retainRule = try reader["RetainRule"].readIfPresent(with: DLMClientTypes.CrossRegionCopyRetainRule.read(from:))
+        return value
+    }
+}
+
+extension DLMClientTypes.CrossRegionCopyConfiguration {
+
+    static func write(value: DLMClientTypes.CrossRegionCopyConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CopyInterval"].write(value.copyInterval, with: DLMClientTypes.CopyInterval.write(value:to:))
+        try writer["Destinations"].writeList(value.destinations, memberWritingClosure: DLMClientTypes.CrossRegionCopyTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DLMClientTypes.CrossRegionCopyConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DLMClientTypes.CrossRegionCopyConfiguration()
+        value.copyInterval = try reader["CopyInterval"].readIfPresent(with: DLMClientTypes.CopyInterval.read(from:))
+        value.destinations = try reader["Destinations"].readListIfPresent(memberReadingClosure: DLMClientTypes.CrossRegionCopyTarget.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2444,6 +2622,7 @@ extension DLMClientTypes.LifecyclePolicy {
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.policyArn = try reader["PolicyArn"].readIfPresent()
         value.defaultPolicy = try reader["DefaultPolicy"].readIfPresent()
+        value.policyClass = try reader["PolicyClass"].readIfPresent()
         return value
     }
 }
@@ -2459,6 +2638,7 @@ extension DLMClientTypes.LifecyclePolicySummary {
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.policyType = try reader["PolicyType"].readIfPresent()
         value.defaultPolicy = try reader["DefaultPolicy"].readIfPresent()
+        value.policyClass = try reader["PolicyClass"].readIfPresent()
         return value
     }
 }
@@ -2489,6 +2669,7 @@ extension DLMClientTypes.PolicyDetails {
         try writer["Actions"].writeList(value.actions, memberWritingClosure: DLMClientTypes.Action.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["CopyTags"].write(value.copyTags)
         try writer["CreateInterval"].write(value.createInterval)
+        try writer["CrossRegionCopyConfiguration"].write(value.crossRegionCopyConfiguration, with: DLMClientTypes.CrossRegionCopyConfiguration.write(value:to:))
         try writer["CrossRegionCopyTargets"].writeList(value.crossRegionCopyTargets, memberWritingClosure: DLMClientTypes.CrossRegionCopyTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["EventSource"].write(value.eventSource, with: DLMClientTypes.EventSource.write(value:to:))
         try writer["Exclusions"].write(value.exclusions, with: DLMClientTypes.Exclusions.write(value:to:))
@@ -2521,6 +2702,7 @@ extension DLMClientTypes.PolicyDetails {
         value.retainInterval = try reader["RetainInterval"].readIfPresent()
         value.copyTags = try reader["CopyTags"].readIfPresent()
         value.crossRegionCopyTargets = try reader["CrossRegionCopyTargets"].readListIfPresent(memberReadingClosure: DLMClientTypes.CrossRegionCopyTarget.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.crossRegionCopyConfiguration = try reader["CrossRegionCopyConfiguration"].readIfPresent(with: DLMClientTypes.CrossRegionCopyConfiguration.read(from:))
         value.extendDeletion = try reader["ExtendDeletion"].readIfPresent()
         value.exclusions = try reader["Exclusions"].readIfPresent(with: DLMClientTypes.Exclusions.read(from:))
         return value

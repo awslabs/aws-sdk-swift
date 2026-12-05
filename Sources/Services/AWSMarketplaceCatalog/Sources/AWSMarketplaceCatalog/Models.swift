@@ -3158,11 +3158,13 @@ extension MarketplaceCatalogClientTypes {
 extension MarketplaceCatalogClientTypes {
 
     public enum OfferTargetAgreementIntentString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amend
         case renew
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OfferTargetAgreementIntentString] {
             return [
+                .amend,
                 .renew
             ]
         }
@@ -3174,6 +3176,7 @@ extension MarketplaceCatalogClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .amend: return "Amend"
             case .renew: return "Renew"
             case let .sdkUnknown(s): return s
             }

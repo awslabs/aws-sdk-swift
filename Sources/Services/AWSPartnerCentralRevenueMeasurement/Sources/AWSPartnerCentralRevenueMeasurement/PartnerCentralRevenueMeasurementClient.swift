@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,11 +22,11 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
 import enum ClientRuntime.ClientLogMode
-import enum ClientRuntime.DefaultClockSkewProvider
 import enum ClientRuntime.DefaultTelemetry
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import func ClientRuntime.initialize
@@ -76,6 +77,7 @@ public final class PartnerCentralRevenueMeasurementClient: AWSClientRuntime.AWSS
     public let config: PartnerCentralRevenueMeasurementClient.PartnerCentralRevenueMeasurementClientConfig
     let serviceName = "PartnerCentral Revenue Measurement"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use PartnerCentralRevenueMeasurementClient.PartnerCentralRevenueMeasurementClientConfig instead")
     public typealias Config = PartnerCentralRevenueMeasurementClient.PartnerCentralRevenueMeasurementClientConfiguration
@@ -86,6 +88,7 @@ public final class PartnerCentralRevenueMeasurementClient: AWSClientRuntime.AWSS
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: PartnerCentralRevenueMeasurementClient.PartnerCentralRevenueMeasurementClientConfig) instead")
@@ -131,6 +134,7 @@ extension PartnerCentralRevenueMeasurementClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -178,6 +182,7 @@ extension PartnerCentralRevenueMeasurementClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -205,6 +210,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Revenue Measurement")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -235,6 +241,7 @@ extension PartnerCentralRevenueMeasurementClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -262,6 +269,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Revenue Measurement")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -293,6 +301,7 @@ extension PartnerCentralRevenueMeasurementClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -324,6 +333,7 @@ extension PartnerCentralRevenueMeasurementClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Revenue Measurement"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -369,6 +379,7 @@ extension PartnerCentralRevenueMeasurementClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -416,6 +427,7 @@ extension PartnerCentralRevenueMeasurementClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -443,6 +455,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Revenue Measurement")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -473,6 +486,7 @@ extension PartnerCentralRevenueMeasurementClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -500,6 +514,7 @@ extension PartnerCentralRevenueMeasurementClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Revenue Measurement")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -531,6 +546,7 @@ extension PartnerCentralRevenueMeasurementClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -562,6 +578,7 @@ extension PartnerCentralRevenueMeasurementClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Revenue Measurement"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -597,6 +614,7 @@ extension PartnerCentralRevenueMeasurementClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -683,7 +701,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMarketplaceRevenueShareOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -696,7 +715,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMarketplaceRevenueShareInput, CreateMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -768,7 +787,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMarketplaceRevenueShareAllocationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -781,7 +801,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMarketplaceRevenueShareAllocationInput, CreateMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -853,7 +873,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateRevenueAttributionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -866,7 +887,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateRevenueAttributionInput, CreateRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -936,7 +957,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMarketplaceRevenueShareOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -949,7 +971,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMarketplaceRevenueShareInput, GetMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1018,7 +1040,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMarketplaceRevenueShareAllocationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1031,7 +1054,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMarketplaceRevenueShareAllocationInput, GetMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1100,7 +1123,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRevenueAttributionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1113,7 +1137,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionInput, GetRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1182,7 +1206,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRevenueAttributionAllocationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1195,7 +1220,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionAllocationInput, GetRevenueAttributionAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1264,7 +1289,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetRevenueAttributionAllocationsTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1277,7 +1303,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetRevenueAttributionAllocationsTaskInput, GetRevenueAttributionAllocationsTaskOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1346,7 +1372,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMarketplaceRevenueShareAllocationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1359,7 +1386,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMarketplaceRevenueShareAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMarketplaceRevenueShareAllocationsInput, ListMarketplaceRevenueShareAllocationsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1428,7 +1455,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMarketplaceRevenueSharesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1441,7 +1469,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMarketplaceRevenueSharesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMarketplaceRevenueSharesInput, ListMarketplaceRevenueSharesOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1510,7 +1538,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListRevenueAttributionAllocationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1523,7 +1552,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRevenueAttributionAllocationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRevenueAttributionAllocationsInput, ListRevenueAttributionAllocationsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1592,7 +1621,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListRevenueAttributionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1605,7 +1635,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRevenueAttributionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRevenueAttributionsInput, ListRevenueAttributionsOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1674,7 +1704,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1687,7 +1718,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1758,7 +1789,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartRevenueAttributionAllocationsTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1771,7 +1803,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartRevenueAttributionAllocationsTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartRevenueAttributionAllocationsTaskInput, StartRevenueAttributionAllocationsTaskOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1841,7 +1873,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1854,7 +1887,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -1924,7 +1957,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1937,7 +1971,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2009,7 +2043,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMarketplaceRevenueShareOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2022,7 +2057,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMarketplaceRevenueShareOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMarketplaceRevenueShareInput, UpdateMarketplaceRevenueShareOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2093,7 +2128,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMarketplaceRevenueShareAllocationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2106,7 +2142,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMarketplaceRevenueShareAllocationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMarketplaceRevenueShareAllocationInput, UpdateMarketplaceRevenueShareAllocationOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))
@@ -2177,7 +2213,8 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(contentType: "application/cbor"))
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(ClientRuntime.DefaultClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateRevenueAttributionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Revenue Measurement", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2190,7 +2227,7 @@ extension PartnerCentralRevenueMeasurementClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateRevenueAttributionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Revenue Measurement"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateRevenueAttributionInput, UpdateRevenueAttributionOutput>(serviceID: serviceName, version: PartnerCentralRevenueMeasurementClient.version, config: config))

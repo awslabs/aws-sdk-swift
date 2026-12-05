@@ -27,6 +27,11 @@ import protocol ClientRuntime.ModeledError
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
+public struct AddDBClusterToDBClusterGroupOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct AddRoleToDBClusterOutput: Swift.Sendable {
 
     public init() { }
@@ -63,6 +68,11 @@ public struct DeleteDBSubnetGroupOutput: Swift.Sendable {
 }
 
 public struct DeleteOptionGroupOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct RemoveDBClusterFromDBClusterGroupOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -243,6 +253,142 @@ extension RDSClientTypes {
     }
 }
 
+/// The DB cluster group already has the maximum number of member DB clusters.
+public struct DBClusterGroupMemberQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupMemberQuotaExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified DB cluster group wasn't found. Verify that the DB cluster group identifier is correct.
+public struct DBClusterGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupNotFound" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// DBClusterIdentifier doesn't refer to an existing DB cluster.
+public struct DBClusterNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterNotFoundFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The DB cluster group isn't in a valid state.
+public struct InvalidDBClusterGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidDBClusterGroupState" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The requested operation can't be performed while the cluster is in this state.
+public struct InvalidDBClusterStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidDBClusterStateFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AddDBClusterToDBClusterGroupInput: Swift.Sendable {
+    /// The identifier of the DB cluster group to add the DB cluster to.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The upgrade wave to assign to the DB cluster in the DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. To change the wave later, use ModifyDBCluster. Default: 1 Constraints: Must be a value from 1 to 10.
+    public var dbClusterGroupUpgradeWave: Swift.Int?
+    /// The identifier of the DB cluster to add to the DB cluster group.
+    /// This member is required.
+    public var dbClusterIdentifier: Swift.String?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupUpgradeWave: Swift.Int? = nil,
+        dbClusterIdentifier: Swift.String? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupUpgradeWave = dbClusterGroupUpgradeWave
+        self.dbClusterIdentifier = dbClusterIdentifier
+    }
+}
+
 extension RDSClientTypes {
 
     /// Contains details about an additional storage volume for a DB instance. RDS support additional storage volumes for RDS for Oracle and RDS for SQL Server.
@@ -330,29 +476,6 @@ extension RDSClientTypes {
     }
 }
 
-/// DBClusterIdentifier doesn't refer to an existing DB cluster.
-public struct DBClusterNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "DBClusterNotFoundFault" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 /// The specified IAM role Amazon Resource Name (ARN) is already associated with the specified DB cluster.
 public struct DBClusterRoleAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -385,29 +508,6 @@ public struct DBClusterRoleQuotaExceededFault: ClientRuntime.ModeledError, AWSCl
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "DBClusterRoleQuotaExceeded" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The requested operation can't be performed while the cluster is in this state.
-public struct InvalidDBClusterStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidDBClusterStateFault" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -720,6 +820,52 @@ public struct BlueGreenDeploymentNotFoundFault: ClientRuntime.ModeledError, AWSC
     }
 }
 
+/// The specified branch doesn't exist.
+public struct BranchNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "BranchNotFound" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// Amazon RDS couldn't find the specified data group. Verify that the data group identifier is correct.
+public struct DataGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupNotFoundFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
 /// DBCapacityReservationIdentifier doesn't refer to an existing DB capacity reservation.
 public struct DBCapacityReservationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -729,6 +875,52 @@ public struct DBCapacityReservationNotFoundFault: ClientRuntime.ModeledError, AW
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "DBCapacityReservationNotFound" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified automated backup of the DB cluster group wasn't found. Verify that the DB cluster group identifier or resource ID is correct.
+public struct DBClusterGroupAutomatedBackupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupAutomatedBackupNotFound" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified DB cluster group snapshot wasn't found. Verify that the DB cluster group snapshot identifier is correct.
+public struct DBClusterGroupSnapshotNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupSnapshotNotFound" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -2246,6 +2438,8 @@ extension RDSClientTypes {
         public var backupRetentionPeriod: Swift.Int?
         /// The time when the DB cluster was created, in Universal Coordinated Time (UTC).
         public var clusterCreateTime: Foundation.Date?
+        /// Specifies whether the DB cluster snapshot contains data groups that you created.
+        public var customDataGroupPresent: Swift.Bool?
         /// The DB cluster identifier of the DB cluster that this DB cluster snapshot was created from.
         public var dbClusterIdentifier: Swift.String?
         /// The resource ID of the DB cluster that this DB cluster snapshot was created from.
@@ -2289,6 +2483,10 @@ extension RDSClientTypes {
         /// * copying
         ///
         /// * creating
+        ///
+        /// * deleted
+        ///
+        /// * failed
         public var status: Swift.String?
         /// Specifies whether the DB cluster snapshot is encrypted with an Amazon Web Services managed key or a customer managed key. If the DB cluster snapshot is encrypted with an Amazon Web Services owned key, this value is false and StorageEncryptionType is sse-rds. In that case, the data at rest is still encrypted. To determine how the data at rest is protected, use StorageEncryptionType.
         public var storageEncrypted: Swift.Bool?
@@ -2314,6 +2512,7 @@ extension RDSClientTypes {
             availabilityZones: [Swift.String]? = nil,
             backupRetentionPeriod: Swift.Int? = nil,
             clusterCreateTime: Foundation.Date? = nil,
+            customDataGroupPresent: Swift.Bool? = nil,
             dbClusterIdentifier: Swift.String? = nil,
             dbClusterResourceId: Swift.String? = nil,
             dbClusterSnapshotArn: Swift.String? = nil,
@@ -2344,6 +2543,7 @@ extension RDSClientTypes {
             self.availabilityZones = availabilityZones
             self.backupRetentionPeriod = backupRetentionPeriod
             self.clusterCreateTime = clusterCreateTime
+            self.customDataGroupPresent = customDataGroupPresent
             self.dbClusterIdentifier = dbClusterIdentifier
             self.dbClusterResourceId = dbClusterResourceId
             self.dbClusterSnapshotArn = dbClusterSnapshotArn
@@ -2779,7 +2979,23 @@ extension RDSClientTypes {
         public var sourceDBSnapshotIdentifier: Swift.String?
         /// The Amazon Web Services Region that the DB snapshot was created in or copied from.
         public var sourceRegion: Swift.String?
-        /// Specifies the status of this DB snapshot.
+        /// The status of this DB snapshot. Valid statuses are the following:
+        ///
+        /// * available - The DB snapshot is complete. You can restore from it, copy it, or share it.
+        ///
+        /// * creating - Amazon RDS is creating the DB snapshot or copying data into it.
+        ///
+        /// * pending - A cross-Region copy of the DB snapshot is scheduled but hasn't started yet.
+        ///
+        /// * upgrading - Amazon RDS is upgrading the engine version of the DB snapshot.
+        ///
+        /// * sharing - Amazon RDS is modifying the accounts that the RDS Custom DB snapshot is shared with.
+        ///
+        /// * deleted - Amazon RDS is deleting the DB snapshot. The DeleteDBSnapshot operation returns this status.
+        ///
+        /// * failed - The DB snapshot couldn't be created, copied, or upgraded. You can delete the DB snapshot.
+        ///
+        /// * unavailable - The DB snapshot can't be used, for example because the snapshot is corrupted. You can't recover the DB snapshot from this state.
         public var status: Swift.String?
         /// The type of encryption used to protect data at rest in the DB snapshot. Possible values:
         ///
@@ -3624,6 +3840,383 @@ public struct CreateBlueGreenDeploymentOutput: Swift.Sendable {
     }
 }
 
+/// The DB cluster already has a branch with the specified name.
+public struct BranchAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "BranchAlreadyExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You can't create the branch because the quota for branches of the DB cluster, or for branches of the account, has been reached.
+public struct BranchQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "BranchQuotaExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// There isn't enough capacity to create the branch. Try again later.
+public struct InsufficientCapacityFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InsufficientCapacity" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You can't create a branch from the specified source because its configuration doesn't support branches.
+public struct InvalidBranchSourceFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidBranchSource" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The branch isn't in a valid state for the operation.
+public struct InvalidBranchStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidBranchState" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The DB subnet group doesn't cover all Availability Zones after it's created because of users' change.
+public struct InvalidVPCNetworkStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidVPCNetworkStateFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Specifies the capacity settings of a branch: its maximum capacity in Aurora capacity units (ACUs), and how long it can be idle before it pauses. The minimum capacity of a branch is always 0 ACUs.
+    public struct BranchScalingConfiguration: Swift.Sendable {
+        /// The maximum capacity of the branch, in Aurora capacity units (ACUs). Default: 16 The following constraints apply to this parameter:
+        ///
+        /// * Must be a value from 1 to 64, in steps of 0.5.
+        ///
+        /// * For a free plan account, must be a value from 1 to 4. The default is 4.
+        public var maxCapacity: Swift.Double?
+        /// The number of seconds the branch can be idle before it pauses. Default: 300 (5 minutes) Constraints: Must be a value from 300 (5 minutes) to 86400 (24 hours).
+        public var secondsUntilAutoPause: Swift.Int?
+
+        public init(
+            maxCapacity: Swift.Double? = nil,
+            secondsUntilAutoPause: Swift.Int? = nil
+        ) {
+            self.maxCapacity = maxCapacity
+            self.secondsUntilAutoPause = secondsUntilAutoPause
+        }
+    }
+}
+
+public struct CreateBranchInput: Swift.Sendable {
+    /// The name of the branch. The name must be unique among the branches of the root DB cluster. Branch names aren't case-sensitive. Amazon RDS keeps the name in the case that you specify, but a DB cluster can't have two branches whose names differ only in case. The following constraints apply to this parameter:
+    ///
+    /// * Must contain from 1 to 63 alphanumeric characters or hyphens.
+    ///
+    /// * First character must be a letter.
+    ///
+    ///
+    /// Example: my-feature-branch
+    /// This member is required.
+    public var branchName: Swift.String?
+    /// The capacity settings of the branch.
+    public var scalingConfiguration: RDSClientTypes.BranchScalingConfiguration?
+    /// The name or Amazon Resource Name (ARN) of the branch to create the branch from. The source branch must belong to the DB cluster that you specify in SourceDBClusterIdentifier. If you don't specify this parameter, Amazon RDS creates the branch from the DB cluster. The following constraints apply to this parameter:
+    ///
+    /// * A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter.
+    ///
+    /// * A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region.
+    ///
+    /// * The source branch must be available.
+    ///
+    /// * The source branch can't itself have been created from a branch.
+    ///
+    /// * The source branch must expire in at least 3600 seconds (1 hour).
+    ///
+    /// * Can't be specified with TtlSeconds.
+    public var sourceBranchName: Swift.String?
+    /// The identifier of the DB cluster to create the branch from. If you specify SourceBranchName, this is the root DB cluster of the source branch. You can specify either of the following:
+    ///
+    /// * The name of the DB cluster.
+    ///
+    /// * The Amazon Resource Name (ARN) of the DB cluster.
+    ///
+    ///
+    /// You can't specify the DB cluster of a branch. The following constraints apply to this parameter:
+    ///
+    /// * Must match the identifier of an existing DB cluster.
+    ///
+    /// * The DB cluster and its writer DB instance must be available.
+    ///
+    /// * A DB cluster ARN must be the ARN of a DB cluster in your Amazon Web Services account and Amazon Web Services Region.
+    /// This member is required.
+    public var sourceDBClusterIdentifier: Swift.String?
+    /// Tags to assign to the branch.
+    public var tags: [RDSClientTypes.Tag]?
+    /// The number of seconds after the branch is created that Amazon RDS deletes it. Default: 86400 (24 hours) The following constraints apply to this parameter:
+    ///
+    /// * Must be a value from 3600 (1 hour) to 7776000 (90 days).
+    ///
+    /// * Can't be specified with SourceBranchName. A branch created from a branch expires when its source branch expires.
+    public var ttlSeconds: Swift.Int?
+
+    public init(
+        branchName: Swift.String? = nil,
+        scalingConfiguration: RDSClientTypes.BranchScalingConfiguration? = nil,
+        sourceBranchName: Swift.String? = nil,
+        sourceDBClusterIdentifier: Swift.String? = nil,
+        tags: [RDSClientTypes.Tag]? = nil,
+        ttlSeconds: Swift.Int? = nil
+    ) {
+        self.branchName = branchName
+        self.scalingConfiguration = scalingConfiguration
+        self.sourceBranchName = sourceBranchName
+        self.sourceDBClusterIdentifier = sourceDBClusterIdentifier
+        self.tags = tags
+        self.ttlSeconds = ttlSeconds
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum BranchStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleting
+        case failed
+        case incompatibleNetwork
+        case insufficientCapacity
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BranchStatus] {
+            return [
+                .available,
+                .creating,
+                .deleting,
+                .failed,
+                .incompatibleNetwork,
+                .insufficientCapacity
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "available"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .failed: return "failed"
+            case .incompatibleNetwork: return "incompatible-network"
+            case .insufficientCapacity: return "insufficient-capacity"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of a branch of an Aurora PostgreSQL DB cluster. This data type is used as a response element in the CreateBranch, DeleteBranch, and DescribeBranches actions.
+    public struct Branch: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the branch.
+        public var branchArn: Swift.String?
+        /// The time when the branch was created, in Universal Coordinated Time (UTC).
+        public var branchCreateTime: Foundation.Date?
+        /// The time when the branch expires, in Universal Coordinated Time (UTC). Amazon RDS deletes the branch at this time.
+        public var branchExpiryTime: Foundation.Date?
+        /// The name of the branch.
+        public var branchName: Swift.String?
+        /// The Amazon Web Services Region-unique, immutable identifier of the branch.
+        public var branchResourceId: Swift.String?
+        /// The name of the DB cluster parameter group of the branch.
+        public var dbClusterParameterGroup: Swift.String?
+        /// The name of the DB subnet group of the branch.
+        public var dbSubnetGroup: Swift.String?
+        /// The DNS address of the branch. Connect to the branch at this address.
+        public var endpoint: Swift.String?
+        /// The database engine of the branch.
+        public var engine: Swift.String?
+        /// The version of the database engine of the branch.
+        public var engineVersion: Swift.String?
+        /// Indicates whether you can use the RDS Data API through the HTTP endpoint of the branch.
+        public var httpEndpointEnabled: Swift.Bool?
+        /// Indicates whether mapping of Amazon Web Services Identity and Access Management (IAM) accounts to database accounts is enabled for the branch.
+        public var iamDatabaseAuthenticationEnabled: Swift.Bool?
+        /// Indicates whether the branch has internet-based connectivity enabled through an internet access gateway. With an internet access gateway, you connect to the branch over the internet without a VPC.
+        public var internetAccessGatewayEnabled: Swift.Bool?
+        /// The port that the branch listens on.
+        public var port: Swift.Int?
+        /// The Amazon Resource Name (ARN) of the root DB cluster of the branch.
+        public var rootArn: Swift.String?
+        /// The capacity settings of the branch.
+        public var scalingConfiguration: RDSClientTypes.BranchScalingConfiguration?
+        /// The Amazon Resource Name (ARN) of the source of the branch: the root DB cluster, or the branch that the branch was created from.
+        public var sourceArn: Swift.String?
+        /// The status of the branch. The branch status can be one of the following values: creating The branch is being created. available The branch is ready for use. deleting The branch is being deleted. failed The branch couldn't be created. insufficient-capacity The branch couldn't be created because there wasn't enough capacity. Delete the branch and try again later. incompatible-network The branch couldn't be created because of the network configuration of the source DB cluster.
+        public var status: RDSClientTypes.BranchStatus?
+        /// The tags assigned to the branch.
+        public var tagList: [RDSClientTypes.Tag]?
+        /// The time to live (TTL) of the branch, in seconds after the branch was created.
+        public var ttlSeconds: Swift.Int?
+        /// The VPC security groups of the branch.
+        public var vpcSecurityGroups: [RDSClientTypes.VpcSecurityGroupMembership]?
+
+        public init(
+            branchArn: Swift.String? = nil,
+            branchCreateTime: Foundation.Date? = nil,
+            branchExpiryTime: Foundation.Date? = nil,
+            branchName: Swift.String? = nil,
+            branchResourceId: Swift.String? = nil,
+            dbClusterParameterGroup: Swift.String? = nil,
+            dbSubnetGroup: Swift.String? = nil,
+            endpoint: Swift.String? = nil,
+            engine: Swift.String? = nil,
+            engineVersion: Swift.String? = nil,
+            httpEndpointEnabled: Swift.Bool? = nil,
+            iamDatabaseAuthenticationEnabled: Swift.Bool? = nil,
+            internetAccessGatewayEnabled: Swift.Bool? = nil,
+            port: Swift.Int? = nil,
+            rootArn: Swift.String? = nil,
+            scalingConfiguration: RDSClientTypes.BranchScalingConfiguration? = nil,
+            sourceArn: Swift.String? = nil,
+            status: RDSClientTypes.BranchStatus? = nil,
+            tagList: [RDSClientTypes.Tag]? = nil,
+            ttlSeconds: Swift.Int? = nil,
+            vpcSecurityGroups: [RDSClientTypes.VpcSecurityGroupMembership]? = nil
+        ) {
+            self.branchArn = branchArn
+            self.branchCreateTime = branchCreateTime
+            self.branchExpiryTime = branchExpiryTime
+            self.branchName = branchName
+            self.branchResourceId = branchResourceId
+            self.dbClusterParameterGroup = dbClusterParameterGroup
+            self.dbSubnetGroup = dbSubnetGroup
+            self.endpoint = endpoint
+            self.engine = engine
+            self.engineVersion = engineVersion
+            self.httpEndpointEnabled = httpEndpointEnabled
+            self.iamDatabaseAuthenticationEnabled = iamDatabaseAuthenticationEnabled
+            self.internetAccessGatewayEnabled = internetAccessGatewayEnabled
+            self.port = port
+            self.rootArn = rootArn
+            self.scalingConfiguration = scalingConfiguration
+            self.sourceArn = sourceArn
+            self.status = status
+            self.tagList = tagList
+            self.ttlSeconds = ttlSeconds
+            self.vpcSecurityGroups = vpcSecurityGroups
+        }
+    }
+}
+
+public struct CreateBranchOutput: Swift.Sendable {
+    /// Contains the details of a branch of an Aurora PostgreSQL DB cluster. This data type is used as a response element in the CreateBranch, DeleteBranch, and DescribeBranches actions.
+    public var branch: RDSClientTypes.Branch?
+
+    public init(
+        branch: RDSClientTypes.Branch? = nil
+    ) {
+        self.branch = branch
+    }
+}
+
 /// An error occurred while trying to create the CEV.
 public struct CreateCustomDBEngineVersionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -3937,6 +4530,8 @@ extension RDSClientTypes {
         public var supportedEngineModes: [Swift.String]?
         /// Indicates whether you can use Babelfish for Aurora PostgreSQL with the target engine version.
         public var supportsBabelfish: Swift.Bool?
+        /// Specifies whether the target engine version supports data groups.
+        public var supportsDataGroups: Swift.Bool?
         /// Indicates whether you can use Aurora global databases with the target engine version.
         public var supportsGlobalDatabases: Swift.Bool?
         /// Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
@@ -3956,6 +4551,7 @@ extension RDSClientTypes {
             isMajorVersionUpgrade: Swift.Bool? = nil,
             supportedEngineModes: [Swift.String]? = nil,
             supportsBabelfish: Swift.Bool? = nil,
+            supportsDataGroups: Swift.Bool? = nil,
             supportsGlobalDatabases: Swift.Bool? = nil,
             supportsIntegrations: Swift.Bool? = nil,
             supportsLimitlessDatabase: Swift.Bool? = nil,
@@ -3969,6 +4565,7 @@ extension RDSClientTypes {
             self.isMajorVersionUpgrade = isMajorVersionUpgrade
             self.supportedEngineModes = supportedEngineModes
             self.supportsBabelfish = supportsBabelfish
+            self.supportsDataGroups = supportsDataGroups
             self.supportsGlobalDatabases = supportsGlobalDatabases
             self.supportsIntegrations = supportsIntegrations
             self.supportsLimitlessDatabase = supportsLimitlessDatabase
@@ -4036,6 +4633,10 @@ public struct CreateCustomDBEngineVersionOutput: Swift.Sendable {
     public var supportsBabelfish: Swift.Bool?
     /// Indicates whether the engine version supports rotating the server certificate without rebooting the DB instance.
     public var supportsCertificateRotationWithoutRestart: Swift.Bool?
+    /// Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+    public var supportsDBClusterGroup: Swift.Bool?
+    /// Specifies whether the DB engine version supports data groups.
+    public var supportsDataGroups: Swift.Bool?
     /// Indicates whether you can use Aurora global databases with a specific DB engine version.
     public var supportsGlobalDatabases: Swift.Bool?
     /// Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
@@ -4084,6 +4685,8 @@ public struct CreateCustomDBEngineVersionOutput: Swift.Sendable {
         supportedTimezones: [RDSClientTypes.Timezone]? = nil,
         supportsBabelfish: Swift.Bool? = nil,
         supportsCertificateRotationWithoutRestart: Swift.Bool? = nil,
+        supportsDBClusterGroup: Swift.Bool? = nil,
+        supportsDataGroups: Swift.Bool? = nil,
         supportsGlobalDatabases: Swift.Bool? = nil,
         supportsIntegrations: Swift.Bool? = nil,
         supportsLimitlessDatabase: Swift.Bool? = nil,
@@ -4122,6 +4725,8 @@ public struct CreateCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportedTimezones = supportedTimezones
         self.supportsBabelfish = supportsBabelfish
         self.supportsCertificateRotationWithoutRestart = supportsCertificateRotationWithoutRestart
+        self.supportsDBClusterGroup = supportsDBClusterGroup
+        self.supportsDataGroups = supportsDataGroups
         self.supportsGlobalDatabases = supportsGlobalDatabases
         self.supportsIntegrations = supportsIntegrations
         self.supportsLimitlessDatabase = supportsLimitlessDatabase
@@ -4131,6 +4736,326 @@ public struct CreateCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportsReadReplica = supportsReadReplica
         self.tagList = tagList
         self.validUpgradeTarget = validUpgradeTarget
+    }
+}
+
+/// The specified data group endpoint name is already in use in your Amazon Web Services account in the current Amazon Web Services Region. Specify a different name.
+public struct DataGroupEndpointAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupEndpointAlreadyExistsFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You must specify DataGroupEndpointName when you enable the data group endpoint.
+public struct DataGroupEndpointNameRequiredFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupEndpointNameRequiredFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request would result in you exceeding the allowed number of data group endpoints.
+public struct DataGroupEndpointQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupEndpointQuotaExceededFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The specified data group name is already in use on the DB cluster. For a move, the name is in use on the target DB cluster.
+public struct DataGroupNameInUseFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupNameInUseFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The DB cluster already has the maximum number of data groups. For a move, the target DB cluster already has the maximum number of data groups.
+public struct DataGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupQuotaExceededFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct CreateDataGroupInput: Swift.Sendable {
+    /// An optional set of non-secret key-value pairs that contains additional contextual information about the data. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the Amazon Web Services Key Management Service Developer Guide. You can only include this parameter if you specify the KmsKeyId parameter.
+    public var additionalEncryptionContext: [Swift.String: Swift.String]?
+    /// The name of the data group endpoint. The name must be unique in your Amazon Web Services account in the current Amazon Web Services Region. Specify this parameter only when EnableEndpoint is true.
+    public var dataGroupEndpointName: Swift.String?
+    /// The name of the data group. The name must be unique within the DB cluster. Constraints:
+    ///
+    /// * For Aurora PostgreSQL, must contain from 1 to 36 letters or numbers.
+    ///
+    /// * First character must be a letter.
+    ///
+    /// * The name isn't case-sensitive. Amazon RDS stores it in lowercase.
+    /// This member is required.
+    public var dataGroupName: Swift.String?
+    /// The identifier of the DB cluster to create the data group in.
+    /// This member is required.
+    public var dbClusterIdentifier: Swift.String?
+    /// Specifies whether to create an endpoint for the data group. The data group endpoint stays the same when the data group moves to another DB cluster. If you enable the endpoint, you must also specify DataGroupEndpointName.
+    public var enableEndpoint: Swift.Bool?
+    /// The Amazon Web Services KMS key identifier for the key to use to encrypt the data group. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. If you don't specify a KMS key, the data group uses the same encryption as the DB cluster.
+    public var kmsKeyId: Swift.String?
+    /// Tags to assign to the data group.
+    public var tags: [RDSClientTypes.Tag]?
+
+    public init(
+        additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+        dataGroupEndpointName: Swift.String? = nil,
+        dataGroupName: Swift.String? = nil,
+        dbClusterIdentifier: Swift.String? = nil,
+        enableEndpoint: Swift.Bool? = nil,
+        kmsKeyId: Swift.String? = nil,
+        tags: [RDSClientTypes.Tag]? = nil
+    ) {
+        self.additionalEncryptionContext = additionalEncryptionContext
+        self.dataGroupEndpointName = dataGroupEndpointName
+        self.dataGroupName = dataGroupName
+        self.dbClusterIdentifier = dbClusterIdentifier
+        self.enableEndpoint = enableEndpoint
+        self.kmsKeyId = kmsKeyId
+        self.tags = tags
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DataGroupStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case cancellingMove
+        case createFailed
+        case creating
+        case deleting
+        case inaccessibleEncryptionCredentials
+        case modifying
+        case moveInProgress
+        case preparingForMove
+        case readyToMove
+        case restoring
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataGroupStatus] {
+            return [
+                .active,
+                .cancellingMove,
+                .createFailed,
+                .creating,
+                .deleting,
+                .inaccessibleEncryptionCredentials,
+                .modifying,
+                .moveInProgress,
+                .preparingForMove,
+                .readyToMove,
+                .restoring
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .cancellingMove: return "cancelling-move"
+            case .createFailed: return "create-failed"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .inaccessibleEncryptionCredentials: return "inaccessible-encryption-credentials"
+            case .modifying: return "modifying"
+            case .moveInProgress: return "move-in-progress"
+            case .preparingForMove: return "preparing-for-move"
+            case .readyToMove: return "ready-to-move"
+            case .restoring: return "restoring"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    public struct DataGroup: Swift.Sendable {
+        /// The encryption context for the data group. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the Amazon Web Services Key Management Service Developer Guide.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// The Amazon Resource Name (ARN) for the data group.
+        public var dataGroupArn: Swift.String?
+        /// The time when the data group was created, in Universal Coordinated Time (UTC).
+        public var dataGroupCreateTime: Foundation.Date?
+        /// The identifier of the data group.
+        public var dataGroupIdentifier: Swift.String?
+        /// The name of the data group.
+        public var dataGroupName: Swift.String?
+        /// The identifier of the DB cluster that contains the data group.
+        public var dbClusterIdentifier: Swift.String?
+        /// The writer endpoint of the data group. This value is returned only when the data group endpoint is enabled.
+        public var endpoint: Swift.String?
+        /// The ID of the Amazon Route 53 hosted zone of the data group endpoint.
+        public var hostedZoneId: Swift.String?
+        /// The Amazon Web Services KMS key identifier for the key used to encrypt the data group.
+        public var kmsKeyId: Swift.String?
+        /// The reader endpoint of the data group. This value is returned only when the data group endpoint is enabled.
+        public var readerEndpoint: Swift.String?
+        /// The status of the data group. Valid Values:
+        ///
+        /// * creating – Amazon RDS is creating the data group.
+        ///
+        /// * create-failed – Amazon RDS couldn't create the data group. This status is final. Delete the data group and create it again.
+        ///
+        /// * active – The data group is ready to use.
+        ///
+        /// * modifying – Amazon RDS is modifying the data group.
+        ///
+        /// * preparing-for-move – Amazon RDS is preparing to move the data group to the target DB cluster. Schema changes (DDL) are refused until the move ends or is canceled. You can run cancel-move.
+        ///
+        /// * ready-to-move – The data group is ready to move. You can run execute-move or cancel-move.
+        ///
+        /// * move-in-progress – Amazon RDS is moving the data group to the target DB cluster. Writes to the data group are refused. You can't cancel the move.
+        ///
+        /// * cancelling-move – Amazon RDS is canceling the move.
+        ///
+        /// * restoring – Amazon RDS is restoring the data group in a restored DB cluster. The data group becomes active after the DB cluster has an available writer DB instance.
+        ///
+        /// * inaccessible-encryption-credentials – Amazon RDS can't access the KMS key for the data group. This status is final. Enabling the KMS key again doesn't recover the data group. You can delete the data group, or restore the DB cluster from a backup.
+        ///
+        /// * deleting – Amazon RDS is deleting the data group.
+        public var status: RDSClientTypes.DataGroupStatus?
+        /// The type of encryption used to protect data at rest in the data group. Possible values:
+        ///
+        /// * none – The data group isn't encrypted.
+        ///
+        /// * sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key.
+        ///
+        /// * sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        public var storageEncryptionType: RDSClientTypes.StorageEncryptionType?
+        /// The tags assigned to the data group.
+        public var tagList: [RDSClientTypes.Tag]?
+        /// The identifier of the DB cluster that the data group is moving to. This value is returned only while a move is pending.
+        public var targetDBClusterIdentifier: Swift.String?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            dataGroupArn: Swift.String? = nil,
+            dataGroupCreateTime: Foundation.Date? = nil,
+            dataGroupIdentifier: Swift.String? = nil,
+            dataGroupName: Swift.String? = nil,
+            dbClusterIdentifier: Swift.String? = nil,
+            endpoint: Swift.String? = nil,
+            hostedZoneId: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            readerEndpoint: Swift.String? = nil,
+            status: RDSClientTypes.DataGroupStatus? = nil,
+            storageEncryptionType: RDSClientTypes.StorageEncryptionType? = nil,
+            tagList: [RDSClientTypes.Tag]? = nil,
+            targetDBClusterIdentifier: Swift.String? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.dataGroupArn = dataGroupArn
+            self.dataGroupCreateTime = dataGroupCreateTime
+            self.dataGroupIdentifier = dataGroupIdentifier
+            self.dataGroupName = dataGroupName
+            self.dbClusterIdentifier = dbClusterIdentifier
+            self.endpoint = endpoint
+            self.hostedZoneId = hostedZoneId
+            self.kmsKeyId = kmsKeyId
+            self.readerEndpoint = readerEndpoint
+            self.status = status
+            self.storageEncryptionType = storageEncryptionType
+            self.tagList = tagList
+            self.targetDBClusterIdentifier = targetDBClusterIdentifier
+        }
+    }
+}
+
+public struct CreateDataGroupOutput: Swift.Sendable {
+    /// Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    public var dataGroup: RDSClientTypes.DataGroup?
+
+    public init(
+        dataGroup: RDSClientTypes.DataGroup? = nil
+    ) {
+        self.dataGroup = dataGroup
     }
 }
 
@@ -4547,29 +5472,6 @@ public struct InvalidSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
 
     public internal(set) var properties = Properties()
     public static var typeName: Swift.String { "InvalidSubnet" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The DB subnet group doesn't cover all Availability Zones after it's created because of users' change.
-public struct InvalidVPCNetworkStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidVPCNetworkStateFault" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
@@ -5841,14 +6743,22 @@ extension RDSClientTypes {
         public var copyTagsToSnapshot: Swift.Bool?
         /// Indicates whether the DB cluster is a clone of a DB cluster owned by a different Amazon Web Services account.
         public var crossAccountClone: Swift.Bool?
+        /// Specifies whether the DB cluster contains data groups that you created.
+        public var customDataGroupPresent: Swift.Bool?
         /// The custom endpoints associated with the DB cluster.
         public var customEndpoints: [Swift.String]?
+        /// The identifier of the data group domain of the DB cluster. You can move data groups only between DB clusters in the same data group domain.
+        public var dataGroupDomainIdentifier: Swift.String?
         /// The mode of Database Insights that is enabled for the DB cluster.
         public var databaseInsightsMode: RDSClientTypes.DatabaseInsightsMode?
         /// The name of the initial database that was specified for the DB cluster when it was created, if one was provided. This same name is returned for the life of the DB cluster.
         public var databaseName: Swift.String?
         /// The Amazon Resource Name (ARN) for the DB cluster.
         public var dbClusterArn: Swift.String?
+        /// The identifier of the DB cluster group that the DB cluster belongs to. This value is returned only for a DB cluster that belongs to a DB cluster group.
+        public var dbClusterGroupIdentifier: Swift.String?
+        /// The upgrade wave of the DB cluster in its DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. This value is returned only for a DB cluster that belongs to a DB cluster group.
+        public var dbClusterGroupUpgradeWave: Swift.Int?
         /// The user-supplied identifier for the DB cluster. This identifier is the unique key that identifies a DB cluster.
         public var dbClusterIdentifier: Swift.String?
         /// The name of the compute and memory capacity class of the DB instance. This setting is only for non-Aurora Multi-AZ DB clusters.
@@ -6019,10 +6929,14 @@ extension RDSClientTypes {
             clusterScalabilityType: RDSClientTypes.ClusterScalabilityType? = nil,
             copyTagsToSnapshot: Swift.Bool? = nil,
             crossAccountClone: Swift.Bool? = nil,
+            customDataGroupPresent: Swift.Bool? = nil,
             customEndpoints: [Swift.String]? = nil,
+            dataGroupDomainIdentifier: Swift.String? = nil,
             databaseInsightsMode: RDSClientTypes.DatabaseInsightsMode? = nil,
             databaseName: Swift.String? = nil,
             dbClusterArn: Swift.String? = nil,
+            dbClusterGroupIdentifier: Swift.String? = nil,
+            dbClusterGroupUpgradeWave: Swift.Int? = nil,
             dbClusterIdentifier: Swift.String? = nil,
             dbClusterInstanceClass: Swift.String? = nil,
             dbClusterMembers: [RDSClientTypes.DBClusterMember]? = nil,
@@ -6108,10 +7022,14 @@ extension RDSClientTypes {
             self.clusterScalabilityType = clusterScalabilityType
             self.copyTagsToSnapshot = copyTagsToSnapshot
             self.crossAccountClone = crossAccountClone
+            self.customDataGroupPresent = customDataGroupPresent
             self.customEndpoints = customEndpoints
+            self.dataGroupDomainIdentifier = dataGroupDomainIdentifier
             self.databaseInsightsMode = databaseInsightsMode
             self.databaseName = databaseName
             self.dbClusterArn = dbClusterArn
+            self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+            self.dbClusterGroupUpgradeWave = dbClusterGroupUpgradeWave
             self.dbClusterIdentifier = dbClusterIdentifier
             self.dbClusterInstanceClass = dbClusterInstanceClass
             self.dbClusterMembers = dbClusterMembers
@@ -6326,6 +7244,782 @@ public struct CreateDBClusterEndpointOutput: Swift.Sendable {
         self.excludedMembers = excludedMembers
         self.staticMembers = staticMembers
         self.status = status
+    }
+}
+
+/// The specified DB cluster group identifier is already in use in your Amazon Web Services account in the current Amazon Web Services Region. Specify a different identifier.
+public struct DBClusterGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupAlreadyExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request would result in you exceeding the allowed number of DB cluster groups. Delete DB cluster groups that you no longer need, or request a quota increase.
+public struct DBClusterGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupQuotaExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The requested operation can't be performed because there aren't enough available IP addresses in the proxy's subnets. Add more CIDR blocks to the VPC or remove IP address that aren't required from the subnets.
+public struct InsufficientAvailableIPsInSubnetFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InsufficientAvailableIPsInSubnetFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum EndpointNetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dual
+        case ipv4
+        case ipv6
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EndpointNetworkType] {
+            return [
+                .dual,
+                .ipv4,
+                .ipv6
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dual: return "DUAL"
+            case .ipv4: return "IPV4"
+            case .ipv6: return "IPV6"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// The settings of the routing endpoint of a DB cluster group.
+    public struct RoutingEndpointConfiguration: Swift.Sendable {
+        /// The network type of the routing endpoint. Default: IPV4
+        public var networkType: RDSClientTypes.EndpointNetworkType?
+        /// The routing parameters to set, as name-value pairs. The valid names depend on the database engine of the DB cluster group. For any parameter that you don't specify, Amazon RDS uses the default value for the engine.
+        public var parameters: [Swift.String: Swift.String]?
+        /// The IDs of the VPC security groups to associate with the routing endpoint. The default is the default security group for the VPC.
+        public var vpcSecurityGroupIds: [Swift.String]?
+        /// The IDs of the subnets in which to create the routing endpoint. Specify subnets in at least two Availability Zones of the same VPC.
+        public var vpcSubnetIds: [Swift.String]?
+
+        public init(
+            networkType: RDSClientTypes.EndpointNetworkType? = nil,
+            parameters: [Swift.String: Swift.String]? = nil,
+            vpcSecurityGroupIds: [Swift.String]? = nil,
+            vpcSubnetIds: [Swift.String]? = nil
+        ) {
+            self.networkType = networkType
+            self.parameters = parameters
+            self.vpcSecurityGroupIds = vpcSecurityGroupIds
+            self.vpcSubnetIds = vpcSubnetIds
+        }
+    }
+}
+
+public struct CreateDBClusterGroupInput: Swift.Sendable {
+    /// The password for the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUserPassword, you must also specify AdminUsername. Default: None. An admin user is required when you enable routing.
+    public var adminUserPassword: Swift.String?
+    /// The name of the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUsername, you must also specify AdminUserPassword. Default: None. An admin user is required when you enable routing.
+    public var adminUsername: Swift.String?
+    /// The number of days for which automated backups of the DB cluster group are retained. Default: 1 Constraints: Must be a value from 1 to 35.
+    public var backupRetentionPeriod: Swift.Int?
+    /// Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+    public var copyTagsToSnapshot: Swift.Bool?
+    /// The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints:
+    ///
+    /// * Must contain from 1 to 63 letters, numbers, or hyphens.
+    ///
+    /// * First character must be a letter.
+    ///
+    /// * Can't end with a hyphen or contain two consecutive hyphens.
+    ///
+    /// * Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+    public var deletionProtection: Swift.Bool?
+    /// Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false
+    public var enableRouting: Swift.Bool?
+    /// The database engine to use for the DB cluster group. All member DB clusters must use this engine. Valid Values:
+    ///
+    /// * aurora-mysql - Aurora MySQL-Compatible Edition
+    ///
+    /// * aurora-postgresql - Aurora PostgreSQL-Compatible Edition
+    /// This member is required.
+    public var engine: Swift.String?
+    /// The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, which doesn't overlap the preferred maintenance window. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+    public var preferredBackupWindow: Swift.String?
+    /// The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, occurring on a random day of the week, which doesn't overlap the preferred backup window. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+    public var preferredMaintenanceWindow: Swift.String?
+    /// The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+    public var routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration?
+    /// Tags to assign to resources associated with the DB cluster group.
+    public var tagSpecifications: [RDSClientTypes.TagSpecification]?
+    /// Tags to assign to the DB cluster group.
+    public var tags: [RDSClientTypes.Tag]?
+
+    public init(
+        adminUserPassword: Swift.String? = nil,
+        adminUsername: Swift.String? = nil,
+        backupRetentionPeriod: Swift.Int? = nil,
+        copyTagsToSnapshot: Swift.Bool? = nil,
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        enableRouting: Swift.Bool? = nil,
+        engine: Swift.String? = nil,
+        preferredBackupWindow: Swift.String? = nil,
+        preferredMaintenanceWindow: Swift.String? = nil,
+        routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration? = nil,
+        tagSpecifications: [RDSClientTypes.TagSpecification]? = nil,
+        tags: [RDSClientTypes.Tag]? = nil
+    ) {
+        self.adminUserPassword = adminUserPassword
+        self.adminUsername = adminUsername
+        self.backupRetentionPeriod = backupRetentionPeriod
+        self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.deletionProtection = deletionProtection
+        self.enableRouting = enableRouting
+        self.engine = engine
+        self.preferredBackupWindow = preferredBackupWindow
+        self.preferredMaintenanceWindow = preferredMaintenanceWindow
+        self.routingEndpointConfiguration = routingEndpointConfiguration
+        self.tagSpecifications = tagSpecifications
+        self.tags = tags
+    }
+}
+
+extension CreateDBClusterGroupInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDBClusterGroupInput(adminUsername: \(Swift.String(describing: adminUsername)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), dbClusterGroupIdentifier: \(Swift.String(describing: dbClusterGroupIdentifier)), deletionProtection: \(Swift.String(describing: deletionProtection)), enableRouting: \(Swift.String(describing: enableRouting)), engine: \(Swift.String(describing: engine)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), routingEndpointConfiguration: \(Swift.String(describing: routingEndpointConfiguration)), tagSpecifications: \(Swift.String(describing: tagSpecifications)), tags: \(Swift.String(describing: tags)), adminUserPassword: \"CONTENT_REDACTED\")"}
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of a DB cluster that is a member of a DB cluster group.
+    public struct DBClusterGroupMember: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) for the DB cluster.
+        public var dbClusterArn: Swift.String?
+
+        public init(
+            dbClusterArn: Swift.String? = nil
+        ) {
+            self.dbClusterArn = dbClusterArn
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains changes to a DB cluster group that are pending.
+    public struct DBClusterGroupPendingModifiedValues: Swift.Sendable {
+        /// The engine version that the member DB clusters of the DB cluster group will be upgraded to.
+        public var engineVersion: Swift.String?
+
+        public init(
+            engineVersion: Swift.String? = nil
+        ) {
+            self.engineVersion = engineVersion
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum RoutingEndpointStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleting
+        case incompatibleNetwork
+        case insufficientResourceLimits
+        case modifying
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutingEndpointStatus] {
+            return [
+                .available,
+                .creating,
+                .deleting,
+                .incompatibleNetwork,
+                .insufficientResourceLimits,
+                .modifying
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "available"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .incompatibleNetwork: return "incompatible-network"
+            case .insufficientResourceLimits: return "insufficient-resource-limits"
+            case .modifying: return "modifying"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of the routing endpoint of a DB cluster group.
+    public struct RoutingEndpointConfigurationInfo: Swift.Sendable {
+        /// The DNS address of the router endpoint.
+        public var endpoint: Swift.String?
+        /// The network type of the routing endpoint.
+        public var networkType: RDSClientTypes.EndpointNetworkType?
+        /// The routing parameters of the routing endpoint, as name-value pairs. Includes parameters set to their default values.
+        public var parameters: [Swift.String: Swift.String]?
+        /// The port on which the routing endpoint accepts connections.
+        public var port: Swift.Int?
+        /// The DNS address of the reader router endpoint.
+        public var readerEndpoint: Swift.String?
+        /// The status of the routing endpoint. Valid Values:
+        ///
+        /// * creating - Amazon RDS is creating the routing endpoint.
+        ///
+        /// * available - The routing endpoint is ready to use.
+        ///
+        /// * modifying - Amazon RDS is applying a change to the routing endpoint.
+        ///
+        /// * deleting - Amazon RDS is deleting the routing endpoint.
+        ///
+        /// * incompatible-network - Amazon RDS can't use the network settings of the routing endpoint, for example because a subnet or security group no longer exists.
+        ///
+        /// * insufficient-resource-limits - Amazon RDS can't create or update the routing endpoint because an Amazon Web Services account quota was reached.
+        public var status: RDSClientTypes.RoutingEndpointStatus?
+        /// The ID of the VPC of the routing endpoint.
+        public var vpcId: Swift.String?
+        /// The IDs of the VPC security groups that are associated with the routing endpoint.
+        public var vpcSecurityGroupIds: [Swift.String]?
+        /// The IDs of the subnets in which the routing endpoint is created.
+        public var vpcSubnetIds: [Swift.String]?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            networkType: RDSClientTypes.EndpointNetworkType? = nil,
+            parameters: [Swift.String: Swift.String]? = nil,
+            port: Swift.Int? = nil,
+            readerEndpoint: Swift.String? = nil,
+            status: RDSClientTypes.RoutingEndpointStatus? = nil,
+            vpcId: Swift.String? = nil,
+            vpcSecurityGroupIds: [Swift.String]? = nil,
+            vpcSubnetIds: [Swift.String]? = nil
+        ) {
+            self.endpoint = endpoint
+            self.networkType = networkType
+            self.parameters = parameters
+            self.port = port
+            self.readerEndpoint = readerEndpoint
+            self.status = status
+            self.vpcId = vpcId
+            self.vpcSecurityGroupIds = vpcSecurityGroupIds
+            self.vpcSubnetIds = vpcSubnetIds
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DBClusterGroupStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleting
+        case incompatibleRestore
+        case modifying
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DBClusterGroupStatus] {
+            return [
+                .available,
+                .creating,
+                .deleting,
+                .incompatibleRestore,
+                .modifying
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "available"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .incompatibleRestore: return "incompatible-restore"
+            case .modifying: return "modifying"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public struct DBClusterGroup: Swift.Sendable {
+        /// The name of the admin user that the routing endpoint uses to connect to the member DB clusters.
+        public var adminUsername: Swift.String?
+        /// The number of days for which automated backups of the DB cluster group are retained.
+        public var backupRetentionPeriod: Swift.Int?
+        /// Specifies whether tags are copied from the DB cluster group to snapshots of the DB cluster group.
+        public var copyTagsToSnapshot: Swift.Bool?
+        /// The Amazon Resource Name (ARN) for the DB cluster group.
+        public var dbClusterGroupArn: Swift.String?
+        /// The time when the DB cluster group was created, in Universal Coordinated Time (UTC).
+        public var dbClusterGroupCreateTime: Foundation.Date?
+        /// The identifier of the DB cluster group.
+        public var dbClusterGroupIdentifier: Swift.String?
+        /// The DB clusters that are members of the DB cluster group.
+        public var dbClusterGroupMembers: [RDSClientTypes.DBClusterGroupMember]?
+        /// The Amazon Web Services Region-unique, immutable identifier for the DB cluster group.
+        public var dbClusterGroupResourceId: Swift.String?
+        /// Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled.
+        public var deletionProtection: Swift.Bool?
+        /// The earliest time to which the DB cluster group can be restored with point-in-time restore.
+        public var earliestRestorableTime: Foundation.Date?
+        /// The database engine used by the DB cluster group.
+        public var engine: Swift.String?
+        /// The latest time to which the DB cluster group can be restored with point-in-time restore.
+        public var latestRestorableTime: Foundation.Date?
+        /// The highest engine version among the member DB clusters of the DB cluster group.
+        public var maxEngineVersion: Swift.String?
+        /// The lowest engine version among the member DB clusters of the DB cluster group.
+        public var minEngineVersion: Swift.String?
+        /// Changes to the DB cluster group that are pending.
+        public var pendingModifiedValues: RDSClientTypes.DBClusterGroupPendingModifiedValues?
+        /// The daily time range during which automated backups are created, in Universal Coordinated Time (UTC).
+        public var preferredBackupWindow: Swift.String?
+        /// The weekly time range during which system maintenance can occur, in Universal Coordinated Time (UTC).
+        public var preferredMaintenanceWindow: Swift.String?
+        /// Specifies whether routing is enabled for the DB cluster group.
+        public var routingEnabled: Swift.Bool?
+        /// The details of the routing endpoint of the DB cluster group. This element is returned only when routing is enabled.
+        public var routingEndpointConfigurationInfo: RDSClientTypes.RoutingEndpointConfigurationInfo?
+        /// The status of the DB cluster group. Valid Values:
+        ///
+        /// * creating - Amazon RDS is creating the DB cluster group.
+        ///
+        /// * available - The DB cluster group is ready to use.
+        ///
+        /// * modifying - Amazon RDS is applying a change to the DB cluster group.
+        ///
+        /// * deleting - Amazon RDS is deleting the DB cluster group.
+        ///
+        /// * incompatible-restore - Amazon RDS couldn't restore the DB cluster group.
+        public var status: RDSClientTypes.DBClusterGroupStatus?
+        /// The tags assigned to the DB cluster group.
+        public var tagList: [RDSClientTypes.Tag]?
+
+        public init(
+            adminUsername: Swift.String? = nil,
+            backupRetentionPeriod: Swift.Int? = nil,
+            copyTagsToSnapshot: Swift.Bool? = nil,
+            dbClusterGroupArn: Swift.String? = nil,
+            dbClusterGroupCreateTime: Foundation.Date? = nil,
+            dbClusterGroupIdentifier: Swift.String? = nil,
+            dbClusterGroupMembers: [RDSClientTypes.DBClusterGroupMember]? = nil,
+            dbClusterGroupResourceId: Swift.String? = nil,
+            deletionProtection: Swift.Bool? = nil,
+            earliestRestorableTime: Foundation.Date? = nil,
+            engine: Swift.String? = nil,
+            latestRestorableTime: Foundation.Date? = nil,
+            maxEngineVersion: Swift.String? = nil,
+            minEngineVersion: Swift.String? = nil,
+            pendingModifiedValues: RDSClientTypes.DBClusterGroupPendingModifiedValues? = nil,
+            preferredBackupWindow: Swift.String? = nil,
+            preferredMaintenanceWindow: Swift.String? = nil,
+            routingEnabled: Swift.Bool? = nil,
+            routingEndpointConfigurationInfo: RDSClientTypes.RoutingEndpointConfigurationInfo? = nil,
+            status: RDSClientTypes.DBClusterGroupStatus? = nil,
+            tagList: [RDSClientTypes.Tag]? = nil
+        ) {
+            self.adminUsername = adminUsername
+            self.backupRetentionPeriod = backupRetentionPeriod
+            self.copyTagsToSnapshot = copyTagsToSnapshot
+            self.dbClusterGroupArn = dbClusterGroupArn
+            self.dbClusterGroupCreateTime = dbClusterGroupCreateTime
+            self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+            self.dbClusterGroupMembers = dbClusterGroupMembers
+            self.dbClusterGroupResourceId = dbClusterGroupResourceId
+            self.deletionProtection = deletionProtection
+            self.earliestRestorableTime = earliestRestorableTime
+            self.engine = engine
+            self.latestRestorableTime = latestRestorableTime
+            self.maxEngineVersion = maxEngineVersion
+            self.minEngineVersion = minEngineVersion
+            self.pendingModifiedValues = pendingModifiedValues
+            self.preferredBackupWindow = preferredBackupWindow
+            self.preferredMaintenanceWindow = preferredMaintenanceWindow
+            self.routingEnabled = routingEnabled
+            self.routingEndpointConfigurationInfo = routingEndpointConfigurationInfo
+            self.status = status
+            self.tagList = tagList
+        }
+    }
+}
+
+public struct CreateDBClusterGroupOutput: Swift.Sendable {
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public var dbClusterGroup: RDSClientTypes.DBClusterGroup?
+
+    public init(
+        dbClusterGroup: RDSClientTypes.DBClusterGroup? = nil
+    ) {
+        self.dbClusterGroup = dbClusterGroup
+    }
+}
+
+/// A DB cluster group snapshot with the specified identifier already exists.
+public struct DBClusterGroupSnapshotAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupSnapshotAlreadyExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request would result in you exceeding the allowed number of DB cluster group snapshots. Delete DB cluster group snapshots that you no longer need, or request a quota increase.
+public struct DBClusterGroupSnapshotQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterGroupSnapshotQuotaExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct CreateDBClusterGroupSnapshotInput: Swift.Sendable {
+    /// The identifier of the DB cluster group to create a snapshot of.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The identifier of the DB cluster group snapshot. This parameter is stored as a lowercase string.
+    /// This member is required.
+    public var dbClusterGroupSnapshotIdentifier: Swift.String?
+    /// Tags to assign to the DB cluster group snapshot.
+    public var tags: [RDSClientTypes.Tag]?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupSnapshotIdentifier: Swift.String? = nil,
+        tags: [RDSClientTypes.Tag]? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupSnapshotIdentifier = dbClusterGroupSnapshotIdentifier
+        self.tags = tags
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of the snapshot of a member DB cluster in a DB cluster group snapshot.
+    public struct DBClusterGroupMemberSnapshot: Swift.Sendable {
+        /// The identifier of the DB cluster.
+        public var dbClusterIdentifier: Swift.String?
+        /// The resource ID of the DB cluster.
+        public var dbClusterResourceId: Swift.String?
+        /// The engine version of the DB cluster.
+        public var engineVersion: Swift.String?
+        /// The Amazon Web Services KMS key identifier for the encrypted DB cluster snapshot.
+        public var kmsKeyId: Swift.String?
+        /// The type of encryption used to protect the storage of the DB cluster snapshot.
+        public var storageEncryptionType: RDSClientTypes.StorageEncryptionType?
+
+        public init(
+            dbClusterIdentifier: Swift.String? = nil,
+            dbClusterResourceId: Swift.String? = nil,
+            engineVersion: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            storageEncryptionType: RDSClientTypes.StorageEncryptionType? = nil
+        ) {
+            self.dbClusterIdentifier = dbClusterIdentifier
+            self.dbClusterResourceId = dbClusterResourceId
+            self.engineVersion = engineVersion
+            self.kmsKeyId = kmsKeyId
+            self.storageEncryptionType = storageEncryptionType
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DBClusterGroupEngine: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auroraMysql
+        case auroraPostgresql
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DBClusterGroupEngine] {
+            return [
+                .auroraMysql,
+                .auroraPostgresql
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auroraMysql: return "aurora-mysql"
+            case .auroraPostgresql: return "aurora-postgresql"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DBClusterGroupSnapshotType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case automated
+        case awsBackup
+        case manual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DBClusterGroupSnapshotType] {
+            return [
+                .automated,
+                .awsBackup,
+                .manual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .automated: return "automated"
+            case .awsBackup: return "awsbackup"
+            case .manual: return "manual"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DBClusterGroupSnapshotStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleting
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DBClusterGroupSnapshotStatus] {
+            return [
+                .available,
+                .creating,
+                .deleting,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "available"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .failed: return "failed"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of a DB cluster group snapshot, including its type, status, and the snapshots of its member DB clusters.
+    public struct DBClusterGroupSnapshot: Swift.Sendable {
+        /// The name of the admin user of the DB cluster group when the snapshot was taken.
+        public var adminUsername: Swift.String?
+        /// The backup retention period of the DB cluster group when the snapshot was taken.
+        public var backupRetentionPeriod: Swift.Int?
+        /// The identifier of the DB cluster group that the snapshot was created from.
+        public var dbClusterGroupIdentifier: Swift.String?
+        /// The snapshots of the member DB clusters.
+        public var dbClusterGroupMemberSnapshots: [RDSClientTypes.DBClusterGroupMemberSnapshot]?
+        /// The resource ID of the DB cluster group that the snapshot was created from.
+        public var dbClusterGroupResourceId: Swift.String?
+        /// The Amazon Resource Name (ARN) for the DB cluster group snapshot.
+        public var dbClusterGroupSnapshotArn: Swift.String?
+        /// The identifier of the DB cluster group snapshot.
+        public var dbClusterGroupSnapshotIdentifier: Swift.String?
+        /// The database engine of the DB cluster group that the snapshot was created from.
+        public var engine: RDSClientTypes.DBClusterGroupEngine?
+        /// The preferred backup window of the DB cluster group when the snapshot was taken.
+        public var preferredBackupWindow: Swift.String?
+        /// The time when the snapshot was taken, in Universal Coordinated Time (UTC).
+        public var snapshotCreateTime: Foundation.Date?
+        /// The point in time that the data in the snapshot reflects, in Universal Coordinated Time (UTC).
+        public var snapshotDatabaseTime: Foundation.Date?
+        /// The type of the DB cluster group snapshot. Valid Values:
+        ///
+        /// * manual - You created the snapshot.
+        ///
+        /// * automated - Amazon RDS created the snapshot as an automated backup.
+        ///
+        /// * awsbackup - Amazon Web Services Backup created the snapshot.
+        public var snapshotType: RDSClientTypes.DBClusterGroupSnapshotType?
+        /// The status of the DB cluster group snapshot. Valid Values:
+        ///
+        /// * creating - Amazon RDS is creating the snapshot.
+        ///
+        /// * available - The snapshot is ready to use.
+        ///
+        /// * deleting - Amazon RDS is deleting the snapshot.
+        ///
+        /// * failed - Amazon RDS couldn't create the snapshot.
+        public var status: RDSClientTypes.DBClusterGroupSnapshotStatus?
+        /// The tags assigned to the DB cluster group snapshot.
+        public var tagList: [RDSClientTypes.Tag]?
+
+        public init(
+            adminUsername: Swift.String? = nil,
+            backupRetentionPeriod: Swift.Int? = nil,
+            dbClusterGroupIdentifier: Swift.String? = nil,
+            dbClusterGroupMemberSnapshots: [RDSClientTypes.DBClusterGroupMemberSnapshot]? = nil,
+            dbClusterGroupResourceId: Swift.String? = nil,
+            dbClusterGroupSnapshotArn: Swift.String? = nil,
+            dbClusterGroupSnapshotIdentifier: Swift.String? = nil,
+            engine: RDSClientTypes.DBClusterGroupEngine? = nil,
+            preferredBackupWindow: Swift.String? = nil,
+            snapshotCreateTime: Foundation.Date? = nil,
+            snapshotDatabaseTime: Foundation.Date? = nil,
+            snapshotType: RDSClientTypes.DBClusterGroupSnapshotType? = nil,
+            status: RDSClientTypes.DBClusterGroupSnapshotStatus? = nil,
+            tagList: [RDSClientTypes.Tag]? = nil
+        ) {
+            self.adminUsername = adminUsername
+            self.backupRetentionPeriod = backupRetentionPeriod
+            self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+            self.dbClusterGroupMemberSnapshots = dbClusterGroupMemberSnapshots
+            self.dbClusterGroupResourceId = dbClusterGroupResourceId
+            self.dbClusterGroupSnapshotArn = dbClusterGroupSnapshotArn
+            self.dbClusterGroupSnapshotIdentifier = dbClusterGroupSnapshotIdentifier
+            self.engine = engine
+            self.preferredBackupWindow = preferredBackupWindow
+            self.snapshotCreateTime = snapshotCreateTime
+            self.snapshotDatabaseTime = snapshotDatabaseTime
+            self.snapshotType = snapshotType
+            self.status = status
+            self.tagList = tagList
+        }
+    }
+}
+
+public struct CreateDBClusterGroupSnapshotOutput: Swift.Sendable {
+    /// The DB cluster group snapshot.
+    public var dbClusterGroupSnapshot: RDSClientTypes.DBClusterGroupSnapshot?
+
+    public init(
+        dbClusterGroupSnapshot: RDSClientTypes.DBClusterGroupSnapshot? = nil
+    ) {
+        self.dbClusterGroupSnapshot = dbClusterGroupSnapshot
     }
 }
 
@@ -8800,38 +10494,6 @@ extension RDSClientTypes {
 
 extension RDSClientTypes {
 
-    public enum EndpointNetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case dual
-        case ipv4
-        case ipv6
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [EndpointNetworkType] {
-            return [
-                .dual,
-                .ipv4,
-                .ipv6
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .dual: return "DUAL"
-            case .ipv4: return "IPV4"
-            case .ipv6: return "IPV6"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension RDSClientTypes {
-
     public enum EngineFamily: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case mysql
         case postgresql
@@ -10511,6 +12173,8 @@ public struct CreateIntegrationInput: Swift.Sendable {
     public var additionalEncryptionContext: [Swift.String: Swift.String]?
     /// Data filtering options for the integration. For more information, see [Data filtering for Aurora zero-ETL integrations with Amazon Redshift](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.filtering.html) or [Data filtering for Amazon RDS zero-ETL integrations with Amazon Redshift](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.filtering.html).
     public var dataFilter: Swift.String?
+    /// Data rules for the integration, provided as a JSON string. Data rules define how data is processed for the integration.
+    public var dataRules: Swift.String?
     /// A description of the integration.
     public var description: Swift.String?
     /// The name of the integration.
@@ -10530,6 +12194,7 @@ public struct CreateIntegrationInput: Swift.Sendable {
     public init(
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
         dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
         description: Swift.String? = nil,
         integrationName: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
@@ -10539,6 +12204,7 @@ public struct CreateIntegrationInput: Swift.Sendable {
     ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.dataFilter = dataFilter
+        self.dataRules = dataRules
         self.description = description
         self.integrationName = integrationName
         self.kmsKeyId = kmsKeyId
@@ -10564,6 +12230,33 @@ extension RDSClientTypes {
         ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Statistics for an integration with an Amazon S3 Tables target, such as replication lag and table counts. The service returns them only when you describe a single integration.
+    public struct IntegrationStatistics: Swift.Sendable {
+        /// The replication lag, in milliseconds, between the source and the Amazon S3 Tables target.
+        public var replicationLagMilliseconds: Swift.Int?
+        /// The number of tables that the integration has dropped from replication.
+        public var tablesDropped: Swift.Int?
+        /// The number of tables that are in an error state.
+        public var tablesErrored: Swift.Int?
+        /// The number of tables that the integration is currently replicating.
+        public var tablesReplicating: Swift.Int?
+
+        public init(
+            replicationLagMilliseconds: Swift.Int? = nil,
+            tablesDropped: Swift.Int? = nil,
+            tablesErrored: Swift.Int? = nil,
+            tablesReplicating: Swift.Int? = nil
+        ) {
+            self.replicationLagMilliseconds = replicationLagMilliseconds
+            self.tablesDropped = tablesDropped
+            self.tablesErrored = tablesErrored
+            self.tablesReplicating = tablesReplicating
         }
     }
 }
@@ -10620,18 +12313,26 @@ public struct CreateIntegrationOutput: Swift.Sendable {
     public var createTime: Foundation.Date?
     /// Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
     public var dataFilter: Swift.String?
+    /// Data rules for the integration, provided as a JSON string.
+    public var dataRules: Swift.String?
     /// A description of the integration.
     public var description: Swift.String?
+    /// A message describing any error that occurred for the integration.
+    public var errorMessage: Swift.String?
     /// Any errors associated with the integration.
     public var errors: [RDSClientTypes.IntegrationError]?
     /// The ARN of the integration.
     public var integrationArn: Swift.String?
+    /// The time when the integration was created, in Universal Coordinated Time (UTC).
+    public var integrationCreateTime: Foundation.Date?
     /// The name of the integration.
     public var integrationName: Swift.String?
     /// The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
     public var kmsKeyId: Swift.String?
     /// The Amazon Resource Name (ARN) of the database used as the source for replication.
     public var sourceArn: Swift.String?
+    /// Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+    public var statistics: RDSClientTypes.IntegrationStatistics?
     /// The current status of the integration.
     public var status: RDSClientTypes.IntegrationStatus?
     /// A list of tags. For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the Amazon RDS User Guide or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the Amazon Aurora User Guide.
@@ -10643,12 +12344,16 @@ public struct CreateIntegrationOutput: Swift.Sendable {
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
         createTime: Foundation.Date? = nil,
         dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
         description: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
         errors: [RDSClientTypes.IntegrationError]? = nil,
         integrationArn: Swift.String? = nil,
+        integrationCreateTime: Foundation.Date? = nil,
         integrationName: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
+        statistics: RDSClientTypes.IntegrationStatistics? = nil,
         status: RDSClientTypes.IntegrationStatus? = nil,
         tags: [RDSClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
@@ -10656,12 +12361,16 @@ public struct CreateIntegrationOutput: Swift.Sendable {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.dataFilter = dataFilter
+        self.dataRules = dataRules
         self.description = description
+        self.errorMessage = errorMessage
         self.errors = errors
         self.integrationArn = integrationArn
+        self.integrationCreateTime = integrationCreateTime
         self.integrationName = integrationName
         self.kmsKeyId = kmsKeyId
         self.sourceArn = sourceArn
+        self.statistics = statistics
         self.status = status
         self.tags = tags
         self.targetArn = targetArn
@@ -10990,6 +12699,38 @@ public struct DeleteBlueGreenDeploymentOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteBranchInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the branch to delete. The branch must belong to the DB cluster that you specify in DBClusterIdentifier. The following constraints apply to this parameter:
+    ///
+    /// * A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter.
+    ///
+    /// * A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region.
+    /// This member is required.
+    public var branchName: Swift.String?
+    /// The name of the root DB cluster of the branch. Constraints: Must match the name of an existing DB cluster.
+    /// This member is required.
+    public var dbClusterIdentifier: Swift.String?
+
+    public init(
+        branchName: Swift.String? = nil,
+        dbClusterIdentifier: Swift.String? = nil
+    ) {
+        self.branchName = branchName
+        self.dbClusterIdentifier = dbClusterIdentifier
+    }
+}
+
+public struct DeleteBranchOutput: Swift.Sendable {
+    /// Contains the details of a branch of an Aurora PostgreSQL DB cluster. This data type is used as a response element in the CreateBranch, DeleteBranch, and DescribeBranches actions.
+    public var branch: RDSClientTypes.Branch?
+
+    public init(
+        branch: RDSClientTypes.Branch? = nil
+    ) {
+        self.branch = branch
+    }
+}
+
 public struct DeleteCustomDBEngineVersionInput: Swift.Sendable {
     /// The database engine. RDS Custom for Oracle supports the following values:
     ///
@@ -11093,6 +12834,10 @@ public struct DeleteCustomDBEngineVersionOutput: Swift.Sendable {
     public var supportsBabelfish: Swift.Bool?
     /// Indicates whether the engine version supports rotating the server certificate without rebooting the DB instance.
     public var supportsCertificateRotationWithoutRestart: Swift.Bool?
+    /// Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+    public var supportsDBClusterGroup: Swift.Bool?
+    /// Specifies whether the DB engine version supports data groups.
+    public var supportsDataGroups: Swift.Bool?
     /// Indicates whether you can use Aurora global databases with a specific DB engine version.
     public var supportsGlobalDatabases: Swift.Bool?
     /// Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
@@ -11141,6 +12886,8 @@ public struct DeleteCustomDBEngineVersionOutput: Swift.Sendable {
         supportedTimezones: [RDSClientTypes.Timezone]? = nil,
         supportsBabelfish: Swift.Bool? = nil,
         supportsCertificateRotationWithoutRestart: Swift.Bool? = nil,
+        supportsDBClusterGroup: Swift.Bool? = nil,
+        supportsDataGroups: Swift.Bool? = nil,
         supportsGlobalDatabases: Swift.Bool? = nil,
         supportsIntegrations: Swift.Bool? = nil,
         supportsLimitlessDatabase: Swift.Bool? = nil,
@@ -11179,6 +12926,8 @@ public struct DeleteCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportedTimezones = supportedTimezones
         self.supportsBabelfish = supportsBabelfish
         self.supportsCertificateRotationWithoutRestart = supportsCertificateRotationWithoutRestart
+        self.supportsDBClusterGroup = supportsDBClusterGroup
+        self.supportsDataGroups = supportsDataGroups
         self.supportsGlobalDatabases = supportsGlobalDatabases
         self.supportsIntegrations = supportsIntegrations
         self.supportsLimitlessDatabase = supportsLimitlessDatabase
@@ -11188,6 +12937,56 @@ public struct DeleteCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportsReadReplica = supportsReadReplica
         self.tagList = tagList
         self.validUpgradeTarget = validUpgradeTarget
+    }
+}
+
+/// The data group isn't in a valid state for the requested operation. Wait until the data group is in a valid state and try again.
+public struct InvalidDataGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidDataGroupStateFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeleteDataGroupInput: Swift.Sendable {
+    /// The data group to delete. You can specify:
+    ///
+    /// * The data group identifier.
+    ///
+    /// * The data group ARN.
+    /// This member is required.
+    public var dataGroupIdentifier: Swift.String?
+
+    public init(
+        dataGroupIdentifier: Swift.String? = nil
+    ) {
+        self.dataGroupIdentifier = dataGroupIdentifier
+    }
+}
+
+public struct DeleteDataGroupOutput: Swift.Sendable {
+    /// Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    public var dataGroup: RDSClientTypes.DataGroup?
+
+    public init(
+        dataGroup: RDSClientTypes.DataGroup? = nil
+    ) {
+        self.dataGroup = dataGroup
     }
 }
 
@@ -11223,6 +13022,23 @@ public struct DeleteDBClusterInput: Swift.Sendable {
     public var dbClusterIdentifier: Swift.String?
     /// Specifies whether to remove automated backups immediately after the DB cluster is deleted. This parameter isn't case-sensitive. The default is to remove automated backups immediately after the DB cluster is deleted, unless the Amazon Web Services Backup policy specifies a point-in-time restore rule.
     public var deleteAutomatedBackups: Swift.Bool?
+    /// Specifies whether to delete all DB instances in the DB cluster together with the DB cluster. If you set this value to true, RDS deletes every DB instance in the DB cluster and then deletes the DB cluster. You don't need to call DeleteDBInstance for each DB instance first. If you set this value to false or don't specify it, RDS deletes the DB cluster only after you delete each of its DB instances. You must have permission to call DeleteDBInstance on every DB instance in the DB cluster. If RDS can't delete a DB instance in the DB cluster, the request fails and RDS doesn't delete the DB cluster or any of its DB instances. Constraints:
+    ///
+    /// * You can't specify this parameter for a DB cluster that is a member of an Aurora global database. Remove the DB cluster from the global database first.
+    ///
+    /// * You can't specify this parameter for an Aurora Limitless Database DB cluster.
+    ///
+    /// * Deletion protection must be turned off for the DB cluster.
+    ///
+    /// * No DB instance in the DB cluster can be in the deleting state or be switching over, be the blue DB instance of an active blue/green deployment, or have an active zero-ETL integration.
+    ///
+    /// * No DB instance in the DB cluster can be the source of an Aurora read replica DB cluster, or have a read replica that is being created or a cross-Region read replica that is being restored.
+    ///
+    /// * The DB cluster can't be in the stopping state.
+    ///
+    ///
+    /// If the DB cluster doesn't contain any DB instances, RDS deletes the DB cluster the same way as when you don't specify this parameter. Default: false Valid for Cluster Type: Aurora MySQL and Aurora PostgreSQL DB clusters only
+    public var deleteDBInstances: Swift.Bool?
     /// The DB cluster snapshot identifier of the new DB cluster snapshot created when SkipFinalSnapshot is disabled. If you specify this parameter and also skip the creation of a final DB cluster snapshot with the SkipFinalShapshot parameter, the request results in an error. Constraints:
     ///
     /// * Must be 1 to 255 letters, numbers, or hyphens.
@@ -11237,11 +13053,13 @@ public struct DeleteDBClusterInput: Swift.Sendable {
     public init(
         dbClusterIdentifier: Swift.String? = nil,
         deleteAutomatedBackups: Swift.Bool? = nil,
+        deleteDBInstances: Swift.Bool? = nil,
         finalDBSnapshotIdentifier: Swift.String? = nil,
         skipFinalSnapshot: Swift.Bool? = nil
     ) {
         self.dbClusterIdentifier = dbClusterIdentifier
         self.deleteAutomatedBackups = deleteAutomatedBackups
+        self.deleteDBInstances = deleteDBInstances
         self.finalDBSnapshotIdentifier = finalDBSnapshotIdentifier
         self.skipFinalSnapshot = skipFinalSnapshot
     }
@@ -11349,6 +13167,8 @@ extension RDSClientTypes {
         public var backupRetentionPeriod: Swift.Int?
         /// The time when the DB cluster was created, in Universal Coordinated Time (UTC).
         public var clusterCreateTime: Foundation.Date?
+        /// Specifies whether the automated backup contains data groups that you created.
+        public var customDataGroupPresent: Swift.Bool?
         /// The Amazon Resource Name (ARN) for the source DB cluster.
         public var dbClusterArn: Swift.String?
         /// The Amazon Resource Name (ARN) for the automated backups.
@@ -11410,6 +13230,7 @@ extension RDSClientTypes {
             awsBackupRecoveryPointArn: Swift.String? = nil,
             backupRetentionPeriod: Swift.Int? = nil,
             clusterCreateTime: Foundation.Date? = nil,
+            customDataGroupPresent: Swift.Bool? = nil,
             dbClusterArn: Swift.String? = nil,
             dbClusterAutomatedBackupsArn: Swift.String? = nil,
             dbClusterIdentifier: Swift.String? = nil,
@@ -11439,6 +13260,7 @@ extension RDSClientTypes {
             self.awsBackupRecoveryPointArn = awsBackupRecoveryPointArn
             self.backupRetentionPeriod = backupRetentionPeriod
             self.clusterCreateTime = clusterCreateTime
+            self.customDataGroupPresent = customDataGroupPresent
             self.dbClusterArn = dbClusterArn
             self.dbClusterAutomatedBackupsArn = dbClusterAutomatedBackupsArn
             self.dbClusterIdentifier = dbClusterIdentifier
@@ -11568,6 +13390,230 @@ public struct DeleteDBClusterEndpointOutput: Swift.Sendable {
         self.excludedMembers = excludedMembers
         self.staticMembers = staticMembers
         self.status = status
+    }
+}
+
+public struct DeleteDBClusterGroupInput: Swift.Sendable {
+    /// The identifier of the DB cluster group to delete.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// Specifies whether to remove the automated backups of the DB cluster group immediately after you delete the DB cluster group. If you keep them, Amazon RDS retains them and you can restore from them with RestoreDBClusterGroupToPointInTime. The default is to remove the automated backups immediately after the DB cluster group is deleted.
+    public var deleteAutomatedBackups: Swift.Bool?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        deleteAutomatedBackups: Swift.Bool? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.deleteAutomatedBackups = deleteAutomatedBackups
+    }
+}
+
+public struct DeleteDBClusterGroupOutput: Swift.Sendable {
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public var dbClusterGroup: RDSClientTypes.DBClusterGroup?
+
+    public init(
+        dbClusterGroup: RDSClientTypes.DBClusterGroup? = nil
+    ) {
+        self.dbClusterGroup = dbClusterGroup
+    }
+}
+
+/// The automated backup of the DB cluster group isn't in a valid state.
+public struct InvalidDBClusterGroupAutomatedBackupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidDBClusterGroupAutomatedBackupState" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeleteDBClusterGroupAutomatedBackupInput: Swift.Sendable {
+    /// The resource ID of the DB cluster group whose automated backups you want to delete. The resource ID identifies the backups even after the DB cluster group is deleted.
+    /// This member is required.
+    public var dbClusterGroupResourceId: Swift.String?
+
+    public init(
+        dbClusterGroupResourceId: Swift.String? = nil
+    ) {
+        self.dbClusterGroupResourceId = dbClusterGroupResourceId
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum DBClusterGroupAutomatedBackupStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleting
+        case retained
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DBClusterGroupAutomatedBackupStatus] {
+            return [
+                .active,
+                .creating,
+                .deleting,
+                .retained
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .creating: return "creating"
+            case .deleting: return "deleting"
+            case .retained: return "retained"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of the automated backups of a DB cluster group, including the restore window, retention period, and status.
+    public struct DBClusterGroupAutomatedBackup: Swift.Sendable {
+        /// The number of days for which the automated backups are retained.
+        public var backupRetentionPeriod: Swift.Int?
+        /// The Amazon Resource Name (ARN) for the DB cluster group.
+        public var dbClusterGroupArn: Swift.String?
+        /// The Amazon Resource Name (ARN) for the automated backups of the DB cluster group.
+        public var dbClusterGroupAutomatedBackupArn: Swift.String?
+        /// The time when the DB cluster group was created, in Universal Coordinated Time (UTC).
+        public var dbClusterGroupCreateTime: Foundation.Date?
+        /// The identifier of the DB cluster group.
+        public var dbClusterGroupIdentifier: Swift.String?
+        /// The resource ID of the DB cluster group.
+        public var dbClusterGroupResourceId: Swift.String?
+        /// The database engine used by the DB cluster group.
+        public var engine: RDSClientTypes.DBClusterGroupEngine?
+        /// The daily time range during which automated backups are created, in Universal Coordinated Time (UTC).
+        public var preferredBackupWindow: Swift.String?
+        /// The Amazon Web Services Region of the automated backups.
+        public var region: Swift.String?
+        /// The earliest and latest times to which you can restore the DB cluster group from these automated backups.
+        public var restoreWindow: RDSClientTypes.RestoreWindow?
+        /// The status of the automated backups. Valid Values:
+        ///
+        /// * creating - Amazon RDS is creating the automated backups.
+        ///
+        /// * active - Amazon RDS is backing up the DB cluster group.
+        ///
+        /// * retained - The DB cluster group was deleted and Amazon RDS kept its automated backups.
+        ///
+        /// * deleting - Amazon RDS is deleting the automated backups.
+        ///
+        ///
+        /// The status is retained for the automated backups of a deleted DB cluster group.
+        public var status: RDSClientTypes.DBClusterGroupAutomatedBackupStatus?
+        /// The tags assigned to the automated backups of the DB cluster group.
+        public var tagList: [RDSClientTypes.Tag]?
+
+        public init(
+            backupRetentionPeriod: Swift.Int? = nil,
+            dbClusterGroupArn: Swift.String? = nil,
+            dbClusterGroupAutomatedBackupArn: Swift.String? = nil,
+            dbClusterGroupCreateTime: Foundation.Date? = nil,
+            dbClusterGroupIdentifier: Swift.String? = nil,
+            dbClusterGroupResourceId: Swift.String? = nil,
+            engine: RDSClientTypes.DBClusterGroupEngine? = nil,
+            preferredBackupWindow: Swift.String? = nil,
+            region: Swift.String? = nil,
+            restoreWindow: RDSClientTypes.RestoreWindow? = nil,
+            status: RDSClientTypes.DBClusterGroupAutomatedBackupStatus? = nil,
+            tagList: [RDSClientTypes.Tag]? = nil
+        ) {
+            self.backupRetentionPeriod = backupRetentionPeriod
+            self.dbClusterGroupArn = dbClusterGroupArn
+            self.dbClusterGroupAutomatedBackupArn = dbClusterGroupAutomatedBackupArn
+            self.dbClusterGroupCreateTime = dbClusterGroupCreateTime
+            self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+            self.dbClusterGroupResourceId = dbClusterGroupResourceId
+            self.engine = engine
+            self.preferredBackupWindow = preferredBackupWindow
+            self.region = region
+            self.restoreWindow = restoreWindow
+            self.status = status
+            self.tagList = tagList
+        }
+    }
+}
+
+public struct DeleteDBClusterGroupAutomatedBackupOutput: Swift.Sendable {
+    /// The automated backup of the DB cluster group.
+    public var dbClusterGroupAutomatedBackup: RDSClientTypes.DBClusterGroupAutomatedBackup?
+
+    public init(
+        dbClusterGroupAutomatedBackup: RDSClientTypes.DBClusterGroupAutomatedBackup? = nil
+    ) {
+        self.dbClusterGroupAutomatedBackup = dbClusterGroupAutomatedBackup
+    }
+}
+
+/// The DB cluster group snapshot isn't in a valid state.
+public struct InvalidDBClusterGroupSnapshotStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidDBClusterGroupSnapshotState" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeleteDBClusterGroupSnapshotInput: Swift.Sendable {
+    /// The identifier of the DB cluster group snapshot to delete.
+    /// This member is required.
+    public var dbClusterGroupSnapshotIdentifier: Swift.String?
+
+    public init(
+        dbClusterGroupSnapshotIdentifier: Swift.String? = nil
+    ) {
+        self.dbClusterGroupSnapshotIdentifier = dbClusterGroupSnapshotIdentifier
+    }
+}
+
+public struct DeleteDBClusterGroupSnapshotOutput: Swift.Sendable {
+    /// The DB cluster group snapshot.
+    public var dbClusterGroupSnapshot: RDSClientTypes.DBClusterGroupSnapshot?
+
+    public init(
+        dbClusterGroupSnapshot: RDSClientTypes.DBClusterGroupSnapshot? = nil
+    ) {
+        self.dbClusterGroupSnapshot = dbClusterGroupSnapshot
     }
 }
 
@@ -12294,18 +14340,26 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
     public var createTime: Foundation.Date?
     /// Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
     public var dataFilter: Swift.String?
+    /// Data rules for the integration, provided as a JSON string.
+    public var dataRules: Swift.String?
     /// A description of the integration.
     public var description: Swift.String?
+    /// A message describing any error that occurred for the integration.
+    public var errorMessage: Swift.String?
     /// Any errors associated with the integration.
     public var errors: [RDSClientTypes.IntegrationError]?
     /// The ARN of the integration.
     public var integrationArn: Swift.String?
+    /// The time when the integration was created, in Universal Coordinated Time (UTC).
+    public var integrationCreateTime: Foundation.Date?
     /// The name of the integration.
     public var integrationName: Swift.String?
     /// The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
     public var kmsKeyId: Swift.String?
     /// The Amazon Resource Name (ARN) of the database used as the source for replication.
     public var sourceArn: Swift.String?
+    /// Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+    public var statistics: RDSClientTypes.IntegrationStatistics?
     /// The current status of the integration.
     public var status: RDSClientTypes.IntegrationStatus?
     /// A list of tags. For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the Amazon RDS User Guide or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the Amazon Aurora User Guide.
@@ -12317,12 +14371,16 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
         createTime: Foundation.Date? = nil,
         dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
         description: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
         errors: [RDSClientTypes.IntegrationError]? = nil,
         integrationArn: Swift.String? = nil,
+        integrationCreateTime: Foundation.Date? = nil,
         integrationName: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
+        statistics: RDSClientTypes.IntegrationStatistics? = nil,
         status: RDSClientTypes.IntegrationStatus? = nil,
         tags: [RDSClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
@@ -12330,12 +14388,16 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.dataFilter = dataFilter
+        self.dataRules = dataRules
         self.description = description
+        self.errorMessage = errorMessage
         self.errors = errors
         self.integrationArn = integrationArn
+        self.integrationCreateTime = integrationCreateTime
         self.integrationName = integrationName
         self.kmsKeyId = kmsKeyId
         self.sourceArn = sourceArn
+        self.statistics = statistics
         self.status = status
         self.tags = tags
         self.targetArn = targetArn
@@ -12573,6 +14635,61 @@ public struct DescribeBlueGreenDeploymentsOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeBranchesInput: Swift.Sendable {
+    /// The branch to describe. If you specify it, the response includes only that branch. Specify either the Amazon Resource Name (ARN) of the branch, or the name of the branch together with DBClusterIdentifier. The following constraints apply to this parameter:
+    ///
+    /// * A branch name must contain from 1 to 63 alphanumeric characters or hyphens, and start with a letter.
+    ///
+    /// * A branch ARN must be the ARN of a branch in your Amazon Web Services account and Amazon Web Services Region.
+    public var branchName: Swift.String?
+    /// The name or Amazon Resource Name (ARN) of a root DB cluster. If you specify it, the response includes only branches of that DB cluster. Constraints: A DB cluster ARN must be the ARN of a DB cluster in your Amazon Web Services account and Amazon Web Services Region.
+    public var dbClusterIdentifier: Swift.String?
+    /// A filter that specifies one or more branches to describe. Supported Filters:
+    ///
+    /// * root-db-cluster-identifier – Accepts DB cluster names and DB cluster Amazon Resource Names (ARNs). The results list only includes branches of these DB clusters.
+    ///
+    /// * source-branch – Accepts branch names and branch ARNs. The results list only includes branches created from these branches.
+    ///
+    /// * status – Accepts branch statuses. The results list only includes branches with these statuses. For the valid values, see Status in Branch.
+    ///
+    ///
+    /// Each filter accepts up to 100 values.
+    public var filters: [RDSClientTypes.Filter]?
+    /// An optional pagination token from a previous DescribeBranches response. If you specify it, the response includes only records beyond the marker, up to the value that you specify in MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the MaxRecords value that you specify, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100
+    public var maxRecords: Swift.Int?
+
+    public init(
+        branchName: Swift.String? = nil,
+        dbClusterIdentifier: Swift.String? = nil,
+        filters: [RDSClientTypes.Filter]? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil
+    ) {
+        self.branchName = branchName
+        self.dbClusterIdentifier = dbClusterIdentifier
+        self.filters = filters
+        self.marker = marker
+        self.maxRecords = maxRecords
+    }
+}
+
+public struct DescribeBranchesOutput: Swift.Sendable {
+    /// A list of branches.
+    public var branches: [RDSClientTypes.Branch]?
+    /// A pagination token. To get the next page of results, specify it as Marker in your next DescribeBranches request.
+    public var marker: Swift.String?
+
+    public init(
+        branches: [RDSClientTypes.Branch]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.branches = branches
+        self.marker = marker
+    }
+}
+
 ///
 public struct DescribeCertificatesInput: Swift.Sendable {
     /// The user-supplied certificate identifier. If this parameter is specified, information for only the identified certificate is returned. This parameter isn't case-sensitive. Constraints:
@@ -12658,6 +14775,172 @@ public struct DescribeCertificatesOutput: Swift.Sendable {
     ) {
         self.certificates = certificates
         self.defaultCertificateForNewLaunches = defaultCertificateForNewLaunches
+        self.marker = marker
+    }
+}
+
+/// Amazon RDS didn't find a restore window for the specified data group or automated backup. If you specified RestoreToTime, no restore window contains that time.
+public struct DataGroupRestoreWindowNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DataGroupRestoreWindowNotFoundFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DescribeDataGroupRestoreWindowsInput: Swift.Sendable {
+    /// The data group to return restore windows for. You can specify:
+    ///
+    /// * The data group identifier.
+    ///
+    /// * The data group ARN.
+    public var dataGroupIdentifier: Swift.String?
+    /// The Amazon Resource Name (ARN) of the automated backup of the DB cluster to return data group restore windows for. If you specify this parameter, you must also specify RestoreToTime.
+    public var dbClusterAutomatedBackupsArn: Swift.String?
+    /// An optional pagination token provided by a previous DescribeDataGroupRestoreWindows request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+    /// The time to return restore windows for, in Universal Coordinated Time (UTC). If you specify DataGroupIdentifier, Amazon RDS returns the restore window of the data group that contains this time. If you specify DBClusterAutomatedBackupsArn, Amazon RDS returns the data groups that the automated backup contains at this time. Required if you specify DBClusterAutomatedBackupsArn.
+    public var restoreToTime: Foundation.Date?
+
+    public init(
+        dataGroupIdentifier: Swift.String? = nil,
+        dbClusterAutomatedBackupsArn: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil,
+        restoreToTime: Foundation.Date? = nil
+    ) {
+        self.dataGroupIdentifier = dataGroupIdentifier
+        self.dbClusterAutomatedBackupsArn = dbClusterAutomatedBackupsArn
+        self.marker = marker
+        self.maxRecords = maxRecords
+        self.restoreToTime = restoreToTime
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Describes a time range to which you can restore a data group from an automated backup of a DB cluster. This data type is used as a response element in the DescribeDataGroupRestoreWindows action.
+    public struct DataGroupRestoreWindow: Swift.Sendable {
+        /// The encryption context for the data group.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// The identifier of the data group.
+        public var dataGroupIdentifier: Swift.String?
+        /// The Amazon Resource Name (ARN) of the automated backup that contains the data group.
+        public var dbClusterAutomatedBackupsArn: Swift.String?
+        /// The Amazon Web Services KMS key ARN for the key used to encrypt the data group.
+        public var kmsKeyId: Swift.String?
+        /// The earliest and latest times to which you can restore the data group from the automated backup.
+        public var restoreWindow: RDSClientTypes.RestoreWindow?
+        /// The type of encryption used to protect data at rest in the data group. Possible values:
+        ///
+        /// * none – The data group isn't encrypted.
+        ///
+        /// * sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key.
+        ///
+        /// * sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        public var storageEncryptionType: RDSClientTypes.StorageEncryptionType?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            dataGroupIdentifier: Swift.String? = nil,
+            dbClusterAutomatedBackupsArn: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            restoreWindow: RDSClientTypes.RestoreWindow? = nil,
+            storageEncryptionType: RDSClientTypes.StorageEncryptionType? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.dataGroupIdentifier = dataGroupIdentifier
+            self.dbClusterAutomatedBackupsArn = dbClusterAutomatedBackupsArn
+            self.kmsKeyId = kmsKeyId
+            self.restoreWindow = restoreWindow
+            self.storageEncryptionType = storageEncryptionType
+        }
+    }
+}
+
+public struct DescribeDataGroupRestoreWindowsOutput: Swift.Sendable {
+    /// A list of data group restore windows.
+    public var dataGroupRestoreWindows: [RDSClientTypes.DataGroupRestoreWindow]?
+    /// A pagination token that can be used in a later DescribeDataGroupRestoreWindows request.
+    public var marker: Swift.String?
+
+    public init(
+        dataGroupRestoreWindows: [RDSClientTypes.DataGroupRestoreWindow]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dataGroupRestoreWindows = dataGroupRestoreWindows
+        self.marker = marker
+    }
+}
+
+public struct DescribeDataGroupsInput: Swift.Sendable {
+    /// The data group to describe. If you specify this parameter, Amazon RDS returns only information about that data group. You can specify:
+    ///
+    /// * The data group identifier.
+    ///
+    /// * The data group ARN.
+    public var dataGroupIdentifier: Swift.String?
+    /// The identifier of a DB cluster. If you specify this parameter, Amazon RDS returns only the data groups in that DB cluster.
+    public var dbClusterIdentifier: Swift.String?
+    /// A filter that specifies one or more data groups to describe. Supported Filters:
+    ///
+    /// * datagroup-id – Accepts data group identifiers. The results list only includes information about the data groups identified by these identifiers.
+    ///
+    /// * datagroup-name – Accepts data group names. The results list only includes information about the data groups with these names.
+    ///
+    /// * db-cluster-id – Accepts DB cluster identifiers and DB cluster Amazon Resource Names (ARNs). The results list only includes information about the data groups in the DB clusters identified by these ARNs or identifiers.
+    ///
+    /// * target-db-cluster-id – Accepts DB cluster identifiers and DB cluster ARNs. The results list only includes information about the data groups that are being moved to the DB clusters identified by these ARNs or identifiers.
+    ///
+    /// * datagroup-status – Accepts data group statuses. The results list only includes information about the data groups with these statuses.
+    public var filters: [RDSClientTypes.Filter]?
+    /// An optional pagination token provided by a previous DescribeDataGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+
+    public init(
+        dataGroupIdentifier: Swift.String? = nil,
+        dbClusterIdentifier: Swift.String? = nil,
+        filters: [RDSClientTypes.Filter]? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil
+    ) {
+        self.dataGroupIdentifier = dataGroupIdentifier
+        self.dbClusterIdentifier = dbClusterIdentifier
+        self.filters = filters
+        self.marker = marker
+        self.maxRecords = maxRecords
+    }
+}
+
+public struct DescribeDataGroupsOutput: Swift.Sendable {
+    /// A list of data groups.
+    public var dataGroups: [RDSClientTypes.DataGroup]?
+    /// A pagination token that can be used in a later DescribeDataGroups request.
+    public var marker: Swift.String?
+
+    public init(
+        dataGroups: [RDSClientTypes.DataGroup]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dataGroups = dataGroups
         self.marker = marker
     }
 }
@@ -13017,6 +15300,242 @@ public struct DescribeDBClusterEndpointsOutput: Swift.Sendable {
     }
 }
 
+public struct DescribeDBClusterGroupAutomatedBackupMembersInput: Swift.Sendable {
+    /// The identifier of the DB cluster group.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The resource ID of the DB cluster group. Use the resource ID for a DB cluster group that was deleted.
+    public var dbClusterGroupResourceId: Swift.String?
+    /// The resource ID of a DB cluster. If you specify it, Amazon RDS returns only the backup members for that DB cluster.
+    public var dbClusterResourceId: Swift.String?
+    /// An optional pagination token provided by a previous DescribeDBClusterGroupAutomatedBackupMembers request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+    /// The point in time for which to list the member DB clusters, in Universal Coordinated Time (UTC). Amazon RDS returns the DB clusters that were members of the DB cluster group at that time. This parameter is required. Constraints: Must be within the restore window of the automated backups of the DB cluster group.
+    public var restoreToTime: Foundation.Date?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupResourceId: Swift.String? = nil,
+        dbClusterResourceId: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil,
+        restoreToTime: Foundation.Date? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupResourceId = dbClusterGroupResourceId
+        self.dbClusterResourceId = dbClusterResourceId
+        self.marker = marker
+        self.maxRecords = maxRecords
+        self.restoreToTime = restoreToTime
+    }
+}
+
+extension RDSClientTypes {
+
+    /// The time interval during which a DB cluster was a member of a DB cluster group.
+    public struct MembershipInterval: Swift.Sendable {
+        /// The time when the DB cluster left the DB cluster group. This element is absent if the DB cluster is still a member.
+        public var end: Foundation.Date?
+        /// The time when the DB cluster joined the DB cluster group.
+        public var start: Foundation.Date?
+
+        public init(
+            end: Foundation.Date? = nil,
+            start: Foundation.Date? = nil
+        ) {
+            self.end = end
+            self.start = start
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Contains the details of a DB cluster that is covered by the automated backups of a DB cluster group.
+    public struct DBClusterGroupAutomatedBackupMember: Swift.Sendable {
+        /// The identifier of the DB cluster.
+        public var dbClusterIdentifier: Swift.String?
+        /// The resource ID of the DB cluster.
+        public var dbClusterResourceId: Swift.String?
+        /// Specifies whether mapping of Identity and Access Management (IAM) accounts to database accounts is enabled for the DB cluster.
+        public var enableIAMDatabaseAuthentication: Swift.Bool?
+        /// The engine version of the DB cluster.
+        public var engineVersion: Swift.String?
+        /// The Amazon Web Services Key Management Service (Amazon Web Services KMS) key identifier for the encrypted DB cluster.
+        public var kmsKeyId: Swift.String?
+        /// The time interval during which the DB cluster was a member of the DB cluster group.
+        public var membershipInterval: RDSClientTypes.MembershipInterval?
+        /// The type of encryption used to protect the storage of the DB cluster.
+        public var storageEncryptionType: RDSClientTypes.StorageEncryptionType?
+
+        public init(
+            dbClusterIdentifier: Swift.String? = nil,
+            dbClusterResourceId: Swift.String? = nil,
+            enableIAMDatabaseAuthentication: Swift.Bool? = nil,
+            engineVersion: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            membershipInterval: RDSClientTypes.MembershipInterval? = nil,
+            storageEncryptionType: RDSClientTypes.StorageEncryptionType? = nil
+        ) {
+            self.dbClusterIdentifier = dbClusterIdentifier
+            self.dbClusterResourceId = dbClusterResourceId
+            self.enableIAMDatabaseAuthentication = enableIAMDatabaseAuthentication
+            self.engineVersion = engineVersion
+            self.kmsKeyId = kmsKeyId
+            self.membershipInterval = membershipInterval
+            self.storageEncryptionType = storageEncryptionType
+        }
+    }
+}
+
+public struct DescribeDBClusterGroupAutomatedBackupMembersOutput: Swift.Sendable {
+    /// A list of the DB clusters that are covered by the automated backups of the DB cluster group.
+    public var dbClusterGroupAutomatedBackupMembers: [RDSClientTypes.DBClusterGroupAutomatedBackupMember]?
+    /// A pagination token that can be used in a later DescribeDBClusterGroupAutomatedBackupMembers request.
+    public var marker: Swift.String?
+
+    public init(
+        dbClusterGroupAutomatedBackupMembers: [RDSClientTypes.DBClusterGroupAutomatedBackupMember]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dbClusterGroupAutomatedBackupMembers = dbClusterGroupAutomatedBackupMembers
+        self.marker = marker
+    }
+}
+
+public struct DescribeDBClusterGroupAutomatedBackupsInput: Swift.Sendable {
+    /// The user-supplied identifier of the DB cluster group. If you specify it, Amazon RDS returns the automated backups of DB cluster groups with this identifier, including retained automated backups of deleted DB cluster groups. You can't specify both DBClusterGroupIdentifier and DBClusterGroupResourceId.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The resource ID of the DB cluster group. Use the resource ID for a DB cluster group that was deleted.
+    public var dbClusterGroupResourceId: Swift.String?
+    /// A filter that specifies one or more automated backups to describe.
+    public var filters: [RDSClientTypes.Filter]?
+    /// An optional pagination token provided by a previous DescribeDBClusterGroupAutomatedBackups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupResourceId: Swift.String? = nil,
+        filters: [RDSClientTypes.Filter]? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupResourceId = dbClusterGroupResourceId
+        self.filters = filters
+        self.marker = marker
+        self.maxRecords = maxRecords
+    }
+}
+
+public struct DescribeDBClusterGroupAutomatedBackupsOutput: Swift.Sendable {
+    /// A list of automated backups of DB cluster groups.
+    public var dbClusterGroupAutomatedBackups: [RDSClientTypes.DBClusterGroupAutomatedBackup]?
+    /// A pagination token that can be used in a later DescribeDBClusterGroupAutomatedBackups request.
+    public var marker: Swift.String?
+
+    public init(
+        dbClusterGroupAutomatedBackups: [RDSClientTypes.DBClusterGroupAutomatedBackup]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dbClusterGroupAutomatedBackups = dbClusterGroupAutomatedBackups
+        self.marker = marker
+    }
+}
+
+public struct DescribeDBClusterGroupsInput: Swift.Sendable {
+    /// The identifier of a DB cluster group. If you specify it, Amazon RDS returns only information about that DB cluster group.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// A filter that specifies one or more DB cluster groups to describe.
+    public var filters: [RDSClientTypes.Filter]?
+    /// An optional pagination token provided by a previous DescribeDBClusterGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        filters: [RDSClientTypes.Filter]? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.filters = filters
+        self.marker = marker
+        self.maxRecords = maxRecords
+    }
+}
+
+public struct DescribeDBClusterGroupsOutput: Swift.Sendable {
+    /// A list of DB cluster groups.
+    public var dbClusterGroups: [RDSClientTypes.DBClusterGroup]?
+    /// A pagination token that can be used in a later DescribeDBClusterGroups request.
+    public var marker: Swift.String?
+
+    public init(
+        dbClusterGroups: [RDSClientTypes.DBClusterGroup]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dbClusterGroups = dbClusterGroups
+        self.marker = marker
+    }
+}
+
+public struct DescribeDBClusterGroupSnapshotsInput: Swift.Sendable {
+    /// The identifier of a DB cluster group. If you specify it, Amazon RDS returns only snapshots of that DB cluster group.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The identifier of a DB cluster group snapshot. If you specify it, Amazon RDS returns only information about that snapshot.
+    public var dbClusterGroupSnapshotIdentifier: Swift.String?
+    /// A filter that specifies one or more DB cluster group snapshots to describe.
+    public var filters: [RDSClientTypes.Filter]?
+    /// An optional pagination token provided by a previous DescribeDBClusterGroupSnapshots request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: If you don't specify this parameter, the response includes up to 100 records. Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+    /// The type of DB cluster group snapshots to return. Valid Values:
+    ///
+    /// * manual - Snapshots that you created.
+    ///
+    /// * automated - Snapshots that Amazon RDS created as automated backups.
+    ///
+    /// * awsbackup - Snapshots that Amazon Web Services Backup created.
+    public var snapshotType: RDSClientTypes.DBClusterGroupSnapshotType?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupSnapshotIdentifier: Swift.String? = nil,
+        filters: [RDSClientTypes.Filter]? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil,
+        snapshotType: RDSClientTypes.DBClusterGroupSnapshotType? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupSnapshotIdentifier = dbClusterGroupSnapshotIdentifier
+        self.filters = filters
+        self.marker = marker
+        self.maxRecords = maxRecords
+        self.snapshotType = snapshotType
+    }
+}
+
+public struct DescribeDBClusterGroupSnapshotsOutput: Swift.Sendable {
+    /// A list of DB cluster group snapshots.
+    public var dbClusterGroupSnapshots: [RDSClientTypes.DBClusterGroupSnapshot]?
+    /// A pagination token that can be used in a later DescribeDBClusterGroupSnapshots request.
+    public var marker: Swift.String?
+
+    public init(
+        dbClusterGroupSnapshots: [RDSClientTypes.DBClusterGroupSnapshot]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dbClusterGroupSnapshots = dbClusterGroupSnapshots
+        self.marker = marker
+    }
+}
+
 ///
 public struct DescribeDBClusterParameterGroupsInput: Swift.Sendable {
     /// The name of a specific DB cluster parameter group to return details for. Constraints:
@@ -13314,6 +15833,116 @@ public struct DescribeDBClusterSnapshotAttributesOutput: Swift.Sendable {
     }
 }
 
+/// Amazon RDS couldn't find the specified data group in the DB cluster snapshot.
+public struct DBClusterSnapshotDataGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DBClusterSnapshotDataGroupNotFoundFault" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DescribeDBClusterSnapshotDataGroupsInput: Swift.Sendable {
+    /// The identifier of a data group. If you specify this parameter, Amazon RDS returns only the DB cluster snapshots that contain that data group.
+    public var dataGroupIdentifier: Swift.String?
+    /// The identifier of a DB cluster snapshot. If you specify this parameter, Amazon RDS returns only the data groups in that DB cluster snapshot.
+    public var dbClusterSnapshotIdentifier: Swift.String?
+    /// An optional pagination token provided by a previous DescribeDBClusterSnapshotDataGroups request. If this parameter is specified, the response includes only records beyond the marker, up to the value specified by MaxRecords.
+    public var marker: Swift.String?
+    /// The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, the response includes a pagination token called a marker that you can use to retrieve the remaining results. Default: 100 Constraints: Minimum 20, maximum 100.
+    public var maxRecords: Swift.Int?
+
+    public init(
+        dataGroupIdentifier: Swift.String? = nil,
+        dbClusterSnapshotIdentifier: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil
+    ) {
+        self.dataGroupIdentifier = dataGroupIdentifier
+        self.dbClusterSnapshotIdentifier = dbClusterSnapshotIdentifier
+        self.marker = marker
+        self.maxRecords = maxRecords
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Describes a data group in a DB cluster snapshot. This data type is used as a response element in the DescribeDBClusterSnapshotDataGroups action.
+    public struct DBClusterSnapshotDataGroup: Swift.Sendable {
+        /// The encryption context for the data group.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// The identifier of the data group.
+        public var dataGroupIdentifier: Swift.String?
+        /// The name of the data group.
+        public var dataGroupName: Swift.String?
+        /// The identifier of the DB cluster that the snapshot was created from.
+        public var dbClusterIdentifier: Swift.String?
+        /// The time when the DB cluster snapshot was created, in Universal Coordinated Time (UTC).
+        public var dbClusterSnapshotCreateTime: Foundation.Date?
+        /// The identifier of the DB cluster snapshot.
+        public var dbClusterSnapshotIdentifier: Swift.String?
+        /// The Amazon Web Services KMS key ARN for the key used to encrypt the data group.
+        public var kmsKeyId: Swift.String?
+        /// The type of encryption used to protect data at rest in the data group. Possible values:
+        ///
+        /// * none – The data group isn't encrypted.
+        ///
+        /// * sse-rds – The data group is encrypted using an Amazon Web Services owned KMS key.
+        ///
+        /// * sse-kms – The data group is encrypted using a customer managed KMS key or Amazon Web Services managed KMS key.
+        public var storageEncryptionType: RDSClientTypes.StorageEncryptionType?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            dataGroupIdentifier: Swift.String? = nil,
+            dataGroupName: Swift.String? = nil,
+            dbClusterIdentifier: Swift.String? = nil,
+            dbClusterSnapshotCreateTime: Foundation.Date? = nil,
+            dbClusterSnapshotIdentifier: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            storageEncryptionType: RDSClientTypes.StorageEncryptionType? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.dataGroupIdentifier = dataGroupIdentifier
+            self.dataGroupName = dataGroupName
+            self.dbClusterIdentifier = dbClusterIdentifier
+            self.dbClusterSnapshotCreateTime = dbClusterSnapshotCreateTime
+            self.dbClusterSnapshotIdentifier = dbClusterSnapshotIdentifier
+            self.kmsKeyId = kmsKeyId
+            self.storageEncryptionType = storageEncryptionType
+        }
+    }
+}
+
+public struct DescribeDBClusterSnapshotDataGroupsOutput: Swift.Sendable {
+    /// A list of the data groups in DB cluster snapshots.
+    public var dbClusterSnapshotDataGroups: [RDSClientTypes.DBClusterSnapshotDataGroup]?
+    /// A pagination token that can be used in a later DescribeDBClusterSnapshotDataGroups request.
+    public var marker: Swift.String?
+
+    public init(
+        dbClusterSnapshotDataGroups: [RDSClientTypes.DBClusterSnapshotDataGroup]? = nil,
+        marker: Swift.String? = nil
+    ) {
+        self.dbClusterSnapshotDataGroups = dbClusterSnapshotDataGroups
+        self.marker = marker
+    }
+}
+
 ///
 public struct DescribeDBClusterSnapshotsInput: Swift.Sendable {
     /// The ID of the DB cluster to retrieve the list of DB cluster snapshots for. This parameter can't be used in conjunction with the DBClusterSnapshotIdentifier parameter. This parameter isn't case-sensitive. Constraints:
@@ -13578,6 +16207,10 @@ extension RDSClientTypes {
         public var supportsBabelfish: Swift.Bool?
         /// Indicates whether the engine version supports rotating the server certificate without rebooting the DB instance.
         public var supportsCertificateRotationWithoutRestart: Swift.Bool?
+        /// Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+        public var supportsDBClusterGroup: Swift.Bool?
+        /// Specifies whether the DB engine version supports data groups.
+        public var supportsDataGroups: Swift.Bool?
         /// Indicates whether you can use Aurora global databases with a specific DB engine version.
         public var supportsGlobalDatabases: Swift.Bool?
         /// Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
@@ -13626,6 +16259,8 @@ extension RDSClientTypes {
             supportedTimezones: [RDSClientTypes.Timezone]? = nil,
             supportsBabelfish: Swift.Bool? = nil,
             supportsCertificateRotationWithoutRestart: Swift.Bool? = nil,
+            supportsDBClusterGroup: Swift.Bool? = nil,
+            supportsDataGroups: Swift.Bool? = nil,
             supportsGlobalDatabases: Swift.Bool? = nil,
             supportsIntegrations: Swift.Bool? = nil,
             supportsLimitlessDatabase: Swift.Bool? = nil,
@@ -13664,6 +16299,8 @@ extension RDSClientTypes {
             self.supportedTimezones = supportedTimezones
             self.supportsBabelfish = supportsBabelfish
             self.supportsCertificateRotationWithoutRestart = supportsCertificateRotationWithoutRestart
+            self.supportsDBClusterGroup = supportsDBClusterGroup
+            self.supportsDataGroups = supportsDataGroups
             self.supportsGlobalDatabases = supportsGlobalDatabases
             self.supportsIntegrations = supportsIntegrations
             self.supportsLimitlessDatabase = supportsLimitlessDatabase
@@ -15875,7 +18512,10 @@ extension RDSClientTypes {
     public enum SourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case blueGreenDeployment
         case customEngineVersion
+        case dataGroup
         case dbCluster
+        case dbClusterGroup
+        case dbClusterGroupSnapshot
         case dbClusterSnapshot
         case dbInstance
         case dbParameterGroup
@@ -15883,6 +18523,7 @@ extension RDSClientTypes {
         case dbSecurityGroup
         case dbShardGroup
         case dbSnapshot
+        case integrationS3tables
         case zeroEtl
         case sdkUnknown(Swift.String)
 
@@ -15890,7 +18531,10 @@ extension RDSClientTypes {
             return [
                 .blueGreenDeployment,
                 .customEngineVersion,
+                .dataGroup,
                 .dbCluster,
+                .dbClusterGroup,
+                .dbClusterGroupSnapshot,
                 .dbClusterSnapshot,
                 .dbInstance,
                 .dbParameterGroup,
@@ -15898,6 +18542,7 @@ extension RDSClientTypes {
                 .dbSecurityGroup,
                 .dbShardGroup,
                 .dbSnapshot,
+                .integrationS3tables,
                 .zeroEtl
             ]
         }
@@ -15911,7 +18556,10 @@ extension RDSClientTypes {
             switch self {
             case .blueGreenDeployment: return "blue-green-deployment"
             case .customEngineVersion: return "custom-engine-version"
+            case .dataGroup: return "data-group"
             case .dbCluster: return "db-cluster"
+            case .dbClusterGroup: return "db-cluster-group"
+            case .dbClusterGroupSnapshot: return "db-cluster-group-snapshot"
             case .dbClusterSnapshot: return "db-cluster-snapshot"
             case .dbInstance: return "db-instance"
             case .dbParameterGroup: return "db-parameter-group"
@@ -15919,6 +18567,7 @@ extension RDSClientTypes {
             case .dbSecurityGroup: return "db-security-group"
             case .dbShardGroup: return "db-shard-group"
             case .dbSnapshot: return "db-snapshot"
+            case .integrationS3tables: return "integration-s3tables"
             case .zeroEtl: return "zero-etl"
             case let .sdkUnknown(s): return s
             }
@@ -16313,18 +18962,26 @@ extension RDSClientTypes {
         public var createTime: Foundation.Date?
         /// Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
         public var dataFilter: Swift.String?
+        /// Data rules for the integration, provided as a JSON string.
+        public var dataRules: Swift.String?
         /// A description of the integration.
         public var description: Swift.String?
+        /// A message describing any error that occurred for the integration.
+        public var errorMessage: Swift.String?
         /// Any errors associated with the integration.
         public var errors: [RDSClientTypes.IntegrationError]?
         /// The ARN of the integration.
         public var integrationArn: Swift.String?
+        /// The time when the integration was created, in Universal Coordinated Time (UTC).
+        public var integrationCreateTime: Foundation.Date?
         /// The name of the integration.
         public var integrationName: Swift.String?
         /// The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
         public var kmsKeyId: Swift.String?
         /// The Amazon Resource Name (ARN) of the database used as the source for replication.
         public var sourceArn: Swift.String?
+        /// Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+        public var statistics: RDSClientTypes.IntegrationStatistics?
         /// The current status of the integration.
         public var status: RDSClientTypes.IntegrationStatus?
         /// A list of tags. For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the Amazon RDS User Guide or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the Amazon Aurora User Guide.
@@ -16336,12 +18993,16 @@ extension RDSClientTypes {
             additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
             createTime: Foundation.Date? = nil,
             dataFilter: Swift.String? = nil,
+            dataRules: Swift.String? = nil,
             description: Swift.String? = nil,
+            errorMessage: Swift.String? = nil,
             errors: [RDSClientTypes.IntegrationError]? = nil,
             integrationArn: Swift.String? = nil,
+            integrationCreateTime: Foundation.Date? = nil,
             integrationName: Swift.String? = nil,
             kmsKeyId: Swift.String? = nil,
             sourceArn: Swift.String? = nil,
+            statistics: RDSClientTypes.IntegrationStatistics? = nil,
             status: RDSClientTypes.IntegrationStatus? = nil,
             tags: [RDSClientTypes.Tag]? = nil,
             targetArn: Swift.String? = nil
@@ -16349,12 +19010,16 @@ extension RDSClientTypes {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.createTime = createTime
             self.dataFilter = dataFilter
+            self.dataRules = dataRules
             self.description = description
+            self.errorMessage = errorMessage
             self.errors = errors
             self.integrationArn = integrationArn
+            self.integrationCreateTime = integrationCreateTime
             self.integrationName = integrationName
             self.kmsKeyId = kmsKeyId
             self.sourceArn = sourceArn
+            self.statistics = statistics
             self.status = status
             self.tags = tags
             self.targetArn = targetArn
@@ -16915,6 +19580,8 @@ extension RDSClientTypes {
         public var supportsAdditionalStorageVolumes: Swift.Bool?
         /// Indicates whether DB instances can be configured as a Multi-AZ DB cluster. For more information on Multi-AZ DB clusters, see [ Multi-AZ deployments with two readable standby DB instances](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html) in the Amazon RDS User Guide.
         public var supportsClusters: Swift.Bool?
+        /// Indicates whether you can use this DB instance class with this DB engine version in a DB cluster that belongs to a DB cluster group.
+        public var supportsDBClusterGroup: Swift.Bool?
         /// Indicates whether a DB instance supports using a dedicated log volume (DLV).
         public var supportsDedicatedLogVolume: Swift.Bool?
         /// Indicates whether a DB instance supports Enhanced Monitoring at intervals from 1 to 60 seconds.
@@ -16968,6 +19635,7 @@ extension RDSClientTypes {
             supportedNetworkTypes: [Swift.String]? = nil,
             supportsAdditionalStorageVolumes: Swift.Bool? = nil,
             supportsClusters: Swift.Bool? = nil,
+            supportsDBClusterGroup: Swift.Bool? = nil,
             supportsDedicatedLogVolume: Swift.Bool? = nil,
             supportsEnhancedMonitoring: Swift.Bool? = nil,
             supportsGlobalDatabases: Swift.Bool? = nil,
@@ -17008,6 +19676,7 @@ extension RDSClientTypes {
             self.supportedNetworkTypes = supportedNetworkTypes
             self.supportsAdditionalStorageVolumes = supportsAdditionalStorageVolumes
             self.supportsClusters = supportsClusters
+            self.supportsDBClusterGroup = supportsDBClusterGroup
             self.supportsDedicatedLogVolume = supportsDedicatedLogVolume
             self.supportsEnhancedMonitoring = supportsEnhancedMonitoring
             self.supportsGlobalDatabases = supportsGlobalDatabases
@@ -18371,6 +21040,10 @@ public struct ModifyCustomDBEngineVersionOutput: Swift.Sendable {
     public var supportsBabelfish: Swift.Bool?
     /// Indicates whether the engine version supports rotating the server certificate without rebooting the DB instance.
     public var supportsCertificateRotationWithoutRestart: Swift.Bool?
+    /// Indicates whether you can add DB clusters that run this DB engine version to a DB cluster group.
+    public var supportsDBClusterGroup: Swift.Bool?
+    /// Specifies whether the DB engine version supports data groups.
+    public var supportsDataGroups: Swift.Bool?
     /// Indicates whether you can use Aurora global databases with a specific DB engine version.
     public var supportsGlobalDatabases: Swift.Bool?
     /// Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift.
@@ -18419,6 +21092,8 @@ public struct ModifyCustomDBEngineVersionOutput: Swift.Sendable {
         supportedTimezones: [RDSClientTypes.Timezone]? = nil,
         supportsBabelfish: Swift.Bool? = nil,
         supportsCertificateRotationWithoutRestart: Swift.Bool? = nil,
+        supportsDBClusterGroup: Swift.Bool? = nil,
+        supportsDataGroups: Swift.Bool? = nil,
         supportsGlobalDatabases: Swift.Bool? = nil,
         supportsIntegrations: Swift.Bool? = nil,
         supportsLimitlessDatabase: Swift.Bool? = nil,
@@ -18457,6 +21132,8 @@ public struct ModifyCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportedTimezones = supportedTimezones
         self.supportsBabelfish = supportsBabelfish
         self.supportsCertificateRotationWithoutRestart = supportsCertificateRotationWithoutRestart
+        self.supportsDBClusterGroup = supportsDBClusterGroup
+        self.supportsDataGroups = supportsDataGroups
         self.supportsGlobalDatabases = supportsGlobalDatabases
         self.supportsIntegrations = supportsIntegrations
         self.supportsLimitlessDatabase = supportsLimitlessDatabase
@@ -18466,6 +21143,41 @@ public struct ModifyCustomDBEngineVersionOutput: Swift.Sendable {
         self.supportsReadReplica = supportsReadReplica
         self.tagList = tagList
         self.validUpgradeTarget = validUpgradeTarget
+    }
+}
+
+public struct ModifyDataGroupInput: Swift.Sendable {
+    /// The name of the data group endpoint. The name must be unique in your Amazon Web Services account in the current Amazon Web Services Region. To rename an existing endpoint, specify the new name without EnableEndpoint.
+    public var dataGroupEndpointName: Swift.String?
+    /// The data group to modify. You can specify:
+    ///
+    /// * The data group identifier.
+    ///
+    /// * The data group ARN.
+    /// This member is required.
+    public var dataGroupIdentifier: Swift.String?
+    /// Specifies whether to enable the data group endpoint. To enable the endpoint, specify true and DataGroupEndpointName. To disable it, specify false.
+    public var enableEndpoint: Swift.Bool?
+
+    public init(
+        dataGroupEndpointName: Swift.String? = nil,
+        dataGroupIdentifier: Swift.String? = nil,
+        enableEndpoint: Swift.Bool? = nil
+    ) {
+        self.dataGroupEndpointName = dataGroupEndpointName
+        self.dataGroupIdentifier = dataGroupIdentifier
+        self.enableEndpoint = enableEndpoint
+    }
+}
+
+public struct ModifyDataGroupOutput: Swift.Sendable {
+    /// Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    public var dataGroup: RDSClientTypes.DataGroup?
+
+    public init(
+        dataGroup: RDSClientTypes.DataGroup? = nil
+    ) {
+        self.dataGroup = dataGroup
     }
 }
 
@@ -18650,6 +21362,8 @@ public struct ModifyDBClusterInput: Swift.Sendable {
     public var copyTagsToSnapshot: Swift.Bool?
     /// Specifies the mode of Database Insights to enable for the DB cluster. If you change the value from standard to advanced, you must set the PerformanceInsightsEnabled parameter to true and the PerformanceInsightsRetentionPeriod parameter to 465. If you change the value from advanced to standard, you can set the PerformanceInsightsEnabled parameter to true to collect detailed database counter and per-query metrics. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters
     public var databaseInsightsMode: RDSClientTypes.DatabaseInsightsMode?
+    /// The upgrade wave of the DB cluster in its DB cluster group. When the DB cluster group is upgraded, Amazon RDS upgrades its member DB clusters in waves, in ascending order of wave number. You can set this only for a DB cluster that belongs to a DB cluster group. Constraints: Must be a value from 1 to 10.
+    public var dbClusterGroupUpgradeWave: Swift.Int?
     /// The DB cluster identifier for the cluster being modified. This parameter isn't case-sensitive. Valid for Cluster Type: Aurora DB clusters and Multi-AZ DB clusters Constraints:
     ///
     /// * Must match the identifier of an existing DB cluster.
@@ -18851,6 +21565,7 @@ public struct ModifyDBClusterInput: Swift.Sendable {
         cloudwatchLogsExportConfiguration: RDSClientTypes.CloudwatchLogsExportConfiguration? = nil,
         copyTagsToSnapshot: Swift.Bool? = nil,
         databaseInsightsMode: RDSClientTypes.DatabaseInsightsMode? = nil,
+        dbClusterGroupUpgradeWave: Swift.Int? = nil,
         dbClusterIdentifier: Swift.String? = nil,
         dbClusterInstanceClass: Swift.String? = nil,
         dbClusterParameterGroupName: Swift.String? = nil,
@@ -18903,6 +21618,7 @@ public struct ModifyDBClusterInput: Swift.Sendable {
         self.cloudwatchLogsExportConfiguration = cloudwatchLogsExportConfiguration
         self.copyTagsToSnapshot = copyTagsToSnapshot
         self.databaseInsightsMode = databaseInsightsMode
+        self.dbClusterGroupUpgradeWave = dbClusterGroupUpgradeWave
         self.dbClusterIdentifier = dbClusterIdentifier
         self.dbClusterInstanceClass = dbClusterInstanceClass
         self.dbClusterParameterGroupName = dbClusterParameterGroupName
@@ -18947,7 +21663,7 @@ public struct ModifyDBClusterInput: Swift.Sendable {
 
 extension ModifyDBClusterInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ModifyDBClusterInput(allocatedStorage: \(Swift.String(describing: allocatedStorage)), allowEngineModeChange: \(Swift.String(describing: allowEngineModeChange)), allowMajorVersionUpgrade: \(Swift.String(describing: allowMajorVersionUpgrade)), applyImmediately: \(Swift.String(describing: applyImmediately)), autoMinorVersionUpgrade: \(Swift.String(describing: autoMinorVersionUpgrade)), awsBackupRecoveryPointArn: \(Swift.String(describing: awsBackupRecoveryPointArn)), backtrackWindow: \(Swift.String(describing: backtrackWindow)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), caCertificateIdentifier: \(Swift.String(describing: caCertificateIdentifier)), cloudwatchLogsExportConfiguration: \(Swift.String(describing: cloudwatchLogsExportConfiguration)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), databaseInsightsMode: \(Swift.String(describing: databaseInsightsMode)), dbClusterIdentifier: \(Swift.String(describing: dbClusterIdentifier)), dbClusterInstanceClass: \(Swift.String(describing: dbClusterInstanceClass)), dbClusterParameterGroupName: \(Swift.String(describing: dbClusterParameterGroupName)), dbInstanceParameterGroupName: \(Swift.String(describing: dbInstanceParameterGroupName)), dbSubnetGroupName: \(Swift.String(describing: dbSubnetGroupName)), deletionProtection: \(Swift.String(describing: deletionProtection)), domain: \(Swift.String(describing: domain)), domainIAMRoleName: \(Swift.String(describing: domainIAMRoleName)), enableGlobalWriteForwarding: \(Swift.String(describing: enableGlobalWriteForwarding)), enableHttpEndpoint: \(Swift.String(describing: enableHttpEndpoint)), enableIAMDatabaseAuthentication: \(Swift.String(describing: enableIAMDatabaseAuthentication)), enableInternetAccessGateway: \(Swift.String(describing: enableInternetAccessGateway)), enableLimitlessDatabase: \(Swift.String(describing: enableLimitlessDatabase)), enableLocalWriteForwarding: \(Swift.String(describing: enableLocalWriteForwarding)), enablePerformanceInsights: \(Swift.String(describing: enablePerformanceInsights)), enableVPCNetworking: \(Swift.String(describing: enableVPCNetworking)), engineLifecycleSupport: \(Swift.String(describing: engineLifecycleSupport)), engineMode: \(Swift.String(describing: engineMode)), engineVersion: \(Swift.String(describing: engineVersion)), iops: \(Swift.String(describing: iops)), manageMasterUserPassword: \(Swift.String(describing: manageMasterUserPassword)), masterUserAuthenticationType: \(Swift.String(describing: masterUserAuthenticationType)), masterUserSecretKmsKeyId: \(Swift.String(describing: masterUserSecretKmsKeyId)), monitoringInterval: \(Swift.String(describing: monitoringInterval)), monitoringRoleArn: \(Swift.String(describing: monitoringRoleArn)), networkType: \(Swift.String(describing: networkType)), newDBClusterIdentifier: \(Swift.String(describing: newDBClusterIdentifier)), optionGroupName: \(Swift.String(describing: optionGroupName)), performanceInsightsKMSKeyId: \(Swift.String(describing: performanceInsightsKMSKeyId)), performanceInsightsRetentionPeriod: \(Swift.String(describing: performanceInsightsRetentionPeriod)), port: \(Swift.String(describing: port)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), rotateMasterUserPassword: \(Swift.String(describing: rotateMasterUserPassword)), scalingConfiguration: \(Swift.String(describing: scalingConfiguration)), serverlessV2ScalingConfiguration: \(Swift.String(describing: serverlessV2ScalingConfiguration)), storageType: \(Swift.String(describing: storageType)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
+        "ModifyDBClusterInput(allocatedStorage: \(Swift.String(describing: allocatedStorage)), allowEngineModeChange: \(Swift.String(describing: allowEngineModeChange)), allowMajorVersionUpgrade: \(Swift.String(describing: allowMajorVersionUpgrade)), applyImmediately: \(Swift.String(describing: applyImmediately)), autoMinorVersionUpgrade: \(Swift.String(describing: autoMinorVersionUpgrade)), awsBackupRecoveryPointArn: \(Swift.String(describing: awsBackupRecoveryPointArn)), backtrackWindow: \(Swift.String(describing: backtrackWindow)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), caCertificateIdentifier: \(Swift.String(describing: caCertificateIdentifier)), cloudwatchLogsExportConfiguration: \(Swift.String(describing: cloudwatchLogsExportConfiguration)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), databaseInsightsMode: \(Swift.String(describing: databaseInsightsMode)), dbClusterGroupUpgradeWave: \(Swift.String(describing: dbClusterGroupUpgradeWave)), dbClusterIdentifier: \(Swift.String(describing: dbClusterIdentifier)), dbClusterInstanceClass: \(Swift.String(describing: dbClusterInstanceClass)), dbClusterParameterGroupName: \(Swift.String(describing: dbClusterParameterGroupName)), dbInstanceParameterGroupName: \(Swift.String(describing: dbInstanceParameterGroupName)), dbSubnetGroupName: \(Swift.String(describing: dbSubnetGroupName)), deletionProtection: \(Swift.String(describing: deletionProtection)), domain: \(Swift.String(describing: domain)), domainIAMRoleName: \(Swift.String(describing: domainIAMRoleName)), enableGlobalWriteForwarding: \(Swift.String(describing: enableGlobalWriteForwarding)), enableHttpEndpoint: \(Swift.String(describing: enableHttpEndpoint)), enableIAMDatabaseAuthentication: \(Swift.String(describing: enableIAMDatabaseAuthentication)), enableInternetAccessGateway: \(Swift.String(describing: enableInternetAccessGateway)), enableLimitlessDatabase: \(Swift.String(describing: enableLimitlessDatabase)), enableLocalWriteForwarding: \(Swift.String(describing: enableLocalWriteForwarding)), enablePerformanceInsights: \(Swift.String(describing: enablePerformanceInsights)), enableVPCNetworking: \(Swift.String(describing: enableVPCNetworking)), engineLifecycleSupport: \(Swift.String(describing: engineLifecycleSupport)), engineMode: \(Swift.String(describing: engineMode)), engineVersion: \(Swift.String(describing: engineVersion)), iops: \(Swift.String(describing: iops)), manageMasterUserPassword: \(Swift.String(describing: manageMasterUserPassword)), masterUserAuthenticationType: \(Swift.String(describing: masterUserAuthenticationType)), masterUserSecretKmsKeyId: \(Swift.String(describing: masterUserSecretKmsKeyId)), monitoringInterval: \(Swift.String(describing: monitoringInterval)), monitoringRoleArn: \(Swift.String(describing: monitoringRoleArn)), networkType: \(Swift.String(describing: networkType)), newDBClusterIdentifier: \(Swift.String(describing: newDBClusterIdentifier)), optionGroupName: \(Swift.String(describing: optionGroupName)), performanceInsightsKMSKeyId: \(Swift.String(describing: performanceInsightsKMSKeyId)), performanceInsightsRetentionPeriod: \(Swift.String(describing: performanceInsightsRetentionPeriod)), port: \(Swift.String(describing: port)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), rotateMasterUserPassword: \(Swift.String(describing: rotateMasterUserPassword)), scalingConfiguration: \(Swift.String(describing: scalingConfiguration)), serverlessV2ScalingConfiguration: \(Swift.String(describing: serverlessV2ScalingConfiguration)), storageType: \(Swift.String(describing: storageType)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct ModifyDBClusterOutput: Swift.Sendable {
@@ -19041,6 +21757,78 @@ public struct ModifyDBClusterEndpointOutput: Swift.Sendable {
         self.excludedMembers = excludedMembers
         self.staticMembers = staticMembers
         self.status = status
+    }
+}
+
+public struct ModifyDBClusterGroupInput: Swift.Sendable {
+    /// The password for the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUserPassword, you must also specify AdminUsername. Default: None. An admin user is required when you enable routing.
+    public var adminUserPassword: Swift.String?
+    /// The name of the admin user that the routing endpoint uses to connect to the member DB clusters. If you specify AdminUsername, you must also specify AdminUserPassword. Default: None. An admin user is required when you enable routing.
+    public var adminUsername: Swift.String?
+    /// Specifies whether to apply the engine version upgrade as soon as possible, regardless of the PreferredMaintenanceWindow setting for the DB cluster group. If this parameter is disabled, the upgrade is applied during the next maintenance window. Default: false
+    public var applyImmediately: Swift.Bool?
+    /// The number of days for which automated backups of the DB cluster group are retained. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+    public var backupRetentionPeriod: Swift.Int?
+    /// Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+    public var copyTagsToSnapshot: Swift.Bool?
+    /// The identifier of the DB cluster group to modify.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+    public var deletionProtection: Swift.Bool?
+    /// Specifies whether to enable or disable routing for the DB cluster group. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration.
+    public var enableRouting: Swift.Bool?
+    /// The engine version to upgrade the member DB clusters of the DB cluster group to. Until the upgrade is applied, the version is shown in the PendingModifiedValues of the DB cluster group.
+    public var engineVersion: Swift.String?
+    /// The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group or the preferred maintenance window of any member DB cluster.
+    public var preferredBackupWindow: Swift.String?
+    /// The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+    public var preferredMaintenanceWindow: Swift.String?
+    /// The settings of the routing endpoint. Specify this parameter with EnableRouting set to true, including VpcSubnetIds, or to change Parameters while routing is enabled.
+    public var routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration?
+
+    public init(
+        adminUserPassword: Swift.String? = nil,
+        adminUsername: Swift.String? = nil,
+        applyImmediately: Swift.Bool? = nil,
+        backupRetentionPeriod: Swift.Int? = nil,
+        copyTagsToSnapshot: Swift.Bool? = nil,
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        enableRouting: Swift.Bool? = nil,
+        engineVersion: Swift.String? = nil,
+        preferredBackupWindow: Swift.String? = nil,
+        preferredMaintenanceWindow: Swift.String? = nil,
+        routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration? = nil
+    ) {
+        self.adminUserPassword = adminUserPassword
+        self.adminUsername = adminUsername
+        self.applyImmediately = applyImmediately
+        self.backupRetentionPeriod = backupRetentionPeriod
+        self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.deletionProtection = deletionProtection
+        self.enableRouting = enableRouting
+        self.engineVersion = engineVersion
+        self.preferredBackupWindow = preferredBackupWindow
+        self.preferredMaintenanceWindow = preferredMaintenanceWindow
+        self.routingEndpointConfiguration = routingEndpointConfiguration
+    }
+}
+
+extension ModifyDBClusterGroupInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ModifyDBClusterGroupInput(adminUsername: \(Swift.String(describing: adminUsername)), applyImmediately: \(Swift.String(describing: applyImmediately)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), dbClusterGroupIdentifier: \(Swift.String(describing: dbClusterGroupIdentifier)), deletionProtection: \(Swift.String(describing: deletionProtection)), enableRouting: \(Swift.String(describing: enableRouting)), engineVersion: \(Swift.String(describing: engineVersion)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), routingEndpointConfiguration: \(Swift.String(describing: routingEndpointConfiguration)), adminUserPassword: \"CONTENT_REDACTED\")"}
+}
+
+public struct ModifyDBClusterGroupOutput: Swift.Sendable {
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public var dbClusterGroup: RDSClientTypes.DBClusterGroup?
+
+    public init(
+        dbClusterGroup: RDSClientTypes.DBClusterGroup? = nil
+    ) {
+        self.dbClusterGroup = dbClusterGroup
     }
 }
 
@@ -20338,6 +23126,8 @@ public struct ModifyGlobalClusterOutput: Swift.Sendable {
 public struct ModifyIntegrationInput: Swift.Sendable {
     /// A new data filter for the integration. For more information, see [Data filtering for Aurora zero-ETL integrations with Amazon Redshift](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Zero_ETL_Filtering.html) or [Data filtering for Amazon RDS zero-ETL integrations with Amazon Redshift](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.filtering.html).
     public var dataFilter: Swift.String?
+    /// New data rules for the integration, provided as a JSON string. Data rules define how data is processed for the integration.
+    public var dataRules: Swift.String?
     /// A new description for the integration.
     public var description: Swift.String?
     /// The unique identifier of the integration to modify.
@@ -20348,11 +23138,13 @@ public struct ModifyIntegrationInput: Swift.Sendable {
 
     public init(
         dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
         description: Swift.String? = nil,
         integrationIdentifier: Swift.String? = nil,
         integrationName: Swift.String? = nil
     ) {
         self.dataFilter = dataFilter
+        self.dataRules = dataRules
         self.description = description
         self.integrationIdentifier = integrationIdentifier
         self.integrationName = integrationName
@@ -20367,18 +23159,26 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
     public var createTime: Foundation.Date?
     /// Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
     public var dataFilter: Swift.String?
+    /// Data rules for the integration, provided as a JSON string.
+    public var dataRules: Swift.String?
     /// A description of the integration.
     public var description: Swift.String?
+    /// A message describing any error that occurred for the integration.
+    public var errorMessage: Swift.String?
     /// Any errors associated with the integration.
     public var errors: [RDSClientTypes.IntegrationError]?
     /// The ARN of the integration.
     public var integrationArn: Swift.String?
+    /// The time when the integration was created, in Universal Coordinated Time (UTC).
+    public var integrationCreateTime: Foundation.Date?
     /// The name of the integration.
     public var integrationName: Swift.String?
     /// The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
     public var kmsKeyId: Swift.String?
     /// The Amazon Resource Name (ARN) of the database used as the source for replication.
     public var sourceArn: Swift.String?
+    /// Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+    public var statistics: RDSClientTypes.IntegrationStatistics?
     /// The current status of the integration.
     public var status: RDSClientTypes.IntegrationStatus?
     /// A list of tags. For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the Amazon RDS User Guide or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the Amazon Aurora User Guide.
@@ -20390,12 +23190,16 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
         createTime: Foundation.Date? = nil,
         dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
         description: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
         errors: [RDSClientTypes.IntegrationError]? = nil,
         integrationArn: Swift.String? = nil,
+        integrationCreateTime: Foundation.Date? = nil,
         integrationName: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
+        statistics: RDSClientTypes.IntegrationStatistics? = nil,
         status: RDSClientTypes.IntegrationStatus? = nil,
         tags: [RDSClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
@@ -20403,12 +23207,16 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.dataFilter = dataFilter
+        self.dataRules = dataRules
         self.description = description
+        self.errorMessage = errorMessage
         self.errors = errors
         self.integrationArn = integrationArn
+        self.integrationCreateTime = integrationCreateTime
         self.integrationName = integrationName
         self.kmsKeyId = kmsKeyId
         self.sourceArn = sourceArn
+        self.statistics = statistics
         self.status = status
         self.tags = tags
         self.targetArn = targetArn
@@ -20574,6 +23382,80 @@ public struct ModifyTenantDatabaseOutput: Swift.Sendable {
         tenantDatabase: RDSClientTypes.TenantDatabase? = nil
     ) {
         self.tenantDatabase = tenantDatabase
+    }
+}
+
+extension RDSClientTypes {
+
+    public enum MoveDataGroupOperation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelMove
+        case executeMove
+        case prepareMove
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MoveDataGroupOperation] {
+            return [
+                .cancelMove,
+                .executeMove,
+                .prepareMove
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelMove: return "cancel-move"
+            case .executeMove: return "execute-move"
+            case .prepareMove: return "prepare-move"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct MoveDataGroupInput: Swift.Sendable {
+    /// The data group to move. You can specify:
+    ///
+    /// * The data group identifier.
+    ///
+    /// * The data group ARN.
+    /// This member is required.
+    public var dataGroupIdentifier: Swift.String?
+    /// The move step to run. Valid Values:
+    ///
+    /// * prepare-move – Prepares the target DB cluster for the data group. The data group status changes to preparing-for-move, and then to ready-to-move.
+    ///
+    /// * execute-move – Moves the data group to the target DB cluster. Specify the same TargetDBClusterIdentifier that you specified for prepare-move.
+    ///
+    /// * cancel-move – Cancels a move before you execute it, when the data group status is preparing-for-move or ready-to-move. The data group returns to active on its current DB cluster. You can't cancel a move after the status is move-in-progress.
+    /// This member is required.
+    public var moveOperation: RDSClientTypes.MoveDataGroupOperation?
+    /// The identifier of the DB cluster to move the data group to. Required for prepare-move and execute-move. For execute-move, specify the same DB cluster that you specified for prepare-move.
+    public var targetDBClusterIdentifier: Swift.String?
+
+    public init(
+        dataGroupIdentifier: Swift.String? = nil,
+        moveOperation: RDSClientTypes.MoveDataGroupOperation? = nil,
+        targetDBClusterIdentifier: Swift.String? = nil
+    ) {
+        self.dataGroupIdentifier = dataGroupIdentifier
+        self.moveOperation = moveOperation
+        self.targetDBClusterIdentifier = targetDBClusterIdentifier
+    }
+}
+
+public struct MoveDataGroupOutput: Swift.Sendable {
+    /// Describes a data group. A data group is a container for one or more databases in an Aurora DB cluster that you manage as a single unit. This data type is used as a response element in the CreateDataGroup, DeleteDataGroup, DescribeDataGroups, ModifyDataGroup, and MoveDataGroup actions.
+    public var dataGroup: RDSClientTypes.DataGroup?
+
+    public init(
+        dataGroup: RDSClientTypes.DataGroup? = nil
+    ) {
+        self.dataGroup = dataGroup
     }
 }
 
@@ -20891,29 +23773,6 @@ public struct DBProxyTargetAlreadyRegisteredFault: ClientRuntime.ModeledError, A
     }
 }
 
-/// The requested operation can't be performed because there aren't enough available IP addresses in the proxy's subnets. Add more CIDR blocks to the VPC or remove IP address that aren't required from the subnets.
-public struct InsufficientAvailableIPsInSubnetFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InsufficientAvailableIPsInSubnetFault" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 public struct RegisterDBProxyTargetsInput: Swift.Sendable {
     /// One or more DB cluster identifiers.
     public var dbClusterIdentifiers: [Swift.String]?
@@ -20946,6 +23805,23 @@ public struct RegisterDBProxyTargetsOutput: Swift.Sendable {
         dbProxyTargets: [RDSClientTypes.DBProxyTarget]? = nil
     ) {
         self.dbProxyTargets = dbProxyTargets
+    }
+}
+
+public struct RemoveDBClusterFromDBClusterGroupInput: Swift.Sendable {
+    /// The identifier of the DB cluster group to remove the DB cluster from.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The identifier of the DB cluster to remove from the DB cluster group.
+    /// This member is required.
+    public var dbClusterIdentifier: Swift.String?
+
+    public init(
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterIdentifier: Swift.String? = nil
+    ) {
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterIdentifier = dbClusterIdentifier
     }
 }
 
@@ -21496,6 +24372,30 @@ public struct InvalidRestoreFault: ClientRuntime.ModeledError, AWSClientRuntime.
     }
 }
 
+extension RDSClientTypes {
+
+    /// Specifies a data group to restore with a DB cluster, and its encryption settings. This data type is used as a request parameter in the RestoreDBClusterFromSnapshot and RestoreDBClusterToPointInTime actions.
+    public struct DataGroupRestoreConfiguration: Swift.Sendable {
+        /// An optional set of non-secret key-value pairs that contains additional contextual information about the data. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the Amazon Web Services Key Management Service Developer Guide.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// The identifier of the data group in the source DB cluster snapshot or automated backup.
+        /// This member is required.
+        public var dataGroupIdentifier: Swift.String?
+        /// The Amazon Web Services KMS key identifier for the key to use to encrypt the restored data group. The Amazon Web Services KMS key identifier is the key ARN, key ID, alias ARN, or alias name for the KMS key. If you don't specify a KMS key, a data group that has its own KMS key keeps that key, and a data group that uses the KMS key of the DB cluster uses the KMS key of the restored DB cluster.
+        public var kmsKeyId: Swift.String?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            dataGroupIdentifier: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.dataGroupIdentifier = dataGroupIdentifier
+            self.kmsKeyId = kmsKeyId
+        }
+    }
+}
+
 ///
 public struct RestoreDBClusterFromSnapshotInput: Swift.Sendable {
     /// A list of Amazon Web Services Identity and Access Management (IAM) roles to associate with the DB cluster when it's restored from a snapshot. Each role grants the DB cluster permission to access other Amazon Web Services on your behalf. For each role, specify a role ARN and, optionally, the feature name (such as s3Import, s3Export, or Lambda). Valid for Cluster Type: Aurora DB clusters only
@@ -21515,6 +24415,8 @@ public struct RestoreDBClusterFromSnapshotInput: Swift.Sendable {
     public var backupRetentionPeriod: Swift.Int?
     /// Specifies whether to copy all tags from the restored DB cluster to snapshots of the restored DB cluster. The default is not to copy them. Valid for: Aurora DB clusters and Multi-AZ DB clusters
     public var copyTagsToSnapshot: Swift.Bool?
+    /// A list of the data groups to restore, with optional encryption settings for each one. If you don't specify this parameter, Amazon RDS restores all of the data groups. If you specify it, Amazon RDS restores only the data groups in the list. Restored data groups get new identifiers.
+    public var dataGroupRestoreConfigurations: [RDSClientTypes.DataGroupRestoreConfiguration]?
     /// The database name for the restored DB cluster. Valid for: Aurora DB clusters and Multi-AZ DB clusters
     public var databaseName: Swift.String?
     /// The name of the DB cluster to create from the DB snapshot or DB cluster snapshot. This parameter isn't case-sensitive. Constraints:
@@ -21676,6 +24578,7 @@ public struct RestoreDBClusterFromSnapshotInput: Swift.Sendable {
         backtrackWindow: Swift.Int? = nil,
         backupRetentionPeriod: Swift.Int? = nil,
         copyTagsToSnapshot: Swift.Bool? = nil,
+        dataGroupRestoreConfigurations: [RDSClientTypes.DataGroupRestoreConfiguration]? = nil,
         databaseName: Swift.String? = nil,
         dbClusterIdentifier: Swift.String? = nil,
         dbClusterInstanceClass: Swift.String? = nil,
@@ -21718,6 +24621,7 @@ public struct RestoreDBClusterFromSnapshotInput: Swift.Sendable {
         self.backtrackWindow = backtrackWindow
         self.backupRetentionPeriod = backupRetentionPeriod
         self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dataGroupRestoreConfigurations = dataGroupRestoreConfigurations
         self.databaseName = databaseName
         self.dbClusterIdentifier = dbClusterIdentifier
         self.dbClusterInstanceClass = dbClusterInstanceClass
@@ -21768,6 +24672,273 @@ public struct RestoreDBClusterFromSnapshotOutput: Swift.Sendable {
     }
 }
 
+extension RDSClientTypes {
+
+    /// Settings for the DB clusters that are created when you restore a DB cluster group. A setting in MemberClusterOverride takes precedence over the same setting in MemberClusterProvisioningConfiguration. A setting that you specify in neither has the default that Amazon RDS uses when it restores a single DB cluster from the source.
+    public struct MemberClusterProvisioningConfiguration: Swift.Sendable {
+        /// Specifies whether to copy all tags from the DB cluster to snapshots of the DB cluster. Default: false
+        public var copyTagsToSnapshot: Swift.Bool?
+        /// The name of the DB subnet group to use for the DB cluster. Constraints: If supplied, must match the name of an existing DB subnet group. Example: mydbsubnetgroup
+        public var dbSubnetGroupName: Swift.String?
+        /// Specifies whether the DB cluster has deletion protection enabled. The DB cluster can't be deleted when deletion protection is enabled. Default: false
+        public var deletionProtection: Swift.Bool?
+        /// The life cycle type for the DB cluster. Valid Values:
+        ///
+        /// * open-source-rds-extended-support - The DB cluster is enrolled in Amazon RDS Extended Support.
+        ///
+        /// * open-source-rds-extended-support-disabled - The DB cluster isn't enrolled in Amazon RDS Extended Support.
+        ///
+        ///
+        /// Default: open-source-rds-extended-support
+        public var engineLifecycleSupport: Swift.String?
+        /// The Amazon Web Services KMS key identifier to use to encrypt the DB cluster. Default: The KMS key that encrypts the source. For RestoreDBClusterGroupFromSnapshot, that's the key of the member DB cluster snapshot. For RestoreDBClusterGroupToPointInTime, it's the key of the source DB cluster.
+        public var kmsKeyId: Swift.String?
+        /// Tags to assign to resources associated with the DB cluster.
+        public var tagSpecifications: [RDSClientTypes.TagSpecification]?
+        /// Tags to assign to the DB cluster.
+        public var tags: [RDSClientTypes.Tag]?
+
+        public init(
+            copyTagsToSnapshot: Swift.Bool? = nil,
+            dbSubnetGroupName: Swift.String? = nil,
+            deletionProtection: Swift.Bool? = nil,
+            engineLifecycleSupport: Swift.String? = nil,
+            kmsKeyId: Swift.String? = nil,
+            tagSpecifications: [RDSClientTypes.TagSpecification]? = nil,
+            tags: [RDSClientTypes.Tag]? = nil
+        ) {
+            self.copyTagsToSnapshot = copyTagsToSnapshot
+            self.dbSubnetGroupName = dbSubnetGroupName
+            self.deletionProtection = deletionProtection
+            self.engineLifecycleSupport = engineLifecycleSupport
+            self.kmsKeyId = kmsKeyId
+            self.tagSpecifications = tagSpecifications
+            self.tags = tags
+        }
+    }
+}
+
+extension RDSClientTypes {
+
+    /// Settings for a specific DB cluster that is created when you restore a DB cluster group.
+    public struct MemberClusterOverride: Swift.Sendable {
+        /// The identifier of the DB cluster that is created from the source DB cluster. Default: The identifier of the source DB cluster, followed by a hyphen and the last five characters of the identifier of the restored DB cluster group, in lowercase. If that identifier is already in use, Amazon RDS appends -1, -2, and so on.
+        public var dbClusterIdentifier: Swift.String?
+        /// The settings to use for this DB cluster instead of MemberClusterProvisioningConfiguration.
+        public var provisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration?
+        /// The resource ID of the source DB cluster that these settings apply to.
+        /// This member is required.
+        public var sourceDBClusterResourceId: Swift.String?
+
+        public init(
+            dbClusterIdentifier: Swift.String? = nil,
+            provisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration? = nil,
+            sourceDBClusterResourceId: Swift.String? = nil
+        ) {
+            self.dbClusterIdentifier = dbClusterIdentifier
+            self.provisioningConfiguration = provisioningConfiguration
+            self.sourceDBClusterResourceId = sourceDBClusterResourceId
+        }
+    }
+}
+
+public struct RestoreDBClusterGroupFromSnapshotInput: Swift.Sendable {
+    /// The password for the admin user. If you specify this parameter without AdminUsername, it changes the password of the admin user that the restored DB cluster group inherits from the source.
+    public var adminUserPassword: Swift.String?
+    /// The name of the admin user that the routing endpoint uses to connect to the member DB clusters. You can specify this parameter only when the source has no admin user. Otherwise, the restored DB cluster group uses the admin user of the source.
+    public var adminUsername: Swift.String?
+    /// The number of days for which automated backups of the restored DB cluster group are retained. Default: The backup retention period stored in the DB cluster group snapshot. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+    public var backupRetentionPeriod: Swift.Int?
+    /// Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+    public var copyTagsToSnapshot: Swift.Bool?
+    /// The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints:
+    ///
+    /// * Must contain from 1 to 63 letters, numbers, or hyphens.
+    ///
+    /// * First character must be a letter.
+    ///
+    /// * Can't end with a hyphen or contain two consecutive hyphens.
+    ///
+    /// * Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// The identifier of the DB cluster group snapshot to restore from.
+    /// This member is required.
+    public var dbClusterGroupSnapshotIdentifier: Swift.String?
+    /// Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+    public var deletionProtection: Swift.Bool?
+    /// Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false, even when routing is enabled on the source DB cluster group.
+    public var enableRouting: Swift.Bool?
+    /// A list of per-DB cluster settings that override MemberClusterProvisioningConfiguration for specific source DB clusters.
+    public var memberClusterOverrides: [RDSClientTypes.MemberClusterOverride]?
+    /// The settings to use for every DB cluster that Amazon RDS creates in the restored DB cluster group. To use different settings for specific DB clusters, use MemberClusterOverrides.
+    public var memberClusterProvisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration?
+    /// The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: The preferred backup window stored in the DB cluster group snapshot. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+    public var preferredBackupWindow: Swift.String?
+    /// The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: A 30-minute window selected at random from an 8-hour block of time for each Amazon Web Services Region, occurring on a random day of the week, which doesn't overlap the preferred backup window. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+    public var preferredMaintenanceWindow: Swift.String?
+    /// The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+    public var routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration?
+    /// Tags to assign to resources associated with the DB cluster group.
+    public var tagSpecifications: [RDSClientTypes.TagSpecification]?
+    /// Tags to assign to the restored DB cluster group.
+    public var tags: [RDSClientTypes.Tag]?
+
+    public init(
+        adminUserPassword: Swift.String? = nil,
+        adminUsername: Swift.String? = nil,
+        backupRetentionPeriod: Swift.Int? = nil,
+        copyTagsToSnapshot: Swift.Bool? = nil,
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        dbClusterGroupSnapshotIdentifier: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        enableRouting: Swift.Bool? = nil,
+        memberClusterOverrides: [RDSClientTypes.MemberClusterOverride]? = nil,
+        memberClusterProvisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration? = nil,
+        preferredBackupWindow: Swift.String? = nil,
+        preferredMaintenanceWindow: Swift.String? = nil,
+        routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration? = nil,
+        tagSpecifications: [RDSClientTypes.TagSpecification]? = nil,
+        tags: [RDSClientTypes.Tag]? = nil
+    ) {
+        self.adminUserPassword = adminUserPassword
+        self.adminUsername = adminUsername
+        self.backupRetentionPeriod = backupRetentionPeriod
+        self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.dbClusterGroupSnapshotIdentifier = dbClusterGroupSnapshotIdentifier
+        self.deletionProtection = deletionProtection
+        self.enableRouting = enableRouting
+        self.memberClusterOverrides = memberClusterOverrides
+        self.memberClusterProvisioningConfiguration = memberClusterProvisioningConfiguration
+        self.preferredBackupWindow = preferredBackupWindow
+        self.preferredMaintenanceWindow = preferredMaintenanceWindow
+        self.routingEndpointConfiguration = routingEndpointConfiguration
+        self.tagSpecifications = tagSpecifications
+        self.tags = tags
+    }
+}
+
+extension RestoreDBClusterGroupFromSnapshotInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RestoreDBClusterGroupFromSnapshotInput(adminUsername: \(Swift.String(describing: adminUsername)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), dbClusterGroupIdentifier: \(Swift.String(describing: dbClusterGroupIdentifier)), dbClusterGroupSnapshotIdentifier: \(Swift.String(describing: dbClusterGroupSnapshotIdentifier)), deletionProtection: \(Swift.String(describing: deletionProtection)), enableRouting: \(Swift.String(describing: enableRouting)), memberClusterOverrides: \(Swift.String(describing: memberClusterOverrides)), memberClusterProvisioningConfiguration: \(Swift.String(describing: memberClusterProvisioningConfiguration)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), routingEndpointConfiguration: \(Swift.String(describing: routingEndpointConfiguration)), tagSpecifications: \(Swift.String(describing: tagSpecifications)), tags: \(Swift.String(describing: tags)), adminUserPassword: \"CONTENT_REDACTED\")"}
+}
+
+public struct RestoreDBClusterGroupFromSnapshotOutput: Swift.Sendable {
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public var dbClusterGroup: RDSClientTypes.DBClusterGroup?
+
+    public init(
+        dbClusterGroup: RDSClientTypes.DBClusterGroup? = nil
+    ) {
+        self.dbClusterGroup = dbClusterGroup
+    }
+}
+
+public struct RestoreDBClusterGroupToPointInTimeInput: Swift.Sendable {
+    /// The password for the admin user. If you specify this parameter without AdminUsername, it changes the password of the admin user that the restored DB cluster group inherits from the source.
+    public var adminUserPassword: Swift.String?
+    /// The name of the admin user that the routing endpoint uses to connect to the member DB clusters. You can specify this parameter only when the source has no admin user. Otherwise, the restored DB cluster group uses the admin user of the source.
+    public var adminUsername: Swift.String?
+    /// The number of days for which automated backups of the restored DB cluster group are retained. Default: The backup retention period of the source DB cluster group. Constraints: Must be a value from 1 to 35. Can't be greater than the backup retention period of any member DB cluster.
+    public var backupRetentionPeriod: Swift.Int?
+    /// Specifies whether to copy all tags from the DB cluster group to snapshots of the DB cluster group. The default is not to copy them.
+    public var copyTagsToSnapshot: Swift.Bool?
+    /// The identifier for the new DB cluster group. This parameter is stored as a lowercase string. Constraints:
+    ///
+    /// * Must contain from 1 to 63 letters, numbers, or hyphens.
+    ///
+    /// * First character must be a letter.
+    ///
+    /// * Can't end with a hyphen or contain two consecutive hyphens.
+    ///
+    /// * Must be unique for all DB cluster groups owned by your Amazon Web Services account in the current Amazon Web Services Region.
+    /// This member is required.
+    public var dbClusterGroupIdentifier: Swift.String?
+    /// Specifies whether the DB cluster group has deletion protection enabled. You can't delete the DB cluster group when deletion protection is enabled. By default, deletion protection isn't enabled.
+    public var deletionProtection: Swift.Bool?
+    /// Specifies whether to enable routing for the DB cluster group. When routing is enabled, Amazon RDS creates a routing endpoint that applications connect to instead of connecting to each member DB cluster. When you enable routing, you must specify VpcSubnetIds in RoutingEndpointConfiguration, and you must specify AdminUsername and AdminUserPassword. Default: false, even when routing is enabled on the source DB cluster group.
+    public var enableRouting: Swift.Bool?
+    /// A list of per-DB cluster settings that override MemberClusterProvisioningConfiguration for specific source DB clusters.
+    public var memberClusterOverrides: [RDSClientTypes.MemberClusterOverride]?
+    /// The settings to use for every DB cluster that Amazon RDS creates in the restored DB cluster group. To use different settings for specific DB clusters, use MemberClusterOverrides.
+    public var memberClusterProvisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration?
+    /// The daily time range during which automated backups are created for the DB cluster group, in Universal Coordinated Time (UTC). Format: hh24:mi-hh24:mi Default: The preferred backup window of the source DB cluster group. Constraints: Must be at least 30 minutes. Must not overlap the preferred maintenance window of the DB cluster group.
+    public var preferredBackupWindow: Swift.String?
+    /// The weekly time range during which system maintenance can occur for the DB cluster group, in Universal Coordinated Time (UTC). Format: ddd:hh24:mi-ddd:hh24:mi Valid Days: Mon, Tue, Wed, Thu, Fri, Sat, Sun. Default: The preferred maintenance window of the source DB cluster group. Constraints: Must be at least 30 minutes. Must not overlap the preferred backup window. The maintenance window of the DB cluster group can overlap the maintenance windows of its member DB clusters.
+    public var preferredMaintenanceWindow: Swift.String?
+    /// The date and time to restore the DB cluster group to, in Universal Coordinated Time (UTC). Constraints: Must be within the restore window of the source DB cluster group. Can't be specified if UseLatestRestorableTime is enabled.
+    public var restoreToTime: Foundation.Date?
+    /// The settings of the routing endpoint. Specify this parameter only when EnableRouting is true, and include VpcSubnetIds.
+    public var routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration?
+    /// The identifier of the source DB cluster group. Specify either SourceDBClusterGroupIdentifier or SourceDBClusterGroupResourceId.
+    public var sourceDBClusterGroupIdentifier: Swift.String?
+    /// The resource ID of the source DB cluster group. Use the resource ID to restore from the retained automated backups of a deleted DB cluster group. Specify either SourceDBClusterGroupIdentifier or SourceDBClusterGroupResourceId.
+    public var sourceDBClusterGroupResourceId: Swift.String?
+    /// Tags to assign to resources associated with the DB cluster group.
+    public var tagSpecifications: [RDSClientTypes.TagSpecification]?
+    /// Tags to assign to the restored DB cluster group.
+    public var tags: [RDSClientTypes.Tag]?
+    /// Specifies whether to restore the DB cluster group to the latest restorable backup time. Can't be specified if RestoreToTime is specified.
+    public var useLatestRestorableTime: Swift.Bool?
+
+    public init(
+        adminUserPassword: Swift.String? = nil,
+        adminUsername: Swift.String? = nil,
+        backupRetentionPeriod: Swift.Int? = nil,
+        copyTagsToSnapshot: Swift.Bool? = nil,
+        dbClusterGroupIdentifier: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        enableRouting: Swift.Bool? = nil,
+        memberClusterOverrides: [RDSClientTypes.MemberClusterOverride]? = nil,
+        memberClusterProvisioningConfiguration: RDSClientTypes.MemberClusterProvisioningConfiguration? = nil,
+        preferredBackupWindow: Swift.String? = nil,
+        preferredMaintenanceWindow: Swift.String? = nil,
+        restoreToTime: Foundation.Date? = nil,
+        routingEndpointConfiguration: RDSClientTypes.RoutingEndpointConfiguration? = nil,
+        sourceDBClusterGroupIdentifier: Swift.String? = nil,
+        sourceDBClusterGroupResourceId: Swift.String? = nil,
+        tagSpecifications: [RDSClientTypes.TagSpecification]? = nil,
+        tags: [RDSClientTypes.Tag]? = nil,
+        useLatestRestorableTime: Swift.Bool? = nil
+    ) {
+        self.adminUserPassword = adminUserPassword
+        self.adminUsername = adminUsername
+        self.backupRetentionPeriod = backupRetentionPeriod
+        self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dbClusterGroupIdentifier = dbClusterGroupIdentifier
+        self.deletionProtection = deletionProtection
+        self.enableRouting = enableRouting
+        self.memberClusterOverrides = memberClusterOverrides
+        self.memberClusterProvisioningConfiguration = memberClusterProvisioningConfiguration
+        self.preferredBackupWindow = preferredBackupWindow
+        self.preferredMaintenanceWindow = preferredMaintenanceWindow
+        self.restoreToTime = restoreToTime
+        self.routingEndpointConfiguration = routingEndpointConfiguration
+        self.sourceDBClusterGroupIdentifier = sourceDBClusterGroupIdentifier
+        self.sourceDBClusterGroupResourceId = sourceDBClusterGroupResourceId
+        self.tagSpecifications = tagSpecifications
+        self.tags = tags
+        self.useLatestRestorableTime = useLatestRestorableTime
+    }
+}
+
+extension RestoreDBClusterGroupToPointInTimeInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RestoreDBClusterGroupToPointInTimeInput(adminUsername: \(Swift.String(describing: adminUsername)), backupRetentionPeriod: \(Swift.String(describing: backupRetentionPeriod)), copyTagsToSnapshot: \(Swift.String(describing: copyTagsToSnapshot)), dbClusterGroupIdentifier: \(Swift.String(describing: dbClusterGroupIdentifier)), deletionProtection: \(Swift.String(describing: deletionProtection)), enableRouting: \(Swift.String(describing: enableRouting)), memberClusterOverrides: \(Swift.String(describing: memberClusterOverrides)), memberClusterProvisioningConfiguration: \(Swift.String(describing: memberClusterProvisioningConfiguration)), preferredBackupWindow: \(Swift.String(describing: preferredBackupWindow)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), restoreToTime: \(Swift.String(describing: restoreToTime)), routingEndpointConfiguration: \(Swift.String(describing: routingEndpointConfiguration)), sourceDBClusterGroupIdentifier: \(Swift.String(describing: sourceDBClusterGroupIdentifier)), sourceDBClusterGroupResourceId: \(Swift.String(describing: sourceDBClusterGroupResourceId)), tagSpecifications: \(Swift.String(describing: tagSpecifications)), tags: \(Swift.String(describing: tags)), useLatestRestorableTime: \(Swift.String(describing: useLatestRestorableTime)), adminUserPassword: \"CONTENT_REDACTED\")"}
+}
+
+public struct RestoreDBClusterGroupToPointInTimeOutput: Swift.Sendable {
+    /// Describes a DB cluster group, including its settings, status, member DB clusters, and routing endpoint. This data type is used as a response element in the CreateDBClusterGroup, DeleteDBClusterGroup, DescribeDBClusterGroups, ModifyDBClusterGroup, RestoreDBClusterGroupFromSnapshot, and RestoreDBClusterGroupToPointInTime actions.
+    public var dbClusterGroup: RDSClientTypes.DBClusterGroup?
+
+    public init(
+        dbClusterGroup: RDSClientTypes.DBClusterGroup? = nil
+    ) {
+        self.dbClusterGroup = dbClusterGroup
+    }
+}
+
 ///
 public struct RestoreDBClusterToPointInTimeInput: Swift.Sendable {
     /// A list of Amazon Web Services Identity and Access Management (IAM) roles to associate with the DB cluster when it's restored to a point in time. Each role grants the DB cluster permission to access other Amazon Web Services on your behalf. For each role, specify a role ARN and, optionally, the feature name (such as s3Import, s3Export, or Lambda). Valid for Cluster Type: Aurora DB clusters only
@@ -21785,6 +24956,8 @@ public struct RestoreDBClusterToPointInTimeInput: Swift.Sendable {
     public var backupRetentionPeriod: Swift.Int?
     /// Specifies whether to copy all tags from the restored DB cluster to snapshots of the restored DB cluster. The default is not to copy them. Valid for: Aurora DB clusters and Multi-AZ DB clusters
     public var copyTagsToSnapshot: Swift.Bool?
+    /// A list of the data groups to restore, with optional encryption settings for each one. If you don't specify this parameter, Amazon RDS restores all of the data groups. If you specify it, Amazon RDS restores only the data groups in the list. Restored data groups get new identifiers.
+    public var dataGroupRestoreConfigurations: [RDSClientTypes.DataGroupRestoreConfiguration]?
     /// The name of the new DB cluster to be created. Constraints:
     ///
     /// * Must contain from 1 to 63 letters, numbers, or hyphens
@@ -21963,6 +25136,7 @@ public struct RestoreDBClusterToPointInTimeInput: Swift.Sendable {
         backtrackWindow: Swift.Int? = nil,
         backupRetentionPeriod: Swift.Int? = nil,
         copyTagsToSnapshot: Swift.Bool? = nil,
+        dataGroupRestoreConfigurations: [RDSClientTypes.DataGroupRestoreConfiguration]? = nil,
         dbClusterIdentifier: Swift.String? = nil,
         dbClusterInstanceClass: Swift.String? = nil,
         dbClusterParameterGroupName: Swift.String? = nil,
@@ -22005,6 +25179,7 @@ public struct RestoreDBClusterToPointInTimeInput: Swift.Sendable {
         self.backtrackWindow = backtrackWindow
         self.backupRetentionPeriod = backupRetentionPeriod
         self.copyTagsToSnapshot = copyTagsToSnapshot
+        self.dataGroupRestoreConfigurations = dataGroupRestoreConfigurations
         self.dbClusterIdentifier = dbClusterIdentifier
         self.dbClusterInstanceClass = dbClusterInstanceClass
         self.dbClusterParameterGroupName = dbClusterParameterGroupName
@@ -23220,6 +26395,98 @@ public struct RestoreDBInstanceToPointInTimeOutput: Swift.Sendable {
     }
 }
 
+public struct ResyncIntegrationInput: Swift.Sendable {
+    /// Specifies whether to resynchronize all tables in the integration. Specify either FullResync or Tables, but not both.
+    public var fullResync: Swift.Bool?
+    /// The unique identifier of the integration to resynchronize.
+    /// This member is required.
+    public var integrationIdentifier: Swift.String?
+    /// The tables to resynchronize. Each entry is database.schema.table, database.schema.*, or database.*.*. You can specify up to 99 entries. Specify either Tables or FullResync, but not both.
+    public var tables: [Swift.String]?
+
+    public init(
+        fullResync: Swift.Bool? = nil,
+        integrationIdentifier: Swift.String? = nil,
+        tables: [Swift.String]? = nil
+    ) {
+        self.fullResync = fullResync
+        self.integrationIdentifier = integrationIdentifier
+        self.tables = tables
+    }
+}
+
+/// A zero-ETL integration with Amazon Redshift.
+public struct ResyncIntegrationOutput: Swift.Sendable {
+    /// The encryption context for the integration. For more information, see [Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context) in the Amazon Web Services Key Management Service Developer Guide.
+    public var additionalEncryptionContext: [Swift.String: Swift.String]?
+    /// The time when the integration was created, in Universal Coordinated Time (UTC).
+    public var createTime: Foundation.Date?
+    /// Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse.
+    public var dataFilter: Swift.String?
+    /// Data rules for the integration, provided as a JSON string.
+    public var dataRules: Swift.String?
+    /// A description of the integration.
+    public var description: Swift.String?
+    /// A message describing any error that occurred for the integration.
+    public var errorMessage: Swift.String?
+    /// Any errors associated with the integration.
+    public var errors: [RDSClientTypes.IntegrationError]?
+    /// The ARN of the integration.
+    public var integrationArn: Swift.String?
+    /// The time when the integration was created, in Universal Coordinated Time (UTC).
+    public var integrationCreateTime: Foundation.Date?
+    /// The name of the integration.
+    public var integrationName: Swift.String?
+    /// The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration.
+    public var kmsKeyId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the database used as the source for replication.
+    public var sourceArn: Swift.String?
+    /// Replication statistics for the integration. The service returns this field only for integrations with an Amazon S3 Tables target, and only when you describe a single integration.
+    public var statistics: RDSClientTypes.IntegrationStatistics?
+    /// The current status of the integration.
+    public var status: RDSClientTypes.IntegrationStatus?
+    /// A list of tags. For more information, see [Tagging Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Tagging.html) in the Amazon RDS User Guide or [Tagging Amazon Aurora and Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_Tagging.html) in the Amazon Aurora User Guide.
+    public var tags: [RDSClientTypes.Tag]?
+    /// The ARN of the Redshift data warehouse used as the target for replication.
+    public var targetArn: Swift.String?
+
+    public init(
+        additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+        createTime: Foundation.Date? = nil,
+        dataFilter: Swift.String? = nil,
+        dataRules: Swift.String? = nil,
+        description: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
+        errors: [RDSClientTypes.IntegrationError]? = nil,
+        integrationArn: Swift.String? = nil,
+        integrationCreateTime: Foundation.Date? = nil,
+        integrationName: Swift.String? = nil,
+        kmsKeyId: Swift.String? = nil,
+        sourceArn: Swift.String? = nil,
+        statistics: RDSClientTypes.IntegrationStatistics? = nil,
+        status: RDSClientTypes.IntegrationStatus? = nil,
+        tags: [RDSClientTypes.Tag]? = nil,
+        targetArn: Swift.String? = nil
+    ) {
+        self.additionalEncryptionContext = additionalEncryptionContext
+        self.createTime = createTime
+        self.dataFilter = dataFilter
+        self.dataRules = dataRules
+        self.description = description
+        self.errorMessage = errorMessage
+        self.errors = errors
+        self.integrationArn = integrationArn
+        self.integrationCreateTime = integrationCreateTime
+        self.integrationName = integrationName
+        self.kmsKeyId = kmsKeyId
+        self.sourceArn = sourceArn
+        self.statistics = statistics
+        self.status = status
+        self.tags = tags
+        self.targetArn = targetArn
+    }
+}
+
 ///
 public struct RevokeDBSecurityGroupIngressInput: Swift.Sendable {
     /// The IP range to revoke access from. Must be a valid CIDR range. If CIDRIP is specified, EC2SecurityGroupName, EC2SecurityGroupId and EC2SecurityGroupOwnerId can't be provided.
@@ -23893,6 +27160,13 @@ public struct SwitchoverReadReplicaOutput: Swift.Sendable {
     }
 }
 
+extension AddDBClusterToDBClusterGroupInput {
+
+    static func urlPathProvider(_ value: AddDBClusterToDBClusterGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension AddRoleToDBClusterInput {
 
     static func urlPathProvider(_ value: AddRoleToDBClusterInput) -> Swift.String? {
@@ -23998,9 +27272,23 @@ extension CreateBlueGreenDeploymentInput {
     }
 }
 
+extension CreateBranchInput {
+
+    static func urlPathProvider(_ value: CreateBranchInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension CreateCustomDBEngineVersionInput {
 
     static func urlPathProvider(_ value: CreateCustomDBEngineVersionInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateDataGroupInput {
+
+    static func urlPathProvider(_ value: CreateDataGroupInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24022,6 +27310,20 @@ extension CreateDBClusterInput {
 extension CreateDBClusterEndpointInput {
 
     static func urlPathProvider(_ value: CreateDBClusterEndpointInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateDBClusterGroupInput {
+
+    static func urlPathProvider(_ value: CreateDBClusterGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateDBClusterGroupSnapshotInput {
+
+    static func urlPathProvider(_ value: CreateDBClusterGroupSnapshotInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24145,9 +27447,23 @@ extension DeleteBlueGreenDeploymentInput {
     }
 }
 
+extension DeleteBranchInput {
+
+    static func urlPathProvider(_ value: DeleteBranchInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeleteCustomDBEngineVersionInput {
 
     static func urlPathProvider(_ value: DeleteCustomDBEngineVersionInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteDataGroupInput {
+
+    static func urlPathProvider(_ value: DeleteDataGroupInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24169,6 +27485,27 @@ extension DeleteDBClusterAutomatedBackupInput {
 extension DeleteDBClusterEndpointInput {
 
     static func urlPathProvider(_ value: DeleteDBClusterEndpointInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteDBClusterGroupInput {
+
+    static func urlPathProvider(_ value: DeleteDBClusterGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteDBClusterGroupAutomatedBackupInput {
+
+    static func urlPathProvider(_ value: DeleteDBClusterGroupAutomatedBackupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeleteDBClusterGroupSnapshotInput {
+
+    static func urlPathProvider(_ value: DeleteDBClusterGroupSnapshotInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24306,9 +27643,30 @@ extension DescribeBlueGreenDeploymentsInput {
     }
 }
 
+extension DescribeBranchesInput {
+
+    static func urlPathProvider(_ value: DescribeBranchesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DescribeCertificatesInput {
 
     static func urlPathProvider(_ value: DescribeCertificatesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDataGroupRestoreWindowsInput {
+
+    static func urlPathProvider(_ value: DescribeDataGroupRestoreWindowsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDataGroupsInput {
+
+    static func urlPathProvider(_ value: DescribeDataGroupsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24341,6 +27699,34 @@ extension DescribeDBClusterEndpointsInput {
     }
 }
 
+extension DescribeDBClusterGroupAutomatedBackupMembersInput {
+
+    static func urlPathProvider(_ value: DescribeDBClusterGroupAutomatedBackupMembersInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDBClusterGroupAutomatedBackupsInput {
+
+    static func urlPathProvider(_ value: DescribeDBClusterGroupAutomatedBackupsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDBClusterGroupsInput {
+
+    static func urlPathProvider(_ value: DescribeDBClusterGroupsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDBClusterGroupSnapshotsInput {
+
+    static func urlPathProvider(_ value: DescribeDBClusterGroupSnapshotsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DescribeDBClusterParameterGroupsInput {
 
     static func urlPathProvider(_ value: DescribeDBClusterParameterGroupsInput) -> Swift.String? {
@@ -24365,6 +27751,13 @@ extension DescribeDBClustersInput {
 extension DescribeDBClusterSnapshotAttributesInput {
 
     static func urlPathProvider(_ value: DescribeDBClusterSnapshotAttributesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeDBClusterSnapshotDataGroupsInput {
+
+    static func urlPathProvider(_ value: DescribeDBClusterSnapshotDataGroupsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24698,6 +28091,13 @@ extension ModifyCustomDBEngineVersionInput {
     }
 }
 
+extension ModifyDataGroupInput {
+
+    static func urlPathProvider(_ value: ModifyDataGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ModifyDBCapacityReservationInput {
 
     static func urlPathProvider(_ value: ModifyDBCapacityReservationInput) -> Swift.String? {
@@ -24715,6 +28115,13 @@ extension ModifyDBClusterInput {
 extension ModifyDBClusterEndpointInput {
 
     static func urlPathProvider(_ value: ModifyDBClusterEndpointInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyDBClusterGroupInput {
+
+    static func urlPathProvider(_ value: ModifyDBClusterGroupInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24838,6 +28245,13 @@ extension ModifyTenantDatabaseInput {
     }
 }
 
+extension MoveDataGroupInput {
+
+    static func urlPathProvider(_ value: MoveDataGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension PromoteReadReplicaInput {
 
     static func urlPathProvider(_ value: PromoteReadReplicaInput) -> Swift.String? {
@@ -24883,6 +28297,13 @@ extension RebootDBShardGroupInput {
 extension RegisterDBProxyTargetsInput {
 
     static func urlPathProvider(_ value: RegisterDBProxyTargetsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension RemoveDBClusterFromDBClusterGroupInput {
+
+    static func urlPathProvider(_ value: RemoveDBClusterFromDBClusterGroupInput) -> Swift.String? {
         return "/"
     }
 }
@@ -24950,6 +28371,20 @@ extension RestoreDBClusterFromSnapshotInput {
     }
 }
 
+extension RestoreDBClusterGroupFromSnapshotInput {
+
+    static func urlPathProvider(_ value: RestoreDBClusterGroupFromSnapshotInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension RestoreDBClusterGroupToPointInTimeInput {
+
+    static func urlPathProvider(_ value: RestoreDBClusterGroupToPointInTimeInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension RestoreDBClusterToPointInTimeInput {
 
     static func urlPathProvider(_ value: RestoreDBClusterToPointInTimeInput) -> Swift.String? {
@@ -24974,6 +28409,13 @@ extension RestoreDBInstanceFromS3Input {
 extension RestoreDBInstanceToPointInTimeInput {
 
     static func urlPathProvider(_ value: RestoreDBInstanceToPointInTimeInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ResyncIntegrationInput {
+
+    static func urlPathProvider(_ value: ResyncIntegrationInput) -> Swift.String? {
         return "/"
     }
 }
@@ -25066,6 +28508,18 @@ extension SwitchoverReadReplicaInput {
 
     static func urlPathProvider(_ value: SwitchoverReadReplicaInput) -> Swift.String? {
         return "/"
+    }
+}
+
+extension AddDBClusterToDBClusterGroupInput {
+
+    static func write(value: AddDBClusterToDBClusterGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupUpgradeWave"].write(value.dbClusterGroupUpgradeWave)
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["Action"].write("AddDBClusterToDBClusterGroup")
+        try writer["Version"].write("2014-10-31")
     }
 }
 
@@ -25271,6 +28725,21 @@ extension CreateBlueGreenDeploymentInput {
     }
 }
 
+extension CreateBranchInput {
+
+    static func write(value: CreateBranchInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BranchName"].write(value.branchName)
+        try writer["ScalingConfiguration"].write(value.scalingConfiguration, with: RDSClientTypes.BranchScalingConfiguration.write(value:to:))
+        try writer["SourceBranchName"].write(value.sourceBranchName)
+        try writer["SourceDBClusterIdentifier"].write(value.sourceDBClusterIdentifier)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["TtlSeconds"].write(value.ttlSeconds)
+        try writer["Action"].write("CreateBranch")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension CreateCustomDBEngineVersionInput {
 
     static func write(value: CreateCustomDBEngineVersionInput?, to writer: SmithyFormURL.Writer) throws {
@@ -25288,6 +28757,22 @@ extension CreateCustomDBEngineVersionInput {
         try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
         try writer["UseAwsProvidedLatestImage"].write(value.useAwsProvidedLatestImage)
         try writer["Action"].write("CreateCustomDBEngineVersion")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension CreateDataGroupInput {
+
+    static func write(value: CreateDataGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["DataGroupEndpointName"].write(value.dataGroupEndpointName)
+        try writer["DataGroupName"].write(value.dataGroupName)
+        try writer["EnableEndpoint"].write(value.enableEndpoint)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["Action"].write("CreateDataGroup")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -25393,6 +28878,40 @@ extension CreateDBClusterEndpointInput {
         try writer["StaticMembers"].writeList(value.staticMembers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
         try writer["Action"].write("CreateDBClusterEndpoint")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension CreateDBClusterGroupInput {
+
+    static func write(value: CreateDBClusterGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdminUserPassword"].write(value.adminUserPassword)
+        try writer["AdminUsername"].write(value.adminUsername)
+        try writer["BackupRetentionPeriod"].write(value.backupRetentionPeriod)
+        try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DeletionProtection"].write(value.deletionProtection)
+        try writer["EnableRouting"].write(value.enableRouting)
+        try writer["Engine"].write(value.engine)
+        try writer["PreferredBackupWindow"].write(value.preferredBackupWindow)
+        try writer["PreferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
+        try writer["RoutingEndpointConfiguration"].write(value.routingEndpointConfiguration, with: RDSClientTypes.RoutingEndpointConfiguration.write(value:to:))
+        try writer["TagSpecifications"].writeList(value.tagSpecifications, memberWritingClosure: RDSClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "item", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["Action"].write("CreateDBClusterGroup")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension CreateDBClusterGroupSnapshotInput {
+
+    static func write(value: CreateDBClusterGroupSnapshotInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupSnapshotIdentifier"].write(value.dbClusterGroupSnapshotIdentifier)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["Action"].write("CreateDBClusterGroupSnapshot")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -25702,6 +29221,7 @@ extension CreateIntegrationInput {
         guard let value else { return }
         try writer["AdditionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["DataFilter"].write(value.dataFilter)
+        try writer["DataRules"].write(value.dataRules)
         try writer["Description"].write(value.description)
         try writer["IntegrationName"].write(value.integrationName)
         try writer["KMSKeyId"].write(value.kmsKeyId)
@@ -25756,6 +29276,17 @@ extension DeleteBlueGreenDeploymentInput {
     }
 }
 
+extension DeleteBranchInput {
+
+    static func write(value: DeleteBranchInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BranchName"].write(value.branchName)
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["Action"].write("DeleteBranch")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension DeleteCustomDBEngineVersionInput {
 
     static func write(value: DeleteCustomDBEngineVersionInput?, to writer: SmithyFormURL.Writer) throws {
@@ -25767,12 +29298,23 @@ extension DeleteCustomDBEngineVersionInput {
     }
 }
 
+extension DeleteDataGroupInput {
+
+    static func write(value: DeleteDataGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["Action"].write("DeleteDataGroup")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension DeleteDBClusterInput {
 
     static func write(value: DeleteDBClusterInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
         try writer["DeleteAutomatedBackups"].write(value.deleteAutomatedBackups)
+        try writer["DeleteDBInstances"].write(value.deleteDBInstances)
         try writer["FinalDBSnapshotIdentifier"].write(value.finalDBSnapshotIdentifier)
         try writer["SkipFinalSnapshot"].write(value.skipFinalSnapshot)
         try writer["Action"].write("DeleteDBCluster")
@@ -25796,6 +29338,37 @@ extension DeleteDBClusterEndpointInput {
         guard let value else { return }
         try writer["DBClusterEndpointIdentifier"].write(value.dbClusterEndpointIdentifier)
         try writer["Action"].write("DeleteDBClusterEndpoint")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DeleteDBClusterGroupInput {
+
+    static func write(value: DeleteDBClusterGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DeleteAutomatedBackups"].write(value.deleteAutomatedBackups)
+        try writer["Action"].write("DeleteDBClusterGroup")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DeleteDBClusterGroupAutomatedBackupInput {
+
+    static func write(value: DeleteDBClusterGroupAutomatedBackupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupResourceId"].write(value.dbClusterGroupResourceId)
+        try writer["Action"].write("DeleteDBClusterGroupAutomatedBackup")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DeleteDBClusterGroupSnapshotInput {
+
+    static func write(value: DeleteDBClusterGroupSnapshotInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupSnapshotIdentifier"].write(value.dbClusterGroupSnapshotIdentifier)
+        try writer["Action"].write("DeleteDBClusterGroupSnapshot")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -26003,6 +29576,20 @@ extension DescribeBlueGreenDeploymentsInput {
     }
 }
 
+extension DescribeBranchesInput {
+
+    static func write(value: DescribeBranchesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BranchName"].write(value.branchName)
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: RDSClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: false)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Action"].write("DescribeBranches")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension DescribeCertificatesInput {
 
     static func write(value: DescribeCertificatesInput?, to writer: SmithyFormURL.Writer) throws {
@@ -26012,6 +29599,34 @@ extension DescribeCertificatesInput {
         try writer["Marker"].write(value.marker)
         try writer["MaxRecords"].write(value.maxRecords)
         try writer["Action"].write("DescribeCertificates")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDataGroupRestoreWindowsInput {
+
+    static func write(value: DescribeDataGroupRestoreWindowsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterAutomatedBackupsArn"].write(value.dbClusterAutomatedBackupsArn)
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["RestoreToTime"].writeTimestamp(value.restoreToTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["Action"].write("DescribeDataGroupRestoreWindows")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDataGroupsInput {
+
+    static func write(value: DescribeDataGroupsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: RDSClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: false)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Action"].write("DescribeDataGroups")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -26071,6 +29686,63 @@ extension DescribeDBClusterEndpointsInput {
     }
 }
 
+extension DescribeDBClusterGroupAutomatedBackupMembersInput {
+
+    static func write(value: DescribeDBClusterGroupAutomatedBackupMembersInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupResourceId"].write(value.dbClusterGroupResourceId)
+        try writer["DBClusterResourceId"].write(value.dbClusterResourceId)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["RestoreToTime"].writeTimestamp(value.restoreToTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["Action"].write("DescribeDBClusterGroupAutomatedBackupMembers")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDBClusterGroupAutomatedBackupsInput {
+
+    static func write(value: DescribeDBClusterGroupAutomatedBackupsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupResourceId"].write(value.dbClusterGroupResourceId)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: RDSClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: false)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Action"].write("DescribeDBClusterGroupAutomatedBackups")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDBClusterGroupsInput {
+
+    static func write(value: DescribeDBClusterGroupsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: RDSClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: false)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Action"].write("DescribeDBClusterGroups")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDBClusterGroupSnapshotsInput {
+
+    static func write(value: DescribeDBClusterGroupSnapshotsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupSnapshotIdentifier"].write(value.dbClusterGroupSnapshotIdentifier)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: RDSClientTypes.Filter.write(value:to:), memberNodeInfo: "Filter", isFlattened: false)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["SnapshotType"].write(value.snapshotType)
+        try writer["Action"].write("DescribeDBClusterGroupSnapshots")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension DescribeDBClusterParameterGroupsInput {
 
     static func write(value: DescribeDBClusterParameterGroupsInput?, to writer: SmithyFormURL.Writer) throws {
@@ -26118,6 +29790,19 @@ extension DescribeDBClusterSnapshotAttributesInput {
         guard let value else { return }
         try writer["DBClusterSnapshotIdentifier"].write(value.dbClusterSnapshotIdentifier)
         try writer["Action"].write("DescribeDBClusterSnapshotAttributes")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension DescribeDBClusterSnapshotDataGroupsInput {
+
+    static func write(value: DescribeDBClusterSnapshotDataGroupsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterSnapshotIdentifier"].write(value.dbClusterSnapshotIdentifier)
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Action"].write("DescribeDBClusterSnapshotDataGroups")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -26772,6 +30457,18 @@ extension ModifyCustomDBEngineVersionInput {
     }
 }
 
+extension ModifyDataGroupInput {
+
+    static func write(value: ModifyDataGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DataGroupEndpointName"].write(value.dataGroupEndpointName)
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["EnableEndpoint"].write(value.enableEndpoint)
+        try writer["Action"].write("ModifyDataGroup")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension ModifyDBCapacityReservationInput {
 
     static func write(value: ModifyDBCapacityReservationInput?, to writer: SmithyFormURL.Writer) throws {
@@ -26800,6 +30497,7 @@ extension ModifyDBClusterInput {
         try writer["CACertificateIdentifier"].write(value.caCertificateIdentifier)
         try writer["CloudwatchLogsExportConfiguration"].write(value.cloudwatchLogsExportConfiguration, with: RDSClientTypes.CloudwatchLogsExportConfiguration.write(value:to:))
         try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBClusterGroupUpgradeWave"].write(value.dbClusterGroupUpgradeWave)
         try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
         try writer["DBClusterInstanceClass"].write(value.dbClusterInstanceClass)
         try writer["DBClusterParameterGroupName"].write(value.dbClusterParameterGroupName)
@@ -26854,6 +30552,27 @@ extension ModifyDBClusterEndpointInput {
         try writer["ExcludedMembers"].writeList(value.excludedMembers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["StaticMembers"].writeList(value.staticMembers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Action"].write("ModifyDBClusterEndpoint")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension ModifyDBClusterGroupInput {
+
+    static func write(value: ModifyDBClusterGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdminUserPassword"].write(value.adminUserPassword)
+        try writer["AdminUsername"].write(value.adminUsername)
+        try writer["ApplyImmediately"].write(value.applyImmediately)
+        try writer["BackupRetentionPeriod"].write(value.backupRetentionPeriod)
+        try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DeletionProtection"].write(value.deletionProtection)
+        try writer["EnableRouting"].write(value.enableRouting)
+        try writer["EngineVersion"].write(value.engineVersion)
+        try writer["PreferredBackupWindow"].write(value.preferredBackupWindow)
+        try writer["PreferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
+        try writer["RoutingEndpointConfiguration"].write(value.routingEndpointConfiguration, with: RDSClientTypes.RoutingEndpointConfiguration.write(value:to:))
+        try writer["Action"].write("ModifyDBClusterGroup")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -27107,6 +30826,7 @@ extension ModifyIntegrationInput {
     static func write(value: ModifyIntegrationInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["DataFilter"].write(value.dataFilter)
+        try writer["DataRules"].write(value.dataRules)
         try writer["Description"].write(value.description)
         try writer["IntegrationIdentifier"].write(value.integrationIdentifier)
         try writer["IntegrationName"].write(value.integrationName)
@@ -27140,6 +30860,18 @@ extension ModifyTenantDatabaseInput {
         try writer["RotateMasterUserPassword"].write(value.rotateMasterUserPassword)
         try writer["TenantDBName"].write(value.tenantDBName)
         try writer["Action"].write("ModifyTenantDatabase")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension MoveDataGroupInput {
+
+    static func write(value: MoveDataGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["MoveOperation"].write(value.moveOperation)
+        try writer["TargetDBClusterIdentifier"].write(value.targetDBClusterIdentifier)
+        try writer["Action"].write("MoveDataGroup")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -27220,6 +30952,17 @@ extension RegisterDBProxyTargetsInput {
         try writer["DBProxyName"].write(value.dbProxyName)
         try writer["TargetGroupName"].write(value.targetGroupName)
         try writer["Action"].write("RegisterDBProxyTargets")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension RemoveDBClusterFromDBClusterGroupInput {
+
+    static func write(value: RemoveDBClusterFromDBClusterGroupInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["Action"].write("RemoveDBClusterFromDBClusterGroup")
         try writer["Version"].write("2014-10-31")
     }
 }
@@ -27366,6 +31109,7 @@ extension RestoreDBClusterFromSnapshotInput {
         try writer["DBClusterInstanceClass"].write(value.dbClusterInstanceClass)
         try writer["DBClusterParameterGroupName"].write(value.dbClusterParameterGroupName)
         try writer["DBSubnetGroupName"].write(value.dbSubnetGroupName)
+        try writer["DataGroupRestoreConfigurations"].writeList(value.dataGroupRestoreConfigurations, memberWritingClosure: RDSClientTypes.DataGroupRestoreConfiguration.write(value:to:), memberNodeInfo: "DataGroupRestoreConfiguration", isFlattened: false)
         try writer["DatabaseName"].write(value.databaseName)
         try writer["DeletionProtection"].write(value.deletionProtection)
         try writer["Domain"].write(value.domain)
@@ -27403,6 +31147,57 @@ extension RestoreDBClusterFromSnapshotInput {
     }
 }
 
+extension RestoreDBClusterGroupFromSnapshotInput {
+
+    static func write(value: RestoreDBClusterGroupFromSnapshotInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdminUserPassword"].write(value.adminUserPassword)
+        try writer["AdminUsername"].write(value.adminUsername)
+        try writer["BackupRetentionPeriod"].write(value.backupRetentionPeriod)
+        try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DBClusterGroupSnapshotIdentifier"].write(value.dbClusterGroupSnapshotIdentifier)
+        try writer["DeletionProtection"].write(value.deletionProtection)
+        try writer["EnableRouting"].write(value.enableRouting)
+        try writer["MemberClusterOverrides"].writeList(value.memberClusterOverrides, memberWritingClosure: RDSClientTypes.MemberClusterOverride.write(value:to:), memberNodeInfo: "MemberClusterOverride", isFlattened: false)
+        try writer["MemberClusterProvisioningConfiguration"].write(value.memberClusterProvisioningConfiguration, with: RDSClientTypes.MemberClusterProvisioningConfiguration.write(value:to:))
+        try writer["PreferredBackupWindow"].write(value.preferredBackupWindow)
+        try writer["PreferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
+        try writer["RoutingEndpointConfiguration"].write(value.routingEndpointConfiguration, with: RDSClientTypes.RoutingEndpointConfiguration.write(value:to:))
+        try writer["TagSpecifications"].writeList(value.tagSpecifications, memberWritingClosure: RDSClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "item", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["Action"].write("RestoreDBClusterGroupFromSnapshot")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension RestoreDBClusterGroupToPointInTimeInput {
+
+    static func write(value: RestoreDBClusterGroupToPointInTimeInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdminUserPassword"].write(value.adminUserPassword)
+        try writer["AdminUsername"].write(value.adminUsername)
+        try writer["BackupRetentionPeriod"].write(value.backupRetentionPeriod)
+        try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBClusterGroupIdentifier"].write(value.dbClusterGroupIdentifier)
+        try writer["DeletionProtection"].write(value.deletionProtection)
+        try writer["EnableRouting"].write(value.enableRouting)
+        try writer["MemberClusterOverrides"].writeList(value.memberClusterOverrides, memberWritingClosure: RDSClientTypes.MemberClusterOverride.write(value:to:), memberNodeInfo: "MemberClusterOverride", isFlattened: false)
+        try writer["MemberClusterProvisioningConfiguration"].write(value.memberClusterProvisioningConfiguration, with: RDSClientTypes.MemberClusterProvisioningConfiguration.write(value:to:))
+        try writer["PreferredBackupWindow"].write(value.preferredBackupWindow)
+        try writer["PreferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
+        try writer["RestoreToTime"].writeTimestamp(value.restoreToTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["RoutingEndpointConfiguration"].write(value.routingEndpointConfiguration, with: RDSClientTypes.RoutingEndpointConfiguration.write(value:to:))
+        try writer["SourceDBClusterGroupIdentifier"].write(value.sourceDBClusterGroupIdentifier)
+        try writer["SourceDBClusterGroupResourceId"].write(value.sourceDBClusterGroupResourceId)
+        try writer["TagSpecifications"].writeList(value.tagSpecifications, memberWritingClosure: RDSClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "item", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["UseLatestRestorableTime"].write(value.useLatestRestorableTime)
+        try writer["Action"].write("RestoreDBClusterGroupToPointInTime")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension RestoreDBClusterToPointInTimeInput {
 
     static func write(value: RestoreDBClusterToPointInTimeInput?, to writer: SmithyFormURL.Writer) throws {
@@ -27415,6 +31210,7 @@ extension RestoreDBClusterToPointInTimeInput {
         try writer["DBClusterInstanceClass"].write(value.dbClusterInstanceClass)
         try writer["DBClusterParameterGroupName"].write(value.dbClusterParameterGroupName)
         try writer["DBSubnetGroupName"].write(value.dbSubnetGroupName)
+        try writer["DataGroupRestoreConfigurations"].writeList(value.dataGroupRestoreConfigurations, memberWritingClosure: RDSClientTypes.DataGroupRestoreConfiguration.write(value:to:), memberNodeInfo: "DataGroupRestoreConfiguration", isFlattened: false)
         try writer["DeletionProtection"].write(value.deletionProtection)
         try writer["Domain"].write(value.domain)
         try writer["DomainIAMRoleName"].write(value.domainIAMRoleName)
@@ -27637,6 +31433,18 @@ extension RestoreDBInstanceToPointInTimeInput {
     }
 }
 
+extension ResyncIntegrationInput {
+
+    static func write(value: ResyncIntegrationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["FullResync"].write(value.fullResync)
+        try writer["IntegrationIdentifier"].write(value.integrationIdentifier)
+        try writer["Tables"].writeList(value.tables, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Action"].write("ResyncIntegration")
+        try writer["Version"].write("2014-10-31")
+    }
+}
+
 extension RevokeDBSecurityGroupIngressInput {
 
     static func write(value: RevokeDBSecurityGroupIngressInput?, to writer: SmithyFormURL.Writer) throws {
@@ -27788,6 +31596,13 @@ extension SwitchoverReadReplicaInput {
         try writer["DBInstanceIdentifier"].write(value.dbInstanceIdentifier)
         try writer["Action"].write("SwitchoverReadReplica")
         try writer["Version"].write("2014-10-31")
+    }
+}
+
+extension AddDBClusterToDBClusterGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddDBClusterToDBClusterGroupOutput {
+        return AddDBClusterToDBClusterGroupOutput()
     }
 }
 
@@ -27976,6 +31791,18 @@ extension CreateBlueGreenDeploymentOutput {
     }
 }
 
+extension CreateBranchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateBranchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateBranchResult"]
+        var value = CreateBranchOutput()
+        value.branch = try reader["Branch"].readIfPresent(with: RDSClientTypes.Branch.read(from:))
+        return value
+    }
+}
+
 extension CreateCustomDBEngineVersionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCustomDBEngineVersionOutput {
@@ -28011,6 +31838,8 @@ extension CreateCustomDBEngineVersionOutput {
         value.supportedTimezones = try reader["SupportedTimezones"].readListIfPresent(memberReadingClosure: RDSClientTypes.Timezone.read(from:), memberNodeInfo: "Timezone", isFlattened: false)
         value.supportsBabelfish = try reader["SupportsBabelfish"].readIfPresent()
         value.supportsCertificateRotationWithoutRestart = try reader["SupportsCertificateRotationWithoutRestart"].readIfPresent()
+        value.supportsDBClusterGroup = try reader["SupportsDBClusterGroup"].readIfPresent()
+        value.supportsDataGroups = try reader["SupportsDataGroups"].readIfPresent()
         value.supportsGlobalDatabases = try reader["SupportsGlobalDatabases"].readIfPresent()
         value.supportsIntegrations = try reader["SupportsIntegrations"].readIfPresent()
         value.supportsLimitlessDatabase = try reader["SupportsLimitlessDatabase"].readIfPresent()
@@ -28020,6 +31849,18 @@ extension CreateCustomDBEngineVersionOutput {
         value.supportsReadReplica = try reader["SupportsReadReplica"].readIfPresent()
         value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.validUpgradeTarget = try reader["ValidUpgradeTarget"].readListIfPresent(memberReadingClosure: RDSClientTypes.UpgradeTarget.read(from:), memberNodeInfo: "UpgradeTarget", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateDataGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDataGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateDataGroupResult"]
+        var value = CreateDataGroupOutput()
+        value.dataGroup = try reader["DataGroup"].readIfPresent(with: RDSClientTypes.DataGroup.read(from:))
         return value
     }
 }
@@ -28065,6 +31906,30 @@ extension CreateDBClusterEndpointOutput {
         value.excludedMembers = try reader["ExcludedMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.staticMembers = try reader["StaticMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateDBClusterGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDBClusterGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateDBClusterGroupResult"]
+        var value = CreateDBClusterGroupOutput()
+        value.dbClusterGroup = try reader["DBClusterGroup"].readIfPresent(with: RDSClientTypes.DBClusterGroup.read(from:))
+        return value
+    }
+}
+
+extension CreateDBClusterGroupSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDBClusterGroupSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateDBClusterGroupSnapshotResult"]
+        var value = CreateDBClusterGroupSnapshotOutput()
+        value.dbClusterGroupSnapshot = try reader["DBClusterGroupSnapshot"].readIfPresent(with: RDSClientTypes.DBClusterGroupSnapshot.read(from:))
         return value
     }
 }
@@ -28245,12 +32110,16 @@ extension CreateIntegrationOutput {
         value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.dataFilter = try reader["DataFilter"].readIfPresent()
+        value.dataRules = try reader["DataRules"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: RDSClientTypes.IntegrationError.read(from:), memberNodeInfo: "IntegrationError", isFlattened: false)
         value.integrationArn = try reader["IntegrationArn"].readIfPresent()
+        value.integrationCreateTime = try reader["IntegrationCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.integrationName = try reader["IntegrationName"].readIfPresent()
         value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
         value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: RDSClientTypes.IntegrationStatistics.read(from:))
         value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.targetArn = try reader["TargetArn"].readIfPresent()
@@ -28294,6 +32163,18 @@ extension DeleteBlueGreenDeploymentOutput {
     }
 }
 
+extension DeleteBranchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteBranchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteBranchResult"]
+        var value = DeleteBranchOutput()
+        value.branch = try reader["Branch"].readIfPresent(with: RDSClientTypes.Branch.read(from:))
+        return value
+    }
+}
+
 extension DeleteCustomDBEngineVersionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCustomDBEngineVersionOutput {
@@ -28329,6 +32210,8 @@ extension DeleteCustomDBEngineVersionOutput {
         value.supportedTimezones = try reader["SupportedTimezones"].readListIfPresent(memberReadingClosure: RDSClientTypes.Timezone.read(from:), memberNodeInfo: "Timezone", isFlattened: false)
         value.supportsBabelfish = try reader["SupportsBabelfish"].readIfPresent()
         value.supportsCertificateRotationWithoutRestart = try reader["SupportsCertificateRotationWithoutRestart"].readIfPresent()
+        value.supportsDBClusterGroup = try reader["SupportsDBClusterGroup"].readIfPresent()
+        value.supportsDataGroups = try reader["SupportsDataGroups"].readIfPresent()
         value.supportsGlobalDatabases = try reader["SupportsGlobalDatabases"].readIfPresent()
         value.supportsIntegrations = try reader["SupportsIntegrations"].readIfPresent()
         value.supportsLimitlessDatabase = try reader["SupportsLimitlessDatabase"].readIfPresent()
@@ -28338,6 +32221,18 @@ extension DeleteCustomDBEngineVersionOutput {
         value.supportsReadReplica = try reader["SupportsReadReplica"].readIfPresent()
         value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.validUpgradeTarget = try reader["ValidUpgradeTarget"].readListIfPresent(memberReadingClosure: RDSClientTypes.UpgradeTarget.read(from:), memberNodeInfo: "UpgradeTarget", isFlattened: false)
+        return value
+    }
+}
+
+extension DeleteDataGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDataGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteDataGroupResult"]
+        var value = DeleteDataGroupOutput()
+        value.dataGroup = try reader["DataGroup"].readIfPresent(with: RDSClientTypes.DataGroup.read(from:))
         return value
     }
 }
@@ -28383,6 +32278,42 @@ extension DeleteDBClusterEndpointOutput {
         value.excludedMembers = try reader["ExcludedMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.staticMembers = try reader["StaticMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteDBClusterGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDBClusterGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteDBClusterGroupResult"]
+        var value = DeleteDBClusterGroupOutput()
+        value.dbClusterGroup = try reader["DBClusterGroup"].readIfPresent(with: RDSClientTypes.DBClusterGroup.read(from:))
+        return value
+    }
+}
+
+extension DeleteDBClusterGroupAutomatedBackupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDBClusterGroupAutomatedBackupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteDBClusterGroupAutomatedBackupResult"]
+        var value = DeleteDBClusterGroupAutomatedBackupOutput()
+        value.dbClusterGroupAutomatedBackup = try reader["DBClusterGroupAutomatedBackup"].readIfPresent(with: RDSClientTypes.DBClusterGroupAutomatedBackup.read(from:))
+        return value
+    }
+}
+
+extension DeleteDBClusterGroupSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDBClusterGroupSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeleteDBClusterGroupSnapshotResult"]
+        var value = DeleteDBClusterGroupSnapshotOutput()
+        value.dbClusterGroupSnapshot = try reader["DBClusterGroupSnapshot"].readIfPresent(with: RDSClientTypes.DBClusterGroupSnapshot.read(from:))
         return value
     }
 }
@@ -28543,12 +32474,16 @@ extension DeleteIntegrationOutput {
         value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.dataFilter = try reader["DataFilter"].readIfPresent()
+        value.dataRules = try reader["DataRules"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: RDSClientTypes.IntegrationError.read(from:), memberNodeInfo: "IntegrationError", isFlattened: false)
         value.integrationArn = try reader["IntegrationArn"].readIfPresent()
+        value.integrationCreateTime = try reader["IntegrationCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.integrationName = try reader["IntegrationName"].readIfPresent()
         value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
         value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: RDSClientTypes.IntegrationStatistics.read(from:))
         value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.targetArn = try reader["TargetArn"].readIfPresent()
@@ -28607,6 +32542,19 @@ extension DescribeBlueGreenDeploymentsOutput {
     }
 }
 
+extension DescribeBranchesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeBranchesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeBranchesResult"]
+        var value = DescribeBranchesOutput()
+        value.branches = try reader["Branches"].readListIfPresent(memberReadingClosure: RDSClientTypes.Branch.read(from:), memberNodeInfo: "Branch", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
 extension DescribeCertificatesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeCertificatesOutput {
@@ -28616,6 +32564,32 @@ extension DescribeCertificatesOutput {
         var value = DescribeCertificatesOutput()
         value.certificates = try reader["Certificates"].readListIfPresent(memberReadingClosure: RDSClientTypes.Certificate.read(from:), memberNodeInfo: "Certificate", isFlattened: false)
         value.defaultCertificateForNewLaunches = try reader["DefaultCertificateForNewLaunches"].readIfPresent()
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDataGroupRestoreWindowsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDataGroupRestoreWindowsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDataGroupRestoreWindowsResult"]
+        var value = DescribeDataGroupRestoreWindowsOutput()
+        value.dataGroupRestoreWindows = try reader["DataGroupRestoreWindows"].readListIfPresent(memberReadingClosure: RDSClientTypes.DataGroupRestoreWindow.read(from:), memberNodeInfo: "DataGroupRestoreWindow", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDataGroupsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDataGroupsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDataGroupsResult"]
+        var value = DescribeDataGroupsOutput()
+        value.dataGroups = try reader["DataGroups"].readListIfPresent(memberReadingClosure: RDSClientTypes.DataGroup.read(from:), memberNodeInfo: "DataGroup", isFlattened: false)
         value.marker = try reader["Marker"].readIfPresent()
         return value
     }
@@ -28673,6 +32647,58 @@ extension DescribeDBClusterEndpointsOutput {
     }
 }
 
+extension DescribeDBClusterGroupAutomatedBackupMembersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterGroupAutomatedBackupMembersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDBClusterGroupAutomatedBackupMembersResult"]
+        var value = DescribeDBClusterGroupAutomatedBackupMembersOutput()
+        value.dbClusterGroupAutomatedBackupMembers = try reader["DBClusterGroupAutomatedBackupMembers"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroupAutomatedBackupMember.read(from:), memberNodeInfo: "DBClusterGroupAutomatedBackupMember", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDBClusterGroupAutomatedBackupsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterGroupAutomatedBackupsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDBClusterGroupAutomatedBackupsResult"]
+        var value = DescribeDBClusterGroupAutomatedBackupsOutput()
+        value.dbClusterGroupAutomatedBackups = try reader["DBClusterGroupAutomatedBackups"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroupAutomatedBackup.read(from:), memberNodeInfo: "DBClusterGroupAutomatedBackup", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDBClusterGroupsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterGroupsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDBClusterGroupsResult"]
+        var value = DescribeDBClusterGroupsOutput()
+        value.dbClusterGroups = try reader["DBClusterGroups"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroup.read(from:), memberNodeInfo: "DBClusterGroup", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDBClusterGroupSnapshotsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterGroupSnapshotsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDBClusterGroupSnapshotsResult"]
+        var value = DescribeDBClusterGroupSnapshotsOutput()
+        value.dbClusterGroupSnapshots = try reader["DBClusterGroupSnapshots"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroupSnapshot.read(from:), memberNodeInfo: "DBClusterGroupSnapshot", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        return value
+    }
+}
+
 extension DescribeDBClusterParameterGroupsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterParameterGroupsOutput {
@@ -28720,6 +32746,19 @@ extension DescribeDBClusterSnapshotAttributesOutput {
         let reader = responseReader["DescribeDBClusterSnapshotAttributesResult"]
         var value = DescribeDBClusterSnapshotAttributesOutput()
         value.dbClusterSnapshotAttributesResult = try reader["DBClusterSnapshotAttributesResult"].readIfPresent(with: RDSClientTypes.DBClusterSnapshotAttributesResult.read(from:))
+        return value
+    }
+}
+
+extension DescribeDBClusterSnapshotDataGroupsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDBClusterSnapshotDataGroupsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeDBClusterSnapshotDataGroupsResult"]
+        var value = DescribeDBClusterSnapshotDataGroupsOutput()
+        value.dbClusterSnapshotDataGroups = try reader["DBClusterSnapshotDataGroups"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterSnapshotDataGroup.read(from:), memberNodeInfo: "DBClusterSnapshotDataGroup", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
         return value
     }
 }
@@ -29356,6 +33395,8 @@ extension ModifyCustomDBEngineVersionOutput {
         value.supportedTimezones = try reader["SupportedTimezones"].readListIfPresent(memberReadingClosure: RDSClientTypes.Timezone.read(from:), memberNodeInfo: "Timezone", isFlattened: false)
         value.supportsBabelfish = try reader["SupportsBabelfish"].readIfPresent()
         value.supportsCertificateRotationWithoutRestart = try reader["SupportsCertificateRotationWithoutRestart"].readIfPresent()
+        value.supportsDBClusterGroup = try reader["SupportsDBClusterGroup"].readIfPresent()
+        value.supportsDataGroups = try reader["SupportsDataGroups"].readIfPresent()
         value.supportsGlobalDatabases = try reader["SupportsGlobalDatabases"].readIfPresent()
         value.supportsIntegrations = try reader["SupportsIntegrations"].readIfPresent()
         value.supportsLimitlessDatabase = try reader["SupportsLimitlessDatabase"].readIfPresent()
@@ -29365,6 +33406,18 @@ extension ModifyCustomDBEngineVersionOutput {
         value.supportsReadReplica = try reader["SupportsReadReplica"].readIfPresent()
         value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.validUpgradeTarget = try reader["ValidUpgradeTarget"].readListIfPresent(memberReadingClosure: RDSClientTypes.UpgradeTarget.read(from:), memberNodeInfo: "UpgradeTarget", isFlattened: false)
+        return value
+    }
+}
+
+extension ModifyDataGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyDataGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyDataGroupResult"]
+        var value = ModifyDataGroupOutput()
+        value.dataGroup = try reader["DataGroup"].readIfPresent(with: RDSClientTypes.DataGroup.read(from:))
         return value
     }
 }
@@ -29410,6 +33463,18 @@ extension ModifyDBClusterEndpointOutput {
         value.excludedMembers = try reader["ExcludedMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.staticMembers = try reader["StaticMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension ModifyDBClusterGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyDBClusterGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyDBClusterGroupResult"]
+        var value = ModifyDBClusterGroupOutput()
+        value.dbClusterGroup = try reader["DBClusterGroup"].readIfPresent(with: RDSClientTypes.DBClusterGroup.read(from:))
         return value
     }
 }
@@ -29602,12 +33667,16 @@ extension ModifyIntegrationOutput {
         value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.dataFilter = try reader["DataFilter"].readIfPresent()
+        value.dataRules = try reader["DataRules"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: RDSClientTypes.IntegrationError.read(from:), memberNodeInfo: "IntegrationError", isFlattened: false)
         value.integrationArn = try reader["IntegrationArn"].readIfPresent()
+        value.integrationCreateTime = try reader["IntegrationCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.integrationName = try reader["IntegrationName"].readIfPresent()
         value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
         value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: RDSClientTypes.IntegrationStatistics.read(from:))
         value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         value.targetArn = try reader["TargetArn"].readIfPresent()
@@ -29635,6 +33704,18 @@ extension ModifyTenantDatabaseOutput {
         let reader = responseReader["ModifyTenantDatabaseResult"]
         var value = ModifyTenantDatabaseOutput()
         value.tenantDatabase = try reader["TenantDatabase"].readIfPresent(with: RDSClientTypes.TenantDatabase.read(from:))
+        return value
+    }
+}
+
+extension MoveDataGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> MoveDataGroupOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["MoveDataGroupResult"]
+        var value = MoveDataGroupOutput()
+        value.dataGroup = try reader["DataGroup"].readIfPresent(with: RDSClientTypes.DataGroup.read(from:))
         return value
     }
 }
@@ -29733,6 +33814,13 @@ extension RegisterDBProxyTargetsOutput {
     }
 }
 
+extension RemoveDBClusterFromDBClusterGroupOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RemoveDBClusterFromDBClusterGroupOutput {
+        return RemoveDBClusterFromDBClusterGroupOutput()
+    }
+}
+
 extension RemoveFromGlobalClusterOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RemoveFromGlobalClusterOutput {
@@ -29826,6 +33914,30 @@ extension RestoreDBClusterFromSnapshotOutput {
     }
 }
 
+extension RestoreDBClusterGroupFromSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RestoreDBClusterGroupFromSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["RestoreDBClusterGroupFromSnapshotResult"]
+        var value = RestoreDBClusterGroupFromSnapshotOutput()
+        value.dbClusterGroup = try reader["DBClusterGroup"].readIfPresent(with: RDSClientTypes.DBClusterGroup.read(from:))
+        return value
+    }
+}
+
+extension RestoreDBClusterGroupToPointInTimeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RestoreDBClusterGroupToPointInTimeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["RestoreDBClusterGroupToPointInTimeResult"]
+        var value = RestoreDBClusterGroupToPointInTimeOutput()
+        value.dbClusterGroup = try reader["DBClusterGroup"].readIfPresent(with: RDSClientTypes.DBClusterGroup.read(from:))
+        return value
+    }
+}
+
 extension RestoreDBClusterToPointInTimeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RestoreDBClusterToPointInTimeOutput {
@@ -29870,6 +33982,33 @@ extension RestoreDBInstanceToPointInTimeOutput {
         let reader = responseReader["RestoreDBInstanceToPointInTimeResult"]
         var value = RestoreDBInstanceToPointInTimeOutput()
         value.dbInstance = try reader["DBInstance"].readIfPresent(with: RDSClientTypes.DBInstance.read(from:))
+        return value
+    }
+}
+
+extension ResyncIntegrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResyncIntegrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ResyncIntegrationResult"]
+        var value = ResyncIntegrationOutput()
+        value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.dataFilter = try reader["DataFilter"].readIfPresent()
+        value.dataRules = try reader["DataRules"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: RDSClientTypes.IntegrationError.read(from:), memberNodeInfo: "IntegrationError", isFlattened: false)
+        value.integrationArn = try reader["IntegrationArn"].readIfPresent()
+        value.integrationCreateTime = try reader["IntegrationCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.integrationName = try reader["IntegrationName"].readIfPresent()
+        value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
+        value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: RDSClientTypes.IntegrationStatistics.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.targetArn = try reader["TargetArn"].readIfPresent()
         return value
     }
 }
@@ -30052,6 +34191,24 @@ extension SwitchoverReadReplicaOutput {
     }
 }
 
+enum AddDBClusterToDBClusterGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupMemberQuotaExceeded": return try DBClusterGroupMemberQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AddRoleToDBClusterOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -30110,7 +34267,12 @@ enum AddTagsToResourceOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BlueGreenDeploymentNotFoundFault": return try BlueGreenDeploymentNotFoundFault.makeError(baseError: baseError)
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
             case "DBCapacityReservationNotFound": return try DBCapacityReservationNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
             case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
             case "DBInstanceNotFound": return try DBInstanceNotFoundFault.makeError(baseError: baseError)
             case "DBProxyEndpointNotFoundFault": return try DBProxyEndpointNotFoundFault.makeError(baseError: baseError)
@@ -30137,6 +34299,7 @@ enum ApplyPendingMaintenanceActionOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
             case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
             case "InvalidDBInstanceState": return try InvalidDBInstanceStateFault.makeError(baseError: baseError)
             case "ResourceNotFoundFault": return try ResourceNotFoundFault.makeError(baseError: baseError)
@@ -30318,6 +34481,28 @@ enum CreateBlueGreenDeploymentOutputError {
     }
 }
 
+enum CreateBranchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BranchAlreadyExists": return try BranchAlreadyExistsFault.makeError(baseError: baseError)
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "BranchQuotaExceeded": return try BranchQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InsufficientCapacity": return try InsufficientCapacityFault.makeError(baseError: baseError)
+            case "InvalidBranchSource": return try InvalidBranchSourceFault.makeError(baseError: baseError)
+            case "InvalidBranchState": return try InvalidBranchStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            case "InvalidVPCNetworkStateFault": return try InvalidVPCNetworkStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateCustomDBEngineVersionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -30332,6 +34517,27 @@ enum CreateCustomDBEngineVersionOutputError {
             case "CustomDBEngineVersionQuotaExceededFault": return try CustomDBEngineVersionQuotaExceededFault.makeError(baseError: baseError)
             case "Ec2ImagePropertiesNotSupportedFault": return try Ec2ImagePropertiesNotSupportedFault.makeError(baseError: baseError)
             case "InvalidCustomDBEngineVersionStateFault": return try InvalidCustomDBEngineVersionStateFault.makeError(baseError: baseError)
+            case "KMSKeyNotAccessibleFault": return try KMSKeyNotAccessibleFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDataGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupEndpointAlreadyExistsFault": return try DataGroupEndpointAlreadyExistsFault.makeError(baseError: baseError)
+            case "DataGroupEndpointNameRequiredFault": return try DataGroupEndpointNameRequiredFault.makeError(baseError: baseError)
+            case "DataGroupEndpointQuotaExceededFault": return try DataGroupEndpointQuotaExceededFault.makeError(baseError: baseError)
+            case "DataGroupNameInUseFault": return try DataGroupNameInUseFault.makeError(baseError: baseError)
+            case "DataGroupQuotaExceededFault": return try DataGroupQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
             case "KMSKeyNotAccessibleFault": return try KMSKeyNotAccessibleFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -30407,6 +34613,40 @@ enum CreateDBClusterEndpointOutputError {
             case "DBInstanceNotFound": return try DBInstanceNotFoundFault.makeError(baseError: baseError)
             case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
             case "InvalidDBInstanceState": return try InvalidDBInstanceStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDBClusterGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupAlreadyExists": return try DBClusterGroupAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupQuotaExceeded": return try DBClusterGroupQuotaExceededFault.makeError(baseError: baseError)
+            case "InsufficientAvailableIPsInSubnetFault": return try InsufficientAvailableIPsInSubnetFault.makeError(baseError: baseError)
+            case "InvalidSubnet": return try InvalidSubnet.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDBClusterGroupSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotAlreadyExists": return try DBClusterGroupSnapshotAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotQuotaExceeded": return try DBClusterGroupSnapshotQuotaExceededFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -30749,6 +34989,22 @@ enum DeleteBlueGreenDeploymentOutputError {
     }
 }
 
+enum DeleteBranchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidBranchState": return try InvalidBranchStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteCustomDBEngineVersionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -30759,6 +35015,22 @@ enum DeleteCustomDBEngineVersionOutputError {
         switch baseError.code {
             case "CustomDBEngineVersionNotFoundFault": return try CustomDBEngineVersionNotFoundFault.makeError(baseError: baseError)
             case "InvalidCustomDBEngineVersionStateFault": return try InvalidCustomDBEngineVersionStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDataGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDataGroupStateFault": return try InvalidDataGroupStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -30811,6 +35083,51 @@ enum DeleteDBClusterEndpointOutputError {
             case "DBClusterEndpointNotFoundFault": return try DBClusterEndpointNotFoundFault.makeError(baseError: baseError)
             case "InvalidDBClusterEndpointStateFault": return try InvalidDBClusterEndpointStateFault.makeError(baseError: baseError)
             case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDBClusterGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDBClusterGroupAutomatedBackupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupAutomatedBackupState": return try InvalidDBClusterGroupAutomatedBackupStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDBClusterGroupSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupSnapshotState": return try InvalidDBClusterGroupSnapshotStateFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -31110,6 +35427,21 @@ enum DescribeBlueGreenDeploymentsOutputError {
     }
 }
 
+enum DescribeBranchesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeCertificatesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -31119,6 +35451,36 @@ enum DescribeCertificatesOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateNotFound": return try CertificateNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDataGroupRestoreWindowsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupRestoreWindowNotFoundFault": return try DataGroupRestoreWindowNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterAutomatedBackupNotFoundFault": return try DBClusterAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDataGroupsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -31181,6 +35543,62 @@ enum DescribeDBClusterEndpointsOutputError {
     }
 }
 
+enum DescribeDBClusterGroupAutomatedBackupMembersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDBClusterGroupAutomatedBackupsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDBClusterGroupsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDBClusterGroupSnapshotsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeDBClusterParameterGroupsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -31231,6 +35649,21 @@ enum DescribeDBClusterSnapshotAttributesOutputError {
         let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "DBClusterSnapshotNotFoundFault": return try DBClusterSnapshotNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDBClusterSnapshotDataGroupsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterSnapshotDataGroupNotFoundFault": return try DBClusterSnapshotDataGroupNotFoundFault.makeError(baseError: baseError)
             case "DBClusterSnapshotNotFoundFault": return try DBClusterSnapshotNotFoundFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -31841,7 +36274,12 @@ enum ListTagsForResourceOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BlueGreenDeploymentNotFoundFault": return try BlueGreenDeploymentNotFoundFault.makeError(baseError: baseError)
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
             case "DBCapacityReservationNotFound": return try DBCapacityReservationNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
             case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
             case "DBInstanceNotFound": return try DBInstanceNotFoundFault.makeError(baseError: baseError)
             case "DBProxyEndpointNotFoundFault": return try DBProxyEndpointNotFoundFault.makeError(baseError: baseError)
@@ -31918,6 +36356,26 @@ enum ModifyCustomDBEngineVersionOutputError {
     }
 }
 
+enum ModifyDataGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupEndpointAlreadyExistsFault": return try DataGroupEndpointAlreadyExistsFault.makeError(baseError: baseError)
+            case "DataGroupEndpointNameRequiredFault": return try DataGroupEndpointNameRequiredFault.makeError(baseError: baseError)
+            case "DataGroupEndpointQuotaExceededFault": return try DataGroupEndpointQuotaExceededFault.makeError(baseError: baseError)
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDataGroupStateFault": return try InvalidDataGroupStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ModifyDBCapacityReservationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -31982,6 +36440,24 @@ enum ModifyDBClusterEndpointOutputError {
             case "InvalidDBClusterEndpointStateFault": return try InvalidDBClusterEndpointStateFault.makeError(baseError: baseError)
             case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
             case "InvalidDBInstanceState": return try InvalidDBInstanceStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyDBClusterGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupAlreadyExists": return try DBClusterGroupAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "InsufficientAvailableIPsInSubnetFault": return try InsufficientAvailableIPsInSubnetFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
+            case "InvalidSubnet": return try InvalidSubnet.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -32285,6 +36761,27 @@ enum ModifyTenantDatabaseOutputError {
     }
 }
 
+enum MoveDataGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DataGroupEndpointQuotaExceededFault": return try DataGroupEndpointQuotaExceededFault.makeError(baseError: baseError)
+            case "DataGroupNameInUseFault": return try DataGroupNameInUseFault.makeError(baseError: baseError)
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
+            case "DataGroupQuotaExceededFault": return try DataGroupQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDataGroupStateFault": return try InvalidDataGroupStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            case "KMSKeyNotAccessibleFault": return try KMSKeyNotAccessibleFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PromoteReadReplicaOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -32400,6 +36897,23 @@ enum RegisterDBProxyTargetsOutputError {
     }
 }
 
+enum RemoveDBClusterFromDBClusterGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
+            case "InvalidDBClusterStateFault": return try InvalidDBClusterStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum RemoveFromGlobalClusterOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -32473,7 +36987,12 @@ enum RemoveTagsFromResourceOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BlueGreenDeploymentNotFoundFault": return try BlueGreenDeploymentNotFoundFault.makeError(baseError: baseError)
+            case "BranchNotFound": return try BranchNotFoundFault.makeError(baseError: baseError)
+            case "DataGroupNotFoundFault": return try DataGroupNotFoundFault.makeError(baseError: baseError)
             case "DBCapacityReservationNotFound": return try DBCapacityReservationNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
             case "DBClusterNotFoundFault": return try DBClusterNotFoundFault.makeError(baseError: baseError)
             case "DBInstanceNotFound": return try DBInstanceNotFoundFault.makeError(baseError: baseError)
             case "DBProxyEndpointNotFoundFault": return try DBProxyEndpointNotFoundFault.makeError(baseError: baseError)
@@ -32584,6 +37103,55 @@ enum RestoreDBClusterFromSnapshotOutputError {
             case "StorageQuotaExceeded": return try StorageQuotaExceededFault.makeError(baseError: baseError)
             case "StorageTypeNotSupported": return try StorageTypeNotSupportedFault.makeError(baseError: baseError)
             case "VpcEncryptionControlViolationException": return try VpcEncryptionControlViolationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RestoreDBClusterGroupFromSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterAlreadyExistsFault": return try DBClusterAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupAlreadyExists": return try DBClusterGroupAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupQuotaExceeded": return try DBClusterGroupQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterGroupSnapshotNotFound": return try DBClusterGroupSnapshotNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterQuotaExceededFault": return try DBClusterQuotaExceededFault.makeError(baseError: baseError)
+            case "DBSubnetGroupNotFoundFault": return try DBSubnetGroupNotFoundFault.makeError(baseError: baseError)
+            case "InsufficientAvailableIPsInSubnetFault": return try InsufficientAvailableIPsInSubnetFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupSnapshotState": return try InvalidDBClusterGroupSnapshotStateFault.makeError(baseError: baseError)
+            case "InvalidSubnet": return try InvalidSubnet.makeError(baseError: baseError)
+            case "InvalidVPCNetworkStateFault": return try InvalidVPCNetworkStateFault.makeError(baseError: baseError)
+            case "KMSKeyNotAccessibleFault": return try KMSKeyNotAccessibleFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RestoreDBClusterGroupToPointInTimeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DBClusterAlreadyExistsFault": return try DBClusterAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupAlreadyExists": return try DBClusterGroupAlreadyExistsFault.makeError(baseError: baseError)
+            case "DBClusterGroupAutomatedBackupNotFound": return try DBClusterGroupAutomatedBackupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupNotFound": return try DBClusterGroupNotFoundFault.makeError(baseError: baseError)
+            case "DBClusterGroupQuotaExceeded": return try DBClusterGroupQuotaExceededFault.makeError(baseError: baseError)
+            case "DBClusterQuotaExceededFault": return try DBClusterQuotaExceededFault.makeError(baseError: baseError)
+            case "DBSubnetGroupNotFoundFault": return try DBSubnetGroupNotFoundFault.makeError(baseError: baseError)
+            case "InsufficientAvailableIPsInSubnetFault": return try InsufficientAvailableIPsInSubnetFault.makeError(baseError: baseError)
+            case "InvalidDBClusterGroupState": return try InvalidDBClusterGroupStateFault.makeError(baseError: baseError)
+            case "InvalidSubnet": return try InvalidSubnet.makeError(baseError: baseError)
+            case "InvalidVPCNetworkStateFault": return try InvalidVPCNetworkStateFault.makeError(baseError: baseError)
+            case "KMSKeyNotAccessibleFault": return try KMSKeyNotAccessibleFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -32737,6 +37305,22 @@ enum RestoreDBInstanceToPointInTimeOutputError {
             case "StorageTypeNotSupported": return try StorageTypeNotSupportedFault.makeError(baseError: baseError)
             case "TenantDatabaseQuotaExceeded": return try TenantDatabaseQuotaExceededFault.makeError(baseError: baseError)
             case "VpcEncryptionControlViolationException": return try VpcEncryptionControlViolationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ResyncIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "IntegrationConflictOperationFault": return try IntegrationConflictOperationFault.makeError(baseError: baseError)
+            case "IntegrationNotFoundFault": return try IntegrationNotFoundFault.makeError(baseError: baseError)
+            case "InvalidIntegrationStateFault": return try InvalidIntegrationStateFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -32981,11 +37565,63 @@ enum SwitchoverReadReplicaOutputError {
     }
 }
 
+extension DBClusterGroupMemberQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupMemberQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupMemberQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DBClusterNotFoundFault {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = DBClusterNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidDBClusterGroupStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDBClusterGroupStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDBClusterGroupStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidDBClusterStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDBClusterStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDBClusterStateFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -33012,19 +37648,6 @@ extension DBClusterRoleQuotaExceededFault {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterRoleQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = DBClusterRoleQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidDBClusterStateFault {
-
-    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDBClusterStateFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidDBClusterStateFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -33124,11 +37747,63 @@ extension BlueGreenDeploymentNotFoundFault {
     }
 }
 
+extension BranchNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BranchNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = BranchNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DBCapacityReservationNotFoundFault {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBCapacityReservationNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = DBCapacityReservationNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupAutomatedBackupNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupAutomatedBackupNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupAutomatedBackupNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupSnapshotNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupSnapshotNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupSnapshotNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -33631,6 +38306,84 @@ extension StorageQuotaExceededFault {
     }
 }
 
+extension BranchAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BranchAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = BranchAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BranchQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BranchQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = BranchQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InsufficientCapacityFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientCapacityFault {
+        let reader = baseError.errorBodyReader
+        var value = InsufficientCapacityFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidBranchSourceFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidBranchSourceFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidBranchSourceFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidBranchStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidBranchStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidBranchStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidVPCNetworkStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidVPCNetworkStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidVPCNetworkStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension CreateCustomDBEngineVersionFault {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CreateCustomDBEngineVersionFault {
@@ -33701,6 +38454,71 @@ extension InvalidCustomDBEngineVersionStateFault {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidCustomDBEngineVersionStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidCustomDBEngineVersionStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupEndpointAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupEndpointAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupEndpointAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupEndpointNameRequiredFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupEndpointNameRequiredFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupEndpointNameRequiredFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupEndpointQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupEndpointQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupEndpointQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupNameInUseFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupNameInUseFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupNameInUseFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DataGroupQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -33878,19 +38696,6 @@ extension InvalidSubnet {
     }
 }
 
-extension InvalidVPCNetworkStateFault {
-
-    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidVPCNetworkStateFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidVPCNetworkStateFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension NetworkTypeNotSupported {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> NetworkTypeNotSupported {
@@ -33948,6 +38753,71 @@ extension DBClusterEndpointQuotaExceededFault {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterEndpointQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = DBClusterEndpointQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InsufficientAvailableIPsInSubnetFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientAvailableIPsInSubnetFault {
+        let reader = baseError.errorBodyReader
+        var value = InsufficientAvailableIPsInSubnetFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupSnapshotAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupSnapshotAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupSnapshotAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterGroupSnapshotQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterGroupSnapshotQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterGroupSnapshotQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -34411,6 +39281,19 @@ extension InvalidBlueGreenDeploymentStateFault {
     }
 }
 
+extension InvalidDataGroupStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDataGroupStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDataGroupStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DBClusterAutomatedBackupQuotaExceededFault {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterAutomatedBackupQuotaExceededFault {
@@ -34455,6 +39338,32 @@ extension DBClusterEndpointNotFoundFault {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterEndpointNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = DBClusterEndpointNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidDBClusterGroupAutomatedBackupStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDBClusterGroupAutomatedBackupStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDBClusterGroupAutomatedBackupStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidDBClusterGroupSnapshotStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDBClusterGroupSnapshotStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDBClusterGroupSnapshotStateFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -34593,11 +39502,37 @@ extension DBProxyTargetNotFoundFault {
     }
 }
 
+extension DataGroupRestoreWindowNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DataGroupRestoreWindowNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DataGroupRestoreWindowNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DBClusterBacktrackNotFoundFault {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterBacktrackNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = DBClusterBacktrackNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DBClusterSnapshotDataGroupNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBClusterSnapshotDataGroupNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = DBClusterSnapshotDataGroupNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -34767,19 +39702,6 @@ extension DBProxyTargetAlreadyRegisteredFault {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DBProxyTargetAlreadyRegisteredFault {
         let reader = baseError.errorBodyReader
         var value = DBProxyTargetAlreadyRegisteredFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InsufficientAvailableIPsInSubnetFault {
-
-    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientAvailableIPsInSubnetFault {
-        let reader = baseError.errorBodyReader
-        var value = InsufficientAvailableIPsInSubnetFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -35071,6 +39993,53 @@ extension RDSClientTypes.BlueGreenDeploymentTask {
     }
 }
 
+extension RDSClientTypes.Branch {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.Branch {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.Branch()
+        value.branchArn = try reader["BranchArn"].readIfPresent()
+        value.branchCreateTime = try reader["BranchCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.branchExpiryTime = try reader["BranchExpiryTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.branchName = try reader["BranchName"].readIfPresent()
+        value.branchResourceId = try reader["BranchResourceId"].readIfPresent()
+        value.dbClusterParameterGroup = try reader["DBClusterParameterGroup"].readIfPresent()
+        value.dbSubnetGroup = try reader["DBSubnetGroup"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        value.engine = try reader["Engine"].readIfPresent()
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        value.httpEndpointEnabled = try reader["HttpEndpointEnabled"].readIfPresent()
+        value.iamDatabaseAuthenticationEnabled = try reader["IAMDatabaseAuthenticationEnabled"].readIfPresent()
+        value.internetAccessGatewayEnabled = try reader["InternetAccessGatewayEnabled"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.rootArn = try reader["RootArn"].readIfPresent()
+        value.scalingConfiguration = try reader["ScalingConfiguration"].readIfPresent(with: RDSClientTypes.BranchScalingConfiguration.read(from:))
+        value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.ttlSeconds = try reader["TtlSeconds"].readIfPresent()
+        value.vpcSecurityGroups = try reader["VpcSecurityGroups"].readListIfPresent(memberReadingClosure: RDSClientTypes.VpcSecurityGroupMembership.read(from:), memberNodeInfo: "VpcSecurityGroupMembership", isFlattened: false)
+        return value
+    }
+}
+
+extension RDSClientTypes.BranchScalingConfiguration {
+
+    static func write(value: RDSClientTypes.BranchScalingConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MaxCapacity"].write(value.maxCapacity)
+        try writer["SecondsUntilAutoPause"].write(value.secondsUntilAutoPause)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.BranchScalingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.BranchScalingConfiguration()
+        value.maxCapacity = try reader["MaxCapacity"].readIfPresent()
+        value.secondsUntilAutoPause = try reader["SecondsUntilAutoPause"].readIfPresent()
+        return value
+    }
+}
+
 extension RDSClientTypes.Certificate {
 
     static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.Certificate {
@@ -35185,6 +40154,54 @@ extension RDSClientTypes.CustomDBEngineVersionAMI {
         var value = RDSClientTypes.CustomDBEngineVersionAMI()
         value.imageId = try reader["ImageId"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DataGroup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DataGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DataGroup()
+        value.dbClusterIdentifier = try reader["DBClusterIdentifier"].readIfPresent()
+        value.targetDBClusterIdentifier = try reader["TargetDBClusterIdentifier"].readIfPresent()
+        value.dataGroupName = try reader["DataGroupName"].readIfPresent()
+        value.dataGroupIdentifier = try reader["DataGroupIdentifier"].readIfPresent()
+        value.dataGroupArn = try reader["DataGroupArn"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        value.readerEndpoint = try reader["ReaderEndpoint"].readIfPresent()
+        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent()
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.dataGroupCreateTime = try reader["DataGroupCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.storageEncryptionType = try reader["StorageEncryptionType"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DataGroupRestoreConfiguration {
+
+    static func write(value: RDSClientTypes.DataGroupRestoreConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DataGroupIdentifier"].write(value.dataGroupIdentifier)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+    }
+}
+
+extension RDSClientTypes.DataGroupRestoreWindow {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DataGroupRestoreWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DataGroupRestoreWindow()
+        value.dataGroupIdentifier = try reader["DataGroupIdentifier"].readIfPresent()
+        value.dbClusterAutomatedBackupsArn = try reader["DBClusterAutomatedBackupsArn"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.storageEncryptionType = try reader["StorageEncryptionType"].readIfPresent()
+        value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.restoreWindow = try reader["RestoreWindow"].readIfPresent(with: RDSClientTypes.RestoreWindow.read(from:))
         return value
     }
 }
@@ -35316,6 +40333,10 @@ extension RDSClientTypes.DBCluster {
         value.engineLifecycleSupport = try reader["EngineLifecycleSupport"].readIfPresent()
         value.vpcNetworkingEnabled = try reader["VPCNetworkingEnabled"].readIfPresent()
         value.internetAccessGatewayEnabled = try reader["InternetAccessGatewayEnabled"].readIfPresent()
+        value.dbClusterGroupIdentifier = try reader["DBClusterGroupIdentifier"].readIfPresent()
+        value.dbClusterGroupUpgradeWave = try reader["DBClusterGroupUpgradeWave"].readIfPresent()
+        value.customDataGroupPresent = try reader["CustomDataGroupPresent"].readIfPresent()
+        value.dataGroupDomainIdentifier = try reader["DataGroupDomainIdentifier"].readIfPresent()
         return value
     }
 }
@@ -35362,6 +40383,7 @@ extension RDSClientTypes.DBClusterAutomatedBackup {
         value.storageThroughput = try reader["StorageThroughput"].readIfPresent()
         value.awsBackupRecoveryPointArn = try reader["AwsBackupRecoveryPointArn"].readIfPresent()
         value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.customDataGroupPresent = try reader["CustomDataGroupPresent"].readIfPresent()
         return value
     }
 }
@@ -35396,6 +40418,130 @@ extension RDSClientTypes.DBClusterEndpoint {
         value.staticMembers = try reader["StaticMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.excludedMembers = try reader["ExcludedMembers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.dbClusterEndpointArn = try reader["DBClusterEndpointArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroup()
+        value.dbClusterGroupIdentifier = try reader["DBClusterGroupIdentifier"].readIfPresent()
+        value.dbClusterGroupResourceId = try reader["DBClusterGroupResourceId"].readIfPresent()
+        value.dbClusterGroupArn = try reader["DBClusterGroupArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.engine = try reader["Engine"].readIfPresent()
+        value.minEngineVersion = try reader["MinEngineVersion"].readIfPresent()
+        value.maxEngineVersion = try reader["MaxEngineVersion"].readIfPresent()
+        value.pendingModifiedValues = try reader["PendingModifiedValues"].readIfPresent(with: RDSClientTypes.DBClusterGroupPendingModifiedValues.read(from:))
+        value.preferredMaintenanceWindow = try reader["PreferredMaintenanceWindow"].readIfPresent()
+        value.copyTagsToSnapshot = try reader["CopyTagsToSnapshot"].readIfPresent()
+        value.preferredBackupWindow = try reader["PreferredBackupWindow"].readIfPresent()
+        value.backupRetentionPeriod = try reader["BackupRetentionPeriod"].readIfPresent()
+        value.earliestRestorableTime = try reader["EarliestRestorableTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.latestRestorableTime = try reader["LatestRestorableTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.dbClusterGroupCreateTime = try reader["DBClusterGroupCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.deletionProtection = try reader["DeletionProtection"].readIfPresent()
+        value.routingEnabled = try reader["RoutingEnabled"].readIfPresent()
+        value.routingEndpointConfigurationInfo = try reader["RoutingEndpointConfigurationInfo"].readIfPresent(with: RDSClientTypes.RoutingEndpointConfigurationInfo.read(from:))
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.dbClusterGroupMembers = try reader["DBClusterGroupMembers"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroupMember.read(from:), memberNodeInfo: "DBClusterGroupMember", isFlattened: false)
+        value.adminUsername = try reader["AdminUsername"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupAutomatedBackup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupAutomatedBackup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupAutomatedBackup()
+        value.engine = try reader["Engine"].readIfPresent()
+        value.dbClusterGroupAutomatedBackupArn = try reader["DBClusterGroupAutomatedBackupArn"].readIfPresent()
+        value.dbClusterGroupArn = try reader["DBClusterGroupArn"].readIfPresent()
+        value.dbClusterGroupIdentifier = try reader["DBClusterGroupIdentifier"].readIfPresent()
+        value.dbClusterGroupResourceId = try reader["DBClusterGroupResourceId"].readIfPresent()
+        value.restoreWindow = try reader["RestoreWindow"].readIfPresent(with: RDSClientTypes.RestoreWindow.read(from:))
+        value.region = try reader["Region"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.backupRetentionPeriod = try reader["BackupRetentionPeriod"].readIfPresent()
+        value.preferredBackupWindow = try reader["PreferredBackupWindow"].readIfPresent()
+        value.dbClusterGroupCreateTime = try reader["DBClusterGroupCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupAutomatedBackupMember {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupAutomatedBackupMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupAutomatedBackupMember()
+        value.dbClusterIdentifier = try reader["DBClusterIdentifier"].readIfPresent()
+        value.dbClusterResourceId = try reader["DBClusterResourceId"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.storageEncryptionType = try reader["StorageEncryptionType"].readIfPresent()
+        value.enableIAMDatabaseAuthentication = try reader["EnableIAMDatabaseAuthentication"].readIfPresent()
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        value.membershipInterval = try reader["MembershipInterval"].readIfPresent(with: RDSClientTypes.MembershipInterval.read(from:))
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupMember {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupMember()
+        value.dbClusterArn = try reader["DBClusterArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupMemberSnapshot {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupMemberSnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupMemberSnapshot()
+        value.dbClusterIdentifier = try reader["DBClusterIdentifier"].readIfPresent()
+        value.dbClusterResourceId = try reader["DBClusterResourceId"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        value.storageEncryptionType = try reader["StorageEncryptionType"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupPendingModifiedValues {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupPendingModifiedValues {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupPendingModifiedValues()
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterGroupSnapshot {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterGroupSnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterGroupSnapshot()
+        value.dbClusterGroupSnapshotIdentifier = try reader["DBClusterGroupSnapshotIdentifier"].readIfPresent()
+        value.dbClusterGroupIdentifier = try reader["DBClusterGroupIdentifier"].readIfPresent()
+        value.dbClusterGroupResourceId = try reader["DBClusterGroupResourceId"].readIfPresent()
+        value.dbClusterGroupSnapshotArn = try reader["DBClusterGroupSnapshotArn"].readIfPresent()
+        value.snapshotType = try reader["SnapshotType"].readIfPresent()
+        value.snapshotCreateTime = try reader["SnapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.engine = try reader["Engine"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.snapshotDatabaseTime = try reader["SnapshotDatabaseTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.dbClusterGroupMemberSnapshots = try reader["DBClusterGroupMemberSnapshots"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterGroupMemberSnapshot.read(from:), memberNodeInfo: "DBClusterGroupMemberSnapshot", isFlattened: false)
+        value.backupRetentionPeriod = try reader["BackupRetentionPeriod"].readIfPresent()
+        value.preferredBackupWindow = try reader["PreferredBackupWindow"].readIfPresent()
+        value.adminUsername = try reader["AdminUsername"].readIfPresent()
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         return value
     }
 }
@@ -35483,6 +40629,7 @@ extension RDSClientTypes.DBClusterSnapshot {
         value.storageThroughput = try reader["StorageThroughput"].readIfPresent()
         value.dbClusterResourceId = try reader["DbClusterResourceId"].readIfPresent()
         value.dbSystemId = try reader["DBSystemId"].readIfPresent()
+        value.customDataGroupPresent = try reader["CustomDataGroupPresent"].readIfPresent()
         return value
     }
 }
@@ -35505,6 +40652,23 @@ extension RDSClientTypes.DBClusterSnapshotAttributesResult {
         var value = RDSClientTypes.DBClusterSnapshotAttributesResult()
         value.dbClusterSnapshotIdentifier = try reader["DBClusterSnapshotIdentifier"].readIfPresent()
         value.dbClusterSnapshotAttributes = try reader["DBClusterSnapshotAttributes"].readListIfPresent(memberReadingClosure: RDSClientTypes.DBClusterSnapshotAttribute.read(from:), memberNodeInfo: "DBClusterSnapshotAttribute", isFlattened: false)
+        return value
+    }
+}
+
+extension RDSClientTypes.DBClusterSnapshotDataGroup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.DBClusterSnapshotDataGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.DBClusterSnapshotDataGroup()
+        value.dbClusterSnapshotIdentifier = try reader["DBClusterSnapshotIdentifier"].readIfPresent()
+        value.dbClusterIdentifier = try reader["DBClusterIdentifier"].readIfPresent()
+        value.dataGroupName = try reader["DataGroupName"].readIfPresent()
+        value.dataGroupIdentifier = try reader["DataGroupIdentifier"].readIfPresent()
+        value.dbClusterSnapshotCreateTime = try reader["DBClusterSnapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.storageEncryptionType = try reader["StorageEncryptionType"].readIfPresent()
         return value
     }
 }
@@ -35563,7 +40727,9 @@ extension RDSClientTypes.DBEngineVersion {
         value.supportedCACertificateIdentifiers = try reader["SupportedCACertificateIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.supportsLocalWriteForwarding = try reader["SupportsLocalWriteForwarding"].readIfPresent()
         value.supportsIntegrations = try reader["SupportsIntegrations"].readIfPresent()
+        value.supportsDataGroups = try reader["SupportsDataGroups"].readIfPresent()
         value.serverlessV2FeaturesSupport = try reader["ServerlessV2FeaturesSupport"].readIfPresent(with: RDSClientTypes.ServerlessV2FeaturesSupport.read(from:))
+        value.supportsDBClusterGroup = try reader["SupportsDBClusterGroup"].readIfPresent()
         return value
     }
 }
@@ -36287,10 +41453,14 @@ extension RDSClientTypes.Integration {
         value.additionalEncryptionContext = try reader["AdditionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RDSClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.integrationCreateTime = try reader["IntegrationCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.dataFilter = try reader["DataFilter"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
+        value.dataRules = try reader["DataRules"].readIfPresent()
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: RDSClientTypes.IntegrationError.read(from:), memberNodeInfo: "IntegrationError", isFlattened: false)
+        value.statistics = try reader["Statistics"].readIfPresent(with: RDSClientTypes.IntegrationStatistics.read(from:))
         return value
     }
 }
@@ -36302,6 +41472,19 @@ extension RDSClientTypes.IntegrationError {
         var value = RDSClientTypes.IntegrationError()
         value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
         value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.IntegrationStatistics {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.IntegrationStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.IntegrationStatistics()
+        value.replicationLagMilliseconds = try reader["ReplicationLagMilliseconds"].readIfPresent()
+        value.tablesReplicating = try reader["TablesReplicating"].readIfPresent()
+        value.tablesErrored = try reader["TablesErrored"].readIfPresent()
+        value.tablesDropped = try reader["TablesDropped"].readIfPresent()
         return value
     }
 }
@@ -36346,6 +41529,41 @@ extension RDSClientTypes.MasterUserSecret {
         value.secretArn = try reader["SecretArn"].readIfPresent()
         value.secretStatus = try reader["SecretStatus"].readIfPresent()
         value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension RDSClientTypes.MemberClusterOverride {
+
+    static func write(value: RDSClientTypes.MemberClusterOverride?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DBClusterIdentifier"].write(value.dbClusterIdentifier)
+        try writer["ProvisioningConfiguration"].write(value.provisioningConfiguration, with: RDSClientTypes.MemberClusterProvisioningConfiguration.write(value:to:))
+        try writer["SourceDBClusterResourceId"].write(value.sourceDBClusterResourceId)
+    }
+}
+
+extension RDSClientTypes.MemberClusterProvisioningConfiguration {
+
+    static func write(value: RDSClientTypes.MemberClusterProvisioningConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CopyTagsToSnapshot"].write(value.copyTagsToSnapshot)
+        try writer["DBSubnetGroupName"].write(value.dbSubnetGroupName)
+        try writer["DeletionProtection"].write(value.deletionProtection)
+        try writer["EngineLifecycleSupport"].write(value.engineLifecycleSupport)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["TagSpecifications"].writeList(value.tagSpecifications, memberWritingClosure: RDSClientTypes.TagSpecification.write(value:to:), memberNodeInfo: "item", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RDSClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+    }
+}
+
+extension RDSClientTypes.MembershipInterval {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.MembershipInterval {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.MembershipInterval()
+        value.start = try reader["Start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.end = try reader["End"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -36602,6 +41820,7 @@ extension RDSClientTypes.OrderableDBInstanceOption {
         value.supportsAdditionalStorageVolumes = try reader["SupportsAdditionalStorageVolumes"].readIfPresent()
         value.supportsHttpEndpoint = try reader["SupportsHttpEndpoint"].readIfPresent()
         value.availableAdditionalStorageVolumesOptions = try reader["AvailableAdditionalStorageVolumesOptions"].readListIfPresent(memberReadingClosure: RDSClientTypes.AvailableAdditionalStorageVolumesOption.read(from:), memberNodeInfo: "AvailableAdditionalStorageVolumesOption", isFlattened: false)
+        value.supportsDBClusterGroup = try reader["SupportsDBClusterGroup"].readIfPresent()
         return value
     }
 }
@@ -36930,6 +42149,35 @@ extension RDSClientTypes.RestoreWindow {
     }
 }
 
+extension RDSClientTypes.RoutingEndpointConfiguration {
+
+    static func write(value: RDSClientTypes.RoutingEndpointConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["NetworkType"].write(value.networkType)
+        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["VpcSecurityGroupIds"].writeList(value.vpcSecurityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "VpcSecurityGroupId", isFlattened: false)
+        try writer["VpcSubnetIds"].writeList(value.vpcSubnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "SubnetIdentifier", isFlattened: false)
+    }
+}
+
+extension RDSClientTypes.RoutingEndpointConfigurationInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.RoutingEndpointConfigurationInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSClientTypes.RoutingEndpointConfigurationInfo()
+        value.vpcSubnetIds = try reader["VpcSubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "SubnetIdentifier", isFlattened: false)
+        value.vpcSecurityGroupIds = try reader["VpcSecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "VpcSecurityGroupId", isFlattened: false)
+        value.networkType = try reader["NetworkType"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        value.readerEndpoint = try reader["ReaderEndpoint"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension RDSClientTypes.ScalarReferenceDetails {
 
     static func read(from reader: SmithyXML.Reader) throws -> RDSClientTypes.ScalarReferenceDetails {
@@ -37174,6 +42422,7 @@ extension RDSClientTypes.UpgradeTarget {
         value.supportsLimitlessDatabase = try reader["SupportsLimitlessDatabase"].readIfPresent()
         value.supportsLocalWriteForwarding = try reader["SupportsLocalWriteForwarding"].readIfPresent()
         value.supportsIntegrations = try reader["SupportsIntegrations"].readIfPresent()
+        value.supportsDataGroups = try reader["SupportsDataGroups"].readIfPresent()
         return value
     }
 }

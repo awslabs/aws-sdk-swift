@@ -107,6 +107,37 @@ extension PaginatorSequence where OperationStackInput == ListDomainObjectTypesIn
     }
 }
 extension CustomerProfilesClient {
+    /// Paginate over `[ListDomainReplicaDefinitionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListDomainReplicaDefinitionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListDomainReplicaDefinitionsOutput`
+    public func listDomainReplicaDefinitionsPaginated(input: ListDomainReplicaDefinitionsInput) -> ClientRuntime.PaginatorSequence<ListDomainReplicaDefinitionsInput, ListDomainReplicaDefinitionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListDomainReplicaDefinitionsInput, ListDomainReplicaDefinitionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listDomainReplicaDefinitions(input:))
+    }
+}
+
+extension ListDomainReplicaDefinitionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListDomainReplicaDefinitionsInput {
+        return ListDomainReplicaDefinitionsInput(
+            domainName: self.domainName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListDomainReplicaDefinitionsInput, OperationStackOutput == ListDomainReplicaDefinitionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listDomainReplicaDefinitionsPaginated`
+    /// to access the nested member `[CustomerProfilesClientTypes.DomainReplicaDefinition]`
+    /// - Returns: `[CustomerProfilesClientTypes.DomainReplicaDefinition]`
+    public func domainReplicaDefinitions() async throws -> [CustomerProfilesClientTypes.DomainReplicaDefinition] {
+        return try await self.asyncCompactMap { item in item.domainReplicaDefinitions }
+    }
+}
+extension CustomerProfilesClient {
     /// Paginate over `[ListEventStreamsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -165,6 +196,37 @@ extension PaginatorSequence where OperationStackInput == ListEventTriggersInput,
     /// to access the nested member `[CustomerProfilesClientTypes.EventTriggerSummaryItem]`
     /// - Returns: `[CustomerProfilesClientTypes.EventTriggerSummaryItem]`
     public func items() async throws -> [CustomerProfilesClientTypes.EventTriggerSummaryItem] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension CustomerProfilesClient {
+    /// Paginate over `[ListIntentTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIntentTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIntentTypesOutput`
+    public func listIntentTypesPaginated(input: ListIntentTypesInput) -> ClientRuntime.PaginatorSequence<ListIntentTypesInput, ListIntentTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListIntentTypesInput, ListIntentTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIntentTypes(input:))
+    }
+}
+
+extension ListIntentTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIntentTypesInput {
+        return ListIntentTypesInput(
+            intentDomain: self.intentDomain,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIntentTypesInput, OperationStackOutput == ListIntentTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIntentTypesPaginated`
+    /// to access the nested member `[CustomerProfilesClientTypes.IntentTypeGroup]`
+    /// - Returns: `[CustomerProfilesClientTypes.IntentTypeGroup]`
+    public func items() async throws -> [CustomerProfilesClientTypes.IntentTypeGroup] {
         return try await self.asyncCompactMap { item in item.items }
     }
 }

@@ -1,0 +1,8 @@
+[profile disabled]
+disable_clock_skew_correction = true
+
+[profile enabled]
+disable_clock_skew_correction = false
+
+[profile unset]
+region = us-east-1

@@ -625,6 +625,241 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes {
 
+    /// The 1P data source to fetch
+    public enum DataRequestType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cases
+        case customerProfile
+        case email
+        case task
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataRequestType] {
+            return [
+                .cases,
+                .customerProfile,
+                .email,
+                .task
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cases: return "CASES"
+            case .customerProfile: return "CUSTOMER_PROFILE"
+            case .email: return "EMAIL"
+            case .task: return "TASK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The fulfillment configuration for context that is fetched by the system-provided context fetch API.
+    public struct DataRequestFulfillmentConfiguration: Swift.Sendable {
+        /// The data source that the context is fetched from.
+        /// This member is required.
+        public var dataRequestType: QConnectClientTypes.DataRequestType?
+        /// Maximum size in characters of this context when it is referenced individually in the prompt. Absent means the service per-context default of 100000 characters applies
+        public var maxSingleContextCharacters: Swift.Int?
+
+        public init(
+            dataRequestType: QConnectClientTypes.DataRequestType? = nil,
+            maxSingleContextCharacters: Swift.Int? = nil
+        ) {
+            self.dataRequestType = dataRequestType
+            self.maxSingleContextCharacters = maxSingleContextCharacters
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// How the context is fetched.
+    public enum ContextFulfillmentConfiguration: Swift.Sendable {
+        /// 1P fulfillment via the system-provided context-fetch API.
+        case datarequestfulfillmentconfiguration(QConnectClientTypes.DataRequestFulfillmentConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes {
+
+    public enum ContextFulfillmentTiming: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case beforeEachTurn
+        case sessionInitialization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContextFulfillmentTiming] {
+            return [
+                .beforeEachTurn,
+                .sessionInitialization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .beforeEachTurn: return "BEFORE_EACH_TURN"
+            case .sessionInitialization: return "SESSION_INITIALIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The timing and the fulfillment method for a context source.
+    public struct DataConfiguration: Swift.Sendable {
+        /// How the context is fetched.
+        /// This member is required.
+        public var contextFulfillmentConfiguration: QConnectClientTypes.ContextFulfillmentConfiguration?
+        /// When the context is hydrated. Context can be hydrated once when the session is initialized, or before each turn.
+        /// This member is required.
+        public var contextFulfillmentTiming: QConnectClientTypes.ContextFulfillmentTiming?
+
+        public init(
+            contextFulfillmentConfiguration: QConnectClientTypes.ContextFulfillmentConfiguration? = nil,
+            contextFulfillmentTiming: QConnectClientTypes.ContextFulfillmentTiming? = nil
+        ) {
+            self.contextFulfillmentConfiguration = contextFulfillmentConfiguration
+            self.contextFulfillmentTiming = contextFulfillmentTiming
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// The destination configuration for context that is written to session data.
+    public struct ContextDataDestinationConfiguration: Swift.Sendable {
+        /// The SessionData system-variable name this context is written under.
+        /// This member is required.
+        public var key: Swift.String?
+
+        public init(
+            key: Swift.String? = nil
+        ) {
+            self.key = key
+        }
+    }
+}
+
+extension QConnectClientTypes.ContextDataDestinationConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContextDataDestinationConfiguration(key: \"CONTENT_REDACTED\")"}
+}
+
+extension QConnectClientTypes {
+
+    /// A union that specifies where hydrated context is written. Specify exactly one member.
+    public enum DestinationTypeConfiguration: Swift.Sendable {
+        /// The configuration for context that is written to session data.
+        case contextdata(QConnectClientTypes.ContextDataDestinationConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QConnectClientTypes {
+
+    public enum DestinationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contextData
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DestinationType] {
+            return [
+                .contextData
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contextData: return "CONTEXT_DATA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// Where hydrated context is written.
+    public struct DestinationConfiguration: Swift.Sendable {
+        /// The destination that the hydrated context is written to.
+        /// This member is required.
+        public var destination: QConnectClientTypes.DestinationTypeConfiguration?
+        /// The type of destination that the hydrated context is written to.
+        /// This member is required.
+        public var destinationType: QConnectClientTypes.DestinationType?
+
+        public init(
+            destination: QConnectClientTypes.DestinationTypeConfiguration? = nil,
+            destinationType: QConnectClientTypes.DestinationType? = nil
+        ) {
+            self.destination = destination
+            self.destinationType = destinationType
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// A single self-contained context source: its destination, fulfillment timing, and fulfillment.
+    public struct ContextConfigurationEntry: Swift.Sendable {
+        /// The timing and the fulfillment method for this context source.
+        /// This member is required.
+        public var dataConfiguration: QConnectClientTypes.DataConfiguration?
+        /// The destination that this hydrated context is written to.
+        /// This member is required.
+        public var destinationConfiguration: QConnectClientTypes.DestinationConfiguration?
+
+        public init(
+            dataConfiguration: QConnectClientTypes.DataConfiguration? = nil,
+            destinationConfiguration: QConnectClientTypes.DestinationConfiguration? = nil
+        ) {
+            self.dataConfiguration = dataConfiguration
+            self.destinationConfiguration = destinationConfiguration
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
+    /// Agent-level context configuration: the set of context sources plus list-level settings such as the merged context size cap.
+    public struct ContextConfiguration: Swift.Sendable {
+        /// The context sources for the AI Agent. You can configure between 1 and 20 context sources.
+        /// This member is required.
+        public var entries: [QConnectClientTypes.ContextConfigurationEntry]?
+        /// Maximum size in characters of the merged context. Absent means the service merged-context default of 150000 characters applies
+        public var maxMergedContextCharacters: Swift.Int?
+
+        public init(
+            entries: [QConnectClientTypes.ContextConfigurationEntry]? = nil,
+            maxMergedContextCharacters: Swift.Int? = nil
+        ) {
+            self.entries = entries
+            self.maxMergedContextCharacters = maxMergedContextCharacters
+        }
+    }
+}
+
+extension QConnectClientTypes {
+
     /// The instruction that guides how the Orchestration AI Agent works with a collaborator agent.
     public struct MultiAgentInstruction: Swift.Sendable {
         /// Example interactions that illustrate when the Orchestration AI Agent should engage the collaborator agent.
@@ -1015,6 +1250,8 @@ extension QConnectClientTypes {
     public struct OrchestrationAIAgentConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the Amazon Connect instance used by the Orchestration AI Agent.
         public var connectInstanceArn: Swift.String?
+        /// The context sources that are hydrated before the reasoning loop runs.
+        public var contextConfiguration: QConnectClientTypes.ContextConfiguration?
         /// The JSON schemas that define the structure of the structured data input accepted by the Orchestration AI Agent. The data in a DATA message sent to the agent is validated against these schemas. You can specify at most one schema.
         public var inputSchemas: [Smithy.Document]?
         /// The locale setting for the Orchestration AI Agent.
@@ -1032,6 +1269,7 @@ extension QConnectClientTypes {
 
         public init(
             connectInstanceArn: Swift.String? = nil,
+            contextConfiguration: QConnectClientTypes.ContextConfiguration? = nil,
             inputSchemas: [Smithy.Document]? = nil,
             locale: Swift.String? = nil,
             multiAgentConfigurations: [QConnectClientTypes.MultiAgentConfiguration]? = nil,
@@ -1041,6 +1279,7 @@ extension QConnectClientTypes {
             toolConfigurations: [QConnectClientTypes.ToolConfiguration]? = nil
         ) {
             self.connectInstanceArn = connectInstanceArn
+            self.contextConfiguration = contextConfiguration
             self.inputSchemas = inputSchemas
             self.locale = locale
             self.multiAgentConfigurations = multiAgentConfigurations
@@ -1054,7 +1293,7 @@ extension QConnectClientTypes {
 
 extension QConnectClientTypes.OrchestrationAIAgentConfiguration: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "OrchestrationAIAgentConfiguration(connectInstanceArn: \(Swift.String(describing: connectInstanceArn)), locale: \(Swift.String(describing: locale)), multiAgentConfigurations: \(Swift.String(describing: multiAgentConfigurations)), orchestrationAIGuardrailId: \(Swift.String(describing: orchestrationAIGuardrailId)), orchestrationAIPromptId: \(Swift.String(describing: orchestrationAIPromptId)), toolConfigurations: \(Swift.String(describing: toolConfigurations)), inputSchemas: \"CONTENT_REDACTED\", outputSchemas: \"CONTENT_REDACTED\")"}
+        "OrchestrationAIAgentConfiguration(connectInstanceArn: \(Swift.String(describing: connectInstanceArn)), contextConfiguration: \(Swift.String(describing: contextConfiguration)), locale: \(Swift.String(describing: locale)), multiAgentConfigurations: \(Swift.String(describing: multiAgentConfigurations)), orchestrationAIGuardrailId: \(Swift.String(describing: orchestrationAIGuardrailId)), orchestrationAIPromptId: \(Swift.String(describing: orchestrationAIPromptId)), toolConfigurations: \(Swift.String(describing: toolConfigurations)), inputSchemas: \"CONTENT_REDACTED\", outputSchemas: \"CONTENT_REDACTED\")"}
 }
 
 extension QConnectClientTypes {
@@ -20294,6 +20533,79 @@ extension QConnectClientTypes.ContentSummary {
     }
 }
 
+extension QConnectClientTypes.ContextConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["entries"].writeList(value.entries, memberWritingClosure: QConnectClientTypes.ContextConfigurationEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxMergedContextCharacters"].write(value.maxMergedContextCharacters)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextConfiguration()
+        value.entries = try reader["entries"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ContextConfigurationEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.maxMergedContextCharacters = try reader["maxMergedContextCharacters"].readIfPresent()
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextConfigurationEntry {
+
+    static func write(value: QConnectClientTypes.ContextConfigurationEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataConfiguration"].write(value.dataConfiguration, with: QConnectClientTypes.DataConfiguration.write(value:to:))
+        try writer["destinationConfiguration"].write(value.destinationConfiguration, with: QConnectClientTypes.DestinationConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextConfigurationEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextConfigurationEntry()
+        value.destinationConfiguration = try reader["destinationConfiguration"].readIfPresent(with: QConnectClientTypes.DestinationConfiguration.read(from:))
+        value.dataConfiguration = try reader["dataConfiguration"].readIfPresent(with: QConnectClientTypes.DataConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextDataDestinationConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextDataDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextDataDestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.ContextDataDestinationConfiguration()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QConnectClientTypes.ContextFulfillmentConfiguration {
+
+    static func write(value: QConnectClientTypes.ContextFulfillmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .datarequestfulfillmentconfiguration(datarequestfulfillmentconfiguration):
+                try writer["dataRequestFulfillmentConfiguration"].write(datarequestfulfillmentconfiguration, with: QConnectClientTypes.DataRequestFulfillmentConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.ContextFulfillmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "dataRequestFulfillmentConfiguration":
+                return .datarequestfulfillmentconfiguration(try reader["dataRequestFulfillmentConfiguration"].read(with: QConnectClientTypes.DataRequestFulfillmentConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
 extension QConnectClientTypes.ConversationContext {
 
     static func write(value: QConnectClientTypes.ConversationContext?, to writer: SmithyJSON.Writer) throws {
@@ -20446,6 +20758,23 @@ extension QConnectClientTypes.CustomerProfileAttributes {
     }
 }
 
+extension QConnectClientTypes.DataConfiguration {
+
+    static func write(value: QConnectClientTypes.DataConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contextFulfillmentConfiguration"].write(value.contextFulfillmentConfiguration, with: QConnectClientTypes.ContextFulfillmentConfiguration.write(value:to:))
+        try writer["contextFulfillmentTiming"].write(value.contextFulfillmentTiming)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DataConfiguration()
+        value.contextFulfillmentTiming = try reader["contextFulfillmentTiming"].readIfPresent() ?? .sdkUnknown("")
+        value.contextFulfillmentConfiguration = try reader["contextFulfillmentConfiguration"].readIfPresent(with: QConnectClientTypes.ContextFulfillmentConfiguration.read(from:))
+        return value
+    }
+}
+
 extension QConnectClientTypes.DataDetails {
 
     static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataDetails {
@@ -20502,6 +20831,23 @@ extension QConnectClientTypes.DataReference {
     }
 }
 
+extension QConnectClientTypes.DataRequestFulfillmentConfiguration {
+
+    static func write(value: QConnectClientTypes.DataRequestFulfillmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataRequestType"].write(value.dataRequestType)
+        try writer["maxSingleContextCharacters"].write(value.maxSingleContextCharacters)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataRequestFulfillmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DataRequestFulfillmentConfiguration()
+        value.dataRequestType = try reader["dataRequestType"].readIfPresent() ?? .sdkUnknown("")
+        value.maxSingleContextCharacters = try reader["maxSingleContextCharacters"].readIfPresent()
+        return value
+    }
+}
+
 extension QConnectClientTypes.DataSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DataSummary {
@@ -20527,6 +20873,47 @@ extension QConnectClientTypes.DelegateAgentConfiguration {
         value.agentTarget = try reader["agentTarget"].readIfPresent(with: QConnectClientTypes.AgentTarget.read(from:))
         value.instruction = try reader["instruction"].readIfPresent(with: QConnectClientTypes.MultiAgentInstruction.read(from:))
         return value
+    }
+}
+
+extension QConnectClientTypes.DestinationConfiguration {
+
+    static func write(value: QConnectClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination, with: QConnectClientTypes.DestinationTypeConfiguration.write(value:to:))
+        try writer["destinationType"].write(value.destinationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QConnectClientTypes.DestinationConfiguration()
+        value.destinationType = try reader["destinationType"].readIfPresent() ?? .sdkUnknown("")
+        value.destination = try reader["destination"].readIfPresent(with: QConnectClientTypes.DestinationTypeConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QConnectClientTypes.DestinationTypeConfiguration {
+
+    static func write(value: QConnectClientTypes.DestinationTypeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .contextdata(contextdata):
+                try writer["contextData"].write(contextdata, with: QConnectClientTypes.ContextDataDestinationConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QConnectClientTypes.DestinationTypeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "contextData":
+                return .contextdata(try reader["contextData"].read(with: QConnectClientTypes.ContextDataDestinationConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -21726,6 +22113,7 @@ extension QConnectClientTypes.OrchestrationAIAgentConfiguration {
     static func write(value: QConnectClientTypes.OrchestrationAIAgentConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["connectInstanceArn"].write(value.connectInstanceArn)
+        try writer["contextConfiguration"].write(value.contextConfiguration, with: QConnectClientTypes.ContextConfiguration.write(value:to:))
         try writer["inputSchemas"].writeList(value.inputSchemas, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["locale"].write(value.locale)
         try writer["multiAgentConfigurations"].writeList(value.multiAgentConfigurations, memberWritingClosure: QConnectClientTypes.MultiAgentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -21741,6 +22129,7 @@ extension QConnectClientTypes.OrchestrationAIAgentConfiguration {
         value.orchestrationAIPromptId = try reader["orchestrationAIPromptId"].readIfPresent()
         value.orchestrationAIGuardrailId = try reader["orchestrationAIGuardrailId"].readIfPresent()
         value.toolConfigurations = try reader["toolConfigurations"].readListIfPresent(memberReadingClosure: QConnectClientTypes.ToolConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contextConfiguration = try reader["contextConfiguration"].readIfPresent(with: QConnectClientTypes.ContextConfiguration.read(from:))
         value.multiAgentConfigurations = try reader["multiAgentConfigurations"].readListIfPresent(memberReadingClosure: QConnectClientTypes.MultiAgentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.connectInstanceArn = try reader["connectInstanceArn"].readIfPresent()
         value.locale = try reader["locale"].readIfPresent()

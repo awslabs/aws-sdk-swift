@@ -18,8 +18,12 @@ import struct SmithyHTTPAPI.Endpoint
 public struct EndpointParams: Sendable {
     /// Override the endpoint used to send this request
     public let endpoint: Swift.String?
+    /// Set by the operations that the S3 Tables data plane serves, such as PutRows, to select the data-plane endpoint. Left unset by every other operation.
+    public let isPutRowsEndpoint: Swift.Bool?
     /// The AWS region used to dispatch the request.
     public let region: Swift.String?
+    /// The ARN of the table that the request addresses. Its account ID becomes the first label of the data-plane hostname.
+    public let tableResourceArn: Swift.String?
     /// When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.
     public let useDualStack: Swift.Bool
     /// When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.
@@ -27,13 +31,17 @@ public struct EndpointParams: Sendable {
 
     public init(
         endpoint: Swift.String? = nil,
+        isPutRowsEndpoint: Swift.Bool? = nil,
         region: Swift.String? = nil,
+        tableResourceArn: Swift.String? = nil,
         useDualStack: Swift.Bool = false,
         useFIPS: Swift.Bool = false
     )
     {
         self.endpoint = endpoint
+        self.isPutRowsEndpoint = isPutRowsEndpoint
         self.region = region
+        self.tableResourceArn = tableResourceArn
         self.useDualStack = useDualStack
         self.useFIPS = useFIPS
     }
@@ -45,7 +53,9 @@ extension EndpointParams: ClientRuntime.EndpointsRequestContextProviding {
         get throws {
             let context = try ClientRuntime.EndpointsRequestContext()
             try context.add(name: "Endpoint", value: self.endpoint)
+            try context.add(name: "IsPutRowsEndpoint", value: self.isPutRowsEndpoint)
             try context.add(name: "Region", value: self.region)
+            try context.add(name: "TableResourceArn", value: self.tableResourceArn)
             try context.add(name: "UseDualStack", value: self.useDualStack)
             try context.add(name: "UseFIPS", value: self.useFIPS)
             return context
@@ -60,7 +70,7 @@ public protocol EndpointResolver: Swift.Sendable {
 typealias DefaultEndpointResolver = ClientRuntime.DefaultEndpointResolver<EndpointParams>
 
 extension DefaultEndpointResolver {
-    private static let bytecode = Foundation.Data(base64Encoded: "UkRQRRYDAAAxLjEkJFJlZ2lvbiQkQVdTOjpSZWdpb24kJFVzZUR1YWxTdGFjayQkQVdTOjpVc2VEdWFsU3RhY2skJFVzZUZJUFMkJEFXUzo6VXNlRklQUyQkRW5kcG9pbnQkJFNESzo6RW5kcG9pbnQkJFBhcnRpdGlvblJlc3VsdCQkc3VwcG9ydHNEdWFsU3RhY2skJHN1cHBvcnRzRklQUyQkSW52YWxpZCBDb25maWd1cmF0aW9uOiBGSVBTIGFuZCBjdXN0b20gZW5kcG9pbnQgYXJlIG5vdCBzdXBwb3J0ZWQkJEludmFsaWQgQ29uZmlndXJhdGlvbjogRHVhbHN0YWNrIGFuZCBjdXN0b20gZW5kcG9pbnQgYXJlIG5vdCBzdXBwb3J0ZWQkJGh0dHBzOi8vczN0YWJsZXMtZmlwcy57UmVnaW9ufS57UGFydGl0aW9uUmVzdWx0I2R1YWxTdGFja0Ruc1N1ZmZpeH0kJEZJUFMgYW5kIER1YWxTdGFjayBhcmUgZW5hYmxlZCwgYnV0IHRoaXMgcGFydGl0aW9uIGRvZXMgbm90IHN1cHBvcnQgb25lIG9yIGJvdGgkJGh0dHBzOi8vczN0YWJsZXMtZmlwcy57UmVnaW9ufS57UGFydGl0aW9uUmVzdWx0I2Ruc1N1ZmZpeH0kJEZJUFMgaXMgZW5hYmxlZCBidXQgdGhpcyBwYXJ0aXRpb24gZG9lcyBub3Qgc3VwcG9ydCBGSVBTJCRodHRwczovL3MzdGFibGVzLntSZWdpb259LntQYXJ0aXRpb25SZXN1bHQjZHVhbFN0YWNrRG5zU3VmZml4fSQkRHVhbFN0YWNrIGlzIGVuYWJsZWQgYnV0IHRoaXMgcGFydGl0aW9uIGRvZXMgbm90IHN1cHBvcnQgRHVhbFN0YWNrJCRodHRwczovL3MzdGFibGVzLntSZWdpb259LntQYXJ0aXRpb25SZXN1bHQjZG5zU3VmZml4fSQkSW52YWxpZCBDb25maWd1cmF0aW9uOiBNaXNzaW5nIFJlZ2lvbiQkAAADAAQAAQUABgAAAAENAAsAAhoADAABAAEBKAARAAI7AAcAAQABAUQADAABUgAIAAAAAVwADQAHABAAAQAEUgAIAAAQAAEABAUABgAAEAwBAAQFAAYAAWsADwAQBQIABDsABwACAQAQBQIABBoADAACAQAQBQIABQICAARrAA8AAXwAEQACAQAQBQIABQICAARrAA8AAY8ADAACAQALACEBnQBBACEB4ABGACAEUgAIAAAAAAAAACABKAFDAAAAAAAAACEBbQFPACABvgE6AAAAAAAAACEB+gE4ACABNAI+AAAAAAAAACEBdAJCACABuAI1AAAAAAAAACEB7wIlAAIAAAANAAAAnAABAP////8BAAAA/////wAAAAAMAAAAAwAAAAEAAAAEAAAAC+H1BQIAAAAFAAAAC+H1BQMAAAAIAAAABgAAAAQAAAAHAAAACuH1BQUAAAAI4fUFCeH1BQQAAAAKAAAACQAAAAYAAAAG4fUFB+H1BQUAAAALAAAABeH1BQYAAAAE4fUFBeH1BQMAAAAB4fUFDQAAAAQAAAAC4fUFA+H1BQ==")!
+    private static let bytecode = Foundation.Data(base64Encoded: "UkRQRZIGAAAxLjEkJFVzZUR1YWxTdGFjayQkQVdTOjpVc2VEdWFsU3RhY2skJFVzZUZJUFMkJEFXUzo6VXNlRklQUyQkRW5kcG9pbnQkJFNESzo6RW5kcG9pbnQkJFJlZ2lvbiQkQVdTOjpSZWdpb24kJElzUHV0Um93c0VuZHBvaW50JCRUYWJsZVJlc291cmNlQXJuJCRQYXJzZWRFbmRwb2ludCQkYXV0aG9yaXR5JCRwdXRyb3dzLiQkUGFydGl0aW9uUmVzdWx0JCRQYXJzZWRUYWJsZVJlc291cmNlQXJuJCRhY2NvdW50SWQkJFRhYmxlUmVzb3VyY2VBY2NvdW50SWQkJHNlcnZpY2UkJHMzdGFibGVzJCRwYXJ0aXRpb24kJG5hbWUkJHJlZ2lvbiQkc3VwcG9ydHNEdWFsU3RhY2skJHN1cHBvcnRzRklQUyQke1BhcnNlZEVuZHBvaW50I3NjaGVtZX06Ly97VGFibGVSZXNvdXJjZUFjY291bnRJZH0ue1BhcnNlZEVuZHBvaW50I2F1dGhvcml0eX17UGFyc2VkRW5kcG9pbnQjcGF0aH0kJFRoZSBTMyBUYWJsZXMgUHV0Um93cyBkYXRhLXBsYW5lIGVuZHBvaW50IHJlcXVpcmVzIGFuIHMzdGFibGVzIEFSTiB3aXRoIGEgdmFsaWQgYWNjb3VudCBJRCQkVGhlIGFkZHJlc3NlZCBBUk4gaXMgaW4gcGFydGl0aW9uIHtQYXJzZWRUYWJsZVJlc291cmNlQXJuI3BhcnRpdGlvbn0gYnV0IHRoZSBjbGllbnQgcmVzb2x2ZXMgdG8ge1BhcnRpdGlvblJlc3VsdCNuYW1lfSQkVGhlIGFkZHJlc3NlZCBBUk4gaXMgaW4gcmVnaW9uIHtQYXJzZWRUYWJsZVJlc291cmNlQXJuI3JlZ2lvbn0gYnV0IHRoZSBjbGllbnQgaXMgY29uZmlndXJlZCBmb3Ige1JlZ2lvbn0kJGh0dHBzOi8ve1RhYmxlUmVzb3VyY2VBY2NvdW50SWR9LnB1dHJvd3MuczN0YWJsZXMtZGF0YS1maXBzLntSZWdpb259LntQYXJ0aXRpb25SZXN1bHQjZHVhbFN0YWNrRG5zU3VmZml4fSQkeyJhdXRoU2NoZW1lcyI6W3sibmFtZSI6InNpZ3Y0Iiwic2lnbmluZ05hbWUiOiJzM3RhYmxlcyIsInNpZ25pbmdSZWdpb24iOiJ7UmVnaW9ufSJ9XX0kJGh0dHBzOi8ve1RhYmxlUmVzb3VyY2VBY2NvdW50SWR9LnB1dHJvd3MuczN0YWJsZXMtZGF0YS57UmVnaW9ufS57UGFydGl0aW9uUmVzdWx0I2R1YWxTdGFja0Ruc1N1ZmZpeH0kJEludmFsaWQgQ29uZmlndXJhdGlvbjogRklQUyBhbmQgY3VzdG9tIGVuZHBvaW50IGFyZSBub3Qgc3VwcG9ydGVkJCRJbnZhbGlkIENvbmZpZ3VyYXRpb246IER1YWxzdGFjayBhbmQgY3VzdG9tIGVuZHBvaW50IGFyZSBub3Qgc3VwcG9ydGVkJCRodHRwczovL3MzdGFibGVzLWZpcHMue1JlZ2lvbn0ue1BhcnRpdGlvblJlc3VsdCNkdWFsU3RhY2tEbnNTdWZmaXh9JCRGSVBTIGFuZCBEdWFsU3RhY2sgYXJlIGVuYWJsZWQsIGJ1dCB0aGlzIHBhcnRpdGlvbiBkb2VzIG5vdCBzdXBwb3J0IG9uZSBvciBib3RoJCRodHRwczovL3MzdGFibGVzLWZpcHMue1JlZ2lvbn0ue1BhcnRpdGlvblJlc3VsdCNkbnNTdWZmaXh9JCRGSVBTIGlzIGVuYWJsZWQgYnV0IHRoaXMgcGFydGl0aW9uIGRvZXMgbm90IHN1cHBvcnQgRklQUyQkaHR0cHM6Ly9zM3RhYmxlcy57UmVnaW9ufS57UGFydGl0aW9uUmVzdWx0I2R1YWxTdGFja0Ruc1N1ZmZpeH0kJER1YWxTdGFjayBpcyBlbmFibGVkIGJ1dCB0aGlzIHBhcnRpdGlvbiBkb2VzIG5vdCBzdXBwb3J0IER1YWxTdGFjayQkaHR0cHM6Ly9zM3RhYmxlcy57UmVnaW9ufS57UGFydGl0aW9uUmVzdWx0I2Ruc1N1ZmZpeH0kJEludmFsaWQgQ29uZmlndXJhdGlvbjogTWlzc2luZyBSZWdpb24kJAAAAwAGAAIFAAwAAQABARMAEQACJgAHAAEAAQEvAAwAAT0ACAAAAAFHAA0AAVYABgAAAAFeAAsAAmsAEQAAAAABfgAQAAAAABEAEAUCAAUGAgAEawARAAIAAgEAEAABAAQ9AAgAABAKAQAEPQAIAAGQAA4AEAABAARWAAYAABAEAgAFBgIABQMEAAUCAgAEkAAOAAGgAAkAAwAAAAADCAAAAAIAAQAAAAABqwAIAAAQDAEABFYABgABtQAPABAAAQAEfgAQAAAQDQEABH4AEAABxgAWABACAgAExgAWAAHeAAkAAekAFgAQCwIABOkAFgACAAAQBAIABQICAATGABYAAQEBBwABCgEIAAAQBAIABQICAATGABYAARQBCQAFAgIABLUADwABHwEEAAAQBAIABQICAATGABYAASUBBgAEVgAGAAAQBQIABCYABwACAQAQBQIABAUADAACAQAQBQIABQICAAS1AA8AAS0BEQACAQAQBQIABQICAAS1AA8AAUABDAACAQARACABTgFiAAAAAAAAACEBsgFaACEBDgJ2ACEBhgJoACAB8AJpAFsDVgAAACABswNkAFsDVgAAACEBGQRBACEBXARGACAEPQAIAAAAAAAAACABpARDAAAAAAAAACEB6QRPACABOgU6AAAAAAAAACEBdgU4ACABsAU+AAAAAAAAACEB8AVCACABNAY1AAAAAAAAACEBawYlAAIAAAAgAAAAgAEBAP////8BAAAA/////wAAAAANAAAAAwAAAAEAAAAaAAAABAAAAAMAAAAFAAAAEeH1BQUAAAAGAAAAEeH1BQ0AAAAJAAAABwAAAA4AAAAIAAAAEOH1BQ8AAAAO4fUFD+H1BQ4AAAALAAAACgAAABAAAAAM4fUFDeH1BQ8AAAAMAAAAC+H1BRAAAAAK4fUFC+H1BQEAAAAYAAAADgAAAAMAAAAPAAAAEeH1BQUAAAAQAAAAEeH1BQYAAAARAAAAAuH1BQcAAAASAAAAAuH1BQgAAAATAAAAAuH1BQkAAAAUAAAAAuH1BQoAAAAVAAAAAuH1BQsAAAAWAAAAA+H1BQwAAAAXAAAABOH1BQ0AAAAF4fUFBuH1BQIAAAAZAAAAGgAAAAQAAAAcAAAAGgAAAA0AAAAH4fUFGwAAAA4AAAAI4fUFCeH1BQYAAAAdAAAAAuH1BQcAAAAeAAAAAuH1BQgAAAAfAAAAAuH1BQkAAAAgAAAAAuH1BQoAAAAB4fUFAuH1BQ==")!
 
     init() throws {
         try self.init(partitions: AWSClientRuntime.awsPartitionJSON, bytecode: Self.bytecode)

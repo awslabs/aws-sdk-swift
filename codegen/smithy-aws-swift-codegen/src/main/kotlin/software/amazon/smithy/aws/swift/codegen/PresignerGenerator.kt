@@ -14,10 +14,12 @@ import software.amazon.smithy.swift.codegen.core.SwiftCodegenContext
 import software.amazon.smithy.swift.codegen.core.toProtocolGenerationContext
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
+import software.amazon.smithy.swift.codegen.integration.middlewares.ClockSkewMiddleware
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator
 import software.amazon.smithy.swift.codegen.middleware.MiddlewareExecutionGenerator.Companion.ContextAttributeCodegenFlowType.PRESIGN_REQUEST
 import software.amazon.smithy.swift.codegen.model.expectShape
 import software.amazon.smithy.swift.codegen.model.toUpperCamelCase
+import software.amazon.smithy.swift.codegen.swiftmodules.ClientRuntimeTypes
 import software.amazon.smithy.swift.codegen.swiftmodules.FoundationTypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyHTTPAPITypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyTypes
@@ -80,8 +82,19 @@ class PresignerGenerator : SwiftIntegration {
         // Presigned requests do not execute, so retry strategy is not needed; removing also
         // avoids the codegen template's `self.retryStrategy` reference, which is unavailable
         // in the Input extension where presigner code is rendered.
+        // The same goes for `self.clientSkew`, so the client's skew is passed in as a parameter instead.
         val operationMiddleware = protocolGenerator.operationMiddleware.clone()
         operationMiddleware.removeMiddleware(op, "RetryMiddleware")
+        operationMiddleware.removeMiddleware(op, "ClockSkewMiddleware")
+        operationMiddleware.appendMiddleware(
+            op,
+            ClockSkewMiddleware(
+                protocolGeneratorContext.model,
+                protocolGeneratorContext.symbolProvider,
+                protocolGenerator.clockSkewErrorClassifierSymbol,
+                "clientSkew",
+            ),
+        )
 
         val httpBindingResolver =
             protocolGenerator.getProtocolHttpBindingResolver(
@@ -95,6 +108,18 @@ class PresignerGenerator : SwiftIntegration {
                 "}",
                 serviceConfig.sendableTypeName,
                 FoundationTypes.TimeInterval,
+                SmithyHTTPAPITypes.HTTPRequest,
+            ) {
+                writer.write("return try await self.presign(config: config, expiration: expiration, clientSkew: nil)")
+            }
+
+            writer.write("")
+            writer.openBlock(
+                "internal func presign(config: \$L, expiration: \$N, clientSkew: \$N?) async throws -> \$T {",
+                "}",
+                serviceConfig.sendableTypeName,
+                FoundationTypes.TimeInterval,
+                ClientRuntimeTypes.Core.ClientSkew,
                 SmithyHTTPAPITypes.HTTPRequest,
             ) {
                 writer.write("let serviceName = \$S", ctx.settings.sdkIdStrippingService)
@@ -160,7 +185,7 @@ class PresignerGenerator : SwiftIntegration {
                     "}",
                     FoundationTypes.URLRequest,
                 ) {
-                    write("let presignedRequest = try await input.presign(config: config, expiration: expiration)")
+                    write("let presignedRequest = try await input.presign(config: config, expiration: expiration, clientSkew: clientSkew)")
                     openBlock("guard let presignedRequest else {", "}") {
                         write(
                             "throw \$N.unknownError(\"Could not presign the request for the operation ${op.toUpperCamelCase()}.\")",

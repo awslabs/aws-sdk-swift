@@ -1161,6 +1161,58 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    public enum AccessControlStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessControlStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The fine-grained access control (FGAC) configuration for an MLflow App. FGAC is an optional authorization layer that uses workspaces, roles, and permissions to control what an IAM principal can do with MLflow resources in the app. FGAC supplements IAM: a principal must still have sagemaker:CallMlflowAppApi permission to reach the app. For more information, see [Manage fine-grained access control for MLflow Apps](https://docs.aws.amazon.com/sagemaker/latest/dg/mlflow-fine-grained-access-control.html).
+    public struct AccessControlConfiguration: Swift.Sendable {
+        /// The ARN of the IAM role that you designate as the Platform Admin for the MLflow App. When you use this role while FGAC is enabled, you have unrestricted access inside the app. You can set the Platform Admin only with CreateMlflowApp or UpdateMlflowApp, not from the MLflow UI or MLflow APIs.
+        public var adminPrincipalArn: Swift.String?
+        /// Specifies whether the MLflow App uses fine-grained access control (FGAC). If you don't specify this parameter, the app doesn't use FGAC. Valid values:
+        ///
+        /// * ENABLED – You must register each principal other than the Platform Admin and grant it access before it has permissions in the app.
+        ///
+        /// * DISABLED – The app uses IAM-only access.
+        public var status: SageMakerClientTypes.AccessControlStatus?
+
+        public init(
+            adminPrincipalArn: Swift.String? = nil,
+            status: SageMakerClientTypes.AccessControlStatus? = nil
+        ) {
+            self.adminPrincipalArn = adminPrincipalArn
+            self.status = status
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     public enum AccountDefaultStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case disabled
         case enabled
@@ -1475,6 +1527,234 @@ public struct AddAssociationOutput: Swift.Sendable {
     }
 }
 
+/// There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A key-value pair that, together with the other fields of the customer model configuration, defines a leaderboard candidate.
+    public struct LeaderboardCandidateDimension: Swift.Sendable {
+        /// The dimension key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The dimension value. The required format depends on the key.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration of a candidate that is one of your models. The values of ModelRef, DatasetArn, EvalCriteriaArn, PromptTemplateArn, and Dimensions together identify the candidate. If any of these values differ, the configurations are different candidates. Dimensions supports the following keys. If you specify another key, AddCandidate returns a ValidationException error.
+    ///
+    /// * RAG_KNOWLEDGE_BASE_ARN - The ARN of the Amazon Bedrock knowledge base used for retrieval, in the format arn:partition:bedrock:region:account-id:knowledge-base/knowledge-base-id. The partition is aws, aws-cn, or aws-us-gov, the account ID is 12 digits, and the knowledge base ID is 10 letters or digits. You can add a revision suffix, a colon followed by 12 lowercase hexadecimal characters.
+    ///
+    /// * RAG_NUMBER_OF_RESULTS - The number of passages retrieved from the knowledge base, from 1 to 100, with no leading zeros. Required when you specify RAG_KNOWLEDGE_BASE_ARN. Specify the value even if it's the default.
+    ///
+    /// * RAG_PROMPT_TEMPLATE_ARN - The versioned ARN of the Amazon Bedrock prompt used as the retrieval-augmented generation (RAG) prompt template, in the format arn:partition:bedrock:region:account-id:prompt/prompt-id:version. The prompt ID is 10 letters or digits, and the version number (1 to 5 digits) is required. This key is optional. If you don't specify it, the default RAG prompt template is used. Requires RAG_KNOWLEDGE_BASE_ARN.
+    ///
+    /// * RAG_KNOWLEDGE_BASE_LAST_MODIFIED_TIME - When the knowledge base's settings or synced content last changed, as an RFC 3339 timestamp in UTC that ends in Z, such as 2026-11-20T18:30:00Z. A fractional second can have 1 to 9 digits, without trailing zeros. Optional. Requires RAG_KNOWLEDGE_BASE_ARN.
+    ///
+    /// * PROMPT_TEMPLATE_ARN - The ARN of the candidate's prompt template, from 20 to 2048 characters. This is the same as PromptTemplateArn. If you specify both, they must have the same value.
+    ///
+    ///
+    /// You must specify RAG_KNOWLEDGE_BASE_ARN and RAG_NUMBER_OF_RESULTS together. Each key can appear only once. Dimension values can't contain whitespace, control characters, format characters, or the | character.
+    public struct LeaderboardCustomerModelConfig: Swift.Sendable {
+        /// The dataset the candidate was evaluated on: the ARN of a SageMaker hub content DataSet, or the S3 URI of the dataset. Optional.
+        public var datasetArn: Swift.String?
+        /// Additional key-value pairs that define the candidate, such as the retrieval-augmented generation (RAG) Knowledge Base, RAG prompt template, and RAG number of results. Dimensions are part of the candidate's identity: two candidates that differ only in their dimensions are distinct candidates. Each key can appear at most once.
+        public var dimensions: [SageMakerClientTypes.LeaderboardCandidateDimension]?
+        /// The ARN of the evaluation criteria that the candidate was evaluated with. Specify the ARN of a SageMaker hub content document of type JsonDoc, optionally with its version, for example arn:aws:sagemaker:aa-example-3:111122223333:hub-content/my-hub/JsonDoc/my-criteria/1.0.0. For content in a public hub, the account is aws.
+        /// This member is required.
+        public var evalCriteriaArn: Swift.String?
+        /// A reference to the model that was evaluated, such as the ARN of a SageMaker model package or a model identifier.
+        /// This member is required.
+        public var modelRef: Swift.String?
+        /// The Amazon Resource Name (ARN) of the prompt template that you use with the model. Optional. Specify the ARN of a SageMaker hub content document or of an Amazon Bedrock prompt, such as a prompt version ARN.
+        public var promptTemplateArn: Swift.String?
+
+        public init(
+            datasetArn: Swift.String? = nil,
+            dimensions: [SageMakerClientTypes.LeaderboardCandidateDimension]? = nil,
+            evalCriteriaArn: Swift.String? = nil,
+            modelRef: Swift.String? = nil,
+            promptTemplateArn: Swift.String? = nil
+        ) {
+            self.datasetArn = datasetArn
+            self.dimensions = dimensions
+            self.evalCriteriaArn = evalCriteriaArn
+            self.modelRef = modelRef
+            self.promptTemplateArn = promptTemplateArn
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration that identifies a leaderboard candidate.
+    public struct LeaderboardCandidateConfig: Swift.Sendable {
+        /// The configuration of a candidate that is one of your models.
+        public var customerModelConfig: SageMakerClientTypes.LeaderboardCustomerModelConfig?
+
+        public init(
+            customerModelConfig: SageMakerClientTypes.LeaderboardCustomerModelConfig? = nil
+        ) {
+            self.customerModelConfig = customerModelConfig
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The source that produced an evaluation result.
+    public enum LeaderboardCandidateProducer: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The result was produced by a source other than MLflow.
+        case external
+        /// The result was produced by MLflow.
+        case mlflow
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LeaderboardCandidateProducer] {
+            return [
+                .external,
+                .mlflow
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .external: return "EXTERNAL"
+            case .mlflow: return "MLFLOW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The result of evaluating a candidate against one evaluation criterion.
+    public struct LeaderboardEvaluationResult: Swift.Sendable {
+        /// The name of the evaluation criterion.
+        /// This member is required.
+        public var criterionName: Swift.String?
+        /// When SageMaker added the result to the leaderboard. SageMaker sets this value. If you specify it in AddCandidate, SageMaker ignores it.
+        public var ingestedAt: Foundation.Date?
+        /// The metric values for the criterion, as a map of metric name to value.
+        /// This member is required.
+        public var metrics: [Swift.String: Swift.Double]?
+        /// The source that produced the evaluation result.
+        public var producer: SageMakerClientTypes.LeaderboardCandidateProducer?
+        /// When the evaluation result was produced. ListCandidates uses this value to find the candidate's most recent evaluation run.
+        /// This member is required.
+        public var recordedAt: Foundation.Date?
+        /// Key-value pairs that link the result to related resources. Keys can contain only Unicode letters, numbers, spaces, and the following characters: _ . : / = + - @. Values can't contain control characters or format characters.
+        public var references: [Swift.String: Swift.String]?
+        /// The ID that the producer's system, such as MLflow, assigns to the evaluation run that produced the result. The ID must begin with a letter or number and can contain only letters, numbers, hyphens (-), and underscores (_).
+        public var sourceId: Swift.String?
+        /// A URL where you can view the evaluation run that produced the result. The URL must begin with https://.
+        public var sourceUrl: Swift.String?
+
+        public init(
+            criterionName: Swift.String? = nil,
+            ingestedAt: Foundation.Date? = nil,
+            metrics: [Swift.String: Swift.Double]? = nil,
+            producer: SageMakerClientTypes.LeaderboardCandidateProducer? = nil,
+            recordedAt: Foundation.Date? = nil,
+            references: [Swift.String: Swift.String]? = nil,
+            sourceId: Swift.String? = nil,
+            sourceUrl: Swift.String? = nil
+        ) {
+            self.criterionName = criterionName
+            self.ingestedAt = ingestedAt
+            self.metrics = metrics
+            self.producer = producer
+            self.recordedAt = recordedAt
+            self.references = references
+            self.sourceId = sourceId
+            self.sourceUrl = sourceUrl
+        }
+    }
+}
+
+public struct AddCandidateInput: Swift.Sendable {
+    /// The configuration that identifies the candidate. Candidates with the same configuration have the same CandidateId.
+    /// This member is required.
+    public var candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig?
+    /// A unique, case-sensitive identifier for the request. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+    public var clientToken: Swift.String?
+    /// A display name for the candidate. SageMaker uses this value only when it creates the candidate. If the candidate already exists, SageMaker keeps its existing display name. The display name can't contain control characters or format characters.
+    public var displayName: Swift.String?
+    /// The evaluation metrics to add to the candidate, grouped by evaluation criterion.
+    /// This member is required.
+    public var evaluationResults: [SageMakerClientTypes.LeaderboardEvaluationResult]?
+    /// Key-value pairs that describe the candidate. Labels aren't part of the candidate's identity. If the candidate already exists, these labels replace its existing labels. To remove all labels, specify an empty map. If you don't specify labels, the existing labels are kept. Label keys and values can contain only Unicode letters, numbers, spaces, and the following characters: _ . : / = + - @.
+    public var labels: [Swift.String: Swift.String]?
+    /// The Amazon Resource Name (ARN) of the leaderboard to add the candidate to.
+    /// This member is required.
+    public var leaderboardArn: Swift.String?
+
+    public init(
+        candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig? = nil,
+        clientToken: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        evaluationResults: [SageMakerClientTypes.LeaderboardEvaluationResult]? = nil,
+        labels: [Swift.String: Swift.String]? = nil,
+        leaderboardArn: Swift.String? = nil
+    ) {
+        self.candidateConfig = candidateConfig
+        self.clientToken = clientToken
+        self.displayName = displayName
+        self.evaluationResults = evaluationResults
+        self.labels = labels
+        self.leaderboardArn = leaderboardArn
+    }
+}
+
+public struct AddCandidateOutput: Swift.Sendable {
+    /// The ID of the candidate. If the candidate already existed, this is its existing ID.
+    public var candidateId: Swift.String?
+
+    public init(
+        candidateId: Swift.String? = nil
+    ) {
+        self.candidateId = candidateId
+    }
+}
+
 extension SageMakerClientTypes {
 
     /// Specifies an instance group and the number of nodes to add to it.
@@ -1501,6 +1781,153 @@ extension SageMakerClientTypes {
             self.instanceGroupName = instanceGroupName
             self.instanceTypes = instanceTypes
         }
+    }
+}
+
+/// Resource being accessed is in use.
+public struct ResourceInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceInUse" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AddInferenceGatewayInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway. The cluster must be in the same account and partition as the global inference gateway. It can be in a different Region, but not in an opt-in Region.
+    /// This member is required.
+    public var clusterArn: Swift.String?
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Kubernetes namespace of the in-cluster inference gateway.
+    /// This member is required.
+    public var namespace: Swift.String?
+
+    public init(
+        clusterArn: Swift.String? = nil,
+        identifier: Swift.String? = nil,
+        name: Swift.String? = nil,
+        namespace: Swift.String? = nil
+    ) {
+        self.clusterArn = clusterArn
+        self.identifier = identifier
+        self.name = name
+        self.namespace = namespace
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// An in-cluster inference gateway, identified by the SageMaker HyperPod cluster that runs it (ClusterArn), its Kubernetes namespace (Namespace), and the name of the InferenceGatewayConfig resource that defines it (Name).
+    public struct GlobalInferenceGatewayMember: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway. The cluster must be in the same account and partition as the global inference gateway. It can be in a different Region, but not in an opt-in Region.
+        /// This member is required.
+        public var clusterArn: Swift.String?
+        /// The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Kubernetes namespace of the in-cluster inference gateway.
+        /// This member is required.
+        public var namespace: Swift.String?
+
+        public init(
+            clusterArn: Swift.String? = nil,
+            name: Swift.String? = nil,
+            namespace: Swift.String? = nil
+        ) {
+            self.clusterArn = clusterArn
+            self.name = name
+            self.namespace = namespace
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The status of an in-cluster inference gateway in a global inference gateway. This status describes the membership in the global inference gateway, not the health of the in-cluster inference gateway.
+    public enum GlobalInferenceGatewayMemberStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The in-cluster inference gateway is added and receives requests.
+        case active
+        /// The in-cluster inference gateway is being added and doesn't receive requests yet.
+        case adding
+        /// Adding or removing the in-cluster inference gateway failed. For details, see FailureReason. After you fix the cause, remove the in-cluster inference gateway and add it again.
+        case failed
+        /// The in-cluster inference gateway is being removed.
+        case removing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GlobalInferenceGatewayMemberStatus] {
+            return [
+                .active,
+                .adding,
+                .failed,
+                .removing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .adding: return "ADDING"
+            case .failed: return "FAILED"
+            case .removing: return "REMOVING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct AddInferenceGatewayOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the global inference gateway.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The in-cluster inference gateway that you added.
+    /// This member is required.
+    public var gateway: SageMakerClientTypes.GlobalInferenceGatewayMember?
+    /// The ID of the global inference gateway.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the global inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the in-cluster inference gateway in the global inference gateway.
+    public var status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        gateway: SageMakerClientTypes.GlobalInferenceGatewayMember? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus? = nil
+    ) {
+        self.arn = arn
+        self.gateway = gateway
+        self.id = id
+        self.name = name
+        self.status = status
     }
 }
 
@@ -11235,7 +11662,9 @@ extension SageMakerClientTypes {
 extension SageMakerClientTypes {
 
     public enum ClusterInstanceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case attachInProgress
         case deepHealthCheckInProgress
+        case detachInProgress
         case failure
         case notFound
         case pending
@@ -11246,7 +11675,9 @@ extension SageMakerClientTypes {
 
         public static var allCases: [ClusterInstanceStatus] {
             return [
+                .attachInProgress,
                 .deepHealthCheckInProgress,
+                .detachInProgress,
                 .failure,
                 .notFound,
                 .pending,
@@ -11263,7 +11694,9 @@ extension SageMakerClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .attachInProgress: return "AttachInProgress"
             case .deepHealthCheckInProgress: return "DeepHealthCheckInProgress"
+            case .detachInProgress: return "DetachInProgress"
             case .failure: return "Failure"
             case .notFound: return "NotFound"
             case .pending: return "Pending"
@@ -12262,6 +12695,26 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// An Amazon Bedrock model that a model monitor configuration monitors.
+    public struct BedrockModelSource: Swift.Sendable {
+        /// The ID of the Amazon Bedrock model.
+        /// This member is required.
+        public var modelId: Swift.String?
+        /// Limits monitoring to the model invocations that carry these Amazon Bedrock request metadata entries. For more information, see [request metadata](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html) in the Amazon Bedrock User Guide.
+        public var requestMetadata: [Swift.String: Swift.String]?
+
+        public init(
+            modelId: Swift.String? = nil,
+            requestMetadata: [Swift.String: Swift.String]? = nil
+        ) {
+            self.modelId = modelId
+            self.requestMetadata = requestMetadata
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// The metadata of the Amazon Bedrock provisioned model throughput.
     public struct BedrockProvisionedModelThroughputMetadata: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the Amazon Bedrock provisioned model throughput.
@@ -12892,6 +13345,387 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// The status of a SageMaker Capacity Reservation.
+    public enum CapacityReservationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case expired
+        case scheduled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationStatus] {
+            return [
+                .active,
+                .expired,
+                .scheduled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .expired: return "Expired"
+            case .scheduled: return "Scheduled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Details about a SageMaker Capacity Reservation. A SageMaker Capacity Reservation reserves a number of instances of one instance type in one Availability Zone for a period of time.
+    public struct CapacityReservationDetail: Swift.Sendable {
+        /// The name of the Availability Zone of the reserved instances, for example us-east-1a. Availability Zone names can map to different physical zones in different accounts. To identify the same zone across accounts, use AvailabilityZoneId.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the reserved instances, for example use1-az1. An Availability Zone ID identifies the same physical zone in every account.
+        /// This member is required.
+        public var availabilityZoneId: Swift.String?
+        /// The time when the SageMaker Capacity Reservation was created.
+        /// This member is required.
+        public var creationTime: Foundation.Date?
+        /// The time when the SageMaker Capacity Reservation ends. This value is not returned if the reservation has no end time.
+        public var endTime: Foundation.Date?
+        /// The SageMaker AI instance type of the reserved instances, for example ml.p5.48xlarge.
+        /// This member is required.
+        public var instanceType: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var owner: Swift.String?
+        /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var smCapacityReservationArn: Swift.String?
+        /// The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        /// This member is required.
+        public var smCapacityReservationId: Swift.String?
+        /// The time when the reserved instances become available.
+        /// This member is required.
+        public var startTime: Foundation.Date?
+        /// The status of the SageMaker Capacity Reservation. SageMaker AI sets the status from the start and end times of the reservation. Valid values: Scheduled The current time is before StartTime. Active The current time is between StartTime and EndTime. You can use the reserved instances. Expired The current time is at or after EndTime.
+        /// This member is required.
+        public var status: SageMakerClientTypes.CapacityReservationStatus?
+        /// The number of instances in the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var totalInstanceCount: Swift.Int?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            endTime: Foundation.Date? = nil,
+            instanceType: Swift.String? = nil,
+            owner: Swift.String? = nil,
+            smCapacityReservationArn: Swift.String? = nil,
+            smCapacityReservationId: Swift.String? = nil,
+            startTime: Foundation.Date? = nil,
+            status: SageMakerClientTypes.CapacityReservationStatus? = nil,
+            totalInstanceCount: Swift.Int? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.creationTime = creationTime
+            self.endTime = endTime
+            self.instanceType = instanceType
+            self.owner = owner
+            self.smCapacityReservationArn = smCapacityReservationArn
+            self.smCapacityReservationId = smCapacityReservationId
+            self.startTime = startTime
+            self.status = status
+            self.totalInstanceCount = totalInstanceCount
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Whether one endpoint or multiple endpoints can use an ML capacity reservation.
+    public enum CapacityReservationEndpointSharing: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multipleEndpoints
+        case singleEndpoint
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationEndpointSharing] {
+            return [
+                .multipleEndpoints,
+                .singleEndpoint
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multipleEndpoints: return "MultipleEndpoints"
+            case .singleEndpoint: return "SingleEndpoint"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// How endpoints match an ML capacity reservation.
+    public enum CapacityReservationMatchCriteria: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `open`
+        case targeted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationMatchCriteria] {
+            return [
+                .open,
+                .targeted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .open: return "Open"
+            case .targeted: return "Targeted"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The status of an association between resources and a SageMaker Capacity Reservation.
+    public enum CapacityReservationOptInStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case inactive
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationOptInStatus] {
+            return [
+                .active,
+                .inactive,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .inactive: return "Inactive"
+            case .pending: return "Pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The association between the SageMaker AI endpoints in your account and a SageMaker Capacity Reservation, through one ML capacity reservation. To use the reserved instances for an endpoint, specify the ML capacity reservation ARN in the MlReservationArn field of ProductionVariantCapacityReservationConfig when you call CreateEndpointConfig.
+    public struct CapacityReservationEndpointsAssociation: Swift.Sendable {
+        /// The time when SageMaker AI started the current association. This time resets when you add the association again after it was removed or after it failed.
+        /// This member is required.
+        public var associatedTime: Foundation.Date?
+        /// Whether one endpoint or multiple endpoints can use the ML capacity reservation. Valid values: SingleEndpoint Only one endpoint can use the ML capacity reservation. MultipleEndpoints Multiple endpoints can use the ML capacity reservation.
+        public var endpointSharing: SageMakerClientTypes.CapacityReservationEndpointSharing?
+        /// The reason that the most recent attempt to add or remove the association failed. This value is returned only when the most recent attempt failed. After a failure to add the association, the status is Inactive. After a failure to remove the association, the status is Active.
+        public var failureReason: Swift.String?
+        /// How endpoints in your account match the ML capacity reservation. Valid values: Open Endpoints in your account use the ML capacity reservation automatically when their instance type matches. You don't specify the ML capacity reservation ARN when you create the endpoint. Targeted An endpoint uses the ML capacity reservation only when you specify its ARN when you create or update the endpoint.
+        public var matchCriteria: SageMakerClientTypes.CapacityReservationMatchCriteria?
+        /// The Amazon Resource Name (ARN) of the ML capacity reservation. Specify this ARN in CreateEndpointConfig to use the reserved instances for an endpoint. For a new ML capacity reservation, this value is returned when the status is Active.
+        public var mlReservationArn: Swift.String?
+        /// The name of the ML capacity reservation. The name is the last part of the ML capacity reservation ARN.
+        public var mlReservationId: Swift.String?
+        /// The status of the association. Valid values: Pending SageMaker AI is adding or removing the association. Active The resources are associated with the SageMaker Capacity Reservation and can use its instances. Inactive The resources are not associated with the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var status: SageMakerClientTypes.CapacityReservationOptInStatus?
+
+        public init(
+            associatedTime: Foundation.Date? = nil,
+            endpointSharing: SageMakerClientTypes.CapacityReservationEndpointSharing? = nil,
+            failureReason: Swift.String? = nil,
+            matchCriteria: SageMakerClientTypes.CapacityReservationMatchCriteria? = nil,
+            mlReservationArn: Swift.String? = nil,
+            mlReservationId: Swift.String? = nil,
+            status: SageMakerClientTypes.CapacityReservationOptInStatus? = nil
+        ) {
+            self.associatedTime = associatedTime
+            self.endpointSharing = endpointSharing
+            self.failureReason = failureReason
+            self.matchCriteria = matchCriteria
+            self.mlReservationArn = mlReservationArn
+            self.mlReservationId = mlReservationId
+            self.status = status
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The name of a field to filter SageMaker Capacity Reservations on.
+    public enum CapacityReservationFilterName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case status
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationFilterName] {
+            return [
+                .status
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .status: return "Status"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A filter for the ListCapacityReservations operation. A reservation matches the filter when its value for Name equals any of the values in Values.
+    public struct CapacityReservationFilter: Swift.Sendable {
+        /// The name of the field to filter on. The only supported value is Status.
+        /// This member is required.
+        public var name: SageMakerClientTypes.CapacityReservationFilterName?
+        /// The values to match. For the Status filter, valid values are Scheduled, Active, and Expired. Values are case sensitive. You can specify up to 10 values.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            name: SageMakerClientTypes.CapacityReservationFilterName? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The association between the SageMaker AI HyperPod clusters in your account and a SageMaker Capacity Reservation.
+    public struct CapacityReservationHyperPodClustersAssociation: Swift.Sendable {
+        /// The time when SageMaker AI started the current association. This time resets when you add the association again after it was removed or after it failed.
+        /// This member is required.
+        public var associatedTime: Foundation.Date?
+        /// The reason that the most recent attempt to add or remove the association failed. This value is returned only when the most recent attempt failed. After a failure to add the association, the status is Inactive. After a failure to remove the association, the status is Active.
+        public var failureReason: Swift.String?
+        /// The status of the association. Valid values: Pending SageMaker AI is adding or removing the association. Active The resources are associated with the SageMaker Capacity Reservation and can use its instances. Inactive The resources are not associated with the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var status: SageMakerClientTypes.CapacityReservationOptInStatus?
+
+        public init(
+            associatedTime: Foundation.Date? = nil,
+            failureReason: Swift.String? = nil,
+            status: SageMakerClientTypes.CapacityReservationOptInStatus? = nil
+        ) {
+            self.associatedTime = associatedTime
+            self.failureReason = failureReason
+            self.status = status
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A type of resource that uses instances from a SageMaker Capacity Reservation.
+    public enum CapacityReservationResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case endpoints
+        case hyperpodClusters
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationResourceType] {
+            return [
+                .endpoints,
+                .hyperpodClusters
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .endpoints: return "Endpoints"
+            case .hyperpodClusters: return "HyperPodClusters"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The instances from a SageMaker Capacity Reservation that one resource type uses in an account.
+    public struct CapacityReservationResourceUsage: Swift.Sendable {
+        /// The number of instances from the SageMaker Capacity Reservation that are in use.
+        /// This member is required.
+        public var inUseInstanceCount: Swift.Int?
+        /// The type of resource that uses the instances. Valid values: HyperPodClusters SageMaker AI HyperPod clusters. Endpoints SageMaker AI endpoints.
+        /// This member is required.
+        public var resourceType: SageMakerClientTypes.CapacityReservationResourceType?
+
+        public init(
+            inUseInstanceCount: Swift.Int? = nil,
+            resourceType: SageMakerClientTypes.CapacityReservationResourceType? = nil
+        ) {
+            self.inUseInstanceCount = inUseInstanceCount
+            self.resourceType = resourceType
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The instances from a SageMaker Capacity Reservation that one account uses.
+    public struct CapacityReservationInstanceUsage: Swift.Sendable {
+        /// The ID of the Amazon Web Services account that uses the instances.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The number of instances that the account uses, across all resource types.
+        /// This member is required.
+        public var inUseInstanceCount: Swift.Int?
+        /// The instance usage for each resource type that has instances in use in the account.
+        /// This member is required.
+        public var resourcesUsage: [SageMakerClientTypes.CapacityReservationResourceUsage]?
+
+        public init(
+            accountId: Swift.String? = nil,
+            inUseInstanceCount: Swift.Int? = nil,
+            resourcesUsage: [SageMakerClientTypes.CapacityReservationResourceUsage]? = nil
+        ) {
+            self.accountId = accountId
+            self.inUseInstanceCount = inUseInstanceCount
+            self.resourcesUsage = resourcesUsage
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     public enum CapacityReservationPreference: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case capacityReservationsOnly
         case sdkUnknown(Swift.String)
@@ -12912,6 +13746,82 @@ extension SageMakerClientTypes {
             case .capacityReservationsOnly: return "capacity-reservations-only"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// An association between one type of resource in your account and a SageMaker Capacity Reservation. Each item contains exactly one member.
+    public enum CapacityReservationResourceAssociation: Swift.Sendable {
+        /// The association between the SageMaker AI HyperPod clusters in your account and the SageMaker Capacity Reservation. The association applies to all HyperPod clusters in your account.
+        case hyperpodclusters(SageMakerClientTypes.CapacityReservationHyperPodClustersAssociation)
+        /// The association between the SageMaker AI endpoints in your account and the SageMaker Capacity Reservation, through one ML capacity reservation. The response includes one item for each ML capacity reservation.
+        case endpoints(SageMakerClientTypes.CapacityReservationEndpointsAssociation)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Summary information about a SageMaker Capacity Reservation.
+    public struct CapacityReservationSummary: Swift.Sendable {
+        /// The name of the Availability Zone of the reserved instances, for example us-east-1a. Availability Zone names can map to different physical zones in different accounts. To identify the same zone across accounts, use AvailabilityZoneId.
+        public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone of the reserved instances, for example use1-az1. An Availability Zone ID identifies the same physical zone in every account.
+        /// This member is required.
+        public var availabilityZoneId: Swift.String?
+        /// The time when the SageMaker Capacity Reservation was created.
+        /// This member is required.
+        public var creationTime: Foundation.Date?
+        /// The time when the SageMaker Capacity Reservation ends. This value is not returned if the reservation has no end time.
+        public var endTime: Foundation.Date?
+        /// The SageMaker AI instance type of the reserved instances, for example ml.p5.48xlarge.
+        /// This member is required.
+        public var instanceType: Swift.String?
+        /// The ID of the Amazon Web Services account that owns the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var owner: Swift.String?
+        /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var smCapacityReservationArn: Swift.String?
+        /// The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+        /// This member is required.
+        public var smCapacityReservationId: Swift.String?
+        /// The time when the reserved instances become available.
+        /// This member is required.
+        public var startTime: Foundation.Date?
+        /// The status of the SageMaker Capacity Reservation. SageMaker AI sets the status from the start and end times of the reservation. Valid values: Scheduled The current time is before StartTime. Active The current time is between StartTime and EndTime. You can use the reserved instances. Expired The current time is at or after EndTime.
+        /// This member is required.
+        public var status: SageMakerClientTypes.CapacityReservationStatus?
+        /// The number of instances in the SageMaker Capacity Reservation.
+        /// This member is required.
+        public var totalInstanceCount: Swift.Int?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            endTime: Foundation.Date? = nil,
+            instanceType: Swift.String? = nil,
+            owner: Swift.String? = nil,
+            smCapacityReservationArn: Swift.String? = nil,
+            smCapacityReservationId: Swift.String? = nil,
+            startTime: Foundation.Date? = nil,
+            status: SageMakerClientTypes.CapacityReservationStatus? = nil,
+            totalInstanceCount: Swift.Int? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.creationTime = creationTime
+            self.endTime = endTime
+            self.instanceType = instanceType
+            self.owner = owner
+            self.smCapacityReservationArn = smCapacityReservationArn
+            self.smCapacityReservationId = smCapacityReservationId
+            self.startTime = startTime
+            self.status = status
+            self.totalInstanceCount = totalInstanceCount
         }
     }
 }
@@ -15422,6 +16332,7 @@ extension SageMakerClientTypes {
     public enum SoftwareUpdateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case failed
         case inProgress
+        case partiallySucceeded
         case pending
         case rollbackComplete
         case rollbackInProgress
@@ -15432,6 +16343,7 @@ extension SageMakerClientTypes {
             return [
                 .failed,
                 .inProgress,
+                .partiallySucceeded,
                 .pending,
                 .rollbackComplete,
                 .rollbackInProgress,
@@ -15448,6 +16360,7 @@ extension SageMakerClientTypes {
             switch self {
             case .failed: return "Failed"
             case .inProgress: return "InProgress"
+            case .partiallySucceeded: return "PartiallySucceeded"
             case .pending: return "Pending"
             case .rollbackComplete: return "RollbackComplete"
             case .rollbackInProgress: return "RollbackInProgress"
@@ -16936,6 +17849,22 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// Contains the name of an existing Amazon Web Services CodeCommit repository to use for a STANDARD project.
+    public struct CodeCommitConfig: Swift.Sendable {
+        /// The name of an existing CodeCommit repository in your account.
+        /// This member is required.
+        public var repositoryName: Swift.String?
+
+        public init(
+            repositoryName: Swift.String? = nil
+        ) {
+            self.repositoryName = repositoryName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// A custom SageMaker AI image. For more information, see [Bring your own SageMaker AI image](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-byoi.html).
     public struct CustomImage: Swift.Sendable {
         /// The name of the AppImageConfig.
@@ -17859,29 +18788,6 @@ extension SageMakerClientTypes {
     }
 }
 
-/// There was a conflict when you attempted to modify a SageMaker entity such as an Experiment or Artifact.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 public enum MetricPublishFrequencyInSeconds: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
     /// Metrics publishing at 10 seconds frequency
     case freq10S
@@ -18432,29 +19338,6 @@ public struct CreateActionOutput: Swift.Sendable {
         actionArn: Swift.String? = nil
     ) {
         self.actionArn = actionArn
-    }
-}
-
-/// Resource being accessed is in use.
-public struct ResourceInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceInUse" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
     }
 }
 
@@ -21759,6 +22642,7 @@ extension SageMakerClientTypes {
         case lakeraGuard
         case models
         case modelEvaluation
+        case optimizer
         case performanceEvaluation
         case pipelines
         case projects
@@ -21786,6 +22670,7 @@ extension SageMakerClientTypes {
                 .lakeraGuard,
                 .models,
                 .modelEvaluation,
+                .optimizer,
                 .performanceEvaluation,
                 .pipelines,
                 .projects,
@@ -21819,6 +22704,7 @@ extension SageMakerClientTypes {
             case .lakeraGuard: return "LakeraGuard"
             case .models: return "Models"
             case .modelEvaluation: return "ModelEvaluation"
+            case .optimizer: return "Optimizer"
             case .performanceEvaluation: return "PerformanceEvaluation"
             case .pipelines: return "Pipelines"
             case .projects: return "Projects"
@@ -23343,6 +24229,43 @@ extension SageMakerClientTypes {
     }
 }
 
+extension SageMakerClientTypes {
+
+    /// The Amazon CloudWatch tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
+    public struct TracingConfig: Swift.Sendable {
+        /// Specifies whether tracing is enabled. Set to true to send traces to the log group. If you don't specify TracingConfig, tracing is disabled.
+        /// This member is required.
+        public var enableTracing: Swift.Bool?
+        /// The percentage of inference requests to trace. Valid values: 0 to 100. With 0, SageMaker traces no requests.
+        /// This member is required.
+        public var initialSamplingPercentage: Swift.Int?
+        /// The ID or ARN of the Key Management Service key that SageMaker uses to encrypt the payloads that it delivers to LargePayloadDeliveryS3Uri. If you specify a key, you also need to specify LargePayloadDeliveryS3Uri. The KmsKeyId can be any of the following formats, in the endpoint's Region:
+        ///
+        /// * Key ID – the unique identifier of the key
+        ///
+        /// * Key ARN – the Amazon Resource Name (ARN) of the key
+        ///
+        /// * Alias name – an alias for the key, starting with alias/
+        ///
+        /// * Alias ARN – the ARN of the alias
+        public var kmsKeyId: Swift.String?
+        /// The Amazon S3 URI that SageMaker delivers large request and response payloads of traced requests to. SageMaker truncates payloads larger than 512 KiB in the trace and delivers the full payload to the specified S3 URI. If you don't specify one, only the truncated payload is available.
+        public var largePayloadDeliveryS3Uri: Swift.String?
+
+        public init(
+            enableTracing: Swift.Bool? = nil,
+            initialSamplingPercentage: Swift.Int? = nil,
+            kmsKeyId: Swift.String? = nil,
+            largePayloadDeliveryS3Uri: Swift.String? = nil
+        ) {
+            self.enableTracing = enableTracing
+            self.initialSamplingPercentage = initialSamplingPercentage
+            self.kmsKeyId = kmsKeyId
+            self.largePayloadDeliveryS3Uri = largePayloadDeliveryS3Uri
+        }
+    }
+}
+
 public struct CreateEndpointConfigInput: Swift.Sendable {
     /// Specifies configuration for how an endpoint performs asynchronous inference. This is a required field in order for your Endpoint to be invoked using [InvokeEndpointAsync](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_runtime_InvokeEndpointAsync.html).
     public var asyncInferenceConfig: SageMakerClientTypes.AsyncInferenceConfig?
@@ -23381,6 +24304,8 @@ public struct CreateEndpointConfigInput: Swift.Sendable {
     public var shadowProductionVariants: [SageMakerClientTypes.ProductionVariant]?
     /// An array of key-value pairs. You can use tags to categorize your Amazon Web Services resources in different ways, for example, by purpose, owner, or environment. For more information, see [Tagging Amazon Web Services Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html).
     public var tags: [SageMakerClientTypes.Tag]?
+    /// The configuration for tracing the inference requests that the endpoint receives.
+    public var tracingConfig: SageMakerClientTypes.TracingConfig?
     /// Specifies an Amazon Virtual Private Cloud (VPC) that your SageMaker jobs, hosted models, and compute resources have access to. You can control access to and from your resources by configuring a VPC. For more information, see [Give SageMaker Access to Resources in your Amazon VPC](https://docs.aws.amazon.com/sagemaker/latest/dg/infrastructure-give-access.html).
     public var vpcConfig: SageMakerClientTypes.VpcConfig?
 
@@ -23397,6 +24322,7 @@ public struct CreateEndpointConfigInput: Swift.Sendable {
         productionVariants: [SageMakerClientTypes.ProductionVariant]? = nil,
         shadowProductionVariants: [SageMakerClientTypes.ProductionVariant]? = nil,
         tags: [SageMakerClientTypes.Tag]? = nil,
+        tracingConfig: SageMakerClientTypes.TracingConfig? = nil,
         vpcConfig: SageMakerClientTypes.VpcConfig? = nil
     ) {
         self.asyncInferenceConfig = asyncInferenceConfig
@@ -23411,6 +24337,7 @@ public struct CreateEndpointConfigInput: Swift.Sendable {
         self.productionVariants = productionVariants
         self.shadowProductionVariants = shadowProductionVariants
         self.tags = tags
+        self.tracingConfig = tracingConfig
         self.vpcConfig = vpcConfig
     }
 }
@@ -24551,6 +25478,167 @@ public struct CreateFlowDefinitionOutput: Swift.Sendable {
         flowDefinitionArn: Swift.String? = nil
     ) {
         self.flowDefinitionArn = flowDefinitionArn
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The relative weights of the four routing signals, each from 0 to 1. Specify all four weights or none. If you specify them, they must sum to 1.0, within 0.001. If you specify none, the global inference gateway uses default weights.
+    public struct GlobalInferenceGatewayRoutingWeights: Swift.Sendable {
+        /// The weight of the recent error rate of the cluster.
+        public var errorRate: Swift.Float?
+        /// The weight of the free key-value (KV) cache capacity on the cluster.
+        public var kvHeadroom: Swift.Float?
+        /// The weight of the number of requests that are waiting on the cluster.
+        public var queueDepth: Swift.Float?
+        /// The weight of how close the cluster is to the caller.
+        public var regionProximity: Swift.Float?
+
+        public init(
+            errorRate: Swift.Float? = nil,
+            kvHeadroom: Swift.Float? = nil,
+            queueDepth: Swift.Float? = nil,
+            regionProximity: Swift.Float? = nil
+        ) {
+            self.errorRate = errorRate
+            self.kvHeadroom = kvHeadroom
+            self.queueDepth = queueDepth
+            self.regionProximity = regionProximity
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The routing configuration of a global inference gateway. To add or remove in-cluster inference gateways, use AddInferenceGateway and RemoveInferenceGateway.
+    public struct GlobalInferenceGatewayRouting: Swift.Sendable {
+        /// The weights that the global inference gateway applies to each routing signal when it scores the in-cluster inference gateways for a request.
+        /// This member is required.
+        public var weights: SageMakerClientTypes.GlobalInferenceGatewayRoutingWeights?
+
+        public init(
+            weights: SageMakerClientTypes.GlobalInferenceGatewayRoutingWeights? = nil
+        ) {
+            self.weights = weights
+        }
+    }
+}
+
+public struct CreateGlobalInferenceGatewayInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. An idempotent operation completes no more than one time. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to access your SageMaker HyperPod clusters. The role must be in your account and partition, and you must have iam:PassRole permission for it. You can't change the role after you create the global inference gateway.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// The 1 to 10 in-cluster inference gateways to add to the global inference gateway. A global inference gateway must always have at least one in-cluster inference gateway, so RemoveInferenceGateway can't remove the last one.
+    /// This member is required.
+    public var gateways: [SageMakerClientTypes.GlobalInferenceGatewayMember]?
+    /// The name of the global inference gateway. The name must be unique in your account in the current Region, and is case-sensitive. The name can't be exactly 12 lowercase letters or digits, because the global inference gateway ID uses that format.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The routing configuration of the global inference gateway. If you omit it, the global inference gateway uses default routing weights.
+    public var routing: SageMakerClientTypes.GlobalInferenceGatewayRouting?
+    /// Custom tags for managing the global inference gateway as an Amazon Web Services resource. You can add tags to your global inference gateway in the same way you add them in other Amazon Web Services services that support tagging. For more information about tagging Amazon Web Services resources, see [Tagging your Amazon Web Services resources](https://docs.aws.amazon.com/tag-editor/latest/userguide/tagging.html) in the Tagging Amazon Web Services Resources User Guide. The global inference gateway doesn't return tags in its responses. To read the tags, use ListTags.
+    public var tags: [SageMakerClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        gateways: [SageMakerClientTypes.GlobalInferenceGatewayMember]? = nil,
+        name: Swift.String? = nil,
+        routing: SageMakerClientTypes.GlobalInferenceGatewayRouting? = nil,
+        tags: [SageMakerClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.executionRoleArn = executionRoleArn
+        self.gateways = gateways
+        self.name = name
+        self.routing = routing
+        self.tags = tags
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The status of a global inference gateway.
+    public enum GlobalInferenceGatewayStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The global inference gateway is serving requests, and no operation is in progress.
+        case active
+        /// The global inference gateway is being created. Don't send inference requests to it yet.
+        case creating
+        /// The global inference gateway is being deleted.
+        case deleting
+        /// The global inference gateway failed. For details, see FailureReason.
+        case failed
+        /// An update, add, or remove operation is in progress. The global inference gateway continues to serve requests.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GlobalInferenceGatewayStatus] {
+            return [
+                .active,
+                .creating,
+                .deleting,
+                .failed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Contains the identifiers and status of the new global inference gateway, and the parameters from the request except Tags. To read the tags, use ListTags.
+public struct CreateGlobalInferenceGatewayOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the global inference gateway.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to access your SageMaker HyperPod clusters.
+    public var executionRoleArn: Swift.String?
+    /// The in-cluster inference gateways that you specified in the request.
+    public var gateways: [SageMakerClientTypes.GlobalInferenceGatewayMember]?
+    /// The ID of the global inference gateway.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the global inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The routing configuration of the global inference gateway.
+    public var routing: SageMakerClientTypes.GlobalInferenceGatewayRouting?
+    /// The status of the global inference gateway. A new global inference gateway starts in the CREATING status.
+    /// This member is required.
+    public var status: SageMakerClientTypes.GlobalInferenceGatewayStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        gateways: [SageMakerClientTypes.GlobalInferenceGatewayMember]? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        routing: SageMakerClientTypes.GlobalInferenceGatewayRouting? = nil,
+        status: SageMakerClientTypes.GlobalInferenceGatewayStatus? = nil
+    ) {
+        self.arn = arn
+        self.executionRoleArn = executionRoleArn
+        self.gateways = gateways
+        self.id = id
+        self.name = name
+        self.routing = routing
+        self.status = status
     }
 }
 
@@ -27027,6 +28115,8 @@ extension SageMakerClientTypes {
         case agentRftEvaluation
         case dataQualityEvaluation
         case dataTransformation
+        case gapAnalysis
+        case genAiEvaluation
         case syntheticDataGeneration
         case sdkUnknown(Swift.String)
 
@@ -27036,6 +28126,8 @@ extension SageMakerClientTypes {
                 .agentRftEvaluation,
                 .dataQualityEvaluation,
                 .dataTransformation,
+                .gapAnalysis,
+                .genAiEvaluation,
                 .syntheticDataGeneration
             ]
         }
@@ -27051,6 +28143,8 @@ extension SageMakerClientTypes {
             case .agentRftEvaluation: return "AgentRFTEvaluation"
             case .dataQualityEvaluation: return "DataQualityEvaluation"
             case .dataTransformation: return "DataTransformation"
+            case .gapAnalysis: return "GapAnalysis"
+            case .genAiEvaluation: return "GenAIEvaluation"
             case .syntheticDataGeneration: return "SyntheticDataGeneration"
             case let .sdkUnknown(s): return s
             }
@@ -28135,6 +29229,99 @@ public struct CreateLabelingJobOutput: Swift.Sendable {
 
 extension SageMakerClientTypes {
 
+    /// The metrics that candidates are expected to report for one evaluation criterion.
+    public struct LeaderboardRequiredMetric: Swift.Sendable {
+        /// The name of the evaluation criterion.
+        /// This member is required.
+        public var criterionName: Swift.String?
+        /// The names of the metrics for the criterion.
+        /// This member is required.
+        public var metricNames: [Swift.String]?
+
+        public init(
+            criterionName: Swift.String? = nil,
+            metricNames: [Swift.String]? = nil
+        ) {
+            self.criterionName = criterionName
+            self.metricNames = metricNames
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The type of a leaderboard.
+    public enum LeaderboardType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A leaderboard that ranks your own models. Each candidate has a CustomerModelConfig.
+        case customerModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LeaderboardType] {
+            return [
+                .customerModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customerModel: return "CUSTOMER_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateLeaderboardInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier for the request. If you don't specify a client token, the Amazon Web Services SDKs and the Amazon Web Services CLI generate one for you.
+    public var clientToken: Swift.String?
+    /// A description of the leaderboard.
+    public var description: Swift.String?
+    /// The name of the leaderboard. The name must be unique in your account in the current Region.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The metrics that you expect each candidate on the leaderboard to report, grouped by evaluation criterion. SageMaker stores this list with the leaderboard and returns it in GetLeaderboard. AddCandidate doesn't check evaluation metrics against this list. You can't change the list after you create the leaderboard.
+    public var requiredMetrics: [SageMakerClientTypes.LeaderboardRequiredMetric]?
+    /// Tags to apply to the leaderboard. You can add tags to your leaderboard in the same way you add them in other Amazon Web Services services that support tagging. For more information about tagging Amazon Web Services resources, see [Tagging your Amazon Web Services resources](https://docs.aws.amazon.com/tag-editor/latest/userguide/tagging.html) in the Tagging Amazon Web Services Resources User Guide.
+    public var tags: [SageMakerClientTypes.Tag]?
+    /// The type of the leaderboard. The type determines what kind of candidates the leaderboard ranks.
+    /// This member is required.
+    public var type: SageMakerClientTypes.LeaderboardType?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        requiredMetrics: [SageMakerClientTypes.LeaderboardRequiredMetric]? = nil,
+        tags: [SageMakerClientTypes.Tag]? = nil,
+        type: SageMakerClientTypes.LeaderboardType? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.name = name
+        self.requiredMetrics = requiredMetrics
+        self.tags = tags
+        self.type = type
+    }
+}
+
+public struct CreateLeaderboardOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the leaderboard.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+extension SageMakerClientTypes {
+
     public enum ModelRegistrationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case autoModelRegistrationDisabled
         case autoModelRegistrationEnabled
@@ -28163,6 +29350,8 @@ extension SageMakerClientTypes {
 }
 
 public struct CreateMlflowAppInput: Swift.Sendable {
+    /// Specifies the fine-grained access control (FGAC) configuration for the MLflow App, including whether FGAC is enabled and the Platform Admin. To enable FGAC when you create the app, set Status to ENABLED and specify an AdminPrincipalArn. If you don't specify this parameter, the app doesn't use FGAC.
+    public var accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration?
     /// Indicates whether this MLflow app is the default for the entire account.
     public var accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus?
     /// The S3 URI for a general purpose bucket to use as the MLflow App artifact store.
@@ -28186,6 +29375,7 @@ public struct CreateMlflowAppInput: Swift.Sendable {
     public var weeklyMaintenanceWindowStart: Swift.String?
 
     public init(
+        accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration? = nil,
         accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus? = nil,
         artifactStoreUri: Swift.String? = nil,
         defaultDomainIdList: [Swift.String]? = nil,
@@ -28196,6 +29386,7 @@ public struct CreateMlflowAppInput: Swift.Sendable {
         tags: [SageMakerClientTypes.Tag]? = nil,
         weeklyMaintenanceWindowStart: Swift.String? = nil
     ) {
+        self.accessControlConfiguration = accessControlConfiguration
         self.accountDefaultStatus = accountDefaultStatus
         self.artifactStoreUri = artifactStoreUri
         self.defaultDomainIdList = defaultDomainIdList
@@ -28840,6 +30031,162 @@ public struct CreateModelExplainabilityJobDefinitionOutput: Swift.Sendable {
         jobDefinitionArn: Swift.String? = nil
     ) {
         self.jobDefinitionArn = jobDefinitionArn
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The settings that determine how many traces a model monitor configuration samples.
+    public struct ModelMonitorSampling: Swift.Sendable {
+        /// The maximum number of records to sample. Valid values are from 1 to 5000.
+        public var maxRecords: Swift.Int?
+        /// The percentage of traces to sample. Valid values are from 0.01 to 100.
+        /// This member is required.
+        public var samplingPercentage: Swift.Double?
+
+        public init(
+            maxRecords: Swift.Int? = nil,
+            samplingPercentage: Swift.Double? = nil
+        ) {
+            self.maxRecords = maxRecords
+            self.samplingPercentage = samplingPercentage
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// One Eval Criteria and the sampling settings that every evaluator under it shares.
+    public struct EvalCriteriaConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Eval Criteria, a SageMaker AI hub content resource. The ARN can end with a version in the form major.minor.patch.
+        /// This member is required.
+        public var evalCriteriaArn: Swift.String?
+        /// The version of the Eval Criteria, in the form major.minor.patch. Each part is 1 to 4 digits.
+        public var evalCriteriaVersion: Swift.String?
+        /// The sampling settings that every evaluator under the Eval Criteria shares.
+        /// This member is required.
+        public var sampling: SageMakerClientTypes.ModelMonitorSampling?
+
+        public init(
+            evalCriteriaArn: Swift.String? = nil,
+            evalCriteriaVersion: Swift.String? = nil,
+            sampling: SageMakerClientTypes.ModelMonitorSampling? = nil
+        ) {
+            self.evalCriteriaArn = evalCriteriaArn
+            self.evalCriteriaVersion = evalCriteriaVersion
+            self.sampling = sampling
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The evaluation monitoring settings. Specify exactly one member: EvalCriteria for one Eval Criteria, or EvalCriteriaList for a list of Eval Criteria, each with its own sampling.
+    public enum EvaluationConfig: Swift.Sendable {
+        /// One Eval Criteria and its sampling settings.
+        case evalcriteria(SageMakerClientTypes.EvalCriteriaConfig)
+        /// A list of Eval Criteria, each with its own sampling settings.
+        case evalcriterialist([SageMakerClientTypes.EvalCriteriaConfig])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A SageMaker AI endpoint that a model monitor configuration monitors.
+    public struct SageMakerEndpointSource: Swift.Sendable {
+        /// The name of the endpoint.
+        /// This member is required.
+        public var endpointName: Swift.String?
+        /// The name of the production variant on the endpoint.
+        public var variantName: Swift.String?
+
+        public init(
+            endpointName: Swift.String? = nil,
+            variantName: Swift.String? = nil
+        ) {
+            self.endpointName = endpointName
+            self.variantName = variantName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The source that a model monitor configuration monitors. Specify exactly one member.
+    public enum MonitoringSource: Swift.Sendable {
+        /// A SageMaker AI endpoint to monitor.
+        case sagemakerendpoint(SageMakerClientTypes.SageMakerEndpointSource)
+        /// An Amazon Bedrock model to monitor.
+        case bedrockmodel(SageMakerClientTypes.BedrockModelSource)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The schedule on which a model monitor configuration runs.
+    public struct ModelMonitorScheduleConfig: Swift.Sendable {
+        /// The schedule expression for the model monitor configuration.
+        /// This member is required.
+        public var scheduleExpression: Swift.String?
+
+        public init(
+            scheduleExpression: Swift.String? = nil
+        ) {
+            self.scheduleExpression = scheduleExpression
+        }
+    }
+}
+
+public struct CreateModelMonitorConfigInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, you get the result of the original request and no error.
+    public var clientToken: Swift.String?
+    /// The evaluation monitoring settings. Specify EvaluationConfig.
+    public var evaluationConfig: SageMakerClientTypes.EvaluationConfig?
+    /// The name of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigName: Swift.String?
+    /// The source that the model monitor configuration monitors.
+    /// This member is required.
+    public var monitoringSource: SageMakerClientTypes.MonitoringSource?
+    /// The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The schedule on which the model monitor configuration runs.
+    /// This member is required.
+    public var scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig?
+    /// A list of key-value pairs to apply to the model monitor configuration. For information about tagging, see [Tagging Amazon Web Services resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in the Amazon Web Services General Reference.
+    public var tags: [SageMakerClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        evaluationConfig: SageMakerClientTypes.EvaluationConfig? = nil,
+        modelMonitorConfigName: Swift.String? = nil,
+        monitoringSource: SageMakerClientTypes.MonitoringSource? = nil,
+        roleArn: Swift.String? = nil,
+        scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig? = nil,
+        tags: [SageMakerClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.evaluationConfig = evaluationConfig
+        self.modelMonitorConfigName = modelMonitorConfigName
+        self.monitoringSource = monitoringSource
+        self.roleArn = roleArn
+        self.scheduleConfig = scheduleConfig
+        self.tags = tags
+    }
+}
+
+public struct CreateModelMonitorConfigOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigArn: Swift.String?
+
+    public init(
+        modelMonitorConfigArn: Swift.String? = nil
+    ) {
+        self.modelMonitorConfigArn = modelMonitorConfigArn
     }
 }
 
@@ -32448,6 +33795,40 @@ public struct CreateProcessingJobOutput: Swift.Sendable {
 
 extension SageMakerClientTypes {
 
+    /// The source code repository configuration for a project. Specify exactly one repository type.
+    public struct RepositoryConfig: Swift.Sendable {
+        /// An existing Amazon Web Services CodeCommit repository to use for the project.
+        public var codeCommitConfig: SageMakerClientTypes.CodeCommitConfig?
+
+        public init(
+            codeCommitConfig: SageMakerClientTypes.CodeCommitConfig? = nil
+        ) {
+            self.codeCommitConfig = codeCommitConfig
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The configuration for a STANDARD project. STANDARD projects are available only in the US East (N. Virginia) and US West (Oregon) Regions.
+    public struct ProjectConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of an existing leaderboard to use for the project. If you don't specify a leaderboard, SageMaker creates one.
+        public var leaderboardArn: Swift.String?
+        /// The source code repository for the project. If you don't specify a repository, SageMaker creates an Amazon Web Services CodeCommit repository named sagemaker- followed by the project ID.
+        public var repositoryConfig: SageMakerClientTypes.RepositoryConfig?
+
+        public init(
+            leaderboardArn: Swift.String? = nil,
+            repositoryConfig: SageMakerClientTypes.RepositoryConfig? = nil
+        ) {
+            self.leaderboardArn = leaderboardArn
+            self.repositoryConfig = repositoryConfig
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// A key value pair used when you provision a project as a service catalog product. For information, see [What is Amazon Web Services Service Catalog](https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html).
     public struct ProvisioningParameter: Swift.Sendable {
         /// The key that identifies a provisioning parameter.
@@ -32509,6 +33890,8 @@ extension SageMakerClientTypes {
 }
 
 public struct CreateProjectInput: Swift.Sendable {
+    /// The configuration for a STANDARD project. Specify this to create a STANDARD project. You can't specify ProjectConfig together with ServiceCatalogProvisioningDetails or TemplateProviders.
+    public var projectConfig: SageMakerClientTypes.ProjectConfig?
     /// A description for the project.
     public var projectDescription: Swift.String?
     /// The name of the project.
@@ -32522,12 +33905,14 @@ public struct CreateProjectInput: Swift.Sendable {
     public var templateProviders: [SageMakerClientTypes.CreateTemplateProvider]?
 
     public init(
+        projectConfig: SageMakerClientTypes.ProjectConfig? = nil,
         projectDescription: Swift.String? = nil,
         projectName: Swift.String? = nil,
         serviceCatalogProvisioningDetails: SageMakerClientTypes.ServiceCatalogProvisioningDetails? = nil,
         tags: [SageMakerClientTypes.Tag]? = nil,
         templateProviders: [SageMakerClientTypes.CreateTemplateProvider]? = nil
     ) {
+        self.projectConfig = projectConfig
         self.projectDescription = projectDescription
         self.projectName = projectName
         self.serviceCatalogProvisioningDetails = serviceCatalogProvisioningDetails
@@ -34846,6 +36231,28 @@ public struct DeleteAssociationOutput: Swift.Sendable {
     }
 }
 
+public struct DeleteCandidateInput: Swift.Sendable {
+    /// The ID of the candidate to delete.
+    /// This member is required.
+    public var candidateId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+    /// This member is required.
+    public var leaderboardArn: Swift.String?
+
+    public init(
+        candidateId: Swift.String? = nil,
+        leaderboardArn: Swift.String? = nil
+    ) {
+        self.candidateId = candidateId
+        self.leaderboardArn = leaderboardArn
+    }
+}
+
+public struct DeleteCandidateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteClusterInput: Swift.Sendable {
     /// The string name or the Amazon Resource Name (ARN) of the SageMaker HyperPod cluster to delete.
     /// This member is required.
@@ -35176,6 +36583,37 @@ public struct DeleteFlowDefinitionOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteGlobalInferenceGatewayInput: Swift.Sendable {
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway to delete.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+public struct DeleteGlobalInferenceGatewayOutput: Swift.Sendable {
+    /// Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was an ARN or Id.
+    public var arn: Swift.String?
+    /// Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was an ARN or Id.
+    public var id: Swift.String?
+    /// Set when a global inference gateway was deleted, and for an already-gone one when the Identifier was a name.
+    public var name: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.id = id
+        self.name = name
+    }
+}
+
 public struct DeleteHubInput: Swift.Sendable {
     /// The name of the hub to delete.
     /// This member is required.
@@ -35378,6 +36816,23 @@ public struct DeleteJobOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteLeaderboardInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the leaderboard to delete.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+public struct DeleteLeaderboardOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteMlflowAppInput: Swift.Sendable {
     /// The ARN of the MLflow App to delete.
     /// This member is required.
@@ -35470,6 +36925,27 @@ public struct DeleteModelExplainabilityJobDefinitionInput: Swift.Sendable {
     ) {
         self.jobDefinitionName = jobDefinitionName
     }
+}
+
+public struct DeleteModelMonitorConfigInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following:
+    ///
+    /// * The name of the model monitor configuration.
+    ///
+    /// * The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigNameOrArn: Swift.String?
+
+    public init(
+        modelMonitorConfigNameOrArn: Swift.String? = nil
+    ) {
+        self.modelMonitorConfigNameOrArn = modelMonitorConfigNameOrArn
+    }
+}
+
+public struct DeleteModelMonitorConfigOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteModelPackageInput: Swift.Sendable {
@@ -36921,6 +38397,30 @@ public struct DescribeAutoMLJobV2Output: Swift.Sendable {
         self.resolvedAttributes = resolvedAttributes
         self.roleArn = roleArn
         self.securityConfig = securityConfig
+    }
+}
+
+public struct DescribeCapacityReservationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+    /// This member is required.
+    public var smCapacityReservationArn: Swift.String?
+
+    public init(
+        smCapacityReservationArn: Swift.String? = nil
+    ) {
+        self.smCapacityReservationArn = smCapacityReservationArn
+    }
+}
+
+public struct DescribeCapacityReservationOutput: Swift.Sendable {
+    /// Details about the SageMaker Capacity Reservation.
+    /// This member is required.
+    public var capacityReservation: SageMakerClientTypes.CapacityReservationDetail?
+
+    public init(
+        capacityReservation: SageMakerClientTypes.CapacityReservationDetail? = nil
+    ) {
+        self.capacityReservation = capacityReservation
     }
 }
 
@@ -38898,6 +40398,8 @@ public struct DescribeEndpointOutput: Swift.Sendable {
     public var productionVariants: [SageMakerClientTypes.ProductionVariantSummary]?
     /// An array of [ProductionVariantSummary](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_ProductionVariantSummary.html) objects, one for each model that you want to host at this endpoint in shadow mode with production traffic replicated from the model specified on ProductionVariants.
     public var shadowProductionVariants: [SageMakerClientTypes.ProductionVariantSummary]?
+    /// The tracing configuration of the endpoint, if its endpoint configuration sets one.
+    public var tracingConfig: SageMakerClientTypes.TracingConfig?
 
     public init(
         asyncInferenceConfig: SageMakerClientTypes.AsyncInferenceConfig? = nil,
@@ -38915,7 +40417,8 @@ public struct DescribeEndpointOutput: Swift.Sendable {
         metricsConfig: SageMakerClientTypes.MetricsConfig? = nil,
         pendingDeploymentSummary: SageMakerClientTypes.PendingDeploymentSummary? = nil,
         productionVariants: [SageMakerClientTypes.ProductionVariantSummary]? = nil,
-        shadowProductionVariants: [SageMakerClientTypes.ProductionVariantSummary]? = nil
+        shadowProductionVariants: [SageMakerClientTypes.ProductionVariantSummary]? = nil,
+        tracingConfig: SageMakerClientTypes.TracingConfig? = nil
     ) {
         self.asyncInferenceConfig = asyncInferenceConfig
         self.creationTime = creationTime
@@ -38933,6 +40436,7 @@ public struct DescribeEndpointOutput: Swift.Sendable {
         self.pendingDeploymentSummary = pendingDeploymentSummary
         self.productionVariants = productionVariants
         self.shadowProductionVariants = shadowProductionVariants
+        self.tracingConfig = tracingConfig
     }
 }
 
@@ -38979,6 +40483,8 @@ public struct DescribeEndpointConfigOutput: Swift.Sendable {
     public var productionVariants: [SageMakerClientTypes.ProductionVariant]?
     /// An array of ProductionVariant objects, one for each model that you want to host at this endpoint in shadow mode with production traffic replicated from the model specified on ProductionVariants.
     public var shadowProductionVariants: [SageMakerClientTypes.ProductionVariant]?
+    /// The tracing configuration, if the endpoint configuration sets one.
+    public var tracingConfig: SageMakerClientTypes.TracingConfig?
     /// Specifies an Amazon Virtual Private Cloud (VPC) that your SageMaker jobs, hosted models, and compute resources have access to. You can control access to and from your resources by configuring a VPC. For more information, see [Give SageMaker Access to Resources in your Amazon VPC](https://docs.aws.amazon.com/sagemaker/latest/dg/infrastructure-give-access.html).
     public var vpcConfig: SageMakerClientTypes.VpcConfig?
 
@@ -38996,6 +40502,7 @@ public struct DescribeEndpointConfigOutput: Swift.Sendable {
         metricsConfig: SageMakerClientTypes.MetricsConfig? = nil,
         productionVariants: [SageMakerClientTypes.ProductionVariant]? = nil,
         shadowProductionVariants: [SageMakerClientTypes.ProductionVariant]? = nil,
+        tracingConfig: SageMakerClientTypes.TracingConfig? = nil,
         vpcConfig: SageMakerClientTypes.VpcConfig? = nil
     ) {
         self.asyncInferenceConfig = asyncInferenceConfig
@@ -39011,6 +40518,7 @@ public struct DescribeEndpointConfigOutput: Swift.Sendable {
         self.metricsConfig = metricsConfig
         self.productionVariants = productionVariants
         self.shadowProductionVariants = shadowProductionVariants
+        self.tracingConfig = tracingConfig
         self.vpcConfig = vpcConfig
     }
 }
@@ -39550,6 +41058,70 @@ public struct DescribeFlowDefinitionOutput: Swift.Sendable {
         self.humanLoopRequestSource = humanLoopRequestSource
         self.outputConfig = outputConfig
         self.roleArn = roleArn
+    }
+}
+
+public struct DescribeGlobalInferenceGatewayInput: Swift.Sendable {
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        identifier: Swift.String? = nil
+    ) {
+        self.identifier = identifier
+    }
+}
+
+public struct DescribeGlobalInferenceGatewayOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the global inference gateway.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time when the global inference gateway was created.
+    public var creationTime: Foundation.Date?
+    /// The URL that you use to invoke the global inference gateway. This value is set after the global inference gateway becomes ACTIVE.
+    public var endpointUrl: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that the global inference gateway assumes to access your SageMaker HyperPod clusters. You can't change the role after you create the global inference gateway.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// The reason that the global inference gateway failed. SageMaker returns this value only when the status is FAILED.
+    public var failureReason: Swift.String?
+    /// The ID of the global inference gateway.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the global inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The routing configuration of the global inference gateway.
+    public var routing: SageMakerClientTypes.GlobalInferenceGatewayRouting?
+    /// The status of the global inference gateway.
+    /// This member is required.
+    public var status: SageMakerClientTypes.GlobalInferenceGatewayStatus?
+    /// The name of the VPC endpoint service to create an interface VPC endpoint (AWS PrivateLink) from, so that you can call EndpointUrl without going over the internet. This value is set after the global inference gateway becomes ACTIVE.
+    public var vpcEndpointServiceName: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        endpointUrl: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        failureReason: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        routing: SageMakerClientTypes.GlobalInferenceGatewayRouting? = nil,
+        status: SageMakerClientTypes.GlobalInferenceGatewayStatus? = nil,
+        vpcEndpointServiceName: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.endpointUrl = endpointUrl
+        self.executionRoleArn = executionRoleArn
+        self.failureReason = failureReason
+        self.id = id
+        self.name = name
+        self.routing = routing
+        self.status = status
+        self.vpcEndpointServiceName = vpcEndpointServiceName
     }
 }
 
@@ -42321,6 +43893,8 @@ extension SageMakerClientTypes {
 }
 
 public struct DescribeMlflowAppOutput: Swift.Sendable {
+    /// Contains the fine-grained access control (FGAC) configuration for the MLflow App, including whether FGAC is enabled and the ARN of the Platform Admin.
+    public var accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration?
     /// Indicates whether this MLflow app is the default for the entire account.
     public var accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus?
     /// The ARN of the MLflow App.
@@ -42355,6 +43929,7 @@ public struct DescribeMlflowAppOutput: Swift.Sendable {
     public var weeklyMaintenanceWindowStart: Swift.String?
 
     public init(
+        accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration? = nil,
         accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus? = nil,
         arn: Swift.String? = nil,
         artifactStoreUri: Swift.String? = nil,
@@ -42372,6 +43947,7 @@ public struct DescribeMlflowAppOutput: Swift.Sendable {
         status: SageMakerClientTypes.MlflowAppStatus? = nil,
         weeklyMaintenanceWindowStart: Swift.String? = nil
     ) {
+        self.accessControlConfiguration = accessControlConfiguration
         self.accountDefaultStatus = accountDefaultStatus
         self.arn = arn
         self.artifactStoreUri = artifactStoreUri
@@ -44839,6 +46415,33 @@ public struct DescribeProjectInput: Swift.Sendable {
 
 extension SageMakerClientTypes {
 
+    /// The configuration of a STANDARD project.
+    public struct ProjectConfigDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the project's leaderboard.
+        public var leaderboardArn: Swift.String?
+        /// The source code repository for the project.
+        public var repositoryConfig: SageMakerClientTypes.RepositoryConfig?
+        /// The HTTPS clone URL of the project's source code repository.
+        public var repositoryUrl: Swift.String?
+        /// Why creating the project failed. Set only when creation fails.
+        public var statusMessage: Swift.String?
+
+        public init(
+            leaderboardArn: Swift.String? = nil,
+            repositoryConfig: SageMakerClientTypes.RepositoryConfig? = nil,
+            repositoryUrl: Swift.String? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.leaderboardArn = leaderboardArn
+            self.repositoryConfig = repositoryConfig
+            self.repositoryUrl = repositoryUrl
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     public enum ProjectStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case createCompleted
         case createFailed
@@ -44884,6 +46487,38 @@ extension SageMakerClientTypes {
             case .updateCompleted: return "UpdateCompleted"
             case .updateFailed: return "UpdateFailed"
             case .updateInProgress: return "UpdateInProgress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The type of a project, STANDARD or CLASSIC.
+    public enum ProjectType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// A project that provisions resources from an Amazon Web Services Service Catalog product or from template providers.
+        case classic
+        /// A project that SageMaker sets up with an Amazon Web Services CodeCommit repository and a leaderboard.
+        case standard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProjectType] {
+            return [
+                .classic,
+                .standard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .classic: return "CLASSIC"
+            case .standard: return "STANDARD"
             case let .sdkUnknown(s): return s
             }
         }
@@ -44947,6 +46582,8 @@ public struct DescribeProjectOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the project.
     /// This member is required.
     public var projectArn: Swift.String?
+    /// The configuration of a STANDARD project. Returned only for STANDARD projects.
+    public var projectConfigDetails: SageMakerClientTypes.ProjectConfigDetails?
     /// The description of the project.
     public var projectDescription: Swift.String?
     /// The ID of the project.
@@ -44958,6 +46595,8 @@ public struct DescribeProjectOutput: Swift.Sendable {
     /// The status of the project.
     /// This member is required.
     public var projectStatus: SageMakerClientTypes.ProjectStatus?
+    /// The type of the project. If this value is not returned, the project is a CLASSIC project.
+    public var projectType: SageMakerClientTypes.ProjectType?
     /// Information about a provisioned service catalog product.
     public var serviceCatalogProvisionedProductDetails: SageMakerClientTypes.ServiceCatalogProvisionedProductDetails?
     /// Information used to provision a service catalog product. For information, see [What is Amazon Web Services Service Catalog](https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html).
@@ -44971,10 +46610,12 @@ public struct DescribeProjectOutput: Swift.Sendable {
         lastModifiedBy: SageMakerClientTypes.UserContext? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         projectArn: Swift.String? = nil,
+        projectConfigDetails: SageMakerClientTypes.ProjectConfigDetails? = nil,
         projectDescription: Swift.String? = nil,
         projectId: Swift.String? = nil,
         projectName: Swift.String? = nil,
         projectStatus: SageMakerClientTypes.ProjectStatus? = nil,
+        projectType: SageMakerClientTypes.ProjectType? = nil,
         serviceCatalogProvisionedProductDetails: SageMakerClientTypes.ServiceCatalogProvisionedProductDetails? = nil,
         serviceCatalogProvisioningDetails: SageMakerClientTypes.ServiceCatalogProvisioningDetails? = nil,
         templateProviderDetails: [SageMakerClientTypes.TemplateProviderDetail]? = nil
@@ -44984,10 +46625,12 @@ public struct DescribeProjectOutput: Swift.Sendable {
         self.lastModifiedBy = lastModifiedBy
         self.lastModifiedTime = lastModifiedTime
         self.projectArn = projectArn
+        self.projectConfigDetails = projectConfigDetails
         self.projectDescription = projectDescription
         self.projectId = projectId
         self.projectName = projectName
         self.projectStatus = projectStatus
+        self.projectType = projectType
         self.serviceCatalogProvisionedProductDetails = serviceCatalogProvisionedProductDetails
         self.serviceCatalogProvisioningDetails = serviceCatalogProvisioningDetails
         self.templateProviderDetails = templateProviderDetails
@@ -45221,6 +46864,52 @@ public struct DescribeReservedCapacityOutput: Swift.Sendable {
         self.status = status
         self.totalInstanceCount = totalInstanceCount
         self.ultraServerSummary = ultraServerSummary
+    }
+}
+
+public struct DescribeResourceAssociationsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+    public var maxResults: Swift.Int?
+    /// If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+    /// This member is required.
+    public var smCapacityReservationArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        smCapacityReservationArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.smCapacityReservationArn = smCapacityReservationArn
+    }
+}
+
+public struct DescribeResourceAssociationsOutput: Swift.Sendable {
+    /// If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
+    public var nextToken: Swift.String?
+    /// The associations between resources in your account and the SageMaker Capacity Reservation. The list is empty when your account has no associations with the reservation.
+    /// This member is required.
+    public var resourceAssociations: [SageMakerClientTypes.CapacityReservationResourceAssociation]?
+    /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation.
+    /// This member is required.
+    public var smCapacityReservationArn: Swift.String?
+    /// The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+    /// This member is required.
+    public var smCapacityReservationId: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        resourceAssociations: [SageMakerClientTypes.CapacityReservationResourceAssociation]? = nil,
+        smCapacityReservationArn: Swift.String? = nil,
+        smCapacityReservationId: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+        self.resourceAssociations = resourceAssociations
+        self.smCapacityReservationArn = smCapacityReservationArn
+        self.smCapacityReservationId = smCapacityReservationId
     }
 }
 
@@ -49199,6 +50888,118 @@ extension SageMakerClientTypes {
     }
 }
 
+public struct GetCandidateInput: Swift.Sendable {
+    /// The ID of the candidate.
+    /// This member is required.
+    public var candidateId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+    /// This member is required.
+    public var leaderboardArn: Swift.String?
+
+    public init(
+        candidateId: Swift.String? = nil,
+        leaderboardArn: Swift.String? = nil
+    ) {
+        self.candidateId = candidateId
+        self.leaderboardArn = leaderboardArn
+    }
+}
+
+public struct GetCandidateOutput: Swift.Sendable {
+    /// The configuration that identifies the candidate.
+    public var candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig?
+    /// The ID of the candidate.
+    public var candidateId: Swift.String?
+    /// When the candidate was added to the leaderboard.
+    public var creationTime: Foundation.Date?
+    /// The display name of the candidate.
+    public var displayName: Swift.String?
+    /// All of the evaluation metrics that were added to the candidate, grouped by evaluation criterion.
+    public var evaluationResults: [SageMakerClientTypes.LeaderboardEvaluationResult]?
+    /// The labels of the candidate.
+    public var labels: [Swift.String: Swift.String]?
+    /// When the candidate was last modified.
+    public var lastModifiedTime: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the leaderboard that the candidate belongs to.
+    public var leaderboardArn: Swift.String?
+
+    public init(
+        candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig? = nil,
+        candidateId: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        displayName: Swift.String? = nil,
+        evaluationResults: [SageMakerClientTypes.LeaderboardEvaluationResult]? = nil,
+        labels: [Swift.String: Swift.String]? = nil,
+        lastModifiedTime: Foundation.Date? = nil,
+        leaderboardArn: Swift.String? = nil
+    ) {
+        self.candidateConfig = candidateConfig
+        self.candidateId = candidateId
+        self.creationTime = creationTime
+        self.displayName = displayName
+        self.evaluationResults = evaluationResults
+        self.labels = labels
+        self.lastModifiedTime = lastModifiedTime
+        self.leaderboardArn = leaderboardArn
+    }
+}
+
+public struct GetCapacityReservationUsageInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+    public var maxResults: Swift.Int?
+    /// If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the SageMaker Capacity Reservation. The ARN has the format arn:aws:sagemaker:region:account-id:sm-capacity-reservation/smcr-id.
+    /// This member is required.
+    public var smCapacityReservationArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        smCapacityReservationArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.smCapacityReservationArn = smCapacityReservationArn
+    }
+}
+
+public struct GetCapacityReservationUsageOutput: Swift.Sendable {
+    /// The number of instances in the SageMaker Capacity Reservation that are not in use.
+    /// This member is required.
+    public var availableInstanceCount: Swift.Int?
+    /// The instance usage for each account that uses instances from the SageMaker Capacity Reservation, sorted by account ID. Each account appears at most once across all pages. The list is empty when no instances are in use.
+    /// This member is required.
+    public var instanceUsageSet: [SageMakerClientTypes.CapacityReservationInstanceUsage]?
+    /// The time when SageMaker AI last refreshed the usage counts in this response.
+    /// This member is required.
+    public var lastRefreshTime: Foundation.Date?
+    /// If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
+    public var nextToken: Swift.String?
+    /// The ID of the SageMaker Capacity Reservation. The ID is the last part of the ARN and starts with smcr-.
+    /// This member is required.
+    public var smCapacityReservationId: Swift.String?
+    /// The number of instances in the SageMaker Capacity Reservation.
+    /// This member is required.
+    public var totalInstanceCount: Swift.Int?
+
+    public init(
+        availableInstanceCount: Swift.Int? = nil,
+        instanceUsageSet: [SageMakerClientTypes.CapacityReservationInstanceUsage]? = nil,
+        lastRefreshTime: Foundation.Date? = nil,
+        nextToken: Swift.String? = nil,
+        smCapacityReservationId: Swift.String? = nil,
+        totalInstanceCount: Swift.Int? = nil
+    ) {
+        self.availableInstanceCount = availableInstanceCount
+        self.instanceUsageSet = instanceUsageSet
+        self.lastRefreshTime = lastRefreshTime
+        self.nextToken = nextToken
+        self.smCapacityReservationId = smCapacityReservationId
+        self.totalInstanceCount = totalInstanceCount
+    }
+}
+
 public struct GetDeviceFleetReportInput: Swift.Sendable {
     /// The name of the fleet.
     /// This member is required.
@@ -49283,6 +51084,53 @@ public struct GetEndpointPolicyOutput: Swift.Sendable {
     }
 }
 
+public struct GetLeaderboardInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the leaderboard.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+public struct GetLeaderboardOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the leaderboard.
+    public var arn: Swift.String?
+    /// When the leaderboard was created.
+    public var creationTime: Foundation.Date?
+    /// The description of the leaderboard.
+    public var description: Swift.String?
+    /// The name of the leaderboard.
+    public var name: Swift.String?
+    /// The metrics that you specified for the leaderboard when you created it, grouped by evaluation criterion.
+    public var requiredMetrics: [SageMakerClientTypes.LeaderboardRequiredMetric]?
+    /// GetLeaderboard doesn't return this field. To get the tags of a leaderboard, use ListTags.
+    public var tags: [SageMakerClientTypes.Tag]?
+    /// The type of the leaderboard.
+    public var type: SageMakerClientTypes.LeaderboardType?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        requiredMetrics: [SageMakerClientTypes.LeaderboardRequiredMetric]? = nil,
+        tags: [SageMakerClientTypes.Tag]? = nil,
+        type: SageMakerClientTypes.LeaderboardType? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.description = description
+        self.name = name
+        self.requiredMetrics = requiredMetrics
+        self.tags = tags
+        self.type = type
+    }
+}
+
 public struct GetLineageGroupPolicyInput: Swift.Sendable {
     /// The name or Amazon Resource Name (ARN) of the lineage group.
     /// This member is required.
@@ -49307,6 +51155,368 @@ public struct GetLineageGroupPolicyOutput: Swift.Sendable {
     ) {
         self.lineageGroupArn = lineageGroupArn
         self.resourcePolicy = resourcePolicy
+    }
+}
+
+public struct GetModelMonitorConfigInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following:
+    ///
+    /// * The name of the model monitor configuration.
+    ///
+    /// * The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigNameOrArn: Swift.String?
+
+    public init(
+        modelMonitorConfigNameOrArn: Swift.String? = nil
+    ) {
+        self.modelMonitorConfigNameOrArn = modelMonitorConfigNameOrArn
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The status of a model monitor configuration.
+    public enum ModelMonitorConfigStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The configuration is enabled and runs on its schedule.
+        case active
+        /// The configuration is being created.
+        case creating
+        /// The configuration couldn't be deleted. For details, see StatusReason.
+        case deleteFailed
+        /// The configuration is being deleted.
+        case deleting
+        /// The configuration failed. For details, see StatusReason.
+        case failed
+        /// The configuration is paused. Its schedule is kept, but the configuration doesn't run.
+        case inactive
+        /// The configuration is being updated.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelMonitorConfigStatus] {
+            return [
+                .active,
+                .creating,
+                .deleteFailed,
+                .deleting,
+                .failed,
+                .inactive,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .creating: return "Creating"
+            case .deleteFailed: return "DeleteFailed"
+            case .deleting: return "Deleting"
+            case .failed: return "Failed"
+            case .inactive: return "Inactive"
+            case .updating: return "Updating"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetModelMonitorConfigOutput: Swift.Sendable {
+    /// The date and time that the model monitor configuration was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The evaluation monitoring settings. This field is present for an evaluation monitor.
+    public var evaluationConfig: SageMakerClientTypes.EvaluationConfig?
+    /// The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigArn: Swift.String?
+    /// The name of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigName: Swift.String?
+    /// The source that the model monitor configuration monitors.
+    /// This member is required.
+    public var monitoringSource: SageMakerClientTypes.MonitoringSource?
+    /// The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The schedule on which the model monitor configuration runs.
+    /// This member is required.
+    public var scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig?
+    /// The status of the model monitor configuration.
+    /// This member is required.
+    public var status: SageMakerClientTypes.ModelMonitorConfigStatus?
+    /// Details about the failure, if the status of the model monitor configuration is Failed or DeleteFailed.
+    public var statusReason: Swift.String?
+    /// The date and time that the model monitor configuration was last updated.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+    /// The version of the model monitor configuration. The version increments each time you update the configuration, so you can trace results to the configuration that produced them.
+    public var version: Swift.Int?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        evaluationConfig: SageMakerClientTypes.EvaluationConfig? = nil,
+        modelMonitorConfigArn: Swift.String? = nil,
+        modelMonitorConfigName: Swift.String? = nil,
+        monitoringSource: SageMakerClientTypes.MonitoringSource? = nil,
+        roleArn: Swift.String? = nil,
+        scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig? = nil,
+        status: SageMakerClientTypes.ModelMonitorConfigStatus? = nil,
+        statusReason: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil,
+        version: Swift.Int? = nil
+    ) {
+        self.createdAt = createdAt
+        self.evaluationConfig = evaluationConfig
+        self.modelMonitorConfigArn = modelMonitorConfigArn
+        self.modelMonitorConfigName = modelMonitorConfigName
+        self.monitoringSource = monitoringSource
+        self.roleArn = roleArn
+        self.scheduleConfig = scheduleConfig
+        self.status = status
+        self.statusReason = statusReason
+        self.updatedAt = updatedAt
+        self.version = version
+    }
+}
+
+public struct GetModelMonitorExecutionInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following:
+    ///
+    /// * The name of the model monitor configuration.
+    ///
+    /// * The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigNameOrArn: Swift.String?
+    /// The date and time that the execution was scheduled to run.
+    /// This member is required.
+    public var scheduledAt: Foundation.Date?
+
+    public init(
+        modelMonitorConfigNameOrArn: Swift.String? = nil,
+        scheduledAt: Foundation.Date? = nil
+    ) {
+        self.modelMonitorConfigNameOrArn = modelMonitorConfigNameOrArn
+        self.scheduledAt = scheduledAt
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The invocation counts for one scorer in an execution.
+    public struct ModelMonitorScorerStat: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the evaluator.
+        public var evaluatorArn: Swift.String?
+        /// The kind of failure, if the scorer's invocations failed.
+        public var failureKind: Swift.String?
+        /// The number of scorer invocations that failed.
+        public var scorerInvocationsFailed: Swift.Int?
+        /// The number of scorer invocations that ran.
+        public var scorerInvocationsRun: Swift.Int?
+        /// The number of scorer invocations that succeeded.
+        public var scorerInvocationsSucceeded: Swift.Int?
+
+        public init(
+            evaluatorArn: Swift.String? = nil,
+            failureKind: Swift.String? = nil,
+            scorerInvocationsFailed: Swift.Int? = nil,
+            scorerInvocationsRun: Swift.Int? = nil,
+            scorerInvocationsSucceeded: Swift.Int? = nil
+        ) {
+            self.evaluatorArn = evaluatorArn
+            self.failureKind = failureKind
+            self.scorerInvocationsFailed = scorerInvocationsFailed
+            self.scorerInvocationsRun = scorerInvocationsRun
+            self.scorerInvocationsSucceeded = scorerInvocationsSucceeded
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The reason that an execution produced no scored result.
+    public enum ModelMonitorExecutionReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Every sampled trace reached a scorer, but every scorer abstained, so there's no gradeable score.
+        case allUnevaluable
+        /// Most of the records in the window couldn't be parsed, so too few usable spans remained to score.
+        case mostlyUnparsable
+        /// No traces were found in the window.
+        case noTraffic
+        /// The records were parsed, but they produced no usable span content for the window.
+        case noUsableSpans
+        /// Complete traces were available, but sampling excluded all of them for the window.
+        case samplingExcludedAll
+        /// Spans were received, but none had a trace ID, so none could be grouped into a trace.
+        case spansMissingTraceId
+        /// Traces were assembled, but none had a captured response, so none could be sampled.
+        case tracesIncomplete
+        /// None of the records in the window could be parsed in the configured trace format.
+        case traceFormatNotSupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelMonitorExecutionReasonCode] {
+            return [
+                .allUnevaluable,
+                .mostlyUnparsable,
+                .noTraffic,
+                .noUsableSpans,
+                .samplingExcludedAll,
+                .spansMissingTraceId,
+                .tracesIncomplete,
+                .traceFormatNotSupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allUnevaluable: return "AllUnevaluable"
+            case .mostlyUnparsable: return "MostlyUnparsable"
+            case .noTraffic: return "NoTraffic"
+            case .noUsableSpans: return "NoUsableSpans"
+            case .samplingExcludedAll: return "SamplingExcludedAll"
+            case .spansMissingTraceId: return "SpansMissingTraceId"
+            case .tracesIncomplete: return "TracesIncomplete"
+            case .traceFormatNotSupported: return "TraceFormatNotSupported"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The status of an execution of a model monitor configuration.
+    public enum ModelMonitorExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The execution completed.
+        case completed
+        /// The execution failed.
+        case failed
+        /// The execution is in progress.
+        case inProgress
+        /// The execution is pending.
+        case pending
+        /// The execution stopped.
+        case stopped
+        /// The execution is stopping.
+        case stopping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelMonitorExecutionStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress,
+                .pending,
+                .stopped,
+                .stopping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "Completed"
+            case .failed: return "Failed"
+            case .inProgress: return "InProgress"
+            case .pending: return "Pending"
+            case .stopped: return "Stopped"
+            case .stopping: return "Stopping"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetModelMonitorExecutionOutput: Swift.Sendable {
+    /// The version of the model monitor configuration that the execution used.
+    public var configVersion: Swift.Int?
+    /// The date and time that the execution ended.
+    public var endedAt: Foundation.Date?
+    /// The version of the Eval Criteria that the execution used.
+    public var evalCriteriaVersion: Swift.String?
+    /// The reason that the execution failed, if it failed.
+    public var failureReason: Swift.String?
+    /// The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigArn: Swift.String?
+    /// The name of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigName: Swift.String?
+    /// The invocation counts for each scorer in the execution.
+    public var perScorer: [SageMakerClientTypes.ModelMonitorScorerStat]?
+    /// The reason that the execution produced no scored result. This field is absent when the execution produced a scored result.
+    public var reasonCode: SageMakerClientTypes.ModelMonitorExecutionReasonCode?
+    /// The date and time that the execution was scheduled to run.
+    /// This member is required.
+    public var scheduledAt: Foundation.Date?
+    /// The number of scorers that the execution used.
+    public var scorerCount: Swift.Int?
+    /// The number of scorer invocations that failed.
+    public var scorerInvocationsFailed: Swift.Int?
+    /// The number of scorer invocations that ran.
+    public var scorerInvocationsRun: Swift.Int?
+    /// The number of scorer invocations that succeeded.
+    public var scorerInvocationsSucceeded: Swift.Int?
+    /// The date and time that the execution started.
+    public var startedAt: Foundation.Date?
+    /// The status of the execution.
+    /// This member is required.
+    public var status: SageMakerClientTypes.ModelMonitorExecutionStatus?
+    /// The number of traces that the execution read.
+    public var tracesRead: Swift.Int?
+    /// The number of traces that the execution sampled.
+    public var tracesSampled: Swift.Int?
+
+    public init(
+        configVersion: Swift.Int? = nil,
+        endedAt: Foundation.Date? = nil,
+        evalCriteriaVersion: Swift.String? = nil,
+        failureReason: Swift.String? = nil,
+        modelMonitorConfigArn: Swift.String? = nil,
+        modelMonitorConfigName: Swift.String? = nil,
+        perScorer: [SageMakerClientTypes.ModelMonitorScorerStat]? = nil,
+        reasonCode: SageMakerClientTypes.ModelMonitorExecutionReasonCode? = nil,
+        scheduledAt: Foundation.Date? = nil,
+        scorerCount: Swift.Int? = nil,
+        scorerInvocationsFailed: Swift.Int? = nil,
+        scorerInvocationsRun: Swift.Int? = nil,
+        scorerInvocationsSucceeded: Swift.Int? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: SageMakerClientTypes.ModelMonitorExecutionStatus? = nil,
+        tracesRead: Swift.Int? = nil,
+        tracesSampled: Swift.Int? = nil
+    ) {
+        self.configVersion = configVersion
+        self.endedAt = endedAt
+        self.evalCriteriaVersion = evalCriteriaVersion
+        self.failureReason = failureReason
+        self.modelMonitorConfigArn = modelMonitorConfigArn
+        self.modelMonitorConfigName = modelMonitorConfigName
+        self.perScorer = perScorer
+        self.reasonCode = reasonCode
+        self.scheduledAt = scheduledAt
+        self.scorerCount = scorerCount
+        self.scorerInvocationsFailed = scorerInvocationsFailed
+        self.scorerInvocationsRun = scorerInvocationsRun
+        self.scorerInvocationsSucceeded = scorerInvocationsSucceeded
+        self.startedAt = startedAt
+        self.status = status
+        self.tracesRead = tracesRead
+        self.tracesSampled = tracesSampled
     }
 }
 
@@ -49647,6 +51857,177 @@ extension SageMakerClientTypes {
             secretArn: Swift.String? = nil
         ) {
             self.secretArn = secretArn
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The attribute to filter on when you call ListGlobalInferenceGateways.
+    public enum GlobalInferenceGatewayFilterName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Filter by the status of the global inference gateway.
+        case status
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GlobalInferenceGatewayFilterName] {
+            return [
+                .status
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .status: return "Status"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A filter for ListGlobalInferenceGateways. The filter matches the global inference gateways whose attribute named by Name equals Value.
+    public struct GlobalInferenceGatewayFilter: Swift.Sendable {
+        /// The attribute to filter global inference gateways on. The only supported value is Status.
+        /// This member is required.
+        public var name: SageMakerClientTypes.GlobalInferenceGatewayFilterName?
+        /// The value to match. For the Status filter, specify a global inference gateway status.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            name: SageMakerClientTypes.GlobalInferenceGatewayFilterName? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.name = name
+            self.value = value
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The attribute to filter on when you call ListInferenceGateways.
+    public enum GlobalInferenceGatewayMemberFilterName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Filter by the Amazon Resource Name (ARN) of the SageMaker HyperPod cluster.
+        case clusterArn
+        /// Filter by the status of the in-cluster inference gateway.
+        case status
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GlobalInferenceGatewayMemberFilterName] {
+            return [
+                .clusterArn,
+                .status
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .clusterArn: return "ClusterArn"
+            case .status: return "Status"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A filter for ListInferenceGateways. The filter matches the in-cluster inference gateways whose attribute named by Name equals Value.
+    public struct GlobalInferenceGatewayMemberFilter: Swift.Sendable {
+        /// The attribute to filter in-cluster inference gateways on. Supported values are Status and ClusterArn.
+        /// This member is required.
+        public var name: SageMakerClientTypes.GlobalInferenceGatewayMemberFilterName?
+        /// The value to match. For the Status filter, specify a status of an in-cluster inference gateway. For the ClusterArn filter, specify the Amazon Resource Name (ARN) of a SageMaker HyperPod cluster.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            name: SageMakerClientTypes.GlobalInferenceGatewayMemberFilterName? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.name = name
+            self.value = value
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Summary information about an in-cluster inference gateway in a global inference gateway, including its status.
+    public struct GlobalInferenceGatewayMemberSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway.
+        /// This member is required.
+        public var clusterArn: Swift.String?
+        /// The reason that adding or removing the in-cluster inference gateway failed. This value is set only when the status is FAILED.
+        public var failureReason: Swift.String?
+        /// The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Kubernetes namespace of the in-cluster inference gateway.
+        /// This member is required.
+        public var namespace: Swift.String?
+        /// The status of the in-cluster inference gateway in the global inference gateway. This status describes the membership in the global inference gateway, not the health of the in-cluster inference gateway.
+        public var status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus?
+
+        public init(
+            clusterArn: Swift.String? = nil,
+            failureReason: Swift.String? = nil,
+            name: Swift.String? = nil,
+            namespace: Swift.String? = nil,
+            status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus? = nil
+        ) {
+            self.clusterArn = clusterArn
+            self.failureReason = failureReason
+            self.name = name
+            self.namespace = namespace
+            self.status = status
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Summary information about a global inference gateway.
+    public struct GlobalInferenceGatewaySummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the global inference gateway.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The time when the global inference gateway was created.
+        public var creationTime: Foundation.Date?
+        /// The ID of the global inference gateway.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The name of the global inference gateway.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The status of the global inference gateway.
+        /// This member is required.
+        public var status: SageMakerClientTypes.GlobalInferenceGatewayStatus?
+
+        public init(
+            arn: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: SageMakerClientTypes.GlobalInferenceGatewayStatus? = nil
+        ) {
+            self.arn = arn
+            self.creationTime = creationTime
+            self.id = id
+            self.name = name
+            self.status = status
         }
     }
 }
@@ -51157,6 +53538,199 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    /// The metrics for one evaluation criterion from a candidate's most recent evaluation run, as returned by ListCandidates.
+    public struct LeaderboardCandidateEvaluationResult: Swift.Sendable {
+        /// The name of the evaluation criterion.
+        public var criterionName: Swift.String?
+        /// The metric values for the criterion, as a map of metric name to value.
+        public var metrics: [Swift.String: Swift.Double]?
+        /// When the evaluation result was produced.
+        public var recordedAt: Foundation.Date?
+        /// The identifier of the source run that produced the result, such as an MLflow run ID.
+        public var sourceId: Swift.String?
+
+        public init(
+            criterionName: Swift.String? = nil,
+            metrics: [Swift.String: Swift.Double]? = nil,
+            recordedAt: Foundation.Date? = nil,
+            sourceId: Swift.String? = nil
+        ) {
+            self.criterionName = criterionName
+            self.metrics = metrics
+            self.recordedAt = recordedAt
+            self.sourceId = sourceId
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Filters for ListCandidates. If you specify more than one filter, a candidate must match all of them.
+    public struct LeaderboardCandidateFilters: Swift.Sendable {
+        /// Returns only the candidates with this dataset. You can specify:
+        ///
+        /// * The ARN of a SageMaker hub content document of type DataSet.
+        ///
+        /// * The S3 URI of the dataset.
+        public var datasetArn: Swift.String?
+        /// Returns only the candidates with this evaluation criteria ARN, the ARN of a SageMaker hub content document of type JsonDoc.
+        public var evalCriteriaArn: Swift.String?
+
+        public init(
+            datasetArn: Swift.String? = nil,
+            evalCriteriaArn: Swift.String? = nil
+        ) {
+            self.datasetArn = datasetArn
+            self.evalCriteriaArn = evalCriteriaArn
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A candidate in a ListCandidates response.
+    public struct LeaderboardCandidateSummary: Swift.Sendable {
+        /// The configuration that identifies the candidate.
+        public var candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig?
+        /// The ID of the candidate.
+        public var candidateId: Swift.String?
+        /// The display name of the candidate.
+        public var displayName: Swift.String?
+        /// For each evaluation criterion, the metrics from the candidate's most recent evaluation run.
+        public var evaluationResults: [SageMakerClientTypes.LeaderboardCandidateEvaluationResult]?
+        /// The labels of the candidate.
+        public var labels: [Swift.String: Swift.String]?
+
+        public init(
+            candidateConfig: SageMakerClientTypes.LeaderboardCandidateConfig? = nil,
+            candidateId: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            evaluationResults: [SageMakerClientTypes.LeaderboardCandidateEvaluationResult]? = nil,
+            labels: [Swift.String: Swift.String]? = nil
+        ) {
+            self.candidateConfig = candidateConfig
+            self.candidateId = candidateId
+            self.displayName = displayName
+            self.evaluationResults = evaluationResults
+            self.labels = labels
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The field to sort leaderboard candidates by.
+    public enum LeaderboardSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Sort by when the candidate was added to the leaderboard.
+        case creationTime
+        /// Sort by the value of the metric in SortMetric from each candidate's most recent evaluation run.
+        case metric
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LeaderboardSortBy] {
+            return [
+                .creationTime,
+                .metric
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .creationTime: return "CREATION_TIME"
+            case .metric: return "METRIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The metric to sort candidates by in ListCandidates.
+    public struct LeaderboardSortMetric: Swift.Sendable {
+        /// The name of the evaluation criterion that reports the metric.
+        /// This member is required.
+        public var criterionName: Swift.String?
+        /// The name of the metric.
+        /// This member is required.
+        public var metricName: Swift.String?
+
+        public init(
+            criterionName: Swift.String? = nil,
+            metricName: Swift.String? = nil
+        ) {
+            self.criterionName = criterionName
+            self.metricName = metricName
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The order to sort leaderboard candidates in.
+    public enum LeaderboardSortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Ascending order.
+        case ascending
+        /// Descending order.
+        case descending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LeaderboardSortOrder] {
+            return [
+                .ascending,
+                .descending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ascending: return "ASCENDING"
+            case .descending: return "DESCENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A leaderboard in a ListLeaderboards response.
+    public struct LeaderboardSummary: Swift.Sendable {
+        /// The ARN of the leaderboard.
+        public var arn: Swift.String?
+        /// When the leaderboard was created.
+        public var creationTime: Foundation.Date?
+        /// When the leaderboard was last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// The name of the leaderboard.
+        public var name: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.creationTime = creationTime
+            self.lastModifiedTime = lastModifiedTime
+            self.name = name
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Lists a summary of the properties of a lineage group. A lineage group provides a group of shareable lineage entity resources.
     public struct LineageGroupSummary: Swift.Sendable {
         /// The creation time of the lineage group summary.
@@ -52063,6 +54637,57 @@ public struct ListAutoMLJobsOutput: Swift.Sendable {
     }
 }
 
+public struct ListCandidatesInput: Swift.Sendable {
+    /// Filters that return only the candidates that match all of the filter values that you specify.
+    public var filters: SageMakerClientTypes.LeaderboardCandidateFilters?
+    /// The Amazon Resource Name (ARN) of the leaderboard.
+    /// This member is required.
+    public var leaderboardArn: Swift.String?
+    /// The maximum number of candidates to return in the response. The default is 20.
+    public var maxResults: Swift.Int?
+    /// If the result of the previous ListCandidates request was truncated, the response includes a NextToken. To retrieve the next set of candidates, use the token in the next request. Use the same Filters, SortBy, SortMetric, and SortOrder as in the previous request. Otherwise, ListCandidates returns a ValidationException error.
+    public var nextToken: Swift.String?
+    /// The field to sort the candidates by. If you specify METRIC, you must also specify SortMetric. If you don't specify SortBy, the candidates are sorted by CandidateId.
+    public var sortBy: SageMakerClientTypes.LeaderboardSortBy?
+    /// The metric to sort the candidates by. Required when SortBy is METRIC. The response includes only the candidates whose most recent evaluation run reports this metric.
+    public var sortMetric: SageMakerClientTypes.LeaderboardSortMetric?
+    /// The sort order. The default is DESCENDING.
+    public var sortOrder: SageMakerClientTypes.LeaderboardSortOrder?
+
+    public init(
+        filters: SageMakerClientTypes.LeaderboardCandidateFilters? = nil,
+        leaderboardArn: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortBy: SageMakerClientTypes.LeaderboardSortBy? = nil,
+        sortMetric: SageMakerClientTypes.LeaderboardSortMetric? = nil,
+        sortOrder: SageMakerClientTypes.LeaderboardSortOrder? = nil
+    ) {
+        self.filters = filters
+        self.leaderboardArn = leaderboardArn
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortBy = sortBy
+        self.sortMetric = sortMetric
+        self.sortOrder = sortOrder
+    }
+}
+
+public struct ListCandidatesOutput: Swift.Sendable {
+    /// The candidates on the leaderboard that match the request.
+    public var items: [SageMakerClientTypes.LeaderboardCandidateSummary]?
+    /// If the response is truncated, SageMaker returns this token. To retrieve the next set of candidates, use it in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [SageMakerClientTypes.LeaderboardCandidateSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListCandidatesForAutoMLJobInput: Swift.Sendable {
     /// List the candidates created for the job by providing the job's name.
     /// This member is required.
@@ -52111,6 +54736,41 @@ public struct ListCandidatesForAutoMLJobOutput: Swift.Sendable {
         nextToken: Swift.String? = nil
     ) {
         self.candidates = candidates
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCapacityReservationsInput: Swift.Sendable {
+    /// A filter that returns only the reservations that match it. You can specify one filter. If you don't specify a filter, the response includes all reservations in your account.
+    public var filters: [SageMakerClientTypes.CapacityReservationFilter]?
+    /// The maximum number of results to return in the response. If more results are available, the response includes a NextToken value.
+    public var maxResults: Swift.Int?
+    /// If the previous response was truncated, the response includes a NextToken value. To retrieve the next set of results, use that token in your next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [SageMakerClientTypes.CapacityReservationFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCapacityReservationsOutput: Swift.Sendable {
+    /// Summaries of the SageMaker Capacity Reservations in your account.
+    /// This member is required.
+    public var capacityReservationSummaries: [SageMakerClientTypes.CapacityReservationSummary]?
+    /// If the response is truncated, SageMaker AI returns this token. To retrieve the next set of results, use this token in your next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        capacityReservationSummaries: [SageMakerClientTypes.CapacityReservationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.capacityReservationSummaries = capacityReservationSummaries
         self.nextToken = nextToken
     }
 }
@@ -53690,6 +56350,41 @@ public struct ListFlowDefinitionsOutput: Swift.Sendable {
     }
 }
 
+public struct ListGlobalInferenceGatewaysInput: Swift.Sendable {
+    /// The filters to apply to the results. You can filter by Status. Multiple filters are combined with a logical AND.
+    public var filters: [SageMakerClientTypes.GlobalInferenceGatewayFilter]?
+    /// The maximum number of global inference gateways to return in the response.
+    public var maxResults: Swift.Int?
+    /// If the result of the previous ListGlobalInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of global inference gateways, use the token in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [SageMakerClientTypes.GlobalInferenceGatewayFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListGlobalInferenceGatewaysOutput: Swift.Sendable {
+    /// The summaries of the global inference gateways.
+    /// This member is required.
+    public var globalInferenceGatewaySummaries: [SageMakerClientTypes.GlobalInferenceGatewaySummary]?
+    /// If the result of the previous ListGlobalInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of global inference gateways, use the token in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        globalInferenceGatewaySummaries: [SageMakerClientTypes.GlobalInferenceGatewaySummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.globalInferenceGatewaySummaries = globalInferenceGatewaySummaries
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListHubContentsInput: Swift.Sendable {
     /// Only list hub content that was created after the time specified.
     public var creationTimeAfter: Foundation.Date?
@@ -54276,6 +56971,46 @@ public struct ListInferenceExperimentsOutput: Swift.Sendable {
     }
 }
 
+public struct ListInferenceGatewaysInput: Swift.Sendable {
+    /// The filters to apply to the results. You can filter by Status and ClusterArn. Multiple filters are combined with a logical AND.
+    public var filters: [SageMakerClientTypes.GlobalInferenceGatewayMemberFilter]?
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The maximum number of in-cluster inference gateways to return in the response.
+    public var maxResults: Swift.Int?
+    /// If the result of the previous ListInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of in-cluster inference gateways, use the token in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [SageMakerClientTypes.GlobalInferenceGatewayMemberFilter]? = nil,
+        identifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.identifier = identifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListInferenceGatewaysOutput: Swift.Sendable {
+    /// The summaries of the in-cluster inference gateways, in the order that they were added.
+    /// This member is required.
+    public var inferenceGatewaySummaries: [SageMakerClientTypes.GlobalInferenceGatewayMemberSummary]?
+    /// If the result of the previous ListInferenceGateways request was truncated, the response includes a NextToken. To retrieve the next set of in-cluster inference gateways, use the token in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        inferenceGatewaySummaries: [SageMakerClientTypes.GlobalInferenceGatewayMemberSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.inferenceGatewaySummaries = inferenceGatewaySummaries
+        self.nextToken = nextToken
+    }
+}
+
 extension SageMakerClientTypes {
 
     public enum ListInferenceRecommendationsJobsSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -54729,6 +57464,36 @@ public struct ListLabelingJobsForWorkteamOutput: Swift.Sendable {
         nextToken: Swift.String? = nil
     ) {
         self.labelingJobSummaryList = labelingJobSummaryList
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListLeaderboardsInput: Swift.Sendable {
+    /// The maximum number of leaderboards to return in the response. The default is 20.
+    public var maxResults: Swift.Int?
+    /// If the result of the previous ListLeaderboards request was truncated, the response includes a NextToken. To retrieve the next set of leaderboards, use the token in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListLeaderboardsOutput: Swift.Sendable {
+    /// The leaderboards in your account in the current Region.
+    public var items: [SageMakerClientTypes.LeaderboardSummary]?
+    /// If the response is truncated, SageMaker returns this token. To retrieve the next set of leaderboards, use it in the next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [SageMakerClientTypes.LeaderboardSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
         self.nextToken = nextToken
     }
 }
@@ -55768,6 +58533,225 @@ public struct ListModelMetadataOutput: Swift.Sendable {
         nextToken: Swift.String? = nil
     ) {
         self.modelMetadataSummaries = modelMetadataSummaries
+        self.nextToken = nextToken
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// The type of target that a model monitor configuration is attached to. A configuration that you create with MonitoringSource.SageMakerEndpoint is listed under SageMakerEndpoint, and a configuration that you create with MonitoringSource.BedrockModel is listed under BedrockModel.
+    public enum ModelMonitorTargetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An Amazon Bedrock model.
+        case bedrockModel
+        /// A SageMaker AI endpoint.
+        case sagemakerEndpoint
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelMonitorTargetType] {
+            return [
+                .bedrockModel,
+                .sagemakerEndpoint
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockModel: return "BedrockModel"
+            case .sagemakerEndpoint: return "SageMakerEndpoint"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListModelMonitorConfigsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response.
+    public var maxResults: Swift.Int?
+    /// If the previous response was truncated, you receive this token. To get the next set of results, use it in your next request.
+    public var nextToken: Swift.String?
+    /// The name of the target whose model monitor configurations you want to list: the endpoint name or the Amazon Bedrock model ID, depending on TargetType.
+    /// This member is required.
+    public var targetName: Swift.String?
+    /// The type of the target whose model monitor configurations you want to list.
+    /// This member is required.
+    public var targetType: SageMakerClientTypes.ModelMonitorTargetType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        targetName: Swift.String? = nil,
+        targetType: SageMakerClientTypes.ModelMonitorTargetType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.targetName = targetName
+        self.targetType = targetType
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// A monitored target: one SageMaker AI endpoint or Amazon Bedrock model.
+    public struct ModelMonitorTarget: Swift.Sendable {
+        /// The name of the target: the endpoint name or the Amazon Bedrock model ID, depending on TargetType.
+        /// This member is required.
+        public var targetName: Swift.String?
+        /// The type of the target.
+        /// This member is required.
+        public var targetType: SageMakerClientTypes.ModelMonitorTargetType?
+
+        public init(
+            targetName: Swift.String? = nil,
+            targetType: SageMakerClientTypes.ModelMonitorTargetType? = nil
+        ) {
+            self.targetName = targetName
+            self.targetType = targetType
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Summary information about a model monitor configuration.
+    public struct ModelMonitorConfigSummary: Swift.Sendable {
+        /// The date and time that the model monitor configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the model monitor configuration.
+        /// This member is required.
+        public var modelMonitorConfigArn: Swift.String?
+        /// The name of the model monitor configuration.
+        /// This member is required.
+        public var modelMonitorConfigName: Swift.String?
+        /// The status of the model monitor configuration.
+        /// This member is required.
+        public var status: SageMakerClientTypes.ModelMonitorConfigStatus?
+        /// The target that the model monitor configuration is attached to.
+        /// This member is required.
+        public var target: SageMakerClientTypes.ModelMonitorTarget?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            modelMonitorConfigArn: Swift.String? = nil,
+            modelMonitorConfigName: Swift.String? = nil,
+            status: SageMakerClientTypes.ModelMonitorConfigStatus? = nil,
+            target: SageMakerClientTypes.ModelMonitorTarget? = nil
+        ) {
+            self.createdAt = createdAt
+            self.modelMonitorConfigArn = modelMonitorConfigArn
+            self.modelMonitorConfigName = modelMonitorConfigName
+            self.status = status
+            self.target = target
+        }
+    }
+}
+
+public struct ListModelMonitorConfigsOutput: Swift.Sendable {
+    /// A list of summaries of the model monitor configurations.
+    /// This member is required.
+    public var modelMonitorConfigSummaries: [SageMakerClientTypes.ModelMonitorConfigSummary]?
+    /// If the response is truncated, SageMaker AI returns this token. To get the next set of results, use it in your next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        modelMonitorConfigSummaries: [SageMakerClientTypes.ModelMonitorConfigSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.modelMonitorConfigSummaries = modelMonitorConfigSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListModelMonitorExecutionsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response.
+    public var maxResults: Swift.Int?
+    /// The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following:
+    ///
+    /// * The name of the model monitor configuration.
+    ///
+    /// * The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigNameOrArn: Swift.String?
+    /// If the previous response was truncated, you receive this token. To get the next set of results, use it in your next request.
+    public var nextToken: Swift.String?
+    /// A filter that returns only executions that were scheduled to run after the specified time.
+    public var scheduledAfter: Foundation.Date?
+    /// A filter that returns only executions that were scheduled to run before the specified time.
+    public var scheduledBefore: Foundation.Date?
+    /// A filter that returns only executions with the specified status.
+    public var statusEquals: SageMakerClientTypes.ModelMonitorExecutionStatus?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        modelMonitorConfigNameOrArn: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        scheduledAfter: Foundation.Date? = nil,
+        scheduledBefore: Foundation.Date? = nil,
+        statusEquals: SageMakerClientTypes.ModelMonitorExecutionStatus? = nil
+    ) {
+        self.maxResults = maxResults
+        self.modelMonitorConfigNameOrArn = modelMonitorConfigNameOrArn
+        self.nextToken = nextToken
+        self.scheduledAfter = scheduledAfter
+        self.scheduledBefore = scheduledBefore
+        self.statusEquals = statusEquals
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Summary information about an execution of a model monitor configuration.
+    public struct ModelMonitorExecutionSummary: Swift.Sendable {
+        /// The date and time that the execution ended.
+        public var endedAt: Foundation.Date?
+        /// The reason that the execution produced no scored result. This field is absent when the execution produced a scored result.
+        public var reasonCode: SageMakerClientTypes.ModelMonitorExecutionReasonCode?
+        /// The date and time that the execution was scheduled to run.
+        /// This member is required.
+        public var scheduledAt: Foundation.Date?
+        /// The date and time that the execution started.
+        public var startedAt: Foundation.Date?
+        /// The status of the execution.
+        /// This member is required.
+        public var status: SageMakerClientTypes.ModelMonitorExecutionStatus?
+        /// The number of traces that the execution sampled.
+        public var tracesSampled: Swift.Int?
+
+        public init(
+            endedAt: Foundation.Date? = nil,
+            reasonCode: SageMakerClientTypes.ModelMonitorExecutionReasonCode? = nil,
+            scheduledAt: Foundation.Date? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: SageMakerClientTypes.ModelMonitorExecutionStatus? = nil,
+            tracesSampled: Swift.Int? = nil
+        ) {
+            self.endedAt = endedAt
+            self.reasonCode = reasonCode
+            self.scheduledAt = scheduledAt
+            self.startedAt = startedAt
+            self.status = status
+            self.tracesSampled = tracesSampled
+        }
+    }
+}
+
+public struct ListModelMonitorExecutionsOutput: Swift.Sendable {
+    /// A list of summaries of the executions.
+    /// This member is required.
+    public var modelMonitorExecutionSummaries: [SageMakerClientTypes.ModelMonitorExecutionSummary]?
+    /// If the response is truncated, SageMaker AI returns this token. To get the next set of results, use it in your next request.
+    public var nextToken: Swift.String?
+
+    public init(
+        modelMonitorExecutionSummaries: [SageMakerClientTypes.ModelMonitorExecutionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.modelMonitorExecutionSummaries = modelMonitorExecutionSummaries
         self.nextToken = nextToken
     }
 }
@@ -58018,7 +61002,7 @@ public struct ListPipelinesInput: Swift.Sendable {
     public var createdAfter: Foundation.Date?
     /// A filter that returns the pipelines that were created before a specified time.
     public var createdBefore: Foundation.Date?
-    /// Filters the pipelines by who manages them. Specify AWS to return pipelines that Amazon Web Services manages, or CUSTOMER to return pipelines that you created. If you don't specify a value, the response includes both.
+    /// Filters the pipelines by who manages them. Specify AWS to return pipelines that Amazon Web Services manages, or CUSTOMER to return pipelines that you created. If you don't specify a value, the response includes only pipelines that you created.
     public var managedBy: SageMakerClientTypes.PipelineManagedBy?
     /// The maximum number of pipelines to return in the response.
     public var maxResults: Swift.Int?
@@ -58375,6 +61359,8 @@ public struct ListProjectsInput: Swift.Sendable {
     public var nameContains: Swift.String?
     /// If the result of the previous ListProjects request was truncated, the response includes a NextToken. To retrieve the next set of projects, use the token in the next request.
     public var nextToken: Swift.String?
+    /// A filter that returns only projects of the specified type. A CLASSIC filter also returns projects that have no project type.
+    public var projectType: SageMakerClientTypes.ProjectType?
     /// The field by which to sort results. The default is CreationTime.
     public var sortBy: SageMakerClientTypes.ProjectSortBy?
     /// The sort order for results. The default is Ascending.
@@ -58386,6 +61372,7 @@ public struct ListProjectsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nameContains: Swift.String? = nil,
         nextToken: Swift.String? = nil,
+        projectType: SageMakerClientTypes.ProjectType? = nil,
         sortBy: SageMakerClientTypes.ProjectSortBy? = nil,
         sortOrder: SageMakerClientTypes.ProjectSortOrder? = nil
     ) {
@@ -58394,6 +61381,7 @@ public struct ListProjectsInput: Swift.Sendable {
         self.maxResults = maxResults
         self.nameContains = nameContains
         self.nextToken = nextToken
+        self.projectType = projectType
         self.sortBy = sortBy
         self.sortOrder = sortOrder
     }
@@ -58420,6 +61408,8 @@ extension SageMakerClientTypes {
         /// The status of the project.
         /// This member is required.
         public var projectStatus: SageMakerClientTypes.ProjectStatus?
+        /// The type of the project.
+        public var projectType: SageMakerClientTypes.ProjectType?
 
         public init(
             creationTime: Foundation.Date? = nil,
@@ -58427,7 +61417,8 @@ extension SageMakerClientTypes {
             projectDescription: Swift.String? = nil,
             projectId: Swift.String? = nil,
             projectName: Swift.String? = nil,
-            projectStatus: SageMakerClientTypes.ProjectStatus? = nil
+            projectStatus: SageMakerClientTypes.ProjectStatus? = nil,
+            projectType: SageMakerClientTypes.ProjectType? = nil
         ) {
             self.creationTime = creationTime
             self.projectArn = projectArn
@@ -58435,6 +61426,7 @@ extension SageMakerClientTypes {
             self.projectId = projectId
             self.projectName = projectName
             self.projectStatus = projectStatus
+            self.projectType = projectType
         }
     }
 }
@@ -60963,6 +63955,175 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    public enum MoveClusterNodesErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case invalidNodeStatus
+        case nodeIdInUse
+        case nodeIdNotFound
+        case nodeInstanceTypeMismatch
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MoveClusterNodesErrorCode] {
+            return [
+                .invalidNodeStatus,
+                .nodeIdInUse,
+                .nodeIdNotFound,
+                .nodeInstanceTypeMismatch
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .invalidNodeStatus: return "InvalidNodeStatus"
+            case .nodeIdInUse: return "NodeIdInUse"
+            case .nodeIdNotFound: return "NodeIdNotFound"
+            case .nodeInstanceTypeMismatch: return "NodeInstanceTypeMismatch"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Describes why a node, identified by its NodeLogicalId, could not be moved in a MoveClusterNodes request. Contains the NodeLogicalId, an error code, and an error message.
+    public struct MoveClusterNodeLogicalIdsError: Swift.Sendable {
+        /// The error code associated with the error encountered when moving the node. The error code is one of the following values:
+        ///
+        /// * NodeIdNotFound: The node does not exist in the source instance group.
+        ///
+        /// * InvalidNodeStatus: The node is not in a state that allows the move. For example, the node is not Running, is not in a subnet of the target instance group, or has an attached Amazon EBS volume that you must detach first.
+        ///
+        /// * NodeIdInUse: Another operation is already in progress for this node. Wait for the operation to complete before retrying.
+        ///
+        /// * NodeInstanceTypeMismatch: The target instance group does not support the node's instance type.
+        /// This member is required.
+        public var code: SageMakerClientTypes.MoveClusterNodesErrorCode?
+        /// A human-readable message describing the error encountered when moving the node.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The NodeLogicalId of the node that could not be moved.
+        /// This member is required.
+        public var nodeLogicalId: Swift.String?
+
+        public init(
+            code: SageMakerClientTypes.MoveClusterNodesErrorCode? = nil,
+            message: Swift.String? = nil,
+            nodeLogicalId: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.nodeLogicalId = nodeLogicalId
+        }
+    }
+}
+
+public struct MoveClusterNodesInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry the request with the same client token and the same parameters within 8 hours, the service returns the original response. It doesn't start a new move. If you reuse a client token with different parameters, the request fails.
+    public var clientToken: Swift.String?
+    /// The number of nodes to move, from 1 to 50. HyperPod selects the nodes from the source instance group. If fewer than this number of nodes are eligible to move, the request fails and no nodes are moved. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+    public var instanceCount: Swift.Int?
+    /// A list of instance IDs of the nodes to move. You can specify up to 50 instance IDs. Each node is evaluated separately, so some nodes can be moved while others fail. The request fails if moving the eligible nodes would reduce the source instance group below its minimum instance count. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+    public var nodeIds: [Swift.String]?
+    /// A list of NodeLogicalIds of the nodes to move. You can specify up to 50 NodeLogicalIds. Each node is evaluated separately, so some nodes can be moved while others fail. The request fails if moving the eligible nodes would reduce the source instance group below its minimum instance count. Specify exactly one of NodeIds, NodeLogicalIds, or InstanceCount.
+    public var nodeLogicalIds: [Swift.String]?
+    /// The Amazon Resource Name (ARN) of the HyperPod cluster that the nodes are moved from.
+    /// This member is required.
+    public var sourceClusterArn: Swift.String?
+    /// The name of the instance group in the source cluster that the nodes are moved from.
+    /// This member is required.
+    public var sourceInstanceGroupName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the HyperPod cluster that the nodes are moved to. The target cluster must be in the same account and Region as the source cluster, and can be the same cluster as the source.
+    /// This member is required.
+    public var targetClusterArn: Swift.String?
+    /// The name of the instance group in the target cluster that the nodes are moved to. If the target cluster is the same as the source cluster, the target instance group must be different from the source instance group.
+    /// This member is required.
+    public var targetInstanceGroupName: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        instanceCount: Swift.Int? = nil,
+        nodeIds: [Swift.String]? = nil,
+        nodeLogicalIds: [Swift.String]? = nil,
+        sourceClusterArn: Swift.String? = nil,
+        sourceInstanceGroupName: Swift.String? = nil,
+        targetClusterArn: Swift.String? = nil,
+        targetInstanceGroupName: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.instanceCount = instanceCount
+        self.nodeIds = nodeIds
+        self.nodeLogicalIds = nodeLogicalIds
+        self.sourceClusterArn = sourceClusterArn
+        self.sourceInstanceGroupName = sourceInstanceGroupName
+        self.targetClusterArn = targetClusterArn
+        self.targetInstanceGroupName = targetInstanceGroupName
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Describes why a node, identified by its instance ID, could not be moved in a MoveClusterNodes request. Contains the instance ID, an error code, and an error message.
+    public struct MoveClusterNodesError: Swift.Sendable {
+        /// The error code associated with the error encountered when moving the node. The error code is one of the following values:
+        ///
+        /// * NodeIdNotFound: The node does not exist in the source instance group.
+        ///
+        /// * InvalidNodeStatus: The node is not in a state that allows the move. For example, the node is not Running, is not in a subnet of the target instance group, or has an attached Amazon EBS volume that you must detach first.
+        ///
+        /// * NodeIdInUse: Another operation is already in progress for this node. Wait for the operation to complete before retrying.
+        ///
+        /// * NodeInstanceTypeMismatch: The target instance group does not support the node's instance type.
+        /// This member is required.
+        public var code: SageMakerClientTypes.MoveClusterNodesErrorCode?
+        /// A human-readable message describing the error encountered when moving the node.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The instance ID of the node that could not be moved.
+        /// This member is required.
+        public var nodeId: Swift.String?
+
+        public init(
+            code: SageMakerClientTypes.MoveClusterNodesErrorCode? = nil,
+            message: Swift.String? = nil,
+            nodeId: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.nodeId = nodeId
+        }
+    }
+}
+
+public struct MoveClusterNodesOutput: Swift.Sendable {
+    /// The instance IDs that could not be moved, each with an error code and message. The response includes this list when you specify NodeIds. If none of the specified nodes can be moved, the request fails and no nodes are moved.
+    public var failed: [SageMakerClientTypes.MoveClusterNodesError]?
+    /// The NodeLogicalIds that could not be moved, each with an error code and message. The response includes this list when you specify NodeLogicalIds. If none of the specified nodes can be moved, the request fails and no nodes are moved.
+    public var failedNodeLogicalIds: [SageMakerClientTypes.MoveClusterNodeLogicalIdsError]?
+    /// This list contains the instance IDs of the nodes that were accepted for the move. The response includes this list when you specify NodeIds or InstanceCount.
+    public var successful: [Swift.String]?
+    /// The NodeLogicalIds of the nodes that were accepted for the move. The response includes this list when you specify NodeLogicalIds.
+    public var successfulNodeLogicalIds: [Swift.String]?
+
+    public init(
+        failed: [SageMakerClientTypes.MoveClusterNodesError]? = nil,
+        failedNodeLogicalIds: [SageMakerClientTypes.MoveClusterNodeLogicalIdsError]? = nil,
+        successful: [Swift.String]? = nil,
+        successfulNodeLogicalIds: [Swift.String]? = nil
+    ) {
+        self.failed = failed
+        self.failedNodeLogicalIds = failedNodeLogicalIds
+        self.successful = successful
+        self.successfulNodeLogicalIds = successfulNodeLogicalIds
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// A list of nested [Filter](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_Filter.html) objects. A resource must satisfy the conditions of all filters to be included in the results returned from the [Search](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_Search.html) API. For example, to filter on a training job's InputDataConfig property with a specific channel name and S3Uri prefix, define the following filters:
     ///
     /// * '{Name:"InputDataConfig.ChannelName", "Operator":"Equals", "Value":"train"}',
@@ -61367,6 +64528,8 @@ extension SageMakerClientTypes {
         public var lastModifiedTime: Foundation.Date?
         /// The Amazon Resource Name (ARN) of the project.
         public var projectArn: Swift.String?
+        /// The configuration of a STANDARD project. Returned only for STANDARD projects.
+        public var projectConfigDetails: SageMakerClientTypes.ProjectConfigDetails?
         /// The description of the project.
         public var projectDescription: Swift.String?
         /// The ID of the project.
@@ -61375,6 +64538,8 @@ extension SageMakerClientTypes {
         public var projectName: Swift.String?
         /// The status of the project.
         public var projectStatus: SageMakerClientTypes.ProjectStatus?
+        /// The type of the project. If this value is not returned, the project is a CLASSIC project.
+        public var projectType: SageMakerClientTypes.ProjectType?
         /// Details of a provisioned service catalog product. For information about service catalog, see [What is Amazon Web Services Service Catalog](https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html).
         public var serviceCatalogProvisionedProductDetails: SageMakerClientTypes.ServiceCatalogProvisionedProductDetails?
         /// Details that you specify to provision a service catalog product. For information about service catalog, see [What is Amazon Web Services Service Catalog](https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html).
@@ -61390,10 +64555,12 @@ extension SageMakerClientTypes {
             lastModifiedBy: SageMakerClientTypes.UserContext? = nil,
             lastModifiedTime: Foundation.Date? = nil,
             projectArn: Swift.String? = nil,
+            projectConfigDetails: SageMakerClientTypes.ProjectConfigDetails? = nil,
             projectDescription: Swift.String? = nil,
             projectId: Swift.String? = nil,
             projectName: Swift.String? = nil,
             projectStatus: SageMakerClientTypes.ProjectStatus? = nil,
+            projectType: SageMakerClientTypes.ProjectType? = nil,
             serviceCatalogProvisionedProductDetails: SageMakerClientTypes.ServiceCatalogProvisionedProductDetails? = nil,
             serviceCatalogProvisioningDetails: SageMakerClientTypes.ServiceCatalogProvisioningDetails? = nil,
             tags: [SageMakerClientTypes.Tag]? = nil,
@@ -61404,10 +64571,12 @@ extension SageMakerClientTypes {
             self.lastModifiedBy = lastModifiedBy
             self.lastModifiedTime = lastModifiedTime
             self.projectArn = projectArn
+            self.projectConfigDetails = projectConfigDetails
             self.projectDescription = projectDescription
             self.projectId = projectId
             self.projectName = projectName
             self.projectStatus = projectStatus
+            self.projectType = projectType
             self.serviceCatalogProvisionedProductDetails = serviceCatalogProvisionedProductDetails
             self.serviceCatalogProvisioningDetails = serviceCatalogProvisioningDetails
             self.tags = tags
@@ -61529,6 +64698,8 @@ public struct QueryLineageInput: Swift.Sendable {
     public var filters: SageMakerClientTypes.QueryFilters?
     /// Setting this value to True retrieves not only the entities of interest but also the [Associations](https://docs.aws.amazon.com/sagemaker/latest/dg/lineage-tracking-entities.html) and lineage entities on the path. Set to False to only return lineage entities that match your query.
     public var includeEdges: Swift.Bool?
+    /// Set to True to include the Source of each lineage entity in the response. The default is False.
+    public var includeSource: Swift.Bool?
     /// The maximum depth in lineage relationships from the StartArns that are traversed. Depth is a measure of the number of Associations from the StartArn entity to the matched results.
     public var maxDepth: Swift.Int?
     /// Limits the number of vertices in the results. Use the NextToken in a response to to retrieve the next page of results.
@@ -61542,6 +64713,7 @@ public struct QueryLineageInput: Swift.Sendable {
         direction: SageMakerClientTypes.Direction? = nil,
         filters: SageMakerClientTypes.QueryFilters? = nil,
         includeEdges: Swift.Bool? = nil,
+        includeSource: Swift.Bool? = nil,
         maxDepth: Swift.Int? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
@@ -61550,10 +64722,26 @@ public struct QueryLineageInput: Swift.Sendable {
         self.direction = direction
         self.filters = filters
         self.includeEdges = includeEdges
+        self.includeSource = includeSource
         self.maxDepth = maxDepth
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.startArns = startArns
+    }
+}
+
+extension SageMakerClientTypes {
+
+    /// Information about the source of a lineage entity, such as its URI.
+    public struct VertexSource: Swift.Sendable {
+        /// The URI of the source of the lineage entity. For a trial component, this is the ARN of the job that created it.
+        public var sourceUri: Swift.String?
+
+        public init(
+            sourceUri: Swift.String? = nil
+        ) {
+            self.sourceUri = sourceUri
+        }
     }
 }
 
@@ -61565,16 +64753,20 @@ extension SageMakerClientTypes {
         public var arn: Swift.String?
         /// The type of resource of the lineage entity.
         public var lineageType: SageMakerClientTypes.LineageType?
+        /// The source of the lineage entity. QueryLineage returns this only when you set IncludeSource to True. QueryLineage doesn't return the source for a deleted entity or for an entity in another account.
+        public var source: SageMakerClientTypes.VertexSource?
         /// The type of the lineage entity resource. For example: DataSet, Model, Endpoint, etc...
         public var type: Swift.String?
 
         public init(
             arn: Swift.String? = nil,
             lineageType: SageMakerClientTypes.LineageType? = nil,
+            source: SageMakerClientTypes.VertexSource? = nil,
             type: Swift.String? = nil
         ) {
             self.arn = arn
             self.lineageType = lineageType
+            self.source = source
             self.type = type
         }
     }
@@ -61661,6 +64853,64 @@ extension SageMakerClientTypes {
         ) {
             self.enableRemoteDebug = enableRemoteDebug
         }
+    }
+}
+
+public struct RemoveInferenceGatewayInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the SageMaker HyperPod cluster that runs the in-cluster inference gateway.
+    /// This member is required.
+    public var clusterArn: Swift.String?
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The name of the InferenceGatewayConfig resource that defines the in-cluster inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Kubernetes namespace of the in-cluster inference gateway.
+    /// This member is required.
+    public var namespace: Swift.String?
+
+    public init(
+        clusterArn: Swift.String? = nil,
+        identifier: Swift.String? = nil,
+        name: Swift.String? = nil,
+        namespace: Swift.String? = nil
+    ) {
+        self.clusterArn = clusterArn
+        self.identifier = identifier
+        self.name = name
+        self.namespace = namespace
+    }
+}
+
+public struct RemoveInferenceGatewayOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the global inference gateway.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The in-cluster inference gateway that you removed.
+    /// This member is required.
+    public var gateway: SageMakerClientTypes.GlobalInferenceGatewayMember?
+    /// The ID of the global inference gateway.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the global inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the in-cluster inference gateway in the global inference gateway. This value is absent if the in-cluster inference gateway wasn't in the global inference gateway.
+    public var status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        gateway: SageMakerClientTypes.GlobalInferenceGatewayMember? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: SageMakerClientTypes.GlobalInferenceGatewayMemberStatus? = nil
+    ) {
+        self.arn = arn
+        self.gateway = gateway
+        self.id = id
+        self.name = name
+        self.status = status
     }
 }
 
@@ -64067,6 +67317,54 @@ public struct UpdateFeatureMetadataInput: Swift.Sendable {
     }
 }
 
+public struct UpdateGlobalInferenceGatewayInput: Swift.Sendable {
+    /// The name, Amazon Resource Name (ARN), or ID of the global inference gateway to update.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The new routing configuration of the global inference gateway.
+    /// This member is required.
+    public var routing: SageMakerClientTypes.GlobalInferenceGatewayRouting?
+
+    public init(
+        identifier: Swift.String? = nil,
+        routing: SageMakerClientTypes.GlobalInferenceGatewayRouting? = nil
+    ) {
+        self.identifier = identifier
+        self.routing = routing
+    }
+}
+
+public struct UpdateGlobalInferenceGatewayOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the global inference gateway.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The ID of the global inference gateway.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the global inference gateway.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The routing configuration that you specified in the request.
+    public var routing: SageMakerClientTypes.GlobalInferenceGatewayRouting?
+    /// The status of the global inference gateway.
+    /// This member is required.
+    public var status: SageMakerClientTypes.GlobalInferenceGatewayStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        routing: SageMakerClientTypes.GlobalInferenceGatewayRouting? = nil,
+        status: SageMakerClientTypes.GlobalInferenceGatewayStatus? = nil
+    ) {
+        self.arn = arn
+        self.id = id
+        self.name = name
+        self.routing = routing
+        self.status = status
+    }
+}
+
 public struct UpdateHubInput: Swift.Sendable {
     /// A description of the updated hub.
     public var hubDescription: Swift.String?
@@ -64477,6 +67775,8 @@ public struct UpdateInferenceRouterOutput: Swift.Sendable {
 }
 
 public struct UpdateMlflowAppInput: Swift.Sendable {
+    /// Specifies the fine-grained access control (FGAC) configuration for the MLflow App. Use this parameter to enable or disable FGAC, or to change the Platform Admin. Enable FGAC when you need to control which IAM principals can access specific MLflow resources in the app. If you disable FGAC, the app stops enforcing permissions. If you re-enable FGAC, the app enforces the permissions that you configured before you disabled it.
+    public var accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration?
     /// Indicates whether this this MLflow App is the default for the account.
     public var accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus?
     /// The ARN of the MLflow App to update.
@@ -64494,6 +67794,7 @@ public struct UpdateMlflowAppInput: Swift.Sendable {
     public var weeklyMaintenanceWindowStart: Swift.String?
 
     public init(
+        accessControlConfiguration: SageMakerClientTypes.AccessControlConfiguration? = nil,
         accountDefaultStatus: SageMakerClientTypes.AccountDefaultStatus? = nil,
         arn: Swift.String? = nil,
         artifactStoreUri: Swift.String? = nil,
@@ -64502,6 +67803,7 @@ public struct UpdateMlflowAppInput: Swift.Sendable {
         name: Swift.String? = nil,
         weeklyMaintenanceWindowStart: Swift.String? = nil
     ) {
+        self.accessControlConfiguration = accessControlConfiguration
         self.accountDefaultStatus = accountDefaultStatus
         self.arn = arn
         self.artifactStoreUri = artifactStoreUri
@@ -64607,6 +67909,69 @@ public struct UpdateModelCardOutput: Swift.Sendable {
         modelCardArn: Swift.String? = nil
     ) {
         self.modelCardArn = modelCardArn
+    }
+}
+
+public struct UpdateModelMonitorConfigInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same client token, you get the result of the original request and no error.
+    public var clientToken: Swift.String?
+    /// Specifies whether the model monitor configuration is enabled. Use this parameter to pause or resume the configuration.
+    ///
+    /// * true - Resume the configuration. The status becomes Active, and the configuration runs on its schedule.
+    ///
+    /// * false - Pause the configuration. The status becomes Inactive. The configuration keeps its schedule but doesn't run.
+    ///
+    ///
+    /// If you omit this parameter, the configuration stays enabled or disabled as it is. You can enable or disable a configuration only when its status is Active or Inactive. Otherwise, you get a ConflictException.
+    public var enabled: Swift.Bool?
+    /// The evaluation monitoring settings. The settings that you specify replace the current evaluation settings. If you omit this parameter, the current value doesn't change.
+    public var evaluationConfig: SageMakerClientTypes.EvaluationConfig?
+    /// The name or Amazon Resource Name (ARN) of the model monitor configuration. Specify one of the following:
+    ///
+    /// * The name of the model monitor configuration.
+    ///
+    /// * The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigNameOrArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that the model monitor configuration uses. If you omit this parameter, the current value doesn't change.
+    public var roleArn: Swift.String?
+    /// The schedule on which the model monitor configuration runs. If you omit this parameter, the current value doesn't change.
+    public var scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        enabled: Swift.Bool? = nil,
+        evaluationConfig: SageMakerClientTypes.EvaluationConfig? = nil,
+        modelMonitorConfigNameOrArn: Swift.String? = nil,
+        roleArn: Swift.String? = nil,
+        scheduleConfig: SageMakerClientTypes.ModelMonitorScheduleConfig? = nil
+    ) {
+        self.clientToken = clientToken
+        self.enabled = enabled
+        self.evaluationConfig = evaluationConfig
+        self.modelMonitorConfigNameOrArn = modelMonitorConfigNameOrArn
+        self.roleArn = roleArn
+        self.scheduleConfig = scheduleConfig
+    }
+}
+
+public struct UpdateModelMonitorConfigOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the model monitor configuration.
+    /// This member is required.
+    public var modelMonitorConfigArn: Swift.String?
+    /// The status of the model monitor configuration after the update is applied: Active if the configuration is enabled, or Inactive if it's disabled. Use this field to confirm that a pause or resume took effect.
+    public var status: SageMakerClientTypes.ModelMonitorConfigStatus?
+    /// The version of the model monitor configuration after the update is applied.
+    public var version: Swift.Int?
+
+    public init(
+        modelMonitorConfigArn: Swift.String? = nil,
+        status: SageMakerClientTypes.ModelMonitorConfigStatus? = nil,
+        version: Swift.Int? = nil
+    ) {
+        self.modelMonitorConfigArn = modelMonitorConfigArn
+        self.status = status
+        self.version = version
     }
 }
 

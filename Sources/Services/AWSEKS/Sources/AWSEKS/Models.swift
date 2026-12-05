@@ -2435,12 +2435,12 @@ public struct CreateAccessEntryInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// The value for name that you've specified for kind: Group as a subject in a Kubernetes RoleBinding or ClusterRoleBinding object. Amazon EKS doesn't confirm that the value for name exists in any bindings on your cluster. You can specify one or more names. Kubernetes authorizes the principalArn of the access entry to access any cluster objects that you've specified in a Kubernetes Role or ClusterRole object that is also specified in a binding's roleRef. For more information about creating Kubernetes RoleBinding, ClusterRoleBinding, Role, or ClusterRole objects, see [Using RBAC Authorization in the Kubernetes documentation](https://kubernetes.io/docs/reference/access-authn-authz/rbac/). If you want Amazon EKS to authorize the principalArn (instead of, or in addition to Kubernetes authorizing the principalArn), you can associate one or more access policies to the access entry using AssociateAccessPolicy. If you associate any access policies, the principalARN has all permissions assigned in the associated access policies and all permissions in any Kubernetes Role or ClusterRole objects that the group names are bound to.
     public var kubernetesGroups: [Swift.String]?
-    /// The ARN of the IAM principal for the AccessEntry. You can specify one ARN for each access entry. You can't specify the same ARN in more than one access entry. This value can't be changed after access entry creation. The valid principals differ depending on the type of the access entry in the type field. For STANDARD access entries, you can use every IAM principal type. For nodes (EC2 (for EKS Auto Mode), EC2_LINUX, EC2_WINDOWS, FARGATE_LINUX, and HYBRID_LINUX), the only valid ARN is IAM roles. You can't use the STS session principal type with access entries because this is a temporary principal for each session and not a permanent identity that can be assigned permissions. [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-users-federation-idp) recommend using IAM roles with temporary credentials, rather than IAM users with long-term credentials.
+    /// The ARN of the IAM principal for the AccessEntry. You can specify one ARN for each access entry. You can't specify the same ARN in more than one access entry. This value can't be changed after access entry creation. The valid principals differ depending on the type of the access entry in the type field. For STANDARD access entries, you can use every IAM principal type. For nodes (EC2, EC2_LINUX, EC2_WINDOWS, FARGATE_LINUX, and HYBRID_LINUX), the only valid ARN is IAM roles. You can't use the STS session principal type with access entries because this is a temporary principal for each session and not a permanent identity that can be assigned permissions. [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-users-federation-idp) recommend using IAM roles with temporary credentials, rather than IAM users with long-term credentials.
     /// This member is required.
     public var principalArn: Swift.String?
     /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
     public var tags: [Swift.String: Swift.String]?
-    /// The type of the new access entry. Valid values are STANDARD, FARGATE_LINUX, EC2_LINUX, EC2_WINDOWS, EC2 (for EKS Auto Mode), HYBRID_LINUX, and HYPERPOD_LINUX. If the principalArn is for an IAM role that's used for self-managed Amazon EC2 nodes, specify EC2_LINUX or EC2_WINDOWS. Amazon EKS grants the necessary permissions to the node for you. If the principalArn is for any other purpose, specify STANDARD. If you don't specify a value, Amazon EKS sets the value to STANDARD. If you have the access mode of the cluster set to API_AND_CONFIG_MAP, it's unnecessary to create access entries for IAM roles used with Fargate profiles or managed Amazon EC2 nodes, because Amazon EKS creates entries in the aws-authConfigMap for the roles. You can't change this value once you've created the access entry. If you set the value to EC2_LINUX or EC2_WINDOWS, you can't specify values for kubernetesGroups, or associate an AccessPolicy to the access entry.
+    /// The type of the new access entry. Valid values are STANDARD, FARGATE_LINUX, EC2_LINUX, EC2_WINDOWS, EC2, HYBRID_LINUX, and HYPERPOD_LINUX. If the principalArn is for an IAM role that's used for self-managed Amazon EC2 nodes, specify EC2_LINUX or EC2_WINDOWS. Amazon EKS grants the necessary permissions to the node for you. If the principalArn is for any other purpose, specify STANDARD. If you don't specify a value, Amazon EKS sets the value to STANDARD. If you have the access mode of the cluster set to API_AND_CONFIG_MAP, it's unnecessary to create access entries for IAM roles used with Fargate profiles or managed Amazon EC2 nodes, because Amazon EKS creates entries in the aws-authConfigMap for the roles. You can't change this value once you've created the access entry. If you set the value to EC2_LINUX or EC2_WINDOWS, you can't specify values for kubernetesGroups, or associate an AccessPolicy to the access entry.
     public var type: Swift.String?
     /// The username to authenticate to Kubernetes with. We recommend not specifying a username and letting Amazon EKS specify it for you. For more information about the value Amazon EKS specifies for you, or constraints before specifying your own username, see [Creating access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html#creating-access-entries) in the Amazon EKS User Guide.
     public var username: Swift.String?
@@ -5882,6 +5882,29 @@ public struct CreateNodegroupOutput: Swift.Sendable {
     }
 }
 
+extension EKSClientTypes {
+
+    /// The workload identity configuration for an EKS Pod Identity association.
+    public struct WorkloadIdentityConfigRequest: Swift.Sendable {
+        /// Whether workload identity is enabled for the association. This value is required when you include workloadIdentityConfig in a create request. When you update an association, omit this value to keep the current value.
+        public var enabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the IAM Workload Identity Provider to use for the association. The provider is the authority that issues the workload's identity context. It can be in the same Amazon Web Services account as the cluster, or it can be an organization-level provider. Provide providerArn and templateArn together.
+        public var providerArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template to use for the association. The template defines how attested facts about the workload, such as its Kubernetes namespace, service account, and Pod, are rendered into the workload's SPIFFE ID. The template's policy defines the attestation that a Pod must satisfy to receive a workload identity. The template must be in the same Amazon Web Services account as the cluster. Provide templateArn and providerArn together.
+        public var templateArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            providerArn: Swift.String? = nil,
+            templateArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.providerArn = providerArn
+            self.templateArn = templateArn
+        }
+    }
+}
+
 public struct CreatePodIdentityAssociationInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
@@ -5923,6 +5946,8 @@ public struct CreatePodIdentityAssociationInput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
     /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod. When you run applications on Amazon EKS, your application might need to access Amazon Web Services resources from a different role that exists in the same or different Amazon Web Services account. For example, your application running in “Account A” might need to access resources, such as Amazon S3 buckets in “Account B” or within “Account A” itself. You can create a association to access Amazon Web Services resources in “Account B” by creating two IAM roles: a role in “Account A” and a role in “Account B” (which can be the same or different account), each with the necessary trust and permission policies. After you provide these roles in the IAM role and Target IAM role fields, EKS will perform role chaining to ensure your application gets the required permissions. This means Role A will assume Role B, allowing your Pods to securely access resources like S3 buckets in the target account.
     public var targetRoleArn: Swift.String?
+    /// The workload identity configuration for the association. Workload identity gives each workload a SPIFFE ID in addition to the permissions that the IAM role grants. By default, the SPIFFE ID is carried in the workload's Amazon Web Services credentials, with no additional configuration. It can also be delivered as an X.509 certificate or a JWT. Workload identity applies only to Pods that are created after it's enabled. To enable workload identity, set enabled to true and provide templateArn and providerArn. You can't enable workload identity on an association that also sets targetRoleArn. You create the workload identity template, its policy, and the IAM Workload Identity Provider before you create the association. EKS Pod Identity doesn't create them for you. The trust policy of the IAM role in roleArn must also allow the sts:SetContext action in addition to sts:AssumeRole. EKS Pod Identity can't add this permission. If it's missing, credential requests from workloads that use this association fail.
+    public var workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigRequest?
 
     public init(
         clientRequestToken: Swift.String? = nil,
@@ -5933,7 +5958,8 @@ public struct CreatePodIdentityAssociationInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         serviceAccount: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
-        targetRoleArn: Swift.String? = nil
+        targetRoleArn: Swift.String? = nil,
+        workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigRequest? = nil
     ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
@@ -5944,6 +5970,30 @@ public struct CreatePodIdentityAssociationInput: Swift.Sendable {
         self.serviceAccount = serviceAccount
         self.tags = tags
         self.targetRoleArn = targetRoleArn
+        self.workloadIdentityConfig = workloadIdentityConfig
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The workload identity configuration that's stored on an EKS Pod Identity association.
+    public struct WorkloadIdentityConfigResponse: Swift.Sendable {
+        /// Whether workload identity is enabled for the association. When this value is false, the templateArn and providerArn values, if present, aren't in effect.
+        public var enabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the IAM Workload Identity Provider that's stored on the association.
+        public var providerArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM workload identity template that's stored on the association.
+        public var templateArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            providerArn: Swift.String? = nil,
+            templateArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.providerArn = providerArn
+            self.templateArn = templateArn
+        }
     }
 }
 
@@ -5993,6 +6043,8 @@ extension EKSClientTypes {
         public var tags: [Swift.String: Swift.String]?
         /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod.
         public var targetRoleArn: Swift.String?
+        /// The workload identity configuration of the association. This object is absent if workload identity was never configured for the association. It shows the stored configuration. After a change, workloads that are already running might use the previous configuration until their current session expires.
+        public var workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigResponse?
 
         public init(
             associationArn: Swift.String? = nil,
@@ -6008,7 +6060,8 @@ extension EKSClientTypes {
             roleArn: Swift.String? = nil,
             serviceAccount: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
-            targetRoleArn: Swift.String? = nil
+            targetRoleArn: Swift.String? = nil,
+            workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigResponse? = nil
         ) {
             self.associationArn = associationArn
             self.associationId = associationId
@@ -6024,6 +6077,7 @@ extension EKSClientTypes {
             self.serviceAccount = serviceAccount
             self.tags = tags
             self.targetRoleArn = targetRoleArn
+            self.workloadIdentityConfig = workloadIdentityConfig
         }
     }
 }
@@ -9410,6 +9464,17 @@ public struct UpdatePodIdentityAssociationInput: Swift.Sendable {
     public var roleArn: Swift.String?
     /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod. When you run applications on Amazon EKS, your application might need to access Amazon Web Services resources from a different role that exists in the same or different Amazon Web Services account. For example, your application running in “Account A” might need to access resources, such as buckets in “Account B” or within “Account A” itself. You can create a association to access Amazon Web Services resources in “Account B” by creating two IAM roles: a role in “Account A” and a role in “Account B” (which can be the same or different account), each with the necessary trust and permission policies. After you provide these roles in the IAM role and Target IAM role fields, EKS will perform role chaining to ensure your application gets the required permissions. This means Role A will assume Role B, allowing your Pods to securely access resources like S3 buckets in the target account.
     public var targetRoleArn: Swift.String?
+    /// The workload identity configuration to change on the association. Omit a member to keep its current value. To change the template or provider, provide both ARNs, even if only one changes. Changing the ARNs doesn't change enabled.
+    ///
+    /// * Enable: Set enabled to true. Provide templateArn and providerArn unless the association already has them. The trust policy of the IAM role must allow sts:SetContext. Workload identity applies only to Pods that are created after it's enabled. Recreate existing Pods to have them receive the identity.
+    ///
+    /// * Disable: Set enabled to false. The association keeps its ARNs, so you can enable workload identity again without providing them.
+    ///
+    /// * Clear the ARNs: Set templateArn and providerArn to an empty string. You can do this only while workload identity is disabled, or in the same request that disables it.
+    ///
+    ///
+    /// You can't use targetRoleArn while workload identity is enabled. To switch to workload identity, set enabled to true and clear targetRoleArn in the same request. To switch back, set enabled to false and set targetRoleArn in the same request. Changes to workload identity can take several hours to take effect. Workloads that are already running might continue to receive new workload identities until their current session expires, and identities that were already issued remain valid until they expire.
+    public var workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigRequest?
 
     public init(
         associationId: Swift.String? = nil,
@@ -9418,7 +9483,8 @@ public struct UpdatePodIdentityAssociationInput: Swift.Sendable {
         disableSessionTags: Swift.Bool? = nil,
         policy: Swift.String? = nil,
         roleArn: Swift.String? = nil,
-        targetRoleArn: Swift.String? = nil
+        targetRoleArn: Swift.String? = nil,
+        workloadIdentityConfig: EKSClientTypes.WorkloadIdentityConfigRequest? = nil
     ) {
         self.associationId = associationId
         self.clientRequestToken = clientRequestToken
@@ -9427,6 +9493,7 @@ public struct UpdatePodIdentityAssociationInput: Swift.Sendable {
         self.policy = policy
         self.roleArn = roleArn
         self.targetRoleArn = targetRoleArn
+        self.workloadIdentityConfig = workloadIdentityConfig
     }
 }
 
@@ -10795,6 +10862,7 @@ extension CreatePodIdentityAssociationInput {
         try writer["serviceAccount"].write(value.serviceAccount)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["targetRoleArn"].write(value.targetRoleArn)
+        try writer["workloadIdentityConfig"].write(value.workloadIdentityConfig, with: EKSClientTypes.WorkloadIdentityConfigRequest.write(value:to:))
     }
 }
 
@@ -10955,6 +11023,7 @@ extension UpdatePodIdentityAssociationInput {
         try writer["policy"].write(value.policy)
         try writer["roleArn"].write(value.roleArn)
         try writer["targetRoleArn"].write(value.targetRoleArn)
+        try writer["workloadIdentityConfig"].write(value.workloadIdentityConfig, with: EKSClientTypes.WorkloadIdentityConfigRequest.write(value:to:))
     }
 }
 
@@ -14890,6 +14959,7 @@ extension EKSClientTypes.PodIdentityAssociation {
         value.targetRoleArn = try reader["targetRoleArn"].readIfPresent()
         value.externalId = try reader["externalId"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
+        value.workloadIdentityConfig = try reader["workloadIdentityConfig"].readIfPresent(with: EKSClientTypes.WorkloadIdentityConfigResponse.read(from:))
         return value
     }
 }
@@ -15315,6 +15385,28 @@ extension EKSClientTypes.WarmPoolConfig {
         value.maxGroupPreparedCapacity = try reader["maxGroupPreparedCapacity"].readIfPresent()
         value.poolState = try reader["poolState"].readIfPresent()
         value.reuseOnScaleIn = try reader["reuseOnScaleIn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.WorkloadIdentityConfigRequest {
+
+    static func write(value: EKSClientTypes.WorkloadIdentityConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["providerArn"].write(value.providerArn)
+        try writer["templateArn"].write(value.templateArn)
+    }
+}
+
+extension EKSClientTypes.WorkloadIdentityConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.WorkloadIdentityConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.WorkloadIdentityConfigResponse()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.templateArn = try reader["templateArn"].readIfPresent()
+        value.providerArn = try reader["providerArn"].readIfPresent()
         return value
     }
 }

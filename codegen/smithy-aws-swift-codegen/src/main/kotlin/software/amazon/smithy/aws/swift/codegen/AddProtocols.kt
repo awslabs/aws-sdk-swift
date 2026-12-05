@@ -13,6 +13,7 @@ import software.amazon.smithy.aws.swift.codegen.protocols.ec2query.EC2QueryProto
 import software.amazon.smithy.aws.swift.codegen.protocols.restjson.AWSRestJson1ProtocolGenerator
 import software.amazon.smithy.aws.swift.codegen.protocols.restxml.RestXMLProtocolGenerator
 import software.amazon.smithy.aws.swift.codegen.protocols.rpcv2cbor.AWSRpcV2CborCustomizations
+import software.amazon.smithy.aws.swift.codegen.swiftmodules.AWSClientRuntimeTypes
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.integration.SwiftIntegration
 import software.amazon.smithy.swift.codegen.protocols.rpcv2cbor.RpcV2CborProtocolGenerator
@@ -33,6 +34,7 @@ class AddProtocols : SwiftIntegration {
             EC2QueryProtocolGenerator(),
             RpcV2CborProtocolGenerator(
                 customizations = AWSRpcV2CborCustomizations(),
+                clockSkewErrorClassifierSymbolOverride = AWSClientRuntimeTypes.Core.AWSClockSkewErrorClassifier,
                 operationEndpointResolverMiddlewareFactory = { ctx, sym ->
                     AWSOperationEndpointResolverMiddleware(ctx, sym)
                 },
