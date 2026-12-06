@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.emrcontainers#AwsChicagoWebService",
+    "modelPath": "codegen/sdk-codegen/aws-models/emr-containers.json"
+}
