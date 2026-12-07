@@ -24231,7 +24231,7 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
-    /// The Amazon CloudWatch tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
+    /// The tracing configuration of a SageMaker endpoint. Traces include the request and response payloads, and SageMaker sends them to the Amazon CloudWatch Logs log group /aws/sagemaker/Endpoints/<endpoint-name>/traces. You can't enable tracing together with data capture (EnableCapture set to True in DataCaptureConfig), with serverless variants, or with multi-model endpoints.
     public struct TracingConfig: Swift.Sendable {
         /// Specifies whether tracing is enabled. Set to true to send traces to the log group. If you don't specify TracingConfig, tracing is disabled.
         /// This member is required.
@@ -46808,6 +46808,8 @@ extension SageMakerClientTypes {
 public struct DescribeReservedCapacityOutput: Swift.Sendable {
     /// The Availability Zone where the reserved capacity is provisioned.
     public var availabilityZone: Swift.String?
+    /// The ID of the Availability Zone where the reserved capacity is provisioned, for example usw2-az1.
+    public var availabilityZoneId: Swift.String?
     /// The number of instances currently available for use in this reserved capacity.
     public var availableInstanceCount: Swift.Int?
     /// The total duration of the reserved capacity in hours.
@@ -46838,6 +46840,7 @@ public struct DescribeReservedCapacityOutput: Swift.Sendable {
 
     public init(
         availabilityZone: Swift.String? = nil,
+        availabilityZoneId: Swift.String? = nil,
         availableInstanceCount: Swift.Int? = nil,
         durationHours: Swift.Int? = nil,
         durationMinutes: Swift.Int? = nil,
@@ -46852,6 +46855,7 @@ public struct DescribeReservedCapacityOutput: Swift.Sendable {
         ultraServerSummary: SageMakerClientTypes.UltraServerSummary? = nil
     ) {
         self.availabilityZone = availabilityZone
+        self.availabilityZoneId = availabilityZoneId
         self.availableInstanceCount = availableInstanceCount
         self.durationHours = durationHours
         self.durationMinutes = durationMinutes
@@ -47871,21 +47875,19 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
-    public enum TrainingPlanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+    public enum ResourceAssociationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
-        case expired
+        case deleting
         case failed
         case pending
-        case scheduled
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [TrainingPlanStatus] {
+        public static var allCases: [ResourceAssociationStatus] {
             return [
                 .active,
-                .expired,
+                .deleting,
                 .failed,
-                .pending,
-                .scheduled
+                .pending
             ]
         }
 
@@ -47897,10 +47899,9 @@ extension SageMakerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "Active"
-            case .expired: return "Expired"
+            case .deleting: return "Deleting"
             case .failed: return "Failed"
             case .pending: return "Pending"
-            case .scheduled: return "Scheduled"
             case let .sdkUnknown(s): return s
             }
         }
@@ -47942,6 +47943,73 @@ extension SageMakerClientTypes {
     }
 }
 
+extension SageMakerClientTypes {
+
+    /// The association of a training plan with a target resource.
+    public struct ResourceAssociation: Swift.Sendable {
+        /// The status of the association:
+        ///
+        /// * Pending: SageMaker is associating the plan with the target resource. This can take several minutes.
+        ///
+        /// * Active: The target resource can use the plan's capacity.
+        ///
+        /// * Failed: The association didn't complete. You can try again.
+        ///
+        /// * Deleting: SageMaker is removing the target resource from the plan.
+        /// This member is required.
+        public var status: SageMakerClientTypes.ResourceAssociationStatus?
+        /// The target resource that the training plan is associated with.
+        /// This member is required.
+        public var targetResource: SageMakerClientTypes.SageMakerResourceName?
+
+        public init(
+            status: SageMakerClientTypes.ResourceAssociationStatus? = nil,
+            targetResource: SageMakerClientTypes.SageMakerResourceName? = nil
+        ) {
+            self.status = status
+            self.targetResource = targetResource
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
+    public enum TrainingPlanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case expired
+        case failed
+        case pending
+        case scheduled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrainingPlanStatus] {
+            return [
+                .active,
+                .expired,
+                .failed,
+                .pending,
+                .scheduled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .expired: return "Expired"
+            case .failed: return "Failed"
+            case .pending: return "Pending"
+            case .scheduled: return "Scheduled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct DescribeTrainingPlanOutput: Swift.Sendable {
     /// The number of instances currently available for use in this training plan.
     public var availableInstanceCount: Swift.Int?
@@ -47959,6 +48027,8 @@ public struct DescribeTrainingPlanOutput: Swift.Sendable {
     public var inUseInstanceCount: Swift.Int?
     /// The list of Reserved Capacity providing the underlying compute resources of the plan.
     public var reservedCapacitySummaries: [SageMakerClientTypes.ReservedCapacitySummary]?
+    /// The target resources that the training plan is associated with by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html), and the status of each association. The target resource that the plan was bought for isn't included. A target resource that can use the plan's capacity without an association appears only in TargetResources.
+    public var resourceAssociations: [SageMakerClientTypes.ResourceAssociation]?
     /// The start time of the training plan.
     public var startTime: Foundation.Date?
     /// The current status of the training plan (e.g., Pending, Active, Expired). To see the complete list of status values available for a training plan, refer to the Status attribute within the [TrainingPlanSummary](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_TrainingPlanSummary.html) object.
@@ -47966,15 +48036,18 @@ public struct DescribeTrainingPlanOutput: Swift.Sendable {
     public var status: SageMakerClientTypes.TrainingPlanStatus?
     /// A message providing additional information about the current status of the training plan.
     public var statusMessage: Swift.String?
-    /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) that can use this training plan. Training plans are specific to their target resource.
+    /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) that can use this training plan. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html).
     ///
-    /// * A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs.
+    /// * SageMaker training jobs use the capacity to schedule and run training jobs.
     ///
-    /// * A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group.
+    /// * HyperPod clusters use the capacity to provide compute resources to a cluster's instance group.
     ///
-    /// * A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment.
+    /// * SageMaker endpoints use the capacity to provide compute resources for model deployment.
     ///
-    /// * A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+    /// * Studio apps use the capacity to launch JupyterLab and Code Editor apps.
+    ///
+    ///
+    /// The first value is the target resource that the plan was bought for. The other values are the other target resources that can use the plan's capacity.
     public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
     /// The total number of instances reserved in this training plan.
     public var totalInstanceCount: Swift.Int?
@@ -48000,6 +48073,7 @@ public struct DescribeTrainingPlanOutput: Swift.Sendable {
         endTime: Foundation.Date? = nil,
         inUseInstanceCount: Swift.Int? = nil,
         reservedCapacitySummaries: [SageMakerClientTypes.ReservedCapacitySummary]? = nil,
+        resourceAssociations: [SageMakerClientTypes.ResourceAssociation]? = nil,
         startTime: Foundation.Date? = nil,
         status: SageMakerClientTypes.TrainingPlanStatus? = nil,
         statusMessage: Swift.String? = nil,
@@ -48019,6 +48093,7 @@ public struct DescribeTrainingPlanOutput: Swift.Sendable {
         self.endTime = endTime
         self.inUseInstanceCount = inUseInstanceCount
         self.reservedCapacitySummaries = reservedCapacitySummaries
+        self.resourceAssociations = resourceAssociations
         self.startTime = startTime
         self.status = status
         self.statusMessage = statusMessage
@@ -62371,15 +62446,18 @@ extension SageMakerClientTypes {
         public var status: SageMakerClientTypes.TrainingPlanStatus?
         /// A message providing additional information about the current status of the training plan.
         public var statusMessage: Swift.String?
-        /// The target resources (e.g., training jobs, HyperPod clusters, Endpoints, Studio apps) that can use this training plan. Training plans are specific to their target resource.
+        /// The target resources (e.g., training jobs, HyperPod clusters, Endpoints, Studio apps) that can use this training plan. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html).
         ///
-        /// * A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs.
+        /// * SageMaker training jobs use the capacity to schedule and run training jobs.
         ///
-        /// * A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group.
+        /// * HyperPod clusters use the capacity to provide compute resources to a cluster's instance group.
         ///
-        /// * A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment.
+        /// * SageMaker endpoints use the capacity to provide compute resources for model deployment.
         ///
-        /// * A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        /// * Studio apps use the capacity to launch JupyterLab and Code Editor apps.
+        ///
+        ///
+        /// The first value is the target resource that the plan was bought for. The other values are the other target resources that can use the plan's capacity.
         public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
         /// The total number of instances reserved in this training plan.
         public var totalInstanceCount: Swift.Int?
@@ -64999,6 +65077,8 @@ extension SageMakerClientTypes {
     public struct ReservedCapacityOffering: Swift.Sendable {
         /// The availability zone for the reserved capacity offering.
         public var availabilityZone: Swift.String?
+        /// The ID of the Availability Zone for the reserved capacity offering, for example usw2-az1.
+        public var availabilityZoneId: Swift.String?
         /// The number of whole hours in the total duration for this reserved capacity offering.
         public var durationHours: Swift.Int?
         /// The additional minutes beyond whole hours in the total duration for this reserved capacity offering.
@@ -65026,6 +65106,7 @@ extension SageMakerClientTypes {
 
         public init(
             availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             durationHours: Swift.Int? = nil,
             durationMinutes: Swift.Int? = nil,
             endTime: Foundation.Date? = nil,
@@ -65039,6 +65120,7 @@ extension SageMakerClientTypes {
             ultraServerType: Swift.String? = nil
         ) {
             self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.durationHours = durationHours
             self.durationMinutes = durationMinutes
             self.endTime = endTime
@@ -65738,15 +65820,18 @@ public struct SearchTrainingPlanOfferingsInput: Swift.Sendable {
     public var instanceType: SageMakerClientTypes.ReservedCapacityInstanceType?
     /// A filter to search for training plan offerings with a start time after a specified date.
     public var startTimeAfter: Foundation.Date?
-    /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) to search for in the offerings. Training plans are specific to their target resource.
+    /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) to search for in the offerings. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html).
     ///
-    /// * A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs.
+    /// * SageMaker training jobs use the capacity to schedule and run training jobs.
     ///
-    /// * A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group.
+    /// * HyperPod clusters use the capacity to provide compute resources to a cluster's instance group.
     ///
-    /// * A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment.
+    /// * SageMaker endpoints use the capacity to provide compute resources for model deployment.
     ///
-    /// * A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+    /// * Studio apps use the capacity to launch JupyterLab and Code Editor apps.
+    ///
+    ///
+    /// SageMaker searches for offerings for the first target resource in the list. Each offering's EligibleResources lists the target resources that you can associate with a plan bought from that offering.
     public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
     /// The Amazon Resource Name (ARN); of an existing training plan to search for extension offerings. When specified, the API returns extension offerings that can be used to extend the specified training plan.
     public var trainingPlanArn: Swift.String?
@@ -65828,21 +65913,23 @@ extension SageMakerClientTypes {
         public var durationHours: Swift.Int?
         /// The additional minutes beyond whole hours in the total duration for this training plan offering.
         public var durationMinutes: Swift.Int?
+        /// The target resources that a training plan bought from this offering can be associated with by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html), in addition to the offering's target resource.
+        public var eligibleResources: [SageMakerClientTypes.SageMakerResourceName]?
         /// The requested end time that the user specified when searching for the training plan offering.
         public var requestedEndTimeBefore: Foundation.Date?
         /// The requested start time that the user specified when searching for the training plan offering.
         public var requestedStartTimeAfter: Foundation.Date?
         /// A list of reserved capacity offerings associated with this training plan offering.
         public var reservedCapacityOfferings: [SageMakerClientTypes.ReservedCapacityOffering]?
-        /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) for this training plan offering. Training plans are specific to their target resource.
+        /// The target resources (e.g., SageMaker Training Jobs, SageMaker HyperPod, SageMaker Endpoints, Studio apps) for this training plan offering. You buy a training plan for one target resource. After you buy it, you can associate the plan with other target resources by using [UpdateTrainingPlan](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_UpdateTrainingPlan.html).
         ///
-        /// * A training plan designed for SageMaker training jobs can only be used to schedule and run training jobs.
+        /// * SageMaker training jobs use the capacity to schedule and run training jobs.
         ///
-        /// * A training plan for HyperPod clusters can be used exclusively to provide compute resources to a cluster's instance group.
+        /// * HyperPod clusters use the capacity to provide compute resources to a cluster's instance group.
         ///
-        /// * A training plan for SageMaker endpoints can be used exclusively to provide compute resources to SageMaker endpoints for model deployment.
+        /// * SageMaker endpoints use the capacity to provide compute resources for model deployment.
         ///
-        /// * A training plan for Studio apps can be used to launch JupyterLab and Code Editor apps on reserved training plan capacity.
+        /// * Studio apps use the capacity to launch JupyterLab and Code Editor apps.
         /// This member is required.
         public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
         /// The unique identifier for this training plan offering.
@@ -65855,6 +65942,7 @@ extension SageMakerClientTypes {
             currencyCode: Swift.String? = nil,
             durationHours: Swift.Int? = nil,
             durationMinutes: Swift.Int? = nil,
+            eligibleResources: [SageMakerClientTypes.SageMakerResourceName]? = nil,
             requestedEndTimeBefore: Foundation.Date? = nil,
             requestedStartTimeAfter: Foundation.Date? = nil,
             reservedCapacityOfferings: [SageMakerClientTypes.ReservedCapacityOffering]? = nil,
@@ -65865,6 +65953,7 @@ extension SageMakerClientTypes {
             self.currencyCode = currencyCode
             self.durationHours = durationHours
             self.durationMinutes = durationMinutes
+            self.eligibleResources = eligibleResources
             self.requestedEndTimeBefore = requestedEndTimeBefore
             self.requestedStartTimeAfter = requestedStartTimeAfter
             self.reservedCapacityOfferings = reservedCapacityOfferings
@@ -68571,6 +68660,48 @@ public struct UpdateTrainingJobOutput: Swift.Sendable {
         trainingJobArn: Swift.String? = nil
     ) {
         self.trainingJobArn = trainingJobArn
+    }
+}
+
+public struct UpdateTrainingPlanInput: Swift.Sendable {
+    /// The complete list of target resources that you want the training plan to have. Include the plan's current target resources and add or remove exactly one target resource.
+    /// This member is required.
+    public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
+    /// The Amazon Resource Name (ARN); of the training plan to update.
+    /// This member is required.
+    public var trainingPlanArn: Swift.String?
+
+    public init(
+        targetResources: [SageMakerClientTypes.SageMakerResourceName]? = nil,
+        trainingPlanArn: Swift.String? = nil
+    ) {
+        self.targetResources = targetResources
+        self.trainingPlanArn = trainingPlanArn
+    }
+}
+
+public struct UpdateTrainingPlanOutput: Swift.Sendable {
+    /// The target resources associated with the training plan and the status of each association.
+    public var resourceAssociations: [SageMakerClientTypes.ResourceAssociation]?
+    /// The current status of the training plan.
+    /// This member is required.
+    public var status: SageMakerClientTypes.TrainingPlanStatus?
+    /// The target resources that can use the training plan now. The first value is the target resource that the plan was bought for. A target resource that you just added appears here once it can use the plan's capacity.
+    public var targetResources: [SageMakerClientTypes.SageMakerResourceName]?
+    /// The Amazon Resource Name (ARN); of the updated training plan.
+    /// This member is required.
+    public var trainingPlanArn: Swift.String?
+
+    public init(
+        resourceAssociations: [SageMakerClientTypes.ResourceAssociation]? = nil,
+        status: SageMakerClientTypes.TrainingPlanStatus? = nil,
+        targetResources: [SageMakerClientTypes.SageMakerResourceName]? = nil,
+        trainingPlanArn: Swift.String? = nil
+    ) {
+        self.resourceAssociations = resourceAssociations
+        self.status = status
+        self.targetResources = targetResources
+        self.trainingPlanArn = trainingPlanArn
     }
 }
 

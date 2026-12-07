@@ -7402,7 +7402,7 @@ extension StorageGatewayClient {
 
     /// Performs the `UpdateGatewaySoftwareNow` operation on the `StorageGateway` service.
     ///
-    /// Updates the gateway virtual machine (VM) software. The request immediately triggers the software update. When you make this request, you get a 200 OK success response immediately. However, it might take some time for the update to complete. You can call [DescribeGatewayInformation] to verify the gateway is in the STATE_RUNNING state. A software update forces a system restart of your gateway. You can minimize the chance of any disruption to your applications by increasing your iSCSI Initiators' timeouts. For more information about increasing iSCSI Initiator timeouts for Windows and Linux, see [Customizing your Windows iSCSI settings](https://docs.aws.amazon.com/storagegateway/latest/userguide/ConfiguringiSCSIClientInitiatorWindowsClient.html#CustomizeWindowsiSCSISettings) and [Customizing your Linux iSCSI settings](https://docs.aws.amazon.com/storagegateway/latest/userguide/ConfiguringiSCSIClientInitiatorRedHatClient.html#CustomizeLinuxiSCSISettings), respectively.
+    /// Updates the gateway virtual machine (VM) software. The request immediately triggers the software update. By default, the gateway updates to the latest software version that is available to it. To update the gateway to a specific software version that was already made available to it instead, specify TargetSoftwareVersion. You can't specify TargetSoftwareVersion for Amazon FSx File Gateway. For information about the software versions for each gateway type, see the release notes in the [Amazon S3 File Gateway User Guide](https://docs.aws.amazon.com/filegateway/latest/files3/release-notes.html), the [Volume Gateway User Guide](https://docs.aws.amazon.com/storagegateway/latest/vgw/release-notes.html), or the [Tape Gateway User Guide](https://docs.aws.amazon.com/storagegateway/latest/tgw/release-notes.html). When you make this request, you get a 200 OK success response immediately. However, it might take some time for the update to complete. You can call [DescribeGatewayInformation] to verify the gateway is in the STATE_RUNNING state. A software update forces a system restart of your gateway. You can minimize the chance of any disruption to your applications by increasing your iSCSI Initiators' timeouts. For more information about increasing iSCSI Initiator timeouts for Windows and Linux, see [Customizing your Windows iSCSI settings](https://docs.aws.amazon.com/storagegateway/latest/userguide/ConfiguringiSCSIClientInitiatorWindowsClient.html#CustomizeWindowsiSCSISettings) and [Customizing your Linux iSCSI settings](https://docs.aws.amazon.com/storagegateway/latest/userguide/ConfiguringiSCSIClientInitiatorRedHatClient.html#CustomizeLinuxiSCSISettings), respectively.
     ///
     /// - Parameter input: A JSON object containing the Amazon Resource Name (ARN) of the gateway to update. (Type: `UpdateGatewaySoftwareNowInput`)
     ///
@@ -7791,6 +7791,93 @@ extension StorageGatewayClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "StorageGateway")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSMBFileShareVisibility")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateSMBLdapsSettings` operation on the `StorageGateway` service.
+    ///
+    /// Sets the transport that an Amazon S3 file gateway uses to communicate with your Active Directory domain controllers, and optionally sets the certificate authority (CA) certificates that the gateway trusts for LDAPS. With LDAPS, the gateway sends LDAP traffic to the domain controller over TCP port 636 and no longer needs port 389. It checks that each domain controller's certificate chains to a CA certificate in the bundle and contains the domain controller's fully qualified domain name (FQDN). It doesn't check whether a certificate has been revoked. To stop trusting a CA, replace the bundle with one that doesn't contain it. This action is only supported for Amazon S3 file gateways. You can call this operation before or after the gateway joins the domain. If your network blocks port 389, set LDAPS before you join the gateway to the domain. A join over LDAP needs port 389. Applying a change doesn't require you to join the gateway to the domain again. On a joined gateway, setting LDAPS or switching from LDAPS to LDAP briefly restarts the gateway service that looks up Active Directory users and groups. Existing SMB connections stay open. UpdateSMBLdapsSettings doesn't test the connection to your domain controllers. If the bundle doesn't contain the CA that issued their certificates, the call succeeds, but the gateway can't look up Active Directory users and groups over LDAPS, and a later JoinDomain fails. The CA certificate bundle is replace-only. If you specify LdapsCaCertificateBundle, it replaces the bundle that the gateway stores. If you omit it, the gateway keeps the stored bundle. Switching the transport to LDAP keeps the stored bundle, so you can switch back to LDAPS later without supplying it again. The gateway reuses the stored bundle as it is and doesn't check whether its certificates have expired. To rotate CA certificates, first specify a bundle that contains both the old and the new CA certificates. After all your domain controllers use certificates from the new CA, specify a bundle that contains only the new CA certificates. Supply the certificates of the root CA and of every intermediate CA that issued your domain controllers' certificates, not a domain controller's own certificate. If a domain controller uses a self-signed certificate, supply that certificate. If your domain controller certificates were issued by AWS Private CA, use the Certificate value and, if it is present, the CertificateChain value that the GetCertificateAuthorityCertificate operation returns. Don't use a domain controller certificate that GetCertificate returns. LDAPS stops working when that certificate is renewed. This operation can return the following errorCode values in a [StorageGatewayError]:
+    ///
+    /// * LdapsCertificateInvalid: The bundle isn't in PEM format, contains no certificate or more than 10 certificates, contains a certificate that can't be parsed, or contains a private key or another block that isn't a certificate. Nothing is changed.
+    ///
+    /// * LdapsCertificateExpired: At least one certificate in the bundle has expired. Nothing is changed.
+    ///
+    /// * LdapsCertificateNotFound: You specified LDAPS, but the request has no bundle and the gateway has none stored. Nothing is changed.
+    ///
+    /// * OutdatedGateway or NotSupported: The gateway software version doesn't support LDAPS. Update the gateway software. Nothing is changed.
+    ///
+    ///
+    /// If the call fails with an InternalServerError, the change might be partly applied. Call UpdateSMBLdapsSettings again with the same parameters. For information about the network ports that LDAPS requires, see [Use LDAPS with Active Directory](https://docs.aws.amazon.com/filegateway/latest/files3/smb-ldaps.html) in the Amazon S3 File Gateway User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateSMBLdapsSettingsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateSMBLdapsSettingsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `InternalServerError` : An internal server error has occurred during the request. For more information, see the error and message fields.
+    /// - `InvalidGatewayRequestException` : An exception occurred because an invalid gateway request was issued to the service. For more information, see the error and message fields.
+    public func updateSMBLdapsSettings(input: UpdateSMBLdapsSettingsInput) async throws -> UpdateSMBLdapsSettingsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = StorageGatewayClient.updateSMBLdapsSettingsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateSMBLdapsSettings")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "storagegateway")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_1)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateSMBLdapsSettingsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Storage Gateway", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateSMBLdapsSettingsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>(overrides: ["X-Amz-Target": "StorageGateway_20130630.UpdateSMBLdapsSettings"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>(contentType: "application/x-amz-json-1.1"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateSMBLdapsSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Storage Gateway"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateSMBLdapsSettingsInput, UpdateSMBLdapsSettingsOutput>(serviceID: serviceName, version: StorageGatewayClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "StorageGateway")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateSMBLdapsSettings")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

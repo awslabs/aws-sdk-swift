@@ -637,6 +637,7 @@ extension CloudHSMV2ClientTypes {
         case initialized
         case initializeInProgress
         case modifyInProgress
+        case pendingRollback
         case rollbackInProgress
         case uninitialized
         case updateInProgress
@@ -652,6 +653,7 @@ extension CloudHSMV2ClientTypes {
                 .initialized,
                 .initializeInProgress,
                 .modifyInProgress,
+                .pendingRollback,
                 .rollbackInProgress,
                 .uninitialized,
                 .updateInProgress
@@ -673,6 +675,7 @@ extension CloudHSMV2ClientTypes {
             case .initialized: return "INITIALIZED"
             case .initializeInProgress: return "INITIALIZE_IN_PROGRESS"
             case .modifyInProgress: return "MODIFY_IN_PROGRESS"
+            case .pendingRollback: return "PENDING_ROLLBACK"
             case .rollbackInProgress: return "ROLLBACK_IN_PROGRESS"
             case .uninitialized: return "UNINITIALIZED"
             case .updateInProgress: return "UPDATE_IN_PROGRESS"

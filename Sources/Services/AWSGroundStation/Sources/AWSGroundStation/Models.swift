@@ -451,18 +451,12 @@ extension GroundStationClientTypes {
 
 extension GroundStationClientTypes {
 
-    /// Object that describes the frequency bandwidth.
+    /// Describes the signal bandwidth.
     public struct FrequencyBandwidth: Swift.Sendable {
-        /// Frequency bandwidth units.
+        /// Signal bandwidth units.
         /// This member is required.
         public var units: GroundStationClientTypes.BandwidthUnits?
-        /// Frequency bandwidth value. AWS Ground Station currently has the following bandwidth limitations:
-        ///
-        /// * For AntennaDownlinkDemodDecodeconfig, valid values are between 125 kHz to 650 MHz.
-        ///
-        /// * For AntennaDownlinkconfig, valid values are between 10 kHz to 54 MHz.
-        ///
-        /// * For AntennaUplinkConfig, valid values are between 10 kHz to 54 MHz.
+        /// Specifies the signal bandwidth value. Valid values depend on the Config type and on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         /// This member is required.
         public var value: Swift.Double?
 
@@ -510,12 +504,12 @@ extension GroundStationClientTypes {
 
 extension GroundStationClientTypes {
 
-    /// Object that describes the frequency.
+    /// Describes the frequency.
     public struct Frequency: Swift.Sendable {
         /// Frequency units.
         /// This member is required.
         public var units: GroundStationClientTypes.FrequencyUnits?
-        /// Frequency value. Valid values are between 2200 to 2300 MHz and 7750 to 8400 MHz for downlink and 2025 to 2120 MHz for uplink.
+        /// Specifies the frequency value. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         /// This member is required.
         public var value: Swift.Double?
 
@@ -565,16 +559,10 @@ extension GroundStationClientTypes {
 
     /// Object that describes a spectral Config.
     public struct SpectrumConfig: Swift.Sendable {
-        /// Bandwidth of a spectral Config. AWS Ground Station currently has the following bandwidth limitations:
-        ///
-        /// * For AntennaDownlinkDemodDecodeconfig, valid values are between 125 kHz to 650 MHz.
-        ///
-        /// * For AntennaDownlinkconfig valid values are between 10 kHz to 54 MHz.
-        ///
-        /// * For AntennaUplinkConfig, valid values are between 10 kHz to 54 MHz.
+        /// Specifies the signal bandwidth of a spectral Config. Valid values depend on the Config type and on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information. For the uplink bandwidth, use the bandwidth field of UplinkSpectrumConfig.
         /// This member is required.
         public var bandwidth: GroundStationClientTypes.FrequencyBandwidth?
-        /// Center frequency of a spectral Config. Valid values are between 2200 to 2300 MHz and 7750 to 8400 MHz for downlink and 2025 to 2120 MHz for uplink.
+        /// Specifies the center frequency of a spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         /// This member is required.
         public var centerFrequency: GroundStationClientTypes.Frequency?
         /// Polarization of a spectral Config. Capturing both "RIGHT_HAND" and "LEFT_HAND" polarization requires two separate configs.
@@ -696,16 +684,20 @@ extension GroundStationClientTypes {
 
     /// Information about the uplink spectral Config.
     public struct UplinkSpectrumConfig: Swift.Sendable {
-        /// Center frequency of an uplink spectral Config. Valid values are between 2025 to 2120 MHz.
+        /// Specifies the signal bandwidth of an uplink spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the bandwidths supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information. If you don't provide a value, AWS Ground Station uses an effective bandwidth of 15 MHz for provisioning. Provide the bandwidth field so that AWS Ground Station validates your request against the antenna capabilities at scheduling time. If the bandwidth isn't supported at the selected ground station, the contact ends in FAILED_TO_SCHEDULE status. This lets you correct the configuration before the contact runs. The service can also use this value to configure the data streams, which further reduces the likelihood of data loss.
+        public var bandwidth: GroundStationClientTypes.FrequencyBandwidth?
+        /// Specifies the center frequency of an uplink spectral Config. Valid values depend on the antenna capabilities at the ground station used for the contact. For the frequency ranges supported at public ground stations, see the [AWS Ground Station Site Capabilities](https://docs.aws.amazon.com/ground-station/latest/ug/locations.capabilities.html). If you have access to a Dedicated Antenna, the Dedicated Antenna contract holder can provide this information.
         /// This member is required.
         public var centerFrequency: GroundStationClientTypes.Frequency?
         /// Polarization of an uplink spectral Config. Capturing both "RIGHT_HAND" and "LEFT_HAND" polarization requires two separate configs.
         public var polarization: GroundStationClientTypes.Polarization?
 
         public init(
+            bandwidth: GroundStationClientTypes.FrequencyBandwidth? = nil,
             centerFrequency: GroundStationClientTypes.Frequency? = nil,
             polarization: GroundStationClientTypes.Polarization? = nil
         ) {
+            self.bandwidth = bandwidth
             self.centerFrequency = centerFrequency
             self.polarization = polarization
         }
@@ -1804,7 +1796,7 @@ extension GroundStationClientTypes {
 
     /// Dataflow details for a downlink endpoint
     public enum DownlinkDataflowDetails: Swift.Sendable {
-        /// Downlink connection details for customer to Agent and Agent to Ground Station
+        /// Downlink connection details for Ground Station to Agent and Agent to customer
         case agentconnectiondetails(GroundStationClientTypes.DownlinkConnectionDetails)
         case sdkUnknown(Swift.String)
     }
@@ -2195,6 +2187,8 @@ extension GroundStationClientTypes {
 
     /// Information about a dataflow edge used in a contact.
     public struct DataflowDetail: Swift.Sendable {
+        /// The UUID of the dataflow.
+        public var dataflowId: Swift.String?
         /// Dataflow details for the destination side.
         public var destination: GroundStationClientTypes.Destination?
         /// Error message for a dataflow.
@@ -2203,10 +2197,12 @@ extension GroundStationClientTypes {
         public var source: GroundStationClientTypes.Source?
 
         public init(
+            dataflowId: Swift.String? = nil,
             destination: GroundStationClientTypes.Destination? = nil,
             errorMessage: Swift.String? = nil,
             source: GroundStationClientTypes.Source? = nil
         ) {
+            self.dataflowId = dataflowId
             self.destination = destination
             self.errorMessage = errorMessage
             self.source = source
@@ -4631,7 +4627,7 @@ public struct ListMissionProfilesOutput: Swift.Sendable {
 public struct UpdateMissionProfileInput: Swift.Sendable {
     /// Amount of time after a contact ends that you'd like to receive a Ground Station Contact State Change event indicating the pass has finished.
     public var contactPostPassDurationSeconds: Swift.Int?
-    /// Amount of time after a contact ends that you'd like to receive a Ground Station Contact State Change event indicating the pass has finished.
+    /// Amount of time prior to contact start you'd like to receive a Ground Station Contact State Change event indicating an upcoming pass.
     public var contactPrePassDurationSeconds: Swift.Int?
     /// A list of lists of ARNs. Each list of ARNs is an edge, with a from  Config and a to Config.
     public var dataflowEdges: [[Swift.String]]?

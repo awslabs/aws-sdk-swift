@@ -346,6 +346,32 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     }
 }
 
+/// Multiple instances of the same request were made simultaneously.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: ChimeSDKVoiceClientTypes.ErrorCode? = nil
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: ChimeSDKVoiceClientTypes.ErrorCode? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.message = message
+    }
+}
+
 /// The client is permanently forbidden from making the request.
 public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -1356,32 +1382,6 @@ public struct CreateProxySessionOutput: Swift.Sendable {
         proxySession: ChimeSDKVoiceClientTypes.ProxySession? = nil
     ) {
         self.proxySession = proxySession
-    }
-}
-
-/// Multiple instances of the same request were made simultaneously.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        public internal(set) var code: ChimeSDKVoiceClientTypes.ErrorCode? = nil
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        code: ChimeSDKVoiceClientTypes.ErrorCode? = nil,
-        message: Swift.String? = nil
-    ) {
-        self.properties.code = code
-        self.properties.message = message
     }
 }
 

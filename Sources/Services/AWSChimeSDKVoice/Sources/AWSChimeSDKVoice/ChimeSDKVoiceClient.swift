@@ -640,6 +640,7 @@ extension ChimeSDKVoiceClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : You don't have the permissions needed to run this action.
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2078,6 +2079,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2156,6 +2158,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2313,6 +2316,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2470,6 +2474,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2548,6 +2553,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2626,6 +2632,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -2865,6 +2872,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -5994,6 +6002,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -6153,6 +6162,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -6233,6 +6243,7 @@ extension ChimeSDKVoiceClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : You don't have the permissions needed to run this action.
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -6393,6 +6404,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -6473,6 +6485,7 @@ extension ChimeSDKVoiceClient {
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : You don't have the permissions needed to run this action.
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -6552,6 +6565,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.
@@ -7832,6 +7846,7 @@ extension ChimeSDKVoiceClient {
     ///
     /// __Possible Exceptions:__
     /// - `BadRequestException` : The input parameters don't match the service's restrictions.
+    /// - `ConflictException` : Multiple instances of the same request were made simultaneously.
     /// - `ForbiddenException` : The client is permanently forbidden from making the request.
     /// - `NotFoundException` : The requested resource couldn't be found.
     /// - `ServiceFailureException` : The service encountered an unexpected error.

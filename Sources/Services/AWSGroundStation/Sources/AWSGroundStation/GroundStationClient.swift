@@ -708,7 +708,7 @@ extension GroundStationClient {
 
     /// Performs the `CreateConfig` operation on the `GroundStation` service.
     ///
-    /// Creates a Config with the specified configData parameters. Only one type of configData can be specified.
+    /// Creates a Config with the specified configData parameters. If you omit bandwidth from an antennaUplinkConfig, AWS Ground Station uses an effective bandwidth of 15 MHz for provisioning. Only one type of configData can be specified.
     ///
     /// - Parameter input: Input for the CreateConfig operation. (Type: `CreateConfigInput`)
     ///

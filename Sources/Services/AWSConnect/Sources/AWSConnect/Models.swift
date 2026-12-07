@@ -18281,6 +18281,8 @@ extension ConnectClientTypes {
     public struct ReplicationStatusSummary: Swift.Sendable {
         /// The Amazon Web Services Region. This can be either the source or the replica Region, depending where it appears in the summary list.
         public var region: Swift.String?
+        /// The URL that you use to access your Connect Customer instance in this Region. This value is returned only when ReplicationStatus is INSTANCE_REPLICATION_COMPLETE.
+        public var regionalAccessUrl: Swift.String?
         /// The state of the replication.
         public var replicationStatus: ConnectClientTypes.InstanceReplicationStatus?
         /// A description of the replication status. Use this information to resolve any issues that are preventing the successful replication of your Connect Customer instance to another Region.
@@ -18288,10 +18290,12 @@ extension ConnectClientTypes {
 
         public init(
             region: Swift.String? = nil,
+            regionalAccessUrl: Swift.String? = nil,
             replicationStatus: ConnectClientTypes.InstanceReplicationStatus? = nil,
             replicationStatusReason: Swift.String? = nil
         ) {
             self.region = region
+            self.regionalAccessUrl = regionalAccessUrl
             self.replicationStatus = replicationStatus
             self.replicationStatusReason = replicationStatusReason
         }
@@ -70530,6 +70534,7 @@ extension ConnectClientTypes.ReplicationStatusSummary {
         value.region = try reader["Region"].readIfPresent()
         value.replicationStatus = try reader["ReplicationStatus"].readIfPresent()
         value.replicationStatusReason = try reader["ReplicationStatusReason"].readIfPresent()
+        value.regionalAccessUrl = try reader["RegionalAccessUrl"].readIfPresent()
         return value
     }
 }
