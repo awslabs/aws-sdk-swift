@@ -937,6 +937,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [AWSSsmSap](/sdk-for-swift/latest/api/awsssmsap/documentation/awsssmsap)
 
+[AWSStartups](/sdk-for-swift/latest/api/awsstartups/documentation/awsstartups)
+
 [AWSStorageGateway](/sdk-for-swift/latest/api/awsstoragegateway/documentation/awsstoragegateway)
 
 [AWSSupplyChain](/sdk-for-swift/latest/api/awssupplychain/documentation/awssupplychain)

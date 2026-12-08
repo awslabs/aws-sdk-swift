@@ -2076,6 +2076,248 @@ extension Resiliencehubv2ClientTypes {
 
 extension Resiliencehubv2ClientTypes {
 
+    /// The band that a resilience score falls into.
+    public enum ScoreBand: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fair
+        case good
+        case needsAttention
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoreBand] {
+            return [
+                .fair,
+                .good,
+                .needsAttention
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fair: return "FAIR"
+            case .good: return "GOOD"
+            case .needsAttention: return "NEEDS_ATTENTION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the data behind the failure mode finding resolution rate signal.
+    public struct FailureModeFindingResolutionRateDetails: Swift.Sendable {
+        /// The number of open findings that the signal counted.
+        public var openFindingCount: Swift.Int?
+        /// The number of resolved findings that the signal counted.
+        public var resolvedFindingCount: Swift.Int?
+        /// The total number of days that those findings have been open, counted when the score was calculated.
+        public var totalOpenDays: Swift.Int?
+        /// The total number of days that your team took to resolve those findings.
+        public var totalResolutionDays: Swift.Int?
+
+        public init(
+            openFindingCount: Swift.Int? = nil,
+            resolvedFindingCount: Swift.Int? = nil,
+            totalOpenDays: Swift.Int? = nil,
+            totalResolutionDays: Swift.Int? = nil
+        ) {
+            self.openFindingCount = openFindingCount
+            self.resolvedFindingCount = resolvedFindingCount
+            self.totalOpenDays = totalOpenDays
+            self.totalResolutionDays = totalResolutionDays
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the data behind the failure mode finding severity signal.
+    public struct FailureModeFindingSeverityDetails: Swift.Sendable {
+        /// The number of open high severity findings.
+        public var openHighFindingCount: Swift.Int?
+        /// The number of open low severity findings.
+        public var openLowFindingCount: Swift.Int?
+        /// The number of open medium severity findings.
+        public var openMediumFindingCount: Swift.Int?
+
+        public init(
+            openHighFindingCount: Swift.Int? = nil,
+            openLowFindingCount: Swift.Int? = nil,
+            openMediumFindingCount: Swift.Int? = nil
+        ) {
+            self.openHighFindingCount = openHighFindingCount
+            self.openLowFindingCount = openLowFindingCount
+            self.openMediumFindingCount = openMediumFindingCount
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the data behind the test run success rate signal.
+    public struct TestRunSuccessRateDetails: Swift.Sendable {
+        /// The number of recommended test templates whose latest run passed.
+        public var passedTestRunCount: Swift.Int?
+        /// The number of recommended test templates whose latest run passed or failed.
+        public var totalTestRunCount: Swift.Int?
+
+        public init(
+            passedTestRunCount: Swift.Int? = nil,
+            totalTestRunCount: Swift.Int? = nil
+        ) {
+            self.passedTestRunCount = passedTestRunCount
+            self.totalTestRunCount = totalTestRunCount
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the data behind the sub-score of a signal.
+    public enum ScoreSignalDetails: Swift.Sendable {
+        /// The data behind the failure mode finding severity signal.
+        case failuremodefindingseverity(Resiliencehubv2ClientTypes.FailureModeFindingSeverityDetails)
+        /// The data behind the failure mode finding resolution rate signal.
+        case failuremodefindingresolutionrate(Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateDetails)
+        /// The data behind the test run success rate signal.
+        case testrunsuccessrate(Resiliencehubv2ClientTypes.TestRunSuccessRateDetails)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The name of a signal that contributes to the resilience score.
+    public enum ScoreSignalName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failureModeAssessmentRecency
+        case failureModeFindingResolutionRate
+        case failureModeFindingSeverity
+        case policyAchievability
+        case testRunSuccessRate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoreSignalName] {
+            return [
+                .failureModeAssessmentRecency,
+                .failureModeFindingResolutionRate,
+                .failureModeFindingSeverity,
+                .policyAchievability,
+                .testRunSuccessRate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failureModeAssessmentRecency: return "FAILURE_MODE_ASSESSMENT_RECENCY"
+            case .failureModeFindingResolutionRate: return "FAILURE_MODE_FINDING_RESOLUTION_RATE"
+            case .failureModeFindingSeverity: return "FAILURE_MODE_FINDING_SEVERITY"
+            case .policyAchievability: return "POLICY_ACHIEVABILITY"
+            case .testRunSuccessRate: return "TEST_RUN_SUCCESS_RATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The status of a signal, based on whether the service has data for it.
+    public enum ScoreSignalStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case insufficientData
+        case scored
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoreSignalStatus] {
+            return [
+                .insufficientData,
+                .scored
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .insufficientData: return "INSUFFICIENT_DATA"
+            case .scored: return "SCORED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains one signal that contributes to the resilience score.
+    public struct ScoreSignal: Swift.Sendable {
+        /// The data behind the sub-score of the signal.
+        public var details: Resiliencehubv2ClientTypes.ScoreSignalDetails?
+        /// The name of the signal.
+        /// This member is required.
+        public var name: Resiliencehubv2ClientTypes.ScoreSignalName?
+        /// The status of the signal.
+        /// This member is required.
+        public var status: Resiliencehubv2ClientTypes.ScoreSignalStatus?
+        /// The sub-score of the signal, from 0 to 100.
+        public var subScore: Swift.Double?
+        /// The weight of the signal in the resilience score.
+        /// This member is required.
+        public var weight: Swift.Int?
+
+        public init(
+            details: Resiliencehubv2ClientTypes.ScoreSignalDetails? = nil,
+            name: Resiliencehubv2ClientTypes.ScoreSignalName? = nil,
+            status: Resiliencehubv2ClientTypes.ScoreSignalStatus? = nil,
+            subScore: Swift.Double? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.details = details
+            self.name = name
+            self.status = status
+            self.subScore = subScore
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the resilience score of a service and the signals behind it.
+    public struct ResilienceScore: Swift.Sendable {
+        /// The band that the resilience score falls into.
+        public var band: Resiliencehubv2ClientTypes.ScoreBand?
+        /// The resilience score of the service, from 0 to 100.
+        public var score: Swift.Double?
+        /// The signals that make up the resilience score.
+        public var signals: [Resiliencehubv2ClientTypes.ScoreSignal]?
+
+        public init(
+            band: Resiliencehubv2ClientTypes.ScoreBand? = nil,
+            score: Swift.Double? = nil,
+            signals: [Resiliencehubv2ClientTypes.ScoreSignal]? = nil
+        ) {
+            self.band = band
+            self.score = score
+            self.signals = signals
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
     public enum ResourceDiscoveryErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accessDenied
         case clusterNotFound
@@ -2228,6 +2470,8 @@ extension Resiliencehubv2ClientTypes {
         public var reportConfiguration: Resiliencehubv2ClientTypes.ServiceReportConfiguration?
         /// Indicates whether the assessment should be rerun.
         public var rerunAssessment: Swift.Bool?
+        /// The resilience score of the service.
+        public var resilienceScore: Resiliencehubv2ClientTypes.ResilienceScore?
         /// The number of resolved findings for the service.
         public var resolvedFindingsCount: Swift.Int?
         /// The resource discovery status for the service.
@@ -2261,6 +2505,7 @@ extension Resiliencehubv2ClientTypes {
             regions: [Swift.String]? = nil,
             reportConfiguration: Resiliencehubv2ClientTypes.ServiceReportConfiguration? = nil,
             rerunAssessment: Swift.Bool? = nil,
+            resilienceScore: Resiliencehubv2ClientTypes.ResilienceScore? = nil,
             resolvedFindingsCount: Swift.Int? = nil,
             resourceDiscovery: Resiliencehubv2ClientTypes.ResourceDiscoveryStatus? = nil,
             serviceArn: Swift.String? = nil,
@@ -2287,6 +2532,7 @@ extension Resiliencehubv2ClientTypes {
             self.regions = regions
             self.reportConfiguration = reportConfiguration
             self.rerunAssessment = rerunAssessment
+            self.resilienceScore = resilienceScore
             self.resolvedFindingsCount = resolvedFindingsCount
             self.resourceDiscovery = resourceDiscovery
             self.serviceArn = serviceArn
@@ -2298,7 +2544,7 @@ extension Resiliencehubv2ClientTypes {
 
 extension Resiliencehubv2ClientTypes.Service: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Service(accountId: \(Swift.String(describing: accountId)), achievability: \(Swift.String(describing: achievability)), assessmentStatus: \(Swift.String(describing: assessmentStatus)), associatedSystems: \(Swift.String(describing: associatedSystems)), createdAt: \(Swift.String(describing: createdAt)), dependencyDiscovery: \(Swift.String(describing: dependencyDiscovery)), description: \(Swift.String(describing: description)), devOpsAgentConfiguration: \(Swift.String(describing: devOpsAgentConfiguration)), effectivePolicyValues: \(Swift.String(describing: effectivePolicyValues)), estimatedAssessmentCost: \(Swift.String(describing: estimatedAssessmentCost)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), name: \(Swift.String(describing: name)), openFindingsCount: \(Swift.String(describing: openFindingsCount)), organizationId: \(Swift.String(describing: organizationId)), ouId: \(Swift.String(describing: ouId)), permissionModel: \(Swift.String(describing: permissionModel)), policyArn: \(Swift.String(describing: policyArn)), regions: \(Swift.String(describing: regions)), reportConfiguration: \(Swift.String(describing: reportConfiguration)), rerunAssessment: \(Swift.String(describing: rerunAssessment)), resolvedFindingsCount: \(Swift.String(describing: resolvedFindingsCount)), resourceDiscovery: \(Swift.String(describing: resourceDiscovery)), serviceArn: \(Swift.String(describing: serviceArn)), updatedAt: \(Swift.String(describing: updatedAt)), tags: \"CONTENT_REDACTED\")"}
+        "Service(accountId: \(Swift.String(describing: accountId)), achievability: \(Swift.String(describing: achievability)), assessmentStatus: \(Swift.String(describing: assessmentStatus)), associatedSystems: \(Swift.String(describing: associatedSystems)), createdAt: \(Swift.String(describing: createdAt)), dependencyDiscovery: \(Swift.String(describing: dependencyDiscovery)), description: \(Swift.String(describing: description)), devOpsAgentConfiguration: \(Swift.String(describing: devOpsAgentConfiguration)), effectivePolicyValues: \(Swift.String(describing: effectivePolicyValues)), estimatedAssessmentCost: \(Swift.String(describing: estimatedAssessmentCost)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), name: \(Swift.String(describing: name)), openFindingsCount: \(Swift.String(describing: openFindingsCount)), organizationId: \(Swift.String(describing: organizationId)), ouId: \(Swift.String(describing: ouId)), permissionModel: \(Swift.String(describing: permissionModel)), policyArn: \(Swift.String(describing: policyArn)), regions: \(Swift.String(describing: regions)), reportConfiguration: \(Swift.String(describing: reportConfiguration)), rerunAssessment: \(Swift.String(describing: rerunAssessment)), resilienceScore: \(Swift.String(describing: resilienceScore)), resolvedFindingsCount: \(Swift.String(describing: resolvedFindingsCount)), resourceDiscovery: \(Swift.String(describing: resourceDiscovery)), serviceArn: \(Swift.String(describing: serviceArn)), updatedAt: \(Swift.String(describing: updatedAt)), tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateServiceOutput: Swift.Sendable {
@@ -3761,6 +4007,36 @@ extension Resiliencehubv2ClientTypes {
 
 extension Resiliencehubv2ClientTypes {
 
+    /// The enablement status of scoring or of a signal.
+    public enum EnablementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnablementStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
     /// Identifies the actor that triggered an event.
     public struct EventActor: Swift.Sendable {
         /// The AWS account ID of the actor.
@@ -3842,6 +4118,117 @@ extension Resiliencehubv2ClientTypes {
             case .singlePointOfFailure: return "SINGLE_POINT_OF_FAILURE"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines the settings of the failure mode assessment recency signal.
+    public struct FailureModeAssessmentRecencySignal: Swift.Sendable {
+        /// The number of days after which the latest assessment counts as stale, from 1 to 90.
+        public var stalenessThresholdDays: Swift.Int?
+        /// The enablement status of the signal.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The weight of the signal in the resilience score.
+        public var weight: Swift.Int?
+
+        public init(
+            stalenessThresholdDays: Swift.Int? = nil,
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.stalenessThresholdDays = stalenessThresholdDays
+            self.status = status
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines the settings of the failure mode finding resolution rate signal.
+    public struct FailureModeFindingResolutionRateSignal: Swift.Sendable {
+        /// The target average number of days to resolve a finding, from 1 to 90.
+        public var resolutionTargetDays: Swift.Int?
+        /// The enablement status of the signal.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The weight of the signal in the resilience score.
+        public var weight: Swift.Int?
+
+        public init(
+            resolutionTargetDays: Swift.Int? = nil,
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.resolutionTargetDays = resolutionTargetDays
+            self.status = status
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines the settings of the failure mode finding severity signal.
+    public struct FailureModeFindingSeveritySignal: Swift.Sendable {
+        /// The enablement status of the signal.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The weight of the signal in the resilience score.
+        public var weight: Swift.Int?
+
+        public init(
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.status = status
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines the settings of the policy achievability signal.
+    public struct PolicyAchievabilitySignal: Swift.Sendable {
+        /// The enablement status of the signal.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The weight of the signal in the resilience score.
+        public var weight: Swift.Int?
+
+        public init(
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.status = status
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the settings of the signals that use failure mode assessment results.
+    public struct FailureModeAssessmentSignals: Swift.Sendable {
+        /// The settings of the failure mode assessment recency signal.
+        public var failureModeAssessmentRecency: Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal?
+        /// The settings of the failure mode finding resolution rate signal.
+        public var failureModeFindingResolutionRate: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal?
+        /// The settings of the failure mode finding severity signal.
+        public var failureModeFindingSeverity: Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal?
+        /// The settings of the policy achievability signal.
+        public var policyAchievability: Resiliencehubv2ClientTypes.PolicyAchievabilitySignal?
+
+        public init(
+            failureModeAssessmentRecency: Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal? = nil,
+            failureModeFindingResolutionRate: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal? = nil,
+            failureModeFindingSeverity: Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal? = nil,
+            policyAchievability: Resiliencehubv2ClientTypes.PolicyAchievabilitySignal? = nil
+        ) {
+            self.failureModeAssessmentRecency = failureModeAssessmentRecency
+            self.failureModeFindingResolutionRate = failureModeFindingResolutionRate
+            self.failureModeFindingSeverity = failureModeFindingSeverity
+            self.policyAchievability = policyAchievability
         }
     }
 }
@@ -4220,6 +4607,227 @@ public struct GetPolicyOutput: Swift.Sendable {
     }
 }
 
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the score thresholds that map a resilience score to a band.
+    public struct ScoreThresholds: Swift.Sendable {
+        /// The lowest score, from 0 to 100, in the FAIR band.
+        public var fair: Swift.Int?
+        /// The lowest score, from 0 to 100, in the GOOD band.
+        public var good: Swift.Int?
+
+        public init(
+            fair: Swift.Int? = nil,
+            good: Swift.Int? = nil
+        ) {
+            self.fair = fair
+            self.good = good
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Defines the settings of the test run success rate signal.
+    public struct TestRunSuccessRateSignal: Swift.Sendable {
+        /// The enablement status of the signal.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The weight of the signal in the resilience score.
+        public var weight: Swift.Int?
+
+        public init(
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.status = status
+            self.weight = weight
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the settings of the signals that use resilience test results.
+    public struct ResilienceTestingSignals: Swift.Sendable {
+        /// The settings of the test run success rate signal.
+        public var testRunSuccessRate: Resiliencehubv2ClientTypes.TestRunSuccessRateSignal?
+
+        public init(
+            testRunSuccessRate: Resiliencehubv2ClientTypes.TestRunSuccessRateSignal? = nil
+        ) {
+            self.testRunSuccessRate = testRunSuccessRate
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the settings of the signals that contribute to the resilience score.
+    public struct ScoringSignals: Swift.Sendable {
+        /// The settings of the signals that use failure mode assessment results.
+        public var failureModeAssessment: Resiliencehubv2ClientTypes.FailureModeAssessmentSignals?
+        /// The settings of the signals that use resilience test results.
+        public var resilienceTesting: Resiliencehubv2ClientTypes.ResilienceTestingSignals?
+
+        public init(
+            failureModeAssessment: Resiliencehubv2ClientTypes.FailureModeAssessmentSignals? = nil,
+            resilienceTesting: Resiliencehubv2ClientTypes.ResilienceTestingSignals? = nil
+        ) {
+            self.failureModeAssessment = failureModeAssessment
+            self.resilienceTesting = resilienceTesting
+        }
+    }
+}
+
+public struct GetResilienceScoreInput: Swift.Sendable {
+    /// The score thresholds of a proposed scoring configuration to preview.
+    public var scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds?
+    /// The ARN of the service to retrieve the score for.
+    /// This member is required.
+    public var serviceArn: Swift.String?
+    /// The signal settings of a proposed scoring configuration to preview.
+    public var signals: Resiliencehubv2ClientTypes.ScoringSignals?
+
+    public init(
+        scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds? = nil,
+        serviceArn: Swift.String? = nil,
+        signals: Resiliencehubv2ClientTypes.ScoringSignals? = nil
+    ) {
+        self.scoreThresholds = scoreThresholds
+        self.serviceArn = serviceArn
+        self.signals = signals
+    }
+}
+
+public struct GetResilienceScoreOutput: Swift.Sendable {
+    /// The resilience score of the service.
+    public var resilienceScore: Resiliencehubv2ClientTypes.ResilienceScore?
+    /// The ARN of the service.
+    /// This member is required.
+    public var serviceArn: Swift.String?
+
+    public init(
+        resilienceScore: Resiliencehubv2ClientTypes.ResilienceScore? = nil,
+        serviceArn: Swift.String? = nil
+    ) {
+        self.resilienceScore = resilienceScore
+        self.serviceArn = serviceArn
+    }
+}
+
+public struct GetScoringConfigurationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The scope of a scoring configuration.
+    public enum ScoringConfigurationScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case orgStandard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoringConfigurationScope] {
+            return [
+                .account,
+                .orgStandard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "ACCOUNT"
+            case .orgStandard: return "ORG_STANDARD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The source of the active scoring configuration of an account.
+    public enum ScoringConfigurationSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case org
+        case `self`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoringConfigurationSource] {
+            return [
+                .org,
+                .self
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .org: return "ORG"
+            case .self: return "SELF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the resilience scoring configuration of an account.
+    public struct ScoringConfiguration: Swift.Sendable {
+        /// The scope of the scoring configuration.
+        public var scope: Resiliencehubv2ClientTypes.ScoringConfigurationScope?
+        /// The score thresholds that define the score bands.
+        public var scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds?
+        /// The settings of the signals that contribute to the resilience score.
+        public var signals: Resiliencehubv2ClientTypes.ScoringSignals?
+        /// The source of the active scoring configuration.
+        public var source: Resiliencehubv2ClientTypes.ScoringConfigurationSource?
+        /// The enablement status of scoring for the account.
+        /// This member is required.
+        public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+        /// The timestamp when the configuration was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            scope: Resiliencehubv2ClientTypes.ScoringConfigurationScope? = nil,
+            scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds? = nil,
+            signals: Resiliencehubv2ClientTypes.ScoringSignals? = nil,
+            source: Resiliencehubv2ClientTypes.ScoringConfigurationSource? = nil,
+            status: Resiliencehubv2ClientTypes.EnablementStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.scope = scope
+            self.scoreThresholds = scoreThresholds
+            self.signals = signals
+            self.source = source
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetScoringConfigurationOutput: Swift.Sendable {
+    /// The active scoring configuration for your account.
+    /// This member is required.
+    public var scoringConfiguration: Resiliencehubv2ClientTypes.ScoringConfiguration?
+
+    public init(
+        scoringConfiguration: Resiliencehubv2ClientTypes.ScoringConfiguration? = nil
+    ) {
+        self.scoringConfiguration = scoringConfiguration
+    }
+}
+
 public struct GetServiceInput: Swift.Sendable {
     /// ARN identifier.
     /// This member is required.
@@ -4394,6 +5002,59 @@ extension Resiliencehubv2ClientTypes {
 
 extension Resiliencehubv2ClientTypes {
 
+    public enum TestRunReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalError
+        case invalidConfiguration
+        case permissionDenied
+        case policyNotConfigured
+        case policyRtoMismatch
+        case quotaExceeded
+        case stopConditionNotOk
+        case successCriteriaNotMet
+        case targetNotFound
+        case timeout
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TestRunReasonCode] {
+            return [
+                .internalError,
+                .invalidConfiguration,
+                .permissionDenied,
+                .policyNotConfigured,
+                .policyRtoMismatch,
+                .quotaExceeded,
+                .stopConditionNotOk,
+                .successCriteriaNotMet,
+                .targetNotFound,
+                .timeout
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalError: return "INTERNAL_ERROR"
+            case .invalidConfiguration: return "INVALID_CONFIGURATION"
+            case .permissionDenied: return "PERMISSION_DENIED"
+            case .policyNotConfigured: return "POLICY_NOT_CONFIGURED"
+            case .policyRtoMismatch: return "POLICY_RTO_MISMATCH"
+            case .quotaExceeded: return "QUOTA_EXCEEDED"
+            case .stopConditionNotOk: return "STOP_CONDITION_NOT_OK"
+            case .successCriteriaNotMet: return "SUCCESS_CRITERIA_NOT_MET"
+            case .targetNotFound: return "TARGET_NOT_FOUND"
+            case .timeout: return "TIMEOUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
     /// A snapshot of the report configuration captured onto a test run from the service when the run was started.
     public struct TestRunReportConfiguration: Swift.Sendable {
         /// The output destinations for generated reports.
@@ -4414,6 +5075,7 @@ extension Resiliencehubv2ClientTypes {
     public enum TestRunStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case error
         case failed
+        case failedToComplete
         case initializing
         case passed
         case running
@@ -4425,6 +5087,7 @@ extension Resiliencehubv2ClientTypes {
             return [
                 .error,
                 .failed,
+                .failedToComplete,
                 .initializing,
                 .passed,
                 .running,
@@ -4442,6 +5105,7 @@ extension Resiliencehubv2ClientTypes {
             switch self {
             case .error: return "ERROR"
             case .failed: return "FAILED"
+            case .failedToComplete: return "FAILED_TO_COMPLETE"
             case .initializing: return "INITIALIZING"
             case .passed: return "PASSED"
             case .running: return "RUNNING"
@@ -4479,6 +5143,8 @@ extension Resiliencehubv2ClientTypes {
         public var permissionModel: Resiliencehubv2ClientTypes.PermissionModel?
         /// The resilience policy snapshotted from the service when the run was started.
         public var policy: Resiliencehubv2ClientTypes.TestRunPolicySnapshot?
+        /// Reason code for a FAILED, FAILED_TO_COMPLETE, or ERROR run.
+        public var reasonCode: Resiliencehubv2ClientTypes.TestRunReasonCode?
         /// The identifier of the ARC Region switch execution detected during the test run.
         public var regionSwitchExecutionId: Swift.String?
         /// The ARN of the ARC Region switch plan associated with the test run.
@@ -4523,6 +5189,7 @@ extension Resiliencehubv2ClientTypes {
             parameters: [Swift.String: [Swift.String]]? = nil,
             permissionModel: Resiliencehubv2ClientTypes.PermissionModel? = nil,
             policy: Resiliencehubv2ClientTypes.TestRunPolicySnapshot? = nil,
+            reasonCode: Resiliencehubv2ClientTypes.TestRunReasonCode? = nil,
             regionSwitchExecutionId: Swift.String? = nil,
             regionSwitchPlanArn: Swift.String? = nil,
             regions: [Swift.String]? = nil,
@@ -4548,6 +5215,7 @@ extension Resiliencehubv2ClientTypes {
             self.parameters = parameters
             self.permissionModel = permissionModel
             self.policy = policy
+            self.reasonCode = reasonCode
             self.regionSwitchExecutionId = regionSwitchExecutionId
             self.regionSwitchPlanArn = regionSwitchPlanArn
             self.regions = regions
@@ -5894,6 +6562,8 @@ extension Resiliencehubv2ClientTypes {
         public var assessmentId: Swift.String?
         /// The updated achievability status of the availability SLO.
         public var availabilitySlo: Swift.String?
+        /// Specifies the updated achievability status of the data recovery time between backups.
+        public var dataRecoveryTimeBetweenBackups: Swift.String?
         /// The updated achievability status of the multi-AZ RTO and RPO targets.
         public var multiAzRtoRpo: Swift.String?
         /// The updated achievability status of the multi-Region RTO and RPO targets.
@@ -5902,11 +6572,13 @@ extension Resiliencehubv2ClientTypes {
         public init(
             assessmentId: Swift.String? = nil,
             availabilitySlo: Swift.String? = nil,
+            dataRecoveryTimeBetweenBackups: Swift.String? = nil,
             multiAzRtoRpo: Swift.String? = nil,
             multiRegionRtoRpo: Swift.String? = nil
         ) {
             self.assessmentId = assessmentId
             self.availabilitySlo = availabilitySlo
+            self.dataRecoveryTimeBetweenBackups = dataRecoveryTimeBetweenBackups
             self.multiAzRtoRpo = multiAzRtoRpo
             self.multiRegionRtoRpo = multiRegionRtoRpo
         }
@@ -6453,6 +7125,25 @@ public struct ListServicesInput: Swift.Sendable {
 
 extension Resiliencehubv2ClientTypes {
 
+    /// Contains the resilience score of a service, without its signals.
+    public struct ResilienceScoreSummary: Swift.Sendable {
+        /// The band that the resilience score falls into.
+        public var band: Resiliencehubv2ClientTypes.ScoreBand?
+        /// The resilience score of the service, from 0 to 100.
+        public var score: Swift.Double?
+
+        public init(
+            band: Resiliencehubv2ClientTypes.ScoreBand? = nil,
+            score: Swift.Double? = nil
+        ) {
+            self.band = band
+            self.score = score
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
     /// Contains summary information about a service.
     public struct ServiceSummary: Swift.Sendable {
         /// Displayed only if caller has access.
@@ -6492,6 +7183,8 @@ extension Resiliencehubv2ClientTypes {
         public var policyArn: Swift.String?
         /// The Regions where the service operates.
         public var regions: [Swift.String]?
+        /// The resilience score of the service, without its signals.
+        public var resilienceScore: Resiliencehubv2ClientTypes.ResilienceScoreSummary?
         /// The number of resolved findings.
         public var resolvedFindingsCount: Swift.Int?
         /// ARN identifier.
@@ -6515,6 +7208,7 @@ extension Resiliencehubv2ClientTypes {
             ouId: Swift.String? = nil,
             policyArn: Swift.String? = nil,
             regions: [Swift.String]? = nil,
+            resilienceScore: Resiliencehubv2ClientTypes.ResilienceScoreSummary? = nil,
             resolvedFindingsCount: Swift.Int? = nil,
             serviceArn: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
@@ -6533,6 +7227,7 @@ extension Resiliencehubv2ClientTypes {
             self.ouId = ouId
             self.policyArn = policyArn
             self.regions = regions
+            self.resilienceScore = resilienceScore
             self.resolvedFindingsCount = resolvedFindingsCount
             self.serviceArn = serviceArn
             self.updatedAt = updatedAt
@@ -6553,6 +7248,156 @@ public struct ListServicesOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.serviceSummaries = serviceSummaries
+    }
+}
+
+public struct ListServiceScoreEventsInput: Swift.Sendable {
+    /// The end time for filtering events.
+    public var endTime: Foundation.Date?
+    /// The maximum number of events to return, from 1 to 100. The default is 100.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ARN of the service to list score events for.
+    /// This member is required.
+    public var serviceArn: Swift.String?
+    /// The start time for filtering events.
+    public var startTime: Foundation.Date?
+
+    public init(
+        endTime: Foundation.Date? = nil,
+        maxResults: Swift.Int? = 100,
+        nextToken: Swift.String? = nil,
+        serviceArn: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.endTime = endTime
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.serviceArn = serviceArn
+        self.startTime = startTime
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains the title and description of a score event.
+    public struct ServiceScoreEventDetails: Swift.Sendable {
+        /// The description of the event.
+        public var description: Swift.String?
+        /// The title of the event.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.description = description
+            self.title = title
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// The type of a score event, which is the cause of the change in the score.
+    public enum ServiceScoreEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failureModeAssessmentCompleted
+        case failureModeAssessmentRecencyThresholdCrossed
+        case failureModeFindingChanged
+        case scoringConfigurationChanged
+        case testRunCompleted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceScoreEventType] {
+            return [
+                .failureModeAssessmentCompleted,
+                .failureModeAssessmentRecencyThresholdCrossed,
+                .failureModeFindingChanged,
+                .scoringConfigurationChanged,
+                .testRunCompleted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failureModeAssessmentCompleted: return "FAILURE_MODE_ASSESSMENT_COMPLETED"
+            case .failureModeAssessmentRecencyThresholdCrossed: return "FAILURE_MODE_ASSESSMENT_RECENCY_THRESHOLD_CROSSED"
+            case .failureModeFindingChanged: return "FAILURE_MODE_FINDING_CHANGED"
+            case .scoringConfigurationChanged: return "SCORING_CONFIGURATION_CHANGED"
+            case .testRunCompleted: return "TEST_RUN_COMPLETED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes {
+
+    /// Contains a change in the resilience score of a service and its cause.
+    public struct ServiceScoreEvent: Swift.Sendable {
+        /// The band of the score after the change.
+        public var band: Resiliencehubv2ClientTypes.ScoreBand?
+        /// The title and description of the event.
+        public var eventDetails: Resiliencehubv2ClientTypes.ServiceScoreEventDetails?
+        /// The unique identifier of the event.
+        /// This member is required.
+        public var eventId: Swift.String?
+        /// The type of the event.
+        /// This member is required.
+        public var eventType: Resiliencehubv2ClientTypes.ServiceScoreEventType?
+        /// The score of the service after the change.
+        public var newScore: Swift.Double?
+        /// The score of the service before the change.
+        public var oldScore: Swift.Double?
+        /// The ARN of the service the event belongs to.
+        /// This member is required.
+        public var serviceArn: Swift.String?
+        /// The timestamp of the event.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            band: Resiliencehubv2ClientTypes.ScoreBand? = nil,
+            eventDetails: Resiliencehubv2ClientTypes.ServiceScoreEventDetails? = nil,
+            eventId: Swift.String? = nil,
+            eventType: Resiliencehubv2ClientTypes.ServiceScoreEventType? = nil,
+            newScore: Swift.Double? = nil,
+            oldScore: Swift.Double? = nil,
+            serviceArn: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.band = band
+            self.eventDetails = eventDetails
+            self.eventId = eventId
+            self.eventType = eventType
+            self.newScore = newScore
+            self.oldScore = oldScore
+            self.serviceArn = serviceArn
+            self.timestamp = timestamp
+        }
+    }
+}
+
+public struct ListServiceScoreEventsOutput: Swift.Sendable {
+    /// The list of score events.
+    /// This member is required.
+    public var events: [Resiliencehubv2ClientTypes.ServiceScoreEvent]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        events: [Resiliencehubv2ClientTypes.ServiceScoreEvent]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.events = events
+        self.nextToken = nextToken
     }
 }
 
@@ -7409,6 +8254,8 @@ extension Resiliencehubv2ClientTypes {
         public var endedAt: Foundation.Date?
         /// A human-readable reason for test run failure. Only present when the status is FAILED or ERROR.
         public var errorMessage: Swift.String?
+        /// Reason code for a FAILED, FAILED_TO_COMPLETE, or ERROR run.
+        public var reasonCode: Resiliencehubv2ClientTypes.TestRunReasonCode?
         /// The ARN of the service the test run belongs to.
         public var serviceArn: Swift.String?
         /// The timestamp when the test run started.
@@ -7428,6 +8275,7 @@ extension Resiliencehubv2ClientTypes {
             accountTargeting: Resiliencehubv2ClientTypes.AccountTargeting? = nil,
             endedAt: Foundation.Date? = nil,
             errorMessage: Swift.String? = nil,
+            reasonCode: Resiliencehubv2ClientTypes.TestRunReasonCode? = nil,
             serviceArn: Swift.String? = nil,
             startedAt: Foundation.Date? = nil,
             status: Resiliencehubv2ClientTypes.TestRunStatus? = nil,
@@ -7437,6 +8285,7 @@ extension Resiliencehubv2ClientTypes {
             self.accountTargeting = accountTargeting
             self.endedAt = endedAt
             self.errorMessage = errorMessage
+            self.reasonCode = reasonCode
             self.serviceArn = serviceArn
             self.startedAt = startedAt
             self.status = status
@@ -8172,6 +9021,43 @@ public struct ListUserJourneysOutput: Swift.Sendable {
     ) {
         self.nextToken = nextToken
         self.userJourneySummaries = userJourneySummaries
+    }
+}
+
+public struct PutScoringConfigurationInput: Swift.Sendable {
+    /// The scope of the scoring configuration.
+    /// This member is required.
+    public var scope: Resiliencehubv2ClientTypes.ScoringConfigurationScope?
+    /// The score thresholds that define the score bands.
+    public var scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds?
+    /// The settings of the signals that contribute to the resilience score.
+    public var signals: Resiliencehubv2ClientTypes.ScoringSignals?
+    /// The enablement status of scoring for your account.
+    /// This member is required.
+    public var status: Resiliencehubv2ClientTypes.EnablementStatus?
+
+    public init(
+        scope: Resiliencehubv2ClientTypes.ScoringConfigurationScope? = nil,
+        scoreThresholds: Resiliencehubv2ClientTypes.ScoreThresholds? = nil,
+        signals: Resiliencehubv2ClientTypes.ScoringSignals? = nil,
+        status: Resiliencehubv2ClientTypes.EnablementStatus? = nil
+    ) {
+        self.scope = scope
+        self.scoreThresholds = scoreThresholds
+        self.signals = signals
+        self.status = status
+    }
+}
+
+public struct PutScoringConfigurationOutput: Swift.Sendable {
+    /// The saved scoring configuration.
+    /// This member is required.
+    public var scoringConfiguration: Resiliencehubv2ClientTypes.ScoringConfiguration?
+
+    public init(
+        scoringConfiguration: Resiliencehubv2ClientTypes.ScoringConfiguration? = nil
+    ) {
+        self.scoringConfiguration = scoringConfiguration
     }
 }
 
@@ -9009,6 +9895,20 @@ extension GetPolicyInput {
     }
 }
 
+extension GetResilienceScoreInput {
+
+    static func urlPathProvider(_ value: GetResilienceScoreInput) -> Swift.String? {
+        return "/v2/get-resilience-score"
+    }
+}
+
+extension GetScoringConfigurationInput {
+
+    static func urlPathProvider(_ value: GetScoringConfigurationInput) -> Swift.String? {
+        return "/v2/get-scoring-configuration"
+    }
+}
+
 extension GetServiceInput {
 
     static func urlPathProvider(_ value: GetServiceInput) -> Swift.String? {
@@ -9667,6 +10567,43 @@ extension ListServicesInput {
     }
 }
 
+extension ListServiceScoreEventsInput {
+
+    static func urlPathProvider(_ value: ListServiceScoreEventsInput) -> Swift.String? {
+        return "/v2/list-service-score-events"
+    }
+}
+
+extension ListServiceScoreEventsInput {
+
+    static func queryItemProvider(_ value: ListServiceScoreEventsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        guard let serviceArn = value.serviceArn else {
+            let message = "Creating a URL Query Item failed. serviceArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let serviceArnQueryItem = Smithy.URIQueryItem(name: "serviceArn".urlPercentEncoding(), value: Swift.String(serviceArn).urlPercentEncoding())
+        items.append(serviceArnQueryItem)
+        if let startTime = value.startTime {
+            let startTimeQueryItem = Smithy.URIQueryItem(name: "startTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: startTime)).urlPercentEncoding())
+            items.append(startTimeQueryItem)
+        }
+        if let endTime = value.endTime {
+            let endTimeQueryItem = Smithy.URIQueryItem(name: "endTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: endTime)).urlPercentEncoding())
+            items.append(endTimeQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListServiceTopologyEdgesInput {
 
     static func urlPathProvider(_ value: ListServiceTopologyEdgesInput) -> Swift.String? {
@@ -10072,6 +11009,13 @@ extension ListUserJourneysInput {
     }
 }
 
+extension PutScoringConfigurationInput {
+
+    static func urlPathProvider(_ value: PutScoringConfigurationInput) -> Swift.String? {
+        return "/v2/put-scoring-configuration"
+    }
+}
+
 extension PutTestSourcesInput {
 
     static func urlPathProvider(_ value: PutTestSourcesInput) -> Swift.String? {
@@ -10421,6 +11365,16 @@ extension DeleteUserJourneyInput {
     }
 }
 
+extension GetResilienceScoreInput {
+
+    static func write(value: GetResilienceScoreInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scoreThresholds"].write(value.scoreThresholds, with: Resiliencehubv2ClientTypes.ScoreThresholds.write(value:to:))
+        try writer["serviceArn"].write(value.serviceArn)
+        try writer["signals"].write(value.signals, with: Resiliencehubv2ClientTypes.ScoringSignals.write(value:to:))
+    }
+}
+
 extension ImportAppInput {
 
     static func write(value: ImportAppInput?, to writer: SmithyJSON.Writer) throws {
@@ -10446,6 +11400,17 @@ extension ImportPolicyInput {
         try writer["multiRegionDisasterRecoveryApproach"].write(value.multiRegionDisasterRecoveryApproach)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["v1PolicyArn"].write(value.v1PolicyArn)
+    }
+}
+
+extension PutScoringConfigurationInput {
+
+    static func write(value: PutScoringConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scope"].write(value.scope)
+        try writer["scoreThresholds"].write(value.scoreThresholds, with: Resiliencehubv2ClientTypes.ScoreThresholds.write(value:to:))
+        try writer["signals"].write(value.signals, with: Resiliencehubv2ClientTypes.ScoringSignals.write(value:to:))
+        try writer["status"].write(value.status)
     }
 }
 
@@ -10894,6 +11859,31 @@ extension GetPolicyOutput {
     }
 }
 
+extension GetResilienceScoreOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetResilienceScoreOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetResilienceScoreOutput()
+        value.resilienceScore = try reader["resilienceScore"].readIfPresent(with: Resiliencehubv2ClientTypes.ResilienceScore.read(from:))
+        value.serviceArn = try reader["serviceArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetScoringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetScoringConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetScoringConfigurationOutput()
+        value.scoringConfiguration = try reader["scoringConfiguration"].readIfPresent(with: Resiliencehubv2ClientTypes.ScoringConfiguration.read(from:))
+        return value
+    }
+}
+
 extension GetServiceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetServiceOutput {
@@ -11160,6 +12150,19 @@ extension ListServicesOutput {
     }
 }
 
+extension ListServiceScoreEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceScoreEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListServiceScoreEventsOutput()
+        value.events = try reader["events"].readListIfPresent(memberReadingClosure: Resiliencehubv2ClientTypes.ServiceScoreEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListServiceTopologyEdgesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceTopologyEdgesOutput {
@@ -11324,6 +12327,18 @@ extension ListUserJourneysOutput {
         var value = ListUserJourneysOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.userJourneySummaries = try reader["userJourneySummaries"].readListIfPresent(memberReadingClosure: Resiliencehubv2ClientTypes.UserJourneySummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PutScoringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutScoringConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutScoringConfigurationOutput()
+        value.scoringConfiguration = try reader["scoringConfiguration"].readIfPresent(with: Resiliencehubv2ClientTypes.ScoringConfiguration.read(from:))
         return value
     }
 }
@@ -11935,6 +12950,40 @@ enum GetPolicyOutputError {
     }
 }
 
+enum GetResilienceScoreOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetScoringConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetServiceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -12296,6 +13345,23 @@ enum ListServicesOutputError {
     }
 }
 
+enum ListServiceScoreEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListServiceTopologyEdgesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -12510,6 +13576,22 @@ enum ListUserJourneysOutputError {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutScoringConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -13287,6 +14369,107 @@ extension Resiliencehubv2ClientTypes.FailedReportOutput {
     }
 }
 
+extension Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal {
+
+    static func write(value: Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["stalenessThresholdDays"].write(value.stalenessThresholdDays)
+        try writer["status"].write(value.status)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal()
+        value.status = try reader["status"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        value.stalenessThresholdDays = try reader["stalenessThresholdDays"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.FailureModeAssessmentSignals {
+
+    static func write(value: Resiliencehubv2ClientTypes.FailureModeAssessmentSignals?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["failureModeAssessmentRecency"].write(value.failureModeAssessmentRecency, with: Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal.write(value:to:))
+        try writer["failureModeFindingResolutionRate"].write(value.failureModeFindingResolutionRate, with: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal.write(value:to:))
+        try writer["failureModeFindingSeverity"].write(value.failureModeFindingSeverity, with: Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal.write(value:to:))
+        try writer["policyAchievability"].write(value.policyAchievability, with: Resiliencehubv2ClientTypes.PolicyAchievabilitySignal.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeAssessmentSignals {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeAssessmentSignals()
+        value.failureModeFindingSeverity = try reader["failureModeFindingSeverity"].readIfPresent(with: Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal.read(from:))
+        value.failureModeFindingResolutionRate = try reader["failureModeFindingResolutionRate"].readIfPresent(with: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal.read(from:))
+        value.policyAchievability = try reader["policyAchievability"].readIfPresent(with: Resiliencehubv2ClientTypes.PolicyAchievabilitySignal.read(from:))
+        value.failureModeAssessmentRecency = try reader["failureModeAssessmentRecency"].readIfPresent(with: Resiliencehubv2ClientTypes.FailureModeAssessmentRecencySignal.read(from:))
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateDetails()
+        value.resolvedFindingCount = try reader["resolvedFindingCount"].readIfPresent()
+        value.totalResolutionDays = try reader["totalResolutionDays"].readIfPresent()
+        value.openFindingCount = try reader["openFindingCount"].readIfPresent()
+        value.totalOpenDays = try reader["totalOpenDays"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal {
+
+    static func write(value: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resolutionTargetDays"].write(value.resolutionTargetDays)
+        try writer["status"].write(value.status)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateSignal()
+        value.status = try reader["status"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        value.resolutionTargetDays = try reader["resolutionTargetDays"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.FailureModeFindingSeverityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeFindingSeverityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeFindingSeverityDetails()
+        value.openHighFindingCount = try reader["openHighFindingCount"].readIfPresent()
+        value.openMediumFindingCount = try reader["openMediumFindingCount"].readIfPresent()
+        value.openLowFindingCount = try reader["openLowFindingCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal {
+
+    static func write(value: Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.FailureModeFindingSeveritySignal()
+        value.status = try reader["status"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.Finding {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.Finding {
@@ -13497,6 +14680,23 @@ extension Resiliencehubv2ClientTypes.Policy {
     }
 }
 
+extension Resiliencehubv2ClientTypes.PolicyAchievabilitySignal {
+
+    static func write(value: Resiliencehubv2ClientTypes.PolicyAchievabilitySignal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.PolicyAchievabilitySignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.PolicyAchievabilitySignal()
+        value.status = try reader["status"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.PolicyAttachedToServiceMetadata {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.PolicyAttachedToServiceMetadata {
@@ -13687,6 +14887,44 @@ extension Resiliencehubv2ClientTypes.ReportOutputConfiguration {
     }
 }
 
+extension Resiliencehubv2ClientTypes.ResilienceScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ResilienceScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ResilienceScore()
+        value.score = try reader["score"].readIfPresent()
+        value.band = try reader["band"].readIfPresent()
+        value.signals = try reader["signals"].readListIfPresent(memberReadingClosure: Resiliencehubv2ClientTypes.ScoreSignal.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ResilienceScoreSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ResilienceScoreSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ResilienceScoreSummary()
+        value.score = try reader["score"].readIfPresent()
+        value.band = try reader["band"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ResilienceTestingSignals {
+
+    static func write(value: Resiliencehubv2ClientTypes.ResilienceTestingSignals?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["testRunSuccessRate"].write(value.testRunSuccessRate, with: Resiliencehubv2ClientTypes.TestRunSuccessRateSignal.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ResilienceTestingSignals {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ResilienceTestingSignals()
+        value.testRunSuccessRate = try reader["testRunSuccessRate"].readIfPresent(with: Resiliencehubv2ClientTypes.TestRunSuccessRateSignal.read(from:))
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.ResolvedTargetResource {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ResolvedTargetResource {
@@ -13794,6 +15032,87 @@ extension Resiliencehubv2ClientTypes.S3ReportOutputConfiguration {
     }
 }
 
+extension Resiliencehubv2ClientTypes.ScoreSignal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ScoreSignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ScoreSignal()
+        value.name = try reader["name"].readIfPresent() ?? .sdkUnknown("")
+        value.weight = try reader["weight"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.subScore = try reader["subScore"].readIfPresent()
+        value.details = try reader["details"].readIfPresent(with: Resiliencehubv2ClientTypes.ScoreSignalDetails.read(from:))
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ScoreSignalDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ScoreSignalDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "failureModeFindingSeverity":
+                return .failuremodefindingseverity(try reader["failureModeFindingSeverity"].read(with: Resiliencehubv2ClientTypes.FailureModeFindingSeverityDetails.read(from:)))
+            case "failureModeFindingResolutionRate":
+                return .failuremodefindingresolutionrate(try reader["failureModeFindingResolutionRate"].read(with: Resiliencehubv2ClientTypes.FailureModeFindingResolutionRateDetails.read(from:)))
+            case "testRunSuccessRate":
+                return .testrunsuccessrate(try reader["testRunSuccessRate"].read(with: Resiliencehubv2ClientTypes.TestRunSuccessRateDetails.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ScoreThresholds {
+
+    static func write(value: Resiliencehubv2ClientTypes.ScoreThresholds?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fair"].write(value.fair)
+        try writer["good"].write(value.good)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ScoreThresholds {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ScoreThresholds()
+        value.good = try reader["good"].readIfPresent()
+        value.fair = try reader["fair"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ScoringConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ScoringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ScoringConfiguration()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.scope = try reader["scope"].readIfPresent()
+        value.source = try reader["source"].readIfPresent()
+        value.signals = try reader["signals"].readIfPresent(with: Resiliencehubv2ClientTypes.ScoringSignals.read(from:))
+        value.scoreThresholds = try reader["scoreThresholds"].readIfPresent(with: Resiliencehubv2ClientTypes.ScoreThresholds.read(from:))
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ScoringSignals {
+
+    static func write(value: Resiliencehubv2ClientTypes.ScoringSignals?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["failureModeAssessment"].write(value.failureModeAssessment, with: Resiliencehubv2ClientTypes.FailureModeAssessmentSignals.write(value:to:))
+        try writer["resilienceTesting"].write(value.resilienceTesting, with: Resiliencehubv2ClientTypes.ResilienceTestingSignals.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ScoringSignals {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ScoringSignals()
+        value.failureModeAssessment = try reader["failureModeAssessment"].readIfPresent(with: Resiliencehubv2ClientTypes.FailureModeAssessmentSignals.read(from:))
+        value.resilienceTesting = try reader["resilienceTesting"].readIfPresent(with: Resiliencehubv2ClientTypes.ResilienceTestingSignals.read(from:))
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.Service {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.Service {
@@ -13822,6 +15141,7 @@ extension Resiliencehubv2ClientTypes.Service {
         value.ouId = try reader["ouId"].readIfPresent()
         value.accountId = try reader["accountId"].readIfPresent()
         value.devOpsAgentConfiguration = try reader["devOpsAgentConfiguration"].readIfPresent(with: Resiliencehubv2ClientTypes.DevOpsAgentConfigurationView.read(from:))
+        value.resilienceScore = try reader["resilienceScore"].readIfPresent(with: Resiliencehubv2ClientTypes.ResilienceScore.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
@@ -13837,6 +15157,7 @@ extension Resiliencehubv2ClientTypes.ServiceAchievabilityUpdatedMetadata {
         value.availabilitySlo = try reader["availabilitySlo"].readIfPresent()
         value.multiAzRtoRpo = try reader["multiAzRtoRpo"].readIfPresent()
         value.multiRegionRtoRpo = try reader["multiRegionRtoRpo"].readIfPresent()
+        value.dataRecoveryTimeBetweenBackups = try reader["dataRecoveryTimeBetweenBackups"].readIfPresent()
         return value
     }
 }
@@ -14117,6 +15438,34 @@ extension Resiliencehubv2ClientTypes.ServiceResourcesDisassociatedMetadata {
     }
 }
 
+extension Resiliencehubv2ClientTypes.ServiceScoreEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ServiceScoreEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ServiceScoreEvent()
+        value.eventId = try reader["eventId"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.serviceArn = try reader["serviceArn"].readIfPresent() ?? ""
+        value.eventType = try reader["eventType"].readIfPresent() ?? .sdkUnknown("")
+        value.oldScore = try reader["oldScore"].readIfPresent()
+        value.newScore = try reader["newScore"].readIfPresent()
+        value.band = try reader["band"].readIfPresent()
+        value.eventDetails = try reader["eventDetails"].readIfPresent(with: Resiliencehubv2ClientTypes.ServiceScoreEventDetails.read(from:))
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.ServiceScoreEventDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ServiceScoreEventDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.ServiceScoreEventDetails()
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.ServiceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.ServiceSummary {
@@ -14137,6 +15486,7 @@ extension Resiliencehubv2ClientTypes.ServiceSummary {
         value.organizationId = try reader["organizationId"].readIfPresent()
         value.ouId = try reader["ouId"].readIfPresent()
         value.accountId = try reader["accountId"].readIfPresent()
+        value.resilienceScore = try reader["resilienceScore"].readIfPresent(with: Resiliencehubv2ClientTypes.ResilienceScoreSummary.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
@@ -14516,6 +15866,7 @@ extension Resiliencehubv2ClientTypes.TestRun {
         value.eventCount = try reader["eventCount"].readIfPresent()
         value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.reasonCode = try reader["reasonCode"].readIfPresent()
         value.stopConditions = try reader["stopConditions"].readListIfPresent(memberReadingClosure: Resiliencehubv2ClientTypes.StopCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.loggingConfiguration = try reader["loggingConfiguration"].readIfPresent(with: Resiliencehubv2ClientTypes.LoggingConfiguration.read(from:))
         value.roleName = try reader["roleName"].readIfPresent()
@@ -14691,6 +16042,34 @@ extension Resiliencehubv2ClientTypes.TestRunSuccessCriteriaAlarmSummary {
     }
 }
 
+extension Resiliencehubv2ClientTypes.TestRunSuccessRateDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.TestRunSuccessRateDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.TestRunSuccessRateDetails()
+        value.totalTestRunCount = try reader["totalTestRunCount"].readIfPresent()
+        value.passedTestRunCount = try reader["passedTestRunCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Resiliencehubv2ClientTypes.TestRunSuccessRateSignal {
+
+    static func write(value: Resiliencehubv2ClientTypes.TestRunSuccessRateSignal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.TestRunSuccessRateSignal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Resiliencehubv2ClientTypes.TestRunSuccessRateSignal()
+        value.status = try reader["status"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        return value
+    }
+}
+
 extension Resiliencehubv2ClientTypes.TestRunSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Resiliencehubv2ClientTypes.TestRunSummary {
@@ -14703,6 +16082,7 @@ extension Resiliencehubv2ClientTypes.TestRunSummary {
         value.testTemplateArn = try reader["testTemplateArn"].readIfPresent() ?? ""
         value.serviceArn = try reader["serviceArn"].readIfPresent()
         value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.reasonCode = try reader["reasonCode"].readIfPresent()
         value.accountTargeting = try reader["accountTargeting"].readIfPresent()
         return value
     }

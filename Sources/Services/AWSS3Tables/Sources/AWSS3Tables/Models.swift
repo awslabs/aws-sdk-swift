@@ -2589,16 +2589,69 @@ public struct GetTableBucketReplicationInput: Swift.Sendable {
 
 extension S3TablesClientTypes {
 
+    public enum ReplicationMetricsStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationMetricsStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
+    /// Specifies the replication metrics configuration for a destination. For more information, see [Using S3 Tables replication metrics](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-replication-metrics.html) in the Amazon Simple Storage Service User Guide.
+    public struct ReplicationMetrics: Swift.Sendable {
+        /// The status of the replication metrics configuration. Valid values:
+        ///
+        /// * enabled – S3 Tables publishes replication metrics for the destination.
+        ///
+        /// * disabled – S3 Tables doesn't publish replication metrics for the destination.
+        /// This member is required.
+        public var status: S3TablesClientTypes.ReplicationMetricsStatus?
+
+        public init(
+            status: S3TablesClientTypes.ReplicationMetricsStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension S3TablesClientTypes {
+
     /// Specifies a destination table bucket for replication.
     public struct ReplicationDestination: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the destination table bucket where tables will be replicated.
         /// This member is required.
         public var destinationTableBucketARN: Swift.String?
+        /// The replication metrics configuration for a destination. If you don't specify metrics, Amazon S3 Tables doesn't publish replication metrics for the destination.
+        public var metrics: S3TablesClientTypes.ReplicationMetrics?
 
         public init(
-            destinationTableBucketARN: Swift.String? = nil
+            destinationTableBucketARN: Swift.String? = nil,
+            metrics: S3TablesClientTypes.ReplicationMetrics? = nil
         ) {
             self.destinationTableBucketARN = destinationTableBucketARN
+            self.metrics = metrics
         }
     }
 }
@@ -4559,7 +4612,7 @@ public struct PutRowsInput: Swift.Sendable {
     public var channelId: Swift.String?
     /// (Optional) The algorithm to use to calculate the checksum of the payload. Each PutRows request must include a payload checksum. If you use an AWS SDK, the SDK calculates the checksum for you. If the checksum doesn't match the payload, the request fails with a BadRequestException error.
     public var checksumAlgorithm: S3TablesClientTypes.ChecksumAlgorithm?
-    /// The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 500,000.
+    /// The rows to write, encoded in the format that you specify in payloadFormat. The maximum payload size is 50 MiB (52,428,800 bytes), and the maximum number of rows is 100,000.
     /// This member is required.
     public var payload: Foundation.Data?
     /// Specifies the format of the rows in payload. The following values are valid:
@@ -8977,12 +9030,14 @@ extension S3TablesClientTypes.ReplicationDestination {
     static func write(value: S3TablesClientTypes.ReplicationDestination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["destinationTableBucketARN"].write(value.destinationTableBucketARN)
+        try writer["metrics"].write(value.metrics, with: S3TablesClientTypes.ReplicationMetrics.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.ReplicationDestination {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = S3TablesClientTypes.ReplicationDestination()
         value.destinationTableBucketARN = try reader["destinationTableBucketARN"].readIfPresent() ?? ""
+        value.metrics = try reader["metrics"].readIfPresent(with: S3TablesClientTypes.ReplicationMetrics.read(from:))
         return value
     }
 }
@@ -9007,6 +9062,21 @@ extension S3TablesClientTypes.ReplicationInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = S3TablesClientTypes.ReplicationInformation()
         value.sourceTableARN = try reader["sourceTableARN"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3TablesClientTypes.ReplicationMetrics {
+
+    static func write(value: S3TablesClientTypes.ReplicationMetrics?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3TablesClientTypes.ReplicationMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3TablesClientTypes.ReplicationMetrics()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
