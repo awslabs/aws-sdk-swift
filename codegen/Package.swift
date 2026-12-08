@@ -39,6 +39,7 @@ extension Target.Dependency {
     static var smithyTestUtils: Self { .product(name: "SmithyTestUtil", package: "smithy-swift") }
     static var smithyStreams: Self { .product(name: "SmithyStreams", package: "smithy-swift") }
     static var smithyAWSJSON: Self { .product(name: "SmithyAWSJSON", package: "smithy-swift") }
+    static var smithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
     static var smithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
     static var smithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
 }
@@ -96,6 +97,7 @@ private var protocolTestTargets: [Target] {
         .init(name: "RestXmlWithNamespaceTestSDK", basePath: baseDir),
         .init(name: "Ec2QueryTestSDK", basePath: baseDir),
         .init(name: "AWSQueryTestSDK", basePath: baseDir),
+        .init(name: "AWSQueryTestSDKSchemaBased", basePath: baseDir),
         .init(name: "APIGatewayTestSDK", basePath: baseDir),
         .init(name: "APIGatewayTestSDKSchemaBased", basePath: baseDir),
         .init(name: "GlacierTestSDK", basePath: baseDir),
@@ -121,6 +123,7 @@ private var protocolTestTargets: [Target] {
                 .clientRuntime,
                 .awsClientRuntime,
                 .smithyAWSJSON,
+                .smithyAWSQuery,
                 .smithyRPCv2CBOR,
                 .smithyRestJSON1,
                 .smithyRetriesAPI,
