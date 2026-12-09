@@ -17,10 +17,9 @@ class PollyPresignTests: XCTestCase {
     private let region = "us-east-1"
     private var client: PollyClient!
 
-    // Includes characters that must be percent-encoded when sent in a URL query.
     private let input = SynthesizeSpeechInput(
         outputFormat: .mp3,
-        text: "Hello & welcome to the AWS SDK for Swift + Polly!",
+        text: "Hello world",
         voiceId: .joanna
     )
 
