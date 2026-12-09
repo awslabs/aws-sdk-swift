@@ -2081,7 +2081,14 @@ public struct CreateListenerInput: Swift.Sendable {
     public var port: Swift.Int?
     /// The protocol for connections from clients to the load balancer. For Application Load Balancers, the supported protocols are HTTP and HTTPS. For Network Load Balancers, the supported protocols are TCP, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC. You can’t specify the UDP, TCP_UDP, QUIC, or TCP_QUIC protocol if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
-    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide and [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
+    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. We recommend ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which supports TLS 1.3 and TLS 1.2 and offers hybrid post-quantum key exchange. For more information about post-quantum cryptography, see [Migrating to quantum-resistant cryptography](http://aws.amazon.com/security/post-quantum-cryptography/migrating-to-post-quantum-cryptography/) on the Amazon Web Services website.
+    ///
+    /// * If you need a FIPS security policy, we recommend ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09.
+    ///
+    /// * [Application Load Balancers] If you need a CNSA 2.0 security policy, we recommend ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07.
+    ///
+    ///
+    /// For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide and [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
     public var sslPolicy: Swift.String?
     /// The tags to assign to the listener.
     public var tags: [ElasticLoadBalancingv2ClientTypes.Tag]?
@@ -5402,7 +5409,14 @@ public struct ModifyListenerInput: Swift.Sendable {
     public var port: Swift.Int?
     /// The protocol for connections from clients to the load balancer. Application Load Balancers support the HTTP and HTTPS protocols. Network Load Balancers support the TCP, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC protocols. You can’t change the protocol to UDP, TCP_UDP, QUIC, or TCP_QUIC if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
-    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide or [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
+    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. We recommend ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09, which supports TLS 1.3 and TLS 1.2 and offers hybrid post-quantum key exchange. For more information about post-quantum cryptography, see [Migrating to quantum-resistant cryptography](http://aws.amazon.com/security/post-quantum-cryptography/migrating-to-post-quantum-cryptography/) on the Amazon Web Services website.
+    ///
+    /// * If you need a FIPS security policy, we recommend ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09.
+    ///
+    /// * [Application Load Balancers] If you need a CNSA 2.0 security policy, we recommend ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07.
+    ///
+    ///
+    /// For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide or [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
     public var sslPolicy: Swift.String?
 
     public init(

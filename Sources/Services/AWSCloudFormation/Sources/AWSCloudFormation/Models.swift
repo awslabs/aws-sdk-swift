@@ -3835,6 +3835,28 @@ extension CloudFormationClientTypes {
     }
 }
 
+public struct DeleteTypePolicyInput: Swift.Sendable {
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type whose type policy you want to delete, for example MyOrg::Storage::Bucket.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct DeleteTypePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeregisterTypeInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the extension. Conditional: You must specify either TypeName and Type, or Arn.
     public var arn: Swift.String?
@@ -7522,12 +7544,14 @@ extension CloudFormationClientTypes {
 extension CloudFormationClientTypes {
 
     public enum Visibility: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case org
         case `private`
         case `public`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Visibility] {
             return [
+                .org,
                 .private,
                 .public
             ]
@@ -7540,6 +7564,7 @@ extension CloudFormationClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .org: return "ORG"
             case .private: return "PRIVATE"
             case .public: return "PUBLIC"
             case let .sdkUnknown(s): return s
@@ -8472,6 +8497,70 @@ public struct GetTemplateSummaryOutput: Swift.Sendable {
         self.resourceTypes = resourceTypes
         self.version = version
         self.warnings = warnings
+    }
+}
+
+/// The specified resource type doesn't have a type policy. To create one, use [PutTypePolicy].
+public struct TypePolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A message with details about the error that occurred.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "TypePolicyNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetTypePolicyInput: Swift.Sendable {
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type whose type policy you want to return, for example MyOrg::Storage::Bucket.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct GetTypePolicyOutput: Swift.Sendable {
+    /// The ID of the organization in Organizations that the type policy applies to.
+    public var organizationId: Swift.String?
+    /// The ID of the Amazon Web Services account that owns the resource type and the type policy. This is the management account of the organization.
+    public var ownerAccountId: Swift.String?
+    /// The type policy document, in JSON format. CloudFormation returns the policy in a normalized form, so key order and whitespace might differ from the document that you specified in [PutTypePolicy].
+    public var policyDocument: Swift.String?
+    /// The date and time when the type policy was created or last updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        organizationId: Swift.String? = nil,
+        ownerAccountId: Swift.String? = nil,
+        policyDocument: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.organizationId = organizationId
+        self.ownerAccountId = ownerAccountId
+        self.policyDocument = policyDocument
+        self.updatedAt = updatedAt
     }
 }
 
@@ -10812,6 +10901,56 @@ public struct PublishTypeOutput: Swift.Sendable {
     }
 }
 
+/// The request isn't valid. For example, the type policy document doesn't meet the requirements for [PutTypePolicy].
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct PutTypePolicyInput: Swift.Sendable {
+    /// The type policy document, in JSON format, that specifies which accounts in your organization can use the resource type. The document can be up to 8,192 characters. Each statement's Resource must be exactly the unversioned ARN of the resource type, for example arn:aws:cloudformation:us-east-1:123456789012:type/resource/MyOrg-Storage-Bucket, with no version ID and no trailing wildcard. For the full list of policy requirements, see [PutTypePolicy].
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type to share, for example MyOrg::Storage::Bucket. The resource type must be registered in the management account in the current Region and must not be deprecated.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct PutTypePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 /// Error reserved for use by the [CloudFormation CLI](https://docs.aws.amazon.com/cloudformation-cli/latest/userguide/what-is-cloudformation-cli.html). CloudFormation doesn't return this error to users.
 public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -12088,6 +12227,13 @@ extension DeleteStackSetInput {
     }
 }
 
+extension DeleteTypePolicyInput {
+
+    static func urlPathProvider(_ value: DeleteTypePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeregisterTypeInput {
 
     static func urlPathProvider(_ value: DeregisterTypeInput) -> Swift.String? {
@@ -12312,6 +12458,13 @@ extension GetTemplateSummaryInput {
     }
 }
 
+extension GetTypePolicyInput {
+
+    static func urlPathProvider(_ value: GetTypePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ImportStacksToStackSetInput {
 
     static func urlPathProvider(_ value: ImportStacksToStackSetInput) -> Swift.String? {
@@ -12469,6 +12622,13 @@ extension ListTypeVersionsInput {
 extension PublishTypeInput {
 
     static func urlPathProvider(_ value: PublishTypeInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension PutTypePolicyInput {
+
+    static func urlPathProvider(_ value: PutTypePolicyInput) -> Swift.String? {
         return "/"
     }
 }
@@ -12886,6 +13046,17 @@ extension DeleteStackSetInput {
     }
 }
 
+extension DeleteTypePolicyInput {
+
+    static func write(value: DeleteTypePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["TypeName"].write(value.typeName)
+        try writer["Action"].write("DeleteTypePolicy")
+        try writer["Version"].write("2010-05-15")
+    }
+}
+
 extension DeregisterTypeInput {
 
     static func write(value: DeregisterTypeInput?, to writer: SmithyFormURL.Writer) throws {
@@ -13257,6 +13428,17 @@ extension GetTemplateSummaryInput {
     }
 }
 
+extension GetTypePolicyInput {
+
+    static func write(value: GetTypePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["TypeName"].write(value.typeName)
+        try writer["Action"].write("GetTypePolicy")
+        try writer["Version"].write("2010-05-15")
+    }
+}
+
 extension ImportStacksToStackSetInput {
 
     static func write(value: ImportStacksToStackSetInput?, to writer: SmithyFormURL.Writer) throws {
@@ -13561,6 +13743,18 @@ extension PublishTypeInput {
         try writer["Type"].write(value.type)
         try writer["TypeName"].write(value.typeName)
         try writer["Action"].write("PublishType")
+        try writer["Version"].write("2010-05-15")
+    }
+}
+
+extension PutTypePolicyInput {
+
+    static func write(value: PutTypePolicyInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PolicyDocument"].write(value.policyDocument)
+        try writer["Type"].write(value.type)
+        try writer["TypeName"].write(value.typeName)
+        try writer["Action"].write("PutTypePolicy")
         try writer["Version"].write("2010-05-15")
     }
 }
@@ -14018,6 +14212,13 @@ extension DeleteStackSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteStackSetOutput {
         return DeleteStackSetOutput()
+    }
+}
+
+extension DeleteTypePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTypePolicyOutput {
+        return DeleteTypePolicyOutput()
     }
 }
 
@@ -14510,6 +14711,21 @@ extension GetTemplateSummaryOutput {
     }
 }
 
+extension GetTypePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTypePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetTypePolicyResult"]
+        var value = GetTypePolicyOutput()
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension ImportStacksToStackSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ImportStacksToStackSetOutput {
@@ -14806,6 +15022,13 @@ extension PublishTypeOutput {
         var value = PublishTypeOutput()
         value.publicTypeArn = try reader["PublicTypeArn"].readIfPresent()
         return value
+    }
+}
+
+extension PutTypePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutTypePolicyOutput {
+        return PutTypePolicyOutput()
     }
 }
 
@@ -15284,6 +15507,21 @@ enum DeleteStackSetOutputError {
     }
 }
 
+enum DeleteTypePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CFNRegistryException": return try CFNRegistryException.makeError(baseError: baseError)
+            case "TypeNotFoundException": return try TypeNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeregisterTypeOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -15729,6 +15967,22 @@ enum GetTemplateSummaryOutputError {
     }
 }
 
+enum GetTypePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CFNRegistryException": return try CFNRegistryException.makeError(baseError: baseError)
+            case "TypeNotFoundException": return try TypeNotFoundException.makeError(baseError: baseError)
+            case "TypePolicyNotFoundException": return try TypePolicyNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ImportStacksToStackSetOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -16048,6 +16302,22 @@ enum PublishTypeOutputError {
         switch baseError.code {
             case "CFNRegistryException": return try CFNRegistryException.makeError(baseError: baseError)
             case "TypeNotFoundException": return try TypeNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutTypePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CFNRegistryException": return try CFNRegistryException.makeError(baseError: baseError)
+            case "TypeNotFoundException": return try TypeNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -16647,6 +16917,19 @@ extension HookResultNotFoundException {
     }
 }
 
+extension TypePolicyNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TypePolicyNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = TypePolicyNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension StackNotFoundException {
 
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> StackNotFoundException {
@@ -16665,6 +16948,19 @@ extension ResourceScanInProgressException {
     static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceScanInProgressException {
         let reader = baseError.errorBodyReader
         var value = ResourceScanInProgressException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID

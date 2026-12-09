@@ -19,6 +19,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyAWSJSON](/sdk-for-swift/latest/api/smithyawsjson/documentation/smithyawsjson)
 
+[SmithyAWSQuery](/sdk-for-swift/latest/api/smithyawsquery/documentation/smithyawsquery)
+
 [SmithyCBOR](/sdk-for-swift/latest/api/smithycbor/documentation/smithycbor)
 
 [SmithyChecksums](/sdk-for-swift/latest/api/smithychecksums/documentation/smithychecksums)

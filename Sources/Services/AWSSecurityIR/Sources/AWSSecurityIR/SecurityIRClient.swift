@@ -645,14 +645,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func batchGetMemberAccountDetails(input: BatchGetMemberAccountDetailsInput) async throws -> BatchGetMemberAccountDetailsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -712,7 +712,7 @@ extension SecurityIRClient {
 
     /// Performs the `CancelMembership` operation on the `SecurityIR` service.
     ///
-    /// Cancels an existing membership.
+    /// Cancels an existing membership. When you cancel a membership, it will be closed immediately. You will lose access to all membership features and services right away.
     ///
     /// - Parameter input: [no documentation found] (Type: `CancelMembershipInput`)
     ///
@@ -722,14 +722,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func cancelMembership(input: CancelMembershipInput) async throws -> CancelMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -796,14 +796,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func closeCase(input: CloseCaseInput) async throws -> CloseCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -870,14 +870,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createCase(input: CreateCaseInput) async throws -> CreateCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -948,14 +948,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createCaseComment(input: CreateCaseCommentInput) async throws -> CreateCaseCommentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1026,14 +1026,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createMembership(input: CreateMembershipInput) async throws -> CreateMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1104,14 +1104,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCase(input: GetCaseInput) async throws -> GetCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1178,14 +1178,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCaseAttachmentDownloadUrl(input: GetCaseAttachmentDownloadUrlInput) async throws -> GetCaseAttachmentDownloadUrlOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1252,14 +1252,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCaseAttachmentUploadUrl(input: GetCaseAttachmentUploadUrlInput) async throws -> GetCaseAttachmentUploadUrlOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1320,7 +1320,7 @@ extension SecurityIRClient {
 
     /// Performs the `GetFindingMetrics` operation on the `SecurityIR` service.
     ///
-    /// Returns finding-lifecycle metrics for a membership over a date range.
+    /// Returns finding-lifecycle metrics for a membership over a specified date range. This read-only operation provides aggregate counts that describe how security findings progressed through the finding lifecycle, from ingestion through triage, investigation, and escalation, including false-positive, true-positive, and in-progress counts. The metrics are scoped to a single membership and to a day-aligned UTC date range.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetFindingMetricsInput`)
     ///
@@ -1330,14 +1330,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getFindingMetrics(input: GetFindingMetricsInput) async throws -> GetFindingMetricsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1405,14 +1405,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getMembership(input: GetMembershipInput) async throws -> GetMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1479,14 +1479,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listCaseEdits(input: ListCaseEditsInput) async throws -> ListCaseEditsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1556,14 +1556,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listCases(input: ListCasesInput) async throws -> ListCasesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1633,14 +1633,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listComments(input: ListCommentsInput) async throws -> ListCommentsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1700,7 +1700,7 @@ extension SecurityIRClient {
 
     /// Performs the `ListInvestigations` operation on the `SecurityIR` service.
     ///
-    /// Investigation performed by an agent for a security incident...
+    /// Lists all investigations associated with cases that the requester has access to. Investigations are performed by agents to analyze and respond to security incidents.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListInvestigationsInput`)
     ///
@@ -1710,14 +1710,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listInvestigations(input: ListInvestigationsInput) async throws -> ListInvestigationsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1785,14 +1785,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listMemberships(input: ListMembershipsInput) async throws -> ListMembershipsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1862,14 +1862,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1926,24 +1926,24 @@ extension SecurityIRClient {
 
     /// Performs the `SendFeedback` operation on the `SecurityIR` service.
     ///
-    /// Send feedback based on response investigation action
+    /// Submits feedback about an investigation action or result. This operation allows users to provide usefulness ratings and comments to help improve the quality of investigation recommendations and actions.
     ///
     /// - Parameter input: [no documentation found] (Type: `SendFeedbackInput`)
     ///
-    /// - Returns: [no documentation found] (Type: `SendFeedbackOutput`)
+    /// - Returns: The response from the SendFeedback operation. (Type: `SendFeedbackOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func sendFeedback(input: SendFeedbackInput) async throws -> SendFeedbackOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2013,14 +2013,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2090,14 +2090,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -2165,14 +2165,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCase(input: UpdateCaseInput) async throws -> UpdateCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2242,14 +2242,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCaseComment(input: UpdateCaseCommentInput) async throws -> UpdateCaseCommentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2313,6 +2313,10 @@ extension SecurityIRClient {
     ///
     /// * Submitted → Detection and Analysis
     ///
+    /// * Submitted → Post-incident Activities
+    ///
+    /// * Submitted → Containment, Eradication, and Recovery
+    ///
     /// * Detection and Analysis → Containment, Eradication, and Recovery
     ///
     /// * Detection and Analysis → Post-incident Activities
@@ -2338,14 +2342,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCaseStatus(input: UpdateCaseStatusInput) async throws -> UpdateCaseStatusOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2415,14 +2419,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateMembership(input: UpdateMembershipInput) async throws -> UpdateMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2482,7 +2486,7 @@ extension SecurityIRClient {
 
     /// Performs the `UpdateResolverType` operation on the `SecurityIR` service.
     ///
-    /// Updates the resolver type for a case. This is a one-way action and cannot be reversed.
+    /// Updates the resolver type for a case. This operation only supports changing a case from Self-managed to AWS-supported resolution. Once a case is changed to AWS-supported, it cannot be changed back to Self-managed.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateResolverTypeInput`)
     ///
@@ -2492,14 +2496,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateResolverType(input: UpdateResolverTypeInput) async throws -> UpdateResolverTypeOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)

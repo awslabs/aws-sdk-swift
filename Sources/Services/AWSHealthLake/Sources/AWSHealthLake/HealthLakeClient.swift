@@ -1971,7 +1971,7 @@ extension HealthLakeClient {
 
     /// Performs the `RestoreFHIRDatastore` operation on the `HealthLake` service.
     ///
-    /// Restore a backup-enabled data store to a point in time. Creates a new data store from the backup.
+    /// Restore a backup-enabled data store to a point in time. Creates a new data store from the backup. This operation is in preview and is available only to allowlisted accounts.
     ///
     /// - Parameter input: [no documentation found] (Type: `RestoreFHIRDatastoreInput`)
     ///
