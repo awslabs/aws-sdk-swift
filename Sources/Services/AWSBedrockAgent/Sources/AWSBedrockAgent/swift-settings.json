@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.bedrockagent#AmazonBedrockAgentBuildTimeLambda",
+    "modelPath": "codegen/sdk-codegen/aws-models/bedrock-agent.json"
+}

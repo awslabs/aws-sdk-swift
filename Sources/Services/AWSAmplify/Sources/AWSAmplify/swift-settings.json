@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.amplify#Amplify",
+    "modelPath": "codegen/sdk-codegen/aws-models/amplify.json"
+}

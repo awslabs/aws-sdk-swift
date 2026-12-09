@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.lexmodelsv2#LexModelBuildingServiceV2",
+    "modelPath": "codegen/sdk-codegen/aws-models/lex-models-v2.json"
+}
