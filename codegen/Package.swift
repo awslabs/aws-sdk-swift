@@ -107,6 +107,7 @@ private var protocolTestTargets: [Target] {
         .init(name: "RestJsonExtras", basePath: baseDirLocal),
         .init(name: "RestJsonExtrasSchemaBased", basePath: baseDirLocal),
         .init(name: "AwsQueryExtras", basePath: baseDirLocal),
+        .init(name: "AwsQueryExtrasSchemaBased", basePath: baseDirLocal),
         .init(name: "StringArrayEndpointParam", basePath: baseDirLocal),
         .init(name: "StringArrayEndpointParamSchemaBased", basePath: baseDirLocal),
         .init(name: "EndpointBDD", basePath: baseDirLocal),
