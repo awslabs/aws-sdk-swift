@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.elasticbeanstalk#AWSElasticBeanstalkService",
+    "modelPath": "codegen/sdk-codegen/aws-models/elastic-beanstalk.json"
+}
