@@ -25,4 +25,6 @@ extension SSOAWSCredentialIdentityResolver: RefreshLifecycleEligible {}
 extension LoginAWSCredentialIdentityResolver: RefreshLifecycleEligible {}
 extension ECSAWSCredentialIdentityResolver: RefreshLifecycleEligible {}
 extension IMDSAWSCredentialIdentityResolver: RefreshLifecycleEligible {}
-extension ProfileAWSCredentialIdentityResolver: RefreshLifecycleEligible {}
+// ProfileAWSCredentialIdentityResolver is intentionally absent: a profile can resolve to any of
+// several sources (SSO, assume role, Login, static keys, a process), and they don't share one
+// eligibility. The profile resolver decides per source and caches each one itself.

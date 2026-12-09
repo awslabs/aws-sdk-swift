@@ -46,6 +46,6 @@ public struct CredentialInvalidationInterceptor<InputType, OutputType>: Intercep
 }
 
 /// IdentityInvalidator is a credential resolver that can drop the credentials it handed out.
-protocol IdentityInvalidator {
+protocol IdentityInvalidator: Sendable {
     func invalidate(_ identity: AWSCredentialIdentity) async
 }

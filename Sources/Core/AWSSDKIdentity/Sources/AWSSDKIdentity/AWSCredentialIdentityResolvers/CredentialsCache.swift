@@ -211,14 +211,6 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
     private func failedRefresh(_ error: any Error) throws -> AWSCredentialIdentity {
         guard let currCreds = entry?.credentials else { throw error }
 
-        // Out-of-scope sources (an external process, or static profile credentials) don't get static
-        // stability. Once their cached credentials have expired, a failed refresh is surfaced to the
-        // caller rather than serving the expired credentials under a backoff. While still valid they
-        // keep being served, like any other source.
-        if isOutOfScope(currCreds), let expiration = entry?.effectiveExpiration, expiration <= now() {
-            throw error
-        }
-
         // If the cached credentials were themselves rejected, treat them as having no remaining
         // lifetime so the backoff is the 60-90s for expired credentials.
         if invalidatedAccessKeyIDs.contains(currCreds.accessKey) {
@@ -231,19 +223,6 @@ actor CredentialsCache: AWSCredentialIdentityResolver, IdentityInvalidator {
             + "A refresh of these credentials will be attempted again after \(Int(backoff)) seconds."
         )
         return currCreds
-    }
-
-    /// isOutOfScope reports whether the credentials came from a source outside this SEP's refresh
-    /// lifecycle - an external process (`credential_process`) or static profile credentials -
-    /// identified by their credential feature IDs. Such credentials are not given static stability.
-    private func isOutOfScope(_ credentials: AWSCredentialIdentity) -> Bool {
-        guard let featureIDs = credentials.properties.get(
-            key: AWSIdentityPropertyKeys.credentialFeatureIDs
-        ) else {
-            return false
-        }
-        return featureIDs.contains(CredentialFeatureID.CREDENTIALS_PROCESS.rawValue)
-            || featureIDs.contains(CredentialFeatureID.CREDENTIALS_PROFILE.rawValue)
     }
 
     /// backoffInterval returns a jittered wait that scales with the cached credentials' remaining lifetime,
