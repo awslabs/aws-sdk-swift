@@ -305,7 +305,7 @@ extension ECSAWSCredentialIdentityResolver {
             inet_ntop(family, bytes.baseAddress, &buffer, socklen_t(buffer.count))
         }
         guard result != nil else { return nil }
-        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        return String(bytes: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, encoding: .utf8)
     }
 
     private func isAllowedIPAddress(_ ipAddress: [UInt8]) -> Bool {
