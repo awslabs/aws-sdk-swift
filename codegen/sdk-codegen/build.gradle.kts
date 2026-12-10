@@ -438,6 +438,10 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     // addAll(w09_restJson1)
     // addAll(w10_restJson1)
     // addAll(w11_restJson1)
+
+    // Opted in ahead of its wave (w09) so that presigned URLs for restJson1 services
+    // only need to be supported with schema-based serde.
+    add("com.amazonaws.polly#")
 }
 
 

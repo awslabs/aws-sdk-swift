@@ -87,6 +87,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "AWSPollyIntegrationTests",
+        "name" : "AWSPollyIntegrationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "AWSRoute53IntegrationTests",
         "name" : "AWSRoute53IntegrationTests"
       }
