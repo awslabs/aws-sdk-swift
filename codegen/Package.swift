@@ -40,6 +40,7 @@ extension Target.Dependency {
     static var smithyStreams: Self { .product(name: "SmithyStreams", package: "smithy-swift") }
     static var smithyAWSJSON: Self { .product(name: "SmithyAWSJSON", package: "smithy-swift") }
     static var smithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
+    static var smithyEC2Query: Self { .product(name: "SmithyEC2Query", package: "smithy-swift") }
     static var smithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
     static var smithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
 }
@@ -125,6 +126,7 @@ private var protocolTestTargets: [Target] {
                 .awsClientRuntime,
                 .smithyAWSJSON,
                 .smithyAWSQuery,
+                .smithyEC2Query,
                 .smithyRPCv2CBOR,
                 .smithyRestJSON1,
                 .smithyRetriesAPI,
