@@ -658,7 +658,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -702,7 +702,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetListingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetListingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetListingInput, GetListingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetListingInput, GetListingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetListingInput, GetListingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetListingInput, GetListingOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -732,7 +732,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -776,7 +776,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOfferOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOfferOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOfferInput, GetOfferOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferInput, GetOfferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferInput, GetOfferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOfferInput, GetOfferOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -806,7 +806,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -850,7 +850,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOfferSetOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOfferSetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOfferSetInput, GetOfferSetOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferSetInput, GetOfferSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferSetInput, GetOfferSetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOfferSetInput, GetOfferSetOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -880,7 +880,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -924,7 +924,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetOfferTermsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetOfferTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetOfferTermsInput, GetOfferTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferTermsInput, GetOfferTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetOfferTermsInput, GetOfferTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetOfferTermsInput, GetOfferTermsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -954,7 +954,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -998,7 +998,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetProductOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProductOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProductInput, GetProductOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProductInput, GetProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProductInput, GetProductOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProductInput, GetProductOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -1028,7 +1028,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -1072,7 +1072,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListFulfillmentOptionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListFulfillmentOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListFulfillmentOptionsInput, ListFulfillmentOptionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFulfillmentOptionsInput, ListFulfillmentOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListFulfillmentOptionsInput, ListFulfillmentOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListFulfillmentOptionsInput, ListFulfillmentOptionsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -1093,7 +1093,7 @@ extension MarketplaceDiscoveryClient {
 
     /// Performs the `ListListingAttributes` operation on the `MarketplaceDiscovery` service.
     ///
-    /// Retrieves the requested attributes for a listing, including case studies and trust center information. The operation returns results in pages. Use nextToken to retrieve the next page.
+    /// Retrieves the requested attributes for a listing, including case studies and trust center information. The operation returns results in pages. Use nextToken to retrieve the next page. Do not depend on the order of attribute types in the response. The order does not follow the order of the values in attributeTypes. The service does not guarantee any order between attribute types, and the order can change without notice. You should identify each entry by the attribute type it contains instead of relying on its position in the list.
     ///
     /// - Parameter input: Contains the listing and attribute types to retrieve. (Type: `ListListingAttributesInput`)
     ///
@@ -1102,7 +1102,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -1146,7 +1146,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListListingAttributesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListListingAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListListingAttributesInput, ListListingAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListListingAttributesInput, ListListingAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListListingAttributesInput, ListListingAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListListingAttributesInput, ListListingAttributesOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -1176,7 +1176,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
@@ -1219,7 +1219,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListPurchaseOptionsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPurchaseOptionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPurchaseOptionsInput, ListPurchaseOptionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPurchaseOptionsInput, ListPurchaseOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPurchaseOptionsInput, ListPurchaseOptionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPurchaseOptionsInput, ListPurchaseOptionsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -1249,7 +1249,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
@@ -1292,7 +1292,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SearchFacetsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchFacetsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchFacetsInput, SearchFacetsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchFacetsInput, SearchFacetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchFacetsInput, SearchFacetsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchFacetsInput, SearchFacetsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))
@@ -1322,7 +1322,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
@@ -1365,7 +1365,7 @@ extension MarketplaceDiscoveryClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SearchListingsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SearchListingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SearchListingsInput, SearchListingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchListingsInput, SearchListingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SearchListingsInput, SearchListingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Marketplace Discovery"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SearchListingsInput, SearchListingsOutput>(serviceID: serviceName, version: MarketplaceDiscoveryClient.version, config: config))

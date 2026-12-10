@@ -908,7 +908,7 @@ public struct CreateFileSystemInput: Swift.Sendable {
     /// A string of up to 64 ASCII characters. Amazon EFS uses this to ensure idempotent creation.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new file systems. The file system is encrypted even if you set this value to false. When creating a file system, you can specify an existing Key Management Service key (KMS key). If you don't specify a KMS key, then the default KMS key for Amazon EFS, /aws/elasticfilesystem, protects the file system.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems. The file system is encrypted even if you set this value to false. When creating a file system, you can specify an existing Key Management Service key (KMS key). If you don't specify a KMS key, then the default KMS key for Amazon EFS, /aws/elasticfilesystem, protects the file system.
     public var encrypted: Swift.Bool?
     /// The ID of the KMS key that you want to use to protect the encrypted file system. This parameter is required only if you want to use a non-default KMS key. If this parameter is not specified, the default KMS key for Amazon EFS is used. You can specify a KMS key ID using the following formats:
     ///
@@ -1055,7 +1055,7 @@ public struct CreateFileSystemOutput: Swift.Sendable {
     /// The opaque string specified in the request.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new file systems.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
     public var encrypted: Swift.Bool?
     /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
     public var fileSystemArn: Swift.String?
@@ -2297,7 +2297,7 @@ extension EFSClientTypes {
         /// The opaque string specified in the request.
         /// This member is required.
         public var creationToken: Swift.String?
-        /// Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new file systems.
+        /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
         public var encrypted: Swift.Bool?
         /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
         public var fileSystemArn: Swift.String?
@@ -3151,7 +3151,7 @@ public struct UpdateFileSystemOutput: Swift.Sendable {
     /// The opaque string specified in the request.
     /// This member is required.
     public var creationToken: Swift.String?
-    /// Specifies whether the file system is encrypted. As of September 4, 2026, Amazon EFS encrypts all new file systems.
+    /// Specifies whether the file system is encrypted. Starting in December 2026, Amazon EFS encrypts all new file systems.
     public var encrypted: Swift.Bool?
     /// The Amazon Resource Name (ARN) for the EFS file system, in the format arn:aws:elasticfilesystem:region:account-id:file-system/file-system-id . Example with sample data: arn:aws:elasticfilesystem:us-west-2:1111333322228888:file-system/fs-01234567
     public var fileSystemArn: Swift.String?

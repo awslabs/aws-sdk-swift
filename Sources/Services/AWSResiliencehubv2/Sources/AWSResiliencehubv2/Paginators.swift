@@ -446,6 +446,39 @@ extension PaginatorSequence where OperationStackInput == ListServicesInput, Oper
     }
 }
 extension Resiliencehubv2Client {
+    /// Paginate over `[ListServiceScoreEventsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListServiceScoreEventsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListServiceScoreEventsOutput`
+    public func listServiceScoreEventsPaginated(input: ListServiceScoreEventsInput) -> ClientRuntime.PaginatorSequence<ListServiceScoreEventsInput, ListServiceScoreEventsOutput> {
+        return ClientRuntime.PaginatorSequence<ListServiceScoreEventsInput, ListServiceScoreEventsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listServiceScoreEvents(input:))
+    }
+}
+
+extension ListServiceScoreEventsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListServiceScoreEventsInput {
+        return ListServiceScoreEventsInput(
+            endTime: self.endTime,
+            maxResults: self.maxResults,
+            nextToken: token,
+            serviceArn: self.serviceArn,
+            startTime: self.startTime
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListServiceScoreEventsInput, OperationStackOutput == ListServiceScoreEventsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listServiceScoreEventsPaginated`
+    /// to access the nested member `[Resiliencehubv2ClientTypes.ServiceScoreEvent]`
+    /// - Returns: `[Resiliencehubv2ClientTypes.ServiceScoreEvent]`
+    public func events() async throws -> [Resiliencehubv2ClientTypes.ServiceScoreEvent] {
+        return try await self.asyncCompactMap { item in item.events }
+    }
+}
+extension Resiliencehubv2Client {
     /// Paginate over `[ListServiceTopologyEdgesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

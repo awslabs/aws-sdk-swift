@@ -3416,6 +3416,38 @@ extension CustomerProfilesClientTypes.Conditions: Swift.CustomDebugStringConvert
     }
 }
 
+/// The request conflicts with the current state of the resource.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource that caused the conflict, if available.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that caused the conflict, if available.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
 extension CustomerProfilesClientTypes {
 
     public enum ContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -4347,6 +4379,79 @@ public struct CreateDomainLayoutOutput: Swift.Sendable {
 extension CreateDomainLayoutOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CreateDomainLayoutOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), version: \(Swift.String(describing: version)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateDomainReplicaDefinitionInput: Swift.Sendable {
+    /// The URL of the SQS dead letter queue in the replica Region, which is used for reporting errors associated with ingesting data from third party applications.
+    public var deadLetterQueueUrl: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The customer managed AWS Key Management Service key ARN in the replica Region. Customer Profiles uses this key to encrypt the domain's data in the replica Region. You cannot change this value after the replica definition is created.
+    /// This member is required.
+    public var kmsKey: Swift.String?
+    /// The Region to replicate the domain to. If you call this API in US East (N. Virginia), this must be US West (Oregon), and the other way around.
+    /// This member is required.
+    public var region: Swift.String?
+
+    public init(
+        deadLetterQueueUrl: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        kmsKey: Swift.String? = nil,
+        region: Swift.String? = nil
+    ) {
+        self.deadLetterQueueUrl = deadLetterQueueUrl
+        self.domainName = domainName
+        self.kmsKey = kmsKey
+        self.region = region
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The configuration for replicating a domain to a replica Region.
+    public struct DomainReplicaDefinition: Swift.Sendable {
+        /// The timestamp of when the replica definition was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The URL of the SQS dead letter queue in the replica Region, which is used for reporting errors associated with ingesting data from third party applications.
+        public var deadLetterQueueUrl: Swift.String?
+        /// The customer managed AWS Key Management Service key ARN in the replica Region that is used to encrypt the domain's data in the replica Region.
+        /// This member is required.
+        public var kmsKey: Swift.String?
+        /// The timestamp of when the replica definition was most recently updated.
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The Region that the domain is replicated to.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            deadLetterQueueUrl: Swift.String? = nil,
+            kmsKey: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.deadLetterQueueUrl = deadLetterQueueUrl
+            self.kmsKey = kmsKey
+            self.lastUpdatedAt = lastUpdatedAt
+            self.region = region
+        }
+    }
+}
+
+public struct CreateDomainReplicaDefinitionOutput: Swift.Sendable {
+    /// The replica definition that was created.
+    /// This member is required.
+    public var domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition?
+
+    public init(
+        domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition? = nil
+    ) {
+        self.domainReplicaDefinition = domainReplicaDefinition
+    }
 }
 
 public struct CreateEventStreamInput: Swift.Sendable {
@@ -7444,6 +7549,35 @@ extension GetDomainObjectTypeOutput: Swift.CustomDebugStringConvertible {
         "GetDomainObjectTypeOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), fields: \(Swift.String(describing: fields)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
 }
 
+public struct GetDomainReplicaDefinitionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The replica Region of the definition to return.
+    /// This member is required.
+    public var region: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        region: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.region = region
+    }
+}
+
+public struct GetDomainReplicaDefinitionOutput: Swift.Sendable {
+    /// The replica definition for the specified Region.
+    /// This member is required.
+    public var domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition?
+
+    public init(
+        domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition? = nil
+    ) {
+        self.domainReplicaDefinition = domainReplicaDefinition
+    }
+}
+
 public struct GetEventStreamInput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
@@ -10514,6 +10648,42 @@ extension ListDomainObjectTypesOutput: Swift.CustomDebugStringConvertible {
         "ListDomainObjectTypesOutput(nextToken: \(Swift.String(describing: nextToken)), items: \"CONTENT_REDACTED\")"}
 }
 
+public struct ListDomainReplicaDefinitionsInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListDomainReplicaDefinitionsOutput: Swift.Sendable {
+    /// The replica definitions of the domain.
+    /// This member is required.
+    public var domainReplicaDefinitions: [CustomerProfilesClientTypes.DomainReplicaDefinition]?
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainReplicaDefinitions: [CustomerProfilesClientTypes.DomainReplicaDefinition]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainReplicaDefinitions = domainReplicaDefinitions
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListDomainsInput: Swift.Sendable {
     /// The maximum number of objects returned per page.
     public var maxResults: Swift.Int?
@@ -13423,6 +13593,40 @@ extension UpdateDomainLayoutOutput: Swift.CustomDebugStringConvertible {
         "UpdateDomainLayoutOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), version: \(Swift.String(describing: version)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
 }
 
+public struct UpdateDomainReplicaDefinitionInput: Swift.Sendable {
+    /// The URL of the SQS dead letter queue in the replica Region, which is used for reporting errors associated with ingesting data from third party applications. To remove the dead letter queue, specify an empty string.
+    /// This member is required.
+    public var deadLetterQueueUrl: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The replica Region of the definition to update.
+    /// This member is required.
+    public var region: Swift.String?
+
+    public init(
+        deadLetterQueueUrl: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        region: Swift.String? = nil
+    ) {
+        self.deadLetterQueueUrl = deadLetterQueueUrl
+        self.domainName = domainName
+        self.region = region
+    }
+}
+
+public struct UpdateDomainReplicaDefinitionOutput: Swift.Sendable {
+    /// The updated replica definition.
+    /// This member is required.
+    public var domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition?
+
+    public init(
+        domainReplicaDefinition: CustomerProfilesClientTypes.DomainReplicaDefinition? = nil
+    ) {
+        self.domainReplicaDefinition = domainReplicaDefinition
+    }
+}
+
 public struct UpdateEventTriggerInput: Swift.Sendable {
     /// The description of the event trigger.
     public var description: Swift.String?
@@ -13859,6 +14063,16 @@ extension CreateDomainLayoutInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/layouts/\(layoutDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension CreateDomainReplicaDefinitionInput {
+
+    static func urlPathProvider(_ value: CreateDomainReplicaDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/replica-definitions"
     }
 }
 
@@ -14304,6 +14518,19 @@ extension GetDomainObjectTypeInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/domain-object-types/\(objectTypeName.urlPercentEncoding())"
+    }
+}
+
+extension GetDomainReplicaDefinitionInput {
+
+    static func urlPathProvider(_ value: GetDomainReplicaDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let region = value.region else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/replica-definitions/\(region.urlPercentEncoding())"
     }
 }
 
@@ -14807,6 +15034,32 @@ extension ListDomainObjectTypesInput {
 extension ListDomainObjectTypesInput {
 
     static func queryItemProvider(_ value: ListDomainObjectTypesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDomainReplicaDefinitionsInput {
+
+    static func urlPathProvider(_ value: ListDomainReplicaDefinitionsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/replica-definitions"
+    }
+}
+
+extension ListDomainReplicaDefinitionsInput {
+
+    static func queryItemProvider(_ value: ListDomainReplicaDefinitionsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -15639,6 +15892,19 @@ extension UpdateDomainLayoutInput {
     }
 }
 
+extension UpdateDomainReplicaDefinitionInput {
+
+    static func urlPathProvider(_ value: UpdateDomainReplicaDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let region = value.region else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/replica-definitions/\(region.urlPercentEncoding())"
+    }
+}
+
 extension UpdateEventTriggerInput {
 
     static func urlPathProvider(_ value: UpdateEventTriggerInput) -> Swift.String? {
@@ -15769,6 +16035,16 @@ extension CreateDomainLayoutInput {
         try writer["Layout"].write(value.layout)
         try writer["LayoutType"].write(value.layoutType)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateDomainReplicaDefinitionInput {
+
+    static func write(value: CreateDomainReplicaDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeadLetterQueueUrl"].write(value.deadLetterQueueUrl)
+        try writer["KmsKey"].write(value.kmsKey)
+        try writer["Region"].write(value.region)
     }
 }
 
@@ -16200,6 +16476,14 @@ extension UpdateDomainLayoutInput {
     }
 }
 
+extension UpdateDomainReplicaDefinitionInput {
+
+    static func write(value: UpdateDomainReplicaDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeadLetterQueueUrl"].write(value.deadLetterQueueUrl)
+    }
+}
+
 extension UpdateEventTriggerInput {
 
     static func write(value: UpdateEventTriggerInput?, to writer: SmithyJSON.Writer) throws {
@@ -16391,6 +16675,18 @@ extension CreateDomainLayoutOutput {
         value.layoutType = try reader["LayoutType"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["Version"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateDomainReplicaDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDomainReplicaDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDomainReplicaDefinitionOutput()
+        value.domainReplicaDefinition = try reader["DomainReplicaDefinition"].readIfPresent(with: CustomerProfilesClientTypes.DomainReplicaDefinition.read(from:))
         return value
     }
 }
@@ -16869,6 +17165,18 @@ extension GetDomainObjectTypeOutput {
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetDomainReplicaDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDomainReplicaDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDomainReplicaDefinitionOutput()
+        value.domainReplicaDefinition = try reader["DomainReplicaDefinition"].readIfPresent(with: CustomerProfilesClientTypes.DomainReplicaDefinition.read(from:))
         return value
     }
 }
@@ -17390,6 +17698,19 @@ extension ListDomainObjectTypesOutput {
         let reader = responseReader
         var value = ListDomainObjectTypesOutput()
         value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.DomainObjectTypesListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListDomainReplicaDefinitionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDomainReplicaDefinitionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDomainReplicaDefinitionsOutput()
+        value.domainReplicaDefinitions = try reader["DomainReplicaDefinitions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.DomainReplicaDefinition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -17951,6 +18272,18 @@ extension UpdateDomainLayoutOutput {
     }
 }
 
+extension UpdateDomainReplicaDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDomainReplicaDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDomainReplicaDefinitionOutput()
+        value.domainReplicaDefinition = try reader["DomainReplicaDefinition"].readIfPresent(with: CustomerProfilesClientTypes.DomainReplicaDefinition.read(from:))
+        return value
+    }
+}
+
 extension UpdateEventTriggerOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateEventTriggerOutput {
@@ -18150,6 +18483,25 @@ enum CreateDomainLayoutOutputError {
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDomainReplicaDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -18824,6 +19176,24 @@ enum GetDomainObjectTypeOutputError {
     }
 }
 
+enum GetDomainReplicaDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetEventStreamOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -19347,6 +19717,24 @@ enum ListDomainLayoutsOutputError {
 }
 
 enum ListDomainObjectTypesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDomainReplicaDefinitionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -20093,6 +20481,24 @@ enum UpdateDomainLayoutOutputError {
     }
 }
 
+enum UpdateDomainReplicaDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateEventTriggerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -20205,6 +20611,21 @@ extension ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -20815,6 +21236,20 @@ extension CustomerProfilesClientTypes.DomainObjectTypesListItem {
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DomainReplicaDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DomainReplicaDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DomainReplicaDefinition()
+        value.region = try reader["Region"].readIfPresent() ?? ""
+        value.kmsKey = try reader["KmsKey"].readIfPresent() ?? ""
+        value.deadLetterQueueUrl = try reader["DeadLetterQueueUrl"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }

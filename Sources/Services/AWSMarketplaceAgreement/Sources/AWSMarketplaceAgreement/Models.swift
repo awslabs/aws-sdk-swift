@@ -1741,12 +1741,14 @@ extension MarketplaceAgreementClientTypes {
 extension MarketplaceAgreementClientTypes {
 
     public enum PaymentRequestApprovalStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoApproveOnCreation
         case autoApproveOnExpiration
         case waitForApproval
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentRequestApprovalStrategy] {
             return [
+                .autoApproveOnCreation,
                 .autoApproveOnExpiration,
                 .waitForApproval
             ]
@@ -1759,6 +1761,7 @@ extension MarketplaceAgreementClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .autoApproveOnCreation: return "AUTO_APPROVE_ON_CREATION"
             case .autoApproveOnExpiration: return "AUTO_APPROVE_ON_EXPIRATION"
             case .waitForApproval: return "WAIT_FOR_APPROVAL"
             case let .sdkUnknown(s): return s
@@ -1799,6 +1802,8 @@ extension MarketplaceAgreementClientTypes {
         public var id: Swift.String?
         /// The maximum total amount that can be charged to the customer through variable payment requests under this term.
         public var maxTotalChargeAmount: Swift.String?
+        /// The payment request approval strategies that the proposer allows acceptors to select when accepting the term. Supported values are AUTO_APPROVE_ON_EXPIRATION, WAIT_FOR_APPROVAL, and AUTO_APPROVE_ON_CREATION.
+        public var paymentRequestApprovalStrategies: [MarketplaceAgreementClientTypes.PaymentRequestApprovalStrategy]?
         /// Type of the term.
         public var type: Swift.String?
 
@@ -1807,12 +1812,14 @@ extension MarketplaceAgreementClientTypes {
             currencyCode: Swift.String? = nil,
             id: Swift.String? = nil,
             maxTotalChargeAmount: Swift.String? = nil,
+            paymentRequestApprovalStrategies: [MarketplaceAgreementClientTypes.PaymentRequestApprovalStrategy]? = nil,
             type: Swift.String? = nil
         ) {
             self.configuration = configuration
             self.currencyCode = currencyCode
             self.id = id
             self.maxTotalChargeAmount = maxTotalChargeAmount
+            self.paymentRequestApprovalStrategies = paymentRequestApprovalStrategies
             self.type = type
         }
     }
@@ -2057,6 +2064,47 @@ extension MarketplaceAgreementClientTypes {
 
 extension MarketplaceAgreementClientTypes {
 
+    /// An approval rule in an approval policy.
+    public struct BuyerAgreementApprovalPolicyRule: Swift.Sendable {
+        /// The name of the approval rule, as defined in the approval policy.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            name: Swift.String? = nil
+        ) {
+            self.name = name
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
+    /// The approval policy, and the approval rules in it that matched the agreement request, that require an approval plan. One approval plan can come from several matched rules. Rules that use the same approval chain share one approval plan.
+    public struct BuyerAgreementApprovalPolicySource: Swift.Sendable {
+        /// The identifier of the approval policy, a ProcurementPolicy entity in the AWS Marketplace Catalog API.
+        /// This member is required.
+        public var approvalPolicyId: Swift.String?
+        /// The revision of the approval policy that was evaluated for the agreement request.
+        public var approvalPolicyRevision: Swift.Int?
+        /// The approval rules in the approval policy that matched the agreement request and require this approval plan.
+        /// This member is required.
+        public var matchedRules: [MarketplaceAgreementClientTypes.BuyerAgreementApprovalPolicyRule]?
+
+        public init(
+            approvalPolicyId: Swift.String? = nil,
+            approvalPolicyRevision: Swift.Int? = nil,
+            matchedRules: [MarketplaceAgreementClientTypes.BuyerAgreementApprovalPolicyRule]? = nil
+        ) {
+            self.approvalPolicyId = approvalPolicyId
+            self.approvalPolicyRevision = approvalPolicyRevision
+            self.matchedRules = matchedRules
+        }
+    }
+}
+
+extension MarketplaceAgreementClientTypes {
+
     /// An approval plan that the buyer's organization requires, with its approval levels and the approvers at each level.
     public struct BuyerAgreementApprovalPlan: Swift.Sendable {
         /// The approval levels of the plan, in the order they are evaluated. Approvers at a level can act only after the previous level is approved.
@@ -2067,15 +2115,19 @@ extension MarketplaceAgreementClientTypes {
         /// The identifier of the approval plan. Pass it in StartAgreementApprovals to start an agreement approval for this plan.
         /// This member is required.
         public var planReference: Swift.String?
+        /// The approval policy that requires this approval plan, and the approval rules in it that matched the agreement request.
+        public var policySource: MarketplaceAgreementClientTypes.BuyerAgreementApprovalPolicySource?
 
         public init(
             levels: [MarketplaceAgreementClientTypes.BuyerAgreementApprovalPlanLevel]? = nil,
             name: Swift.String? = nil,
-            planReference: Swift.String? = nil
+            planReference: Swift.String? = nil,
+            policySource: MarketplaceAgreementClientTypes.BuyerAgreementApprovalPolicySource? = nil
         ) {
             self.levels = levels
             self.name = name
             self.planReference = planReference
+            self.policySource = policySource
         }
     }
 }
@@ -4499,6 +4551,10 @@ public struct GetAgreementPaymentRequestOutput: Swift.Sendable {
     public var currencyCode: Swift.String?
     /// The detailed description of the payment request, if provided.
     public var description: Swift.String?
+    /// The description included on the invoice for the payment request.
+    public var invoiceDescription: Swift.String?
+    /// The unique identifier of the invoice generated for the payment request.
+    public var invoiceId: Swift.String?
     /// The descriptive name of the payment request.
     public var name: Swift.String?
     /// The unique identifier of the payment request.
@@ -4529,6 +4585,8 @@ public struct GetAgreementPaymentRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         currencyCode: Swift.String? = nil,
         description: Swift.String? = nil,
+        invoiceDescription: Swift.String? = nil,
+        invoiceId: Swift.String? = nil,
         name: Swift.String? = nil,
         paymentRequestId: Swift.String? = nil,
         status: MarketplaceAgreementClientTypes.PaymentRequestStatus? = nil,
@@ -4541,6 +4599,8 @@ public struct GetAgreementPaymentRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.currencyCode = currencyCode
         self.description = description
+        self.invoiceDescription = invoiceDescription
+        self.invoiceId = invoiceId
         self.name = name
         self.paymentRequestId = paymentRequestId
         self.status = status
@@ -5166,6 +5226,8 @@ extension MarketplaceAgreementClientTypes {
         public var createdAt: Foundation.Date?
         /// The currency code for the charge amount.
         public var currencyCode: Swift.String?
+        /// The unique identifier of the invoice generated for the payment request.
+        public var invoiceId: Swift.String?
         /// The descriptive name of the payment request.
         public var name: Swift.String?
         /// The unique identifier of the payment request.
@@ -5181,6 +5243,7 @@ extension MarketplaceAgreementClientTypes {
             chargeId: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             currencyCode: Swift.String? = nil,
+            invoiceId: Swift.String? = nil,
             name: Swift.String? = nil,
             paymentRequestId: Swift.String? = nil,
             status: MarketplaceAgreementClientTypes.PaymentRequestStatus? = nil,
@@ -5191,6 +5254,7 @@ extension MarketplaceAgreementClientTypes {
             self.chargeId = chargeId
             self.createdAt = createdAt
             self.currencyCode = currencyCode
+            self.invoiceId = invoiceId
             self.name = name
             self.paymentRequestId = paymentRequestId
             self.status = status
@@ -5803,6 +5867,8 @@ public struct SendAgreementPaymentRequestInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// An optional detailed description of the payment request (1-2000 characters).
     public var description: Swift.String?
+    /// An optional description to include on the invoice generated for the payment request.
+    public var invoiceDescription: Swift.String?
     /// A descriptive name for the payment request (5-64 characters).
     /// This member is required.
     public var name: Swift.String?
@@ -5815,6 +5881,7 @@ public struct SendAgreementPaymentRequestInput: Swift.Sendable {
         chargeAmount: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
+        invoiceDescription: Swift.String? = nil,
         name: Swift.String? = nil,
         termId: Swift.String? = nil
     ) {
@@ -5822,6 +5889,7 @@ public struct SendAgreementPaymentRequestInput: Swift.Sendable {
         self.chargeAmount = chargeAmount
         self.clientToken = clientToken
         self.description = description
+        self.invoiceDescription = invoiceDescription
         self.name = name
         self.termId = termId
     }
@@ -5838,6 +5906,8 @@ public struct SendAgreementPaymentRequestOutput: Swift.Sendable {
     public var currencyCode: Swift.String?
     /// The detailed description of the payment request, if provided.
     public var description: Swift.String?
+    /// The description included on the invoice for the payment request.
+    public var invoiceDescription: Swift.String?
     /// The descriptive name of the payment request.
     public var name: Swift.String?
     /// The unique identifier for the sent payment request.
@@ -5851,6 +5921,7 @@ public struct SendAgreementPaymentRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         currencyCode: Swift.String? = nil,
         description: Swift.String? = nil,
+        invoiceDescription: Swift.String? = nil,
         name: Swift.String? = nil,
         paymentRequestId: Swift.String? = nil,
         status: MarketplaceAgreementClientTypes.PaymentRequestStatus? = nil
@@ -5860,6 +5931,7 @@ public struct SendAgreementPaymentRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.currencyCode = currencyCode
         self.description = description
+        self.invoiceDescription = invoiceDescription
         self.name = name
         self.paymentRequestId = paymentRequestId
         self.status = status

@@ -549,6 +549,7 @@ extension EvsClientTypes {
 
     public enum InstanceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case i4iMetal
+        case i7ieMetal24xl
         case i7iMetal24xl
         case i7iMetal48xl
         case r7iMetal24xl
@@ -558,6 +559,7 @@ extension EvsClientTypes {
         public static var allCases: [InstanceType] {
             return [
                 .i4iMetal,
+                .i7ieMetal24xl,
                 .i7iMetal24xl,
                 .i7iMetal48xl,
                 .r7iMetal24xl,
@@ -573,6 +575,7 @@ extension EvsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .i4iMetal: return "i4i.metal"
+            case .i7ieMetal24xl: return "i7ie.metal-24xl"
             case .i7iMetal24xl: return "i7i.metal-24xl"
             case .i7iMetal48xl: return "i7i.metal-48xl"
             case .r7iMetal24xl: return "r7i.metal-24xl"

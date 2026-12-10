@@ -645,7 +645,7 @@ extension OrganizationsClient {
     /// * Approve all features request (ENABLE_ALL_FEATURES)
     ///
     ///
-    /// For more information, see [Responding to invitations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_accept-decline-invite.html) and [Enabling all features](https://docs.aws.amazon.com/organizations/latest/userguide/manage-begin-all-features-standard-migration.html#manage-approve-all-features-invite) in the Organizations User Guide. When a handshake is accepted, Organizations logs membership events in CloudTrail, available only in the management account's event history. If the account was standalone and joined a new organization, an AccountJoinedOrganization event is logged with joinedMethod:INVITED and joinedTime fields. If the account departed one organization and joined another, both an AccountDepartedOrganization event with departureMethod:LEFT and departureTime and an AccountJoinedOrganization event with joinedMethod:INVITED and joinedTime are logged in their respective management accounts. When a billing transfer (TRANSFER_RESPONSIBILITY) handshake is accepted, Organizations publishes a ResponsibilityTransferAccepted service event to CloudTrail. Each affected account receives this event, including upstream participants such as distributors in a chained transfer. For an example log entry, see [Example log entries: AcceptResponsibilityTransfer](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html#Log-entries-accept-responsibility-transfer) in the Organizations User Guide.
+    /// For more information, see [Responding to invitations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_accept-decline-invite.html) and [Enabling all features](https://docs.aws.amazon.com/organizations/latest/userguide/manage-begin-all-features-standard-migration.html#manage-approve-all-features-invite) in the Organizations User Guide. Some invitation handshakes require a one-time passcode to join an organization. For these invitations, the handshake's Resources includes a VERIFICATION_METHOD entry with the value ONE_TIME_PASSCODE, and we send a one-time passcode to the primary email address of the invited account. To accept the invitation, specify the passcode in the OneTimePasscode parameter. A passcode is valid for 15 minutes. To get a new passcode, call [ResendOneTimePasscode]. When a handshake is accepted, Organizations logs membership events in CloudTrail, available only in the management account's event history. If the account was standalone and joined a new organization, an AccountJoinedOrganization event is logged with joinedMethod:INVITED and joinedTime fields. If the account departed one organization and joined another, both an AccountDepartedOrganization event with departureMethod:LEFT and departureTime and an AccountJoinedOrganization event with joinedMethod:INVITED and joinedTime are logged in their respective management accounts. When a billing transfer (TRANSFER_RESPONSIBILITY) handshake is accepted, Organizations publishes a ResponsibilityTransferAccepted service event to CloudTrail. Each affected account receives this event, including upstream participants such as distributors in a chained transfer. For an example log entry, see [Example log entries: AcceptResponsibilityTransfer](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_cloudtrail-integration.html#Log-entries-accept-responsibility-transfer) in the Organizations User Guide.
     ///
     /// - Parameter input: [no documentation found] (Type: `AcceptHandshakeInput`)
     ///
@@ -698,6 +698,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -717,6 +719,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -916,7 +930,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AcceptHandshakeInput, AcceptHandshakeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptHandshakeInput, AcceptHandshakeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptHandshakeInput, AcceptHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptHandshakeInput, AcceptHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptHandshakeInput, AcceptHandshakeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -1022,6 +1036,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -1041,6 +1057,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -1211,7 +1239,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AttachPolicyInput, AttachPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AttachPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AttachPolicyInput, AttachPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AttachPolicyInput, AttachPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AttachPolicyInput, AttachPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AttachPolicyInput, AttachPolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -1367,7 +1395,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelHandshakeInput, CancelHandshakeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelHandshakeInput, CancelHandshakeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelHandshakeInput, CancelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelHandshakeInput, CancelHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelHandshakeInput, CancelHandshakeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -1461,6 +1489,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -1480,6 +1510,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -1645,7 +1687,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CloseAccountInput, CloseAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CloseAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CloseAccountInput, CloseAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CloseAccountInput, CloseAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CloseAccountInput, CloseAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CloseAccountInput, CloseAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -1736,6 +1778,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -1755,6 +1799,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -1921,7 +1977,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateAccountInput, CreateAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAccountInput, CreateAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccountInput, CreateAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAccountInput, CreateAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAccountInput, CreateAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -2030,6 +2086,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -2049,6 +2107,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -2215,7 +2285,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateGovCloudAccountInput, CreateGovCloudAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateGovCloudAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateGovCloudAccountInput, CreateGovCloudAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGovCloudAccountInput, CreateGovCloudAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGovCloudAccountInput, CreateGovCloudAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateGovCloudAccountInput, CreateGovCloudAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -2289,6 +2359,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -2308,6 +2380,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -2472,7 +2556,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOrganizationInput, CreateOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOrganizationInput, CreateOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOrganizationInput, CreateOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOrganizationInput, CreateOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOrganizationInput, CreateOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -2545,6 +2629,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -2564,6 +2650,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -2730,7 +2828,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateOrganizationalUnitInput, CreateOrganizationalUnitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateOrganizationalUnitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateOrganizationalUnitInput, CreateOrganizationalUnitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOrganizationalUnitInput, CreateOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateOrganizationalUnitInput, CreateOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateOrganizationalUnitInput, CreateOrganizationalUnitOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -2803,6 +2901,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -2822,6 +2922,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -2990,7 +3102,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreatePolicyInput, CreatePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePolicyInput, CreatePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePolicyInput, CreatePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePolicyInput, CreatePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePolicyInput, CreatePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3146,7 +3258,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeclineHandshakeInput, DeclineHandshakeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeclineHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeclineHandshakeInput, DeclineHandshakeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeclineHandshakeInput, DeclineHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeclineHandshakeInput, DeclineHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeclineHandshakeInput, DeclineHandshakeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3219,6 +3331,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -3238,6 +3352,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -3403,7 +3529,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteOrganizationInput, DeleteOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOrganizationInput, DeleteOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOrganizationInput, DeleteOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOrganizationInput, DeleteOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOrganizationInput, DeleteOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3559,7 +3685,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteOrganizationalUnitInput, DeleteOrganizationalUnitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteOrganizationalUnitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteOrganizationalUnitInput, DeleteOrganizationalUnitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOrganizationalUnitInput, DeleteOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteOrganizationalUnitInput, DeleteOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteOrganizationalUnitInput, DeleteOrganizationalUnitOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3716,7 +3842,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeletePolicyInput, DeletePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeletePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeletePolicyInput, DeletePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePolicyInput, DeletePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeletePolicyInput, DeletePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeletePolicyInput, DeletePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3789,6 +3915,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -3808,6 +3936,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -3899,7 +4039,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourcePolicyInput, DeleteResourcePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -3974,6 +4114,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -3993,6 +4135,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -4158,7 +4312,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeregisterDelegatedAdministratorInput, DeregisterDelegatedAdministratorOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeregisterDelegatedAdministratorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeregisterDelegatedAdministratorInput, DeregisterDelegatedAdministratorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeregisterDelegatedAdministratorInput, DeregisterDelegatedAdministratorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeregisterDelegatedAdministratorInput, DeregisterDelegatedAdministratorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeregisterDelegatedAdministratorInput, DeregisterDelegatedAdministratorOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -4312,7 +4466,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeAccountInput, DescribeAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeAccountInput, DescribeAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAccountInput, DescribeAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeAccountInput, DescribeAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeAccountInput, DescribeAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -4467,7 +4621,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeCreateAccountStatusInput, DescribeCreateAccountStatusOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCreateAccountStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCreateAccountStatusInput, DescribeCreateAccountStatusOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCreateAccountStatusInput, DescribeCreateAccountStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCreateAccountStatusInput, DescribeCreateAccountStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCreateAccountStatusInput, DescribeCreateAccountStatusOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -4539,6 +4693,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -4558,6 +4714,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -4725,7 +4893,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeEffectivePolicyInput, DescribeEffectivePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeEffectivePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeEffectivePolicyInput, DescribeEffectivePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEffectivePolicyInput, DescribeEffectivePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeEffectivePolicyInput, DescribeEffectivePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeEffectivePolicyInput, DescribeEffectivePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -4879,7 +5047,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeHandshakeInput, DescribeHandshakeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeHandshakeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeHandshakeInput, DescribeHandshakeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHandshakeInput, DescribeHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeHandshakeInput, DescribeHandshakeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeHandshakeInput, DescribeHandshakeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -4958,7 +5126,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeOrganizationInput, DescribeOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeOrganizationInput, DescribeOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeOrganizationInput, DescribeOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeOrganizationInput, DescribeOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeOrganizationInput, DescribeOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5112,7 +5280,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeOrganizationalUnitInput, DescribeOrganizationalUnitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeOrganizationalUnitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeOrganizationalUnitInput, DescribeOrganizationalUnitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeOrganizationalUnitInput, DescribeOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeOrganizationalUnitInput, DescribeOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeOrganizationalUnitInput, DescribeOrganizationalUnitOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5267,7 +5435,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribePolicyInput, DescribePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePolicyInput, DescribePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePolicyInput, DescribePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePolicyInput, DescribePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePolicyInput, DescribePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5339,6 +5507,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -5358,6 +5528,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -5449,7 +5631,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeResourcePolicyInput, DescribeResourcePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeResourcePolicyInput, DescribeResourcePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResourcePolicyInput, DescribeResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResourcePolicyInput, DescribeResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeResourcePolicyInput, DescribeResourcePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5604,7 +5786,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeResponsibilityTransferInput, DescribeResponsibilityTransferOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeResponsibilityTransferOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeResponsibilityTransferInput, DescribeResponsibilityTransferOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResponsibilityTransferInput, DescribeResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResponsibilityTransferInput, DescribeResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeResponsibilityTransferInput, DescribeResponsibilityTransferOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5677,6 +5859,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -5696,6 +5880,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -5865,7 +6061,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DetachPolicyInput, DetachPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DetachPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DetachPolicyInput, DetachPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DetachPolicyInput, DetachPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DetachPolicyInput, DetachPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DetachPolicyInput, DetachPolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -5947,6 +6143,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -5966,6 +6164,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -6131,7 +6341,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisableAWSServiceAccessInput, DisableAWSServiceAccessOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableAWSServiceAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableAWSServiceAccessInput, DisableAWSServiceAccessOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableAWSServiceAccessInput, DisableAWSServiceAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableAWSServiceAccessInput, DisableAWSServiceAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableAWSServiceAccessInput, DisableAWSServiceAccessOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -6204,6 +6414,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -6223,6 +6435,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -6391,7 +6615,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisablePolicyTypeInput, DisablePolicyTypeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisablePolicyTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisablePolicyTypeInput, DisablePolicyTypeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisablePolicyTypeInput, DisablePolicyTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisablePolicyTypeInput, DisablePolicyTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisablePolicyTypeInput, DisablePolicyTypeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -6464,6 +6688,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -6483,6 +6709,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -6648,7 +6886,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableAWSServiceAccessInput, EnableAWSServiceAccessOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableAWSServiceAccessOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableAWSServiceAccessInput, EnableAWSServiceAccessOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAWSServiceAccessInput, EnableAWSServiceAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAWSServiceAccessInput, EnableAWSServiceAccessOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableAWSServiceAccessInput, EnableAWSServiceAccessOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -6721,6 +6959,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -6740,6 +6980,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -6935,7 +7187,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableAllFeaturesInput, EnableAllFeaturesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableAllFeaturesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableAllFeaturesInput, EnableAllFeaturesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAllFeaturesInput, EnableAllFeaturesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAllFeaturesInput, EnableAllFeaturesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableAllFeaturesInput, EnableAllFeaturesOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -7008,6 +7260,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -7027,6 +7281,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -7196,7 +7462,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnablePolicyTypeInput, EnablePolicyTypeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnablePolicyTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnablePolicyTypeInput, EnablePolicyTypeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnablePolicyTypeInput, EnablePolicyTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnablePolicyTypeInput, EnablePolicyTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnablePolicyTypeInput, EnablePolicyTypeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -7270,6 +7536,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -7289,6 +7557,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -7486,7 +7766,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<InviteAccountToOrganizationInput, InviteAccountToOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InviteAccountToOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InviteAccountToOrganizationInput, InviteAccountToOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InviteAccountToOrganizationInput, InviteAccountToOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InviteAccountToOrganizationInput, InviteAccountToOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InviteAccountToOrganizationInput, InviteAccountToOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -7559,6 +7839,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -7578,6 +7860,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -7775,7 +8069,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<InviteOrganizationToTransferResponsibilityInput, InviteOrganizationToTransferResponsibilityOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InviteOrganizationToTransferResponsibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InviteOrganizationToTransferResponsibilityInput, InviteOrganizationToTransferResponsibilityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InviteOrganizationToTransferResponsibilityInput, InviteOrganizationToTransferResponsibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InviteOrganizationToTransferResponsibilityInput, InviteOrganizationToTransferResponsibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InviteOrganizationToTransferResponsibilityInput, InviteOrganizationToTransferResponsibilityOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -7870,6 +8164,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -7889,6 +8185,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -8054,7 +8362,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<LeaveOrganizationInput, LeaveOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<LeaveOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<LeaveOrganizationInput, LeaveOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<LeaveOrganizationInput, LeaveOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<LeaveOrganizationInput, LeaveOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<LeaveOrganizationInput, LeaveOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -8126,6 +8434,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -8145,6 +8455,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -8310,7 +8632,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAWSServiceAccessForOrganizationInput, ListAWSServiceAccessForOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAWSServiceAccessForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAWSServiceAccessForOrganizationInput, ListAWSServiceAccessForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAWSServiceAccessForOrganizationInput, ListAWSServiceAccessForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAWSServiceAccessForOrganizationInput, ListAWSServiceAccessForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAWSServiceAccessForOrganizationInput, ListAWSServiceAccessForOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -8463,7 +8785,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAccountsInput, ListAccountsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccountsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccountsInput, ListAccountsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsInput, ListAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsInput, ListAccountsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccountsInput, ListAccountsOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -8617,7 +8939,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAccountsForParentInput, ListAccountsForParentOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccountsForParentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccountsForParentInput, ListAccountsForParentOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsForParentInput, ListAccountsForParentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsForParentInput, ListAccountsForParentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccountsForParentInput, ListAccountsForParentOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -8689,6 +9011,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -8708,6 +9032,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -8874,7 +9210,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAccountsWithInvalidEffectivePolicyInput, ListAccountsWithInvalidEffectivePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAccountsWithInvalidEffectivePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAccountsWithInvalidEffectivePolicyInput, ListAccountsWithInvalidEffectivePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsWithInvalidEffectivePolicyInput, ListAccountsWithInvalidEffectivePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAccountsWithInvalidEffectivePolicyInput, ListAccountsWithInvalidEffectivePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAccountsWithInvalidEffectivePolicyInput, ListAccountsWithInvalidEffectivePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -9028,7 +9364,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListChildrenInput, ListChildrenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListChildrenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListChildrenInput, ListChildrenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListChildrenInput, ListChildrenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListChildrenInput, ListChildrenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListChildrenInput, ListChildrenOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -9182,7 +9518,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListCreateAccountStatusInput, ListCreateAccountStatusOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCreateAccountStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCreateAccountStatusInput, ListCreateAccountStatusOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCreateAccountStatusInput, ListCreateAccountStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCreateAccountStatusInput, ListCreateAccountStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCreateAccountStatusInput, ListCreateAccountStatusOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -9254,6 +9590,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -9273,6 +9611,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -9438,7 +9788,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListDelegatedAdministratorsInput, ListDelegatedAdministratorsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDelegatedAdministratorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDelegatedAdministratorsInput, ListDelegatedAdministratorsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDelegatedAdministratorsInput, ListDelegatedAdministratorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDelegatedAdministratorsInput, ListDelegatedAdministratorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDelegatedAdministratorsInput, ListDelegatedAdministratorsOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -9512,6 +9862,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -9531,6 +9883,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -9696,7 +10060,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListDelegatedServicesForAccountInput, ListDelegatedServicesForAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDelegatedServicesForAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDelegatedServicesForAccountInput, ListDelegatedServicesForAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDelegatedServicesForAccountInput, ListDelegatedServicesForAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDelegatedServicesForAccountInput, ListDelegatedServicesForAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDelegatedServicesForAccountInput, ListDelegatedServicesForAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -9769,6 +10133,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -9788,6 +10154,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -9954,7 +10332,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListEffectivePolicyValidationErrorsInput, ListEffectivePolicyValidationErrorsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEffectivePolicyValidationErrorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEffectivePolicyValidationErrorsInput, ListEffectivePolicyValidationErrorsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEffectivePolicyValidationErrorsInput, ListEffectivePolicyValidationErrorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEffectivePolicyValidationErrorsInput, ListEffectivePolicyValidationErrorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEffectivePolicyValidationErrorsInput, ListEffectivePolicyValidationErrorsOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -10107,7 +10485,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListHandshakesForAccountInput, ListHandshakesForAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHandshakesForAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHandshakesForAccountInput, ListHandshakesForAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHandshakesForAccountInput, ListHandshakesForAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHandshakesForAccountInput, ListHandshakesForAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHandshakesForAccountInput, ListHandshakesForAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -10261,7 +10639,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListHandshakesForOrganizationInput, ListHandshakesForOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListHandshakesForOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListHandshakesForOrganizationInput, ListHandshakesForOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHandshakesForOrganizationInput, ListHandshakesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListHandshakesForOrganizationInput, ListHandshakesForOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListHandshakesForOrganizationInput, ListHandshakesForOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -10333,6 +10711,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -10352,6 +10732,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -10518,7 +10910,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListInboundResponsibilityTransfersInput, ListInboundResponsibilityTransfersOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInboundResponsibilityTransfersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInboundResponsibilityTransfersInput, ListInboundResponsibilityTransfersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInboundResponsibilityTransfersInput, ListInboundResponsibilityTransfersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInboundResponsibilityTransfersInput, ListInboundResponsibilityTransfersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInboundResponsibilityTransfersInput, ListInboundResponsibilityTransfersOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -10672,7 +11064,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOrganizationalUnitsForParentInput, ListOrganizationalUnitsForParentOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOrganizationalUnitsForParentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOrganizationalUnitsForParentInput, ListOrganizationalUnitsForParentOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOrganizationalUnitsForParentInput, ListOrganizationalUnitsForParentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOrganizationalUnitsForParentInput, ListOrganizationalUnitsForParentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOrganizationalUnitsForParentInput, ListOrganizationalUnitsForParentOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -10744,6 +11136,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -10763,6 +11157,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -10928,7 +11334,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListOutboundResponsibilityTransfersInput, ListOutboundResponsibilityTransfersOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListOutboundResponsibilityTransfersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListOutboundResponsibilityTransfersInput, ListOutboundResponsibilityTransfersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOutboundResponsibilityTransfersInput, ListOutboundResponsibilityTransfersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListOutboundResponsibilityTransfersInput, ListOutboundResponsibilityTransfersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListOutboundResponsibilityTransfersInput, ListOutboundResponsibilityTransfersOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11082,7 +11488,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListParentsInput, ListParentsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListParentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListParentsInput, ListParentsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListParentsInput, ListParentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListParentsInput, ListParentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListParentsInput, ListParentsOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11236,7 +11642,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPoliciesInput, ListPoliciesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPoliciesInput, ListPoliciesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPoliciesInput, ListPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPoliciesInput, ListPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPoliciesInput, ListPoliciesOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11391,7 +11797,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPoliciesForTargetInput, ListPoliciesForTargetOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPoliciesForTargetOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPoliciesForTargetInput, ListPoliciesForTargetOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPoliciesForTargetInput, ListPoliciesForTargetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPoliciesForTargetInput, ListPoliciesForTargetOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPoliciesForTargetInput, ListPoliciesForTargetOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11544,7 +11950,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListRootsInput, ListRootsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListRootsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListRootsInput, ListRootsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRootsInput, ListRootsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListRootsInput, ListRootsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListRootsInput, ListRootsOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11709,7 +12115,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -11864,7 +12270,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTargetsForPolicyInput, ListTargetsForPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTargetsForPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTargetsForPolicyInput, ListTargetsForPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTargetsForPolicyInput, ListTargetsForPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTargetsForPolicyInput, ListTargetsForPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTargetsForPolicyInput, ListTargetsForPolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -12022,7 +12428,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<MoveAccountInput, MoveAccountOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<MoveAccountOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<MoveAccountInput, MoveAccountOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<MoveAccountInput, MoveAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<MoveAccountInput, MoveAccountOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<MoveAccountInput, MoveAccountOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -12095,6 +12501,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -12114,6 +12522,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -12279,7 +12699,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutResourcePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutResourcePolicyInput, PutResourcePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -12354,6 +12774,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -12373,6 +12795,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -12538,7 +12972,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RegisterDelegatedAdministratorInput, RegisterDelegatedAdministratorOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RegisterDelegatedAdministratorOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RegisterDelegatedAdministratorInput, RegisterDelegatedAdministratorOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterDelegatedAdministratorInput, RegisterDelegatedAdministratorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RegisterDelegatedAdministratorInput, RegisterDelegatedAdministratorOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RegisterDelegatedAdministratorInput, RegisterDelegatedAdministratorOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -12618,6 +13052,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -12637,6 +13073,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -12802,13 +13250,285 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RemoveAccountFromOrganizationInput, RemoveAccountFromOrganizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RemoveAccountFromOrganizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RemoveAccountFromOrganizationInput, RemoveAccountFromOrganizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RemoveAccountFromOrganizationInput, RemoveAccountFromOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RemoveAccountFromOrganizationInput, RemoveAccountFromOrganizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RemoveAccountFromOrganizationInput, RemoveAccountFromOrganizationOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Organizations")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "RemoveAccountFromOrganization")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ResendOneTimePasscode` operation on the `Organizations` service.
+    ///
+    /// Sends a new one-time passcode for a resource that requires one. We send the passcode to the primary email address of the account. The new passcode replaces the previous one, which no longer works. The new passcode is valid for 15 minutes. You can request up to three new passcodes for each resource. If you request one too soon after the previous one was sent, the operation fails with OneTimePasscodeResendCooldownException, which tells you when you can request the next passcode. Only the account that receives the one-time passcode can call this operation.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ResendOneTimePasscodeInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ResendOneTimePasscodeOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You don't have permissions to perform the requested operation. The user or role that is making the request must have at least one IAM permissions policy attached that grants the required permissions. For more information, see [Access Management](https://docs.aws.amazon.com/IAM/latest/UserGuide/access.html) in the IAM User Guide.
+    /// - `ConcurrentModificationException` : The target of the operation is currently being modified by a different request. Try again later.
+    /// - `ConstraintViolationException` : Performing this operation violates a minimum or maximum value limit. For example, attempting to remove the last service control policy (SCP) from an OU or root, inviting or creating too many accounts to the organization, or attaching too many policies to an account, OU, or root. This exception includes a reason that contains additional information about the violated limit: Some of the reasons in the following list might not be applicable to this specific API or operation.
+    ///
+    /// * ACCOUNT_CANNOT_LEAVE_ORGANIZATION: You attempted to remove the management account from the organization. You can't remove the management account. Instead, after you remove all member accounts, delete the organization itself.
+    ///
+    /// * ACCOUNT_CANNOT_LEAVE_WITHOUT_PHONE_VERIFICATION: You attempted to remove an account from the organization that doesn't yet have enough information to exist as a standalone account. This account requires you to first complete phone verification. Follow the steps at [Removing a member account from your organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_remove.html#orgs_manage_accounts_remove-from-master) in the Organizations User Guide.
+    ///
+    /// * ACCOUNT_CREATION_RATE_LIMIT_EXCEEDED: You attempted to exceed the number of accounts that can be in progress at a time.
+    ///
+    /// * ACCOUNT_CREATION_NOT_COMPLETE: Your account setup isn't complete or your account isn't fully active. You must complete the account setup before you create an organization.
+    ///
+    /// * ACCOUNT_NOT_ACTIVE_FOR_TRANSFER_RESPONSIBILITY: Your account setup isn't complete or your account isn't fully active to invite or accept a Billing Transfer invitation.
+    ///
+    /// * ACTIVE_RESPONSIBILITY_TRANSFER_PROCESS: You cannot delete organization due to an ongoing responsibility transfer process. For example, a pending invitation or an in-progress transfer. To delete the organization, you must resolve the current transfer process.
+    ///
+    /// * ACCOUNT_NUMBER_LIMIT_EXCEEDED: You attempted to exceed the limit on the number of accounts in an organization. If you need more accounts, contact [Amazon Web Services Support](https://console.aws.amazon.com/support/home#/) to request an increase in your limit. Or the number of invitations that you tried to send would cause you to exceed the limit of accounts in your organization. Send fewer invitations or contact Amazon Web Services Support to request an increase in the number of accounts. Deleted and closed accounts still count toward your limit. If you get this exception when running a command immediately after creating the organization, wait one hour and try again. After an hour, if the command continues to fail with this error, contact [Amazon Web Services Support](https://console.aws.amazon.com/support/home#/).
+    ///
+    /// * ALL_FEATURES_MIGRATION_ORGANIZATION_SIZE_LIMIT_EXCEEDED: Your organization has more than 5000 accounts, and you can only use the standard migration process for organizations with less than 5000 accounts. Use the assisted migration process to enable all features mode, or create a support case for assistance if you are unable to use assisted migration.
+    ///
+    /// * CANNOT_REGISTER_SUSPENDED_ACCOUNT_AS_DELEGATED_ADMINISTRATOR: You cannot register a suspended account as a delegated administrator.
+    ///
+    /// * CANNOT_REGISTER_MASTER_AS_DELEGATED_ADMINISTRATOR: You attempted to register the management account of the organization as a delegated administrator for an Amazon Web Services service integrated with Organizations. You can designate only a member account as a delegated administrator.
+    ///
+    /// * CANNOT_CLOSE_MANAGEMENT_ACCOUNT: You attempted to close the management account. To close the management account for the organization, you must first either remove or close all member accounts in the organization. Follow standard account closure process using root credentials.
+    ///
+    /// * CANNOT_REMOVE_DELEGATED_ADMINISTRATOR_FROM_ORG: You attempted to remove an account that is registered as a delegated administrator for a service integrated with your organization. To complete this operation, you must first deregister this account as a delegated administrator.
+    ///
+    /// * CLOSE_ACCOUNT_QUOTA_EXCEEDED: You have exceeded close account quota for the past 30 days.
+    ///
+    /// * CLOSE_ACCOUNT_REQUESTS_LIMIT_EXCEEDED: You attempted to exceed the number of accounts that you can close at a time.
+    ///
+    /// * CREATE_ORGANIZATION_IN_BILLING_MODE_UNSUPPORTED_REGION: To create an organization in the specified region, you must enable all features mode.
+    ///
+    /// * DELEGATED_ADMINISTRATOR_EXISTS_FOR_THIS_SERVICE: You attempted to register an Amazon Web Services account as a delegated administrator for an Amazon Web Services service that already has a delegated administrator. To complete this operation, you must first deregister any existing delegated administrators for this service.
+    ///
+    /// * EMAIL_VERIFICATION_CODE_EXPIRED: The email verification code is only valid for a limited period of time. You must resubmit the request and generate a new verification code.
+    ///
+    /// * HANDSHAKE_RATE_LIMIT_EXCEEDED: You attempted to exceed the number of handshakes that you can send in one day.
+    ///
+    /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
+    ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
+    /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
+    ///
+    /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
+    ///
+    /// * MASTER_ACCOUNT_MISSING_CONTACT_INFO: To complete this operation, you must first provide a valid contact address and phone number for the management account. Then try the operation again.
+    ///
+    /// * MASTER_ACCOUNT_NOT_GOVCLOUD_ENABLED: To complete this operation, the management account must have an associated account in the Amazon Web Services GovCloud (US-West) Region. For more information, see [Organizations](https://docs.aws.amazon.com/govcloud-us/latest/UserGuide/govcloud-organizations.html) in the Amazon Web Services GovCloud User Guide.
+    ///
+    /// * MASTER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To create an organization with this management account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
+    ///
+    /// * MAX_DELEGATED_ADMINISTRATORS_FOR_SERVICE_LIMIT_EXCEEDED: You attempted to register more delegated administrators than allowed for the service principal.
+    ///
+    /// * MAX_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to exceed the number of policies of a certain type that can be attached to an entity at one time.
+    ///
+    /// * MAX_TAG_LIMIT_EXCEEDED: You have exceeded the number of tags allowed on this resource.
+    ///
+    /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
+    ///
+    /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
+    ///
+    /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
+    ///
+    /// * OU_DEPTH_LIMIT_EXCEEDED: You attempted to create an OU tree that is too many levels deep.
+    ///
+    /// * OU_NUMBER_LIMIT_EXCEEDED: You attempted to exceed the number of OUs that you can have in an organization.
+    ///
+    /// * POLICY_CONTENT_LIMIT_EXCEEDED: You attempted to create a policy that is larger than the maximum size.
+    ///
+    /// * POLICY_NUMBER_LIMIT_EXCEEDED: You attempted to exceed the number of policies that you can have in an organization.
+    ///
+    /// * POLICY_TYPE_ENABLED_FOR_THIS_SERVICE: You attempted to disable service access before you disabled the policy type (for example, SECURITYHUB_POLICY). To complete this operation, you must first disable the policy type.
+    ///
+    /// * RESPONSIBILITY_TRANSFER_MAX_INBOUND_QUOTA_VIOLATION: You have exceeded your inbound transfers limit.
+    ///
+    /// * RESPONSIBILITY_TRANSFER_MAX_LEVEL_VIOLATION: You have exceeded the maximum length of your transfer chain.
+    ///
+    /// * RESPONSIBILITY_TRANSFER_MAX_OUTBOUND_QUOTA_VIOLATION: You have exceeded your outbound transfers limit.
+    ///
+    /// * RESPONSIBILITY_TRANSFER_MAX_TRANSFERS_QUOTA_VIOLATION: You have exceeded the maximum number of inbound transfers allowed in a transfer chain.
+    ///
+    /// * SERVICE_ACCESS_NOT_ENABLED:
+    ///
+    /// * You attempted to register a delegated administrator before you enabled service access. Call the EnableAWSServiceAccess API first.
+    ///
+    /// * You attempted to enable a policy type before you enabled service access. Call the EnableAWSServiceAccess API first.
+    ///
+    ///
+    ///
+    ///
+    /// * TAG_POLICY_VIOLATION: You attempted to create or update a resource with tags that are not compliant with the tag policy requirements for this account.
+    ///
+    /// * TRANSFER_RESPONSIBILITY_SOURCE_DELETION_IN_PROGRESS: The source organization cannot accept this transfer invitation because it is marked for deletion.
+    ///
+    /// * TRANSFER_RESPONSIBILITY_TARGET_DELETION_IN_PROGRESS: The source organization cannot accept this transfer invitation because target organization is marked for deletion.
+    ///
+    /// * TRANSFER_RESPONSIBILITY_UPDATE_NOT_ALLOWED: You cannot update this transfer because it is no longer active. Transfers that have been withdrawn, declined, expired, or cancelled cannot be modified.
+    ///
+    /// * UNMET_BILLING_PREREQUISITE: Your current billing configuration is unsupported. Contact Amazon Web Services Support for assistance.
+    ///
+    /// * UNSUPPORTED_PRICING: Ineligible for Billing Transfer. Your organization is subject to a pricing agreement with Amazon Web Services that Billing Transfer does not support.
+    ///
+    /// * WAIT_PERIOD_ACTIVE: After you create an Amazon Web Services account, you must wait until at least four days after the account was created. Invited accounts aren't subject to this waiting period.
+    /// - `HandshakeNotFoundException` : We can't find a handshake with the HandshakeId that you specified.
+    /// - `InvalidInputException` : The requested operation failed because you provided invalid values for one or more of the request parameters. This exception includes a reason that contains additional information about the violated limit: Some of the reasons in the following list might not be applicable to this specific API or operation.
+    ///
+    /// * CALLER_REQUIRED_FIELD_MISSING: At least one of the required field is missing: Caller Account Id, Management Account Id or Organization Id.
+    ///
+    /// * DUPLICATE_TAG_KEY: Tag keys must be unique among the tags attached to the same entity.
+    ///
+    /// * END_DATE_NOT_END_OF_MONTH: You provided an invalid end date. The end date must be the end of the last day of the month (23.59.59.999).
+    ///
+    /// * END_DATE_TOO_EARLY: You provided an invalid end date. The end date is too early.
+    ///
+    /// * END_DATE_TOO_LATE: You provided an invalid end date. The end date is too late.
+    ///
+    /// * IMMUTABLE_POLICY: You specified a policy that is managed by Amazon Web Services and can't be modified.
+    ///
+    /// * INPUT_REQUIRED: You must include a value for all required parameters.
+    ///
+    /// * INVALID_EMAIL_ADDRESS_TARGET: You specified an invalid email address for the invited account owner.
+    ///
+    /// * INVALID_END_DATE: The selected withdrawal date doesn't meet the minimum notice period required by your partner agreement. Visit Amazon Web Services Partner Central or contact your Amazon Web Services Channel Partner for help.
+    ///
+    /// * INVALID_ENUM: You specified an invalid value.
+    ///
+    /// * INVALID_ENUM_POLICY_TYPE: You specified an invalid policy type string.
+    ///
+    /// * INVALID_FULL_NAME_TARGET: You specified a full name that contains invalid characters.
+    ///
+    /// * INVALID_LIST_MEMBER: You provided a list to a parameter that contains at least one invalid value.
+    ///
+    /// * INVALID_PAGINATION_TOKEN: Get the value for the NextToken parameter from the response to a previous call of the operation.
+    ///
+    /// * INVALID_PARTY_TYPE_TARGET: You specified the wrong type of entity (account, organization, or email) as a party.
+    ///
+    /// * INVALID_PATTERN: You provided a value that doesn't match the required pattern. The service also validates your free-text field values against common cross-site scripting (XSS) patterns and rejects requests that contain matching values.
+    ///
+    /// * INVALID_PATTERN_TARGET_ID: You specified a policy target ID that doesn't match the required pattern.
+    ///
+    /// * INVALID_PRINCIPAL: You specified an invalid principal element in the policy.
+    ///
+    /// * INVALID_ROLE_NAME: You provided a role name that isn't valid. A role name can't begin with the reserved prefix AWSServiceRoleFor.
+    ///
+    /// * INVALID_START_DATE: The start date doesn't meet the minimum requirements.
+    ///
+    /// * INVALID_SYNTAX_ORGANIZATION_ARN: You specified an invalid Amazon Resource Name (ARN) for the organization.
+    ///
+    /// * INVALID_SYNTAX_POLICY_ID: You specified an invalid policy ID.
+    ///
+    /// * INVALID_SYSTEM_TAGS_PARAMETER: You specified a tag key that is a system tag. You can’t add, edit, or delete system tag keys because they're reserved for Amazon Web Services use. System tags don’t count against your tags per resource limit.
+    ///
+    /// * MAX_FILTER_LIMIT_EXCEEDED: You can specify only one filter parameter for the operation.
+    ///
+    /// * MAX_LENGTH_EXCEEDED: You provided a string parameter that is longer than allowed.
+    ///
+    /// * MAX_VALUE_EXCEEDED: You provided a numeric parameter that has a larger value than allowed.
+    ///
+    /// * MIN_LENGTH_EXCEEDED: You provided a string parameter that is shorter than allowed.
+    ///
+    /// * MIN_VALUE_EXCEEDED: You provided a numeric parameter that has a smaller value than allowed.
+    ///
+    /// * MOVING_ACCOUNT_BETWEEN_DIFFERENT_ROOTS: You can move an account only between entities in the same root.
+    ///
+    /// * NON_DETACHABLE_POLICY: You can't detach this Amazon Web Services Managed Policy.
+    ///
+    /// * START_DATE_NOT_BEGINNING_OF_DAY: You provided an invalid start date. The start date must be the beginning of the day (00:00:00.000).
+    ///
+    /// * START_DATE_NOT_BEGINNING_OF_MONTH: You provided an invalid start date. The start date must be the first day of the month.
+    ///
+    /// * START_DATE_TOO_EARLY: You provided an invalid start date. The start date is too early.
+    ///
+    /// * START_DATE_TOO_LATE: You provided an invalid start date. The start date is too late.
+    ///
+    /// * TARGET_NOT_SUPPORTED: You can't perform the specified operation on that target entity.
+    ///
+    /// * UNRECOGNIZED_SERVICE_PRINCIPAL: You specified a service principal that isn't recognized.
+    ///
+    /// * UNSUPPORTED_ACTION_IN_RESPONSIBILITY_TRANSFER: You provided a value that is not supported by this operation.
+    /// - `OneTimePasscodeResendCooldownException` : You just requested a one-time passcode. You can request a new one after the time shown in NextPasscodeAvailableAt.
+    /// - `ServiceException` : Organizations can't complete your request because of an internal service error. Try again later.
+    /// - `TooManyRequestsException` : You have sent too many requests in too short a period of time. The quota helps protect against denial-of-service attacks. Try again later. For information about quotas that affect Organizations, see [Quotas for Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html) in the Organizations User Guide.
+    /// - `UnsupportedAPIEndpointException` : This action isn't available in the current Amazon Web Services Region.
+    public func resendOneTimePasscode(input: ResendOneTimePasscodeInput) async throws -> ResendOneTimePasscodeOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = OrganizationsClient.resendOneTimePasscodeOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "resendOneTimePasscode")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "organizations")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_1)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ResendOneTimePasscodeOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Organizations", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ResendOneTimePasscodeOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>(overrides: ["X-Amz-Target": "AWSOrganizationsV20161128.ResendOneTimePasscode"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>(contentType: "application/x-amz-json-1.1"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResendOneTimePasscodeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResendOneTimePasscodeInput, ResendOneTimePasscodeOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Organizations")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ResendOneTimePasscode")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -12886,6 +13606,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -12905,6 +13627,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -13070,7 +13804,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -13143,6 +13877,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -13162,6 +13898,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -13330,7 +14078,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TerminateResponsibilityTransferInput, TerminateResponsibilityTransferOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TerminateResponsibilityTransferOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TerminateResponsibilityTransferInput, TerminateResponsibilityTransferOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TerminateResponsibilityTransferInput, TerminateResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TerminateResponsibilityTransferInput, TerminateResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TerminateResponsibilityTransferInput, TerminateResponsibilityTransferOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -13414,6 +14162,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -13433,6 +14183,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -13598,7 +14360,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -13754,7 +14516,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateOrganizationalUnitInput, UpdateOrganizationalUnitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateOrganizationalUnitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateOrganizationalUnitInput, UpdateOrganizationalUnitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOrganizationalUnitInput, UpdateOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateOrganizationalUnitInput, UpdateOrganizationalUnitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateOrganizationalUnitInput, UpdateOrganizationalUnitOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -13827,6 +14589,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -13846,6 +14610,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -14015,7 +14791,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdatePolicyInput, UpdatePolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdatePolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdatePolicyInput, UpdatePolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePolicyInput, UpdatePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdatePolicyInput, UpdatePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdatePolicyInput, UpdatePolicyOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))
@@ -14087,6 +14863,8 @@ extension OrganizationsClient {
     ///
     /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
     ///
+    /// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+    ///
     /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
     ///
     /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -14106,6 +14884,18 @@ extension OrganizationsClient {
     /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
     ///
     /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+    ///
+    /// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+    ///
+    /// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+    ///
+    /// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+    ///
+    /// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
     ///
     /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
     ///
@@ -14272,7 +15062,7 @@ extension OrganizationsClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateResponsibilityTransferInput, UpdateResponsibilityTransferOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResponsibilityTransferOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResponsibilityTransferInput, UpdateResponsibilityTransferOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResponsibilityTransferInput, UpdateResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResponsibilityTransferInput, UpdateResponsibilityTransferOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Organizations"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResponsibilityTransferInput, UpdateResponsibilityTransferOutput>(serviceID: serviceName, version: OrganizationsClient.version, config: config))

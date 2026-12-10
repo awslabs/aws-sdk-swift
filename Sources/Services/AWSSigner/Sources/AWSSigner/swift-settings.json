@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.signer#WallabyService",
+    "modelPath": "codegen/sdk-codegen/aws-models/signer.json"
+}

@@ -18281,6 +18281,8 @@ extension ConnectClientTypes {
     public struct ReplicationStatusSummary: Swift.Sendable {
         /// The Amazon Web Services Region. This can be either the source or the replica Region, depending where it appears in the summary list.
         public var region: Swift.String?
+        /// The URL that you use to access your Connect Customer instance in this Region. This value is returned only when ReplicationStatus is INSTANCE_REPLICATION_COMPLETE.
+        public var regionalAccessUrl: Swift.String?
         /// The state of the replication.
         public var replicationStatus: ConnectClientTypes.InstanceReplicationStatus?
         /// A description of the replication status. Use this information to resolve any issues that are preventing the successful replication of your Connect Customer instance to another Region.
@@ -18288,10 +18290,12 @@ extension ConnectClientTypes {
 
         public init(
             region: Swift.String? = nil,
+            regionalAccessUrl: Swift.String? = nil,
             replicationStatus: ConnectClientTypes.InstanceReplicationStatus? = nil,
             replicationStatusReason: Swift.String? = nil
         ) {
             self.region = region
+            self.regionalAccessUrl = regionalAccessUrl
             self.replicationStatus = replicationStatus
             self.replicationStatusReason = replicationStatusReason
         }
@@ -18348,6 +18352,7 @@ extension ConnectClientTypes {
         case enhancedContactMonitoring
         case highVolumeOutbound
         case inboundCalls
+        case liveScreenMonitoring
         case messageStreaming
         case multiPartyChatConference
         case multiPartyConference
@@ -18366,6 +18371,7 @@ extension ConnectClientTypes {
                 .enhancedContactMonitoring,
                 .highVolumeOutbound,
                 .inboundCalls,
+                .liveScreenMonitoring,
                 .messageStreaming,
                 .multiPartyChatConference,
                 .multiPartyConference,
@@ -18390,6 +18396,7 @@ extension ConnectClientTypes {
             case .enhancedContactMonitoring: return "ENHANCED_CONTACT_MONITORING"
             case .highVolumeOutbound: return "HIGH_VOLUME_OUTBOUND"
             case .inboundCalls: return "INBOUND_CALLS"
+            case .liveScreenMonitoring: return "LIVE_SCREEN_MONITORING"
             case .messageStreaming: return "MESSAGE_STREAMING"
             case .multiPartyChatConference: return "MULTI_PARTY_CHAT_CONFERENCE"
             case .multiPartyConference: return "MULTI_PARTY_CONFERENCE"
@@ -34241,7 +34248,7 @@ extension ConnectClientTypes {
         public var tags: [Swift.String: Swift.String]?
         /// The title displayed for the workspace.
         public var title: Swift.String?
-        /// The visibility setting of the workspace.
+        /// The visibility setting of the workspace. Valid values are: ALL (all users), ASSIGNED (only assigned users and routing profiles), PUBLIC (end customers who sign in with a customer profile), and NONE (not visible).
         public var visibility: ConnectClientTypes.Visibility?
 
         public init(
@@ -37922,7 +37929,7 @@ public struct UpdateHoursOfOperationOverrideInput: Swift.Sendable {
 }
 
 public struct UpdateInstanceAttributeInput: Swift.Sendable {
-    /// The type of attribute. Only allowlisted customers can consume USE_CUSTOM_TTS_VOICES. To access this feature, contact Amazon Web Services Support for allowlisting. If you set the attribute type as MESSAGE_STREAMING, you need to update the Lex bot alias resource based policy to include the lex:RecognizeMessageAsync action for the connect instance ARN resource. If you set the attribute type AUTO_MUTE_AGENT_ON_HOLD to true, the system automatically mutes agents while they're on hold and unmutes them when they resume the contact. Agents can't change their mute state while on hold.
+    /// The type of attribute. Only allowlisted customers can consume USE_CUSTOM_TTS_VOICES. To access this feature, contact Amazon Web Services Support for allowlisting. If you set the attribute type as MESSAGE_STREAMING, you need to update the Lex bot alias resource based policy to include the lex:RecognizeMessageAsync action for the connect instance ARN resource. If you set the attribute type AUTO_MUTE_AGENT_ON_HOLD to true, the system automatically mutes agents while they're on hold and unmutes them when they resume the contact. Agents can't change their mute state while on hold. If you set the attribute type LIVE_SCREEN_MONITORING to true, Amazon Connect records live screen monitoring sessions. The instance must also have a storage configuration for the SCREEN_RECORDINGS resource type. For more information about storage configurations, see [AssociateInstanceStorageConfig](https://docs.aws.amazon.com/connect/latest/APIReference/API_AssociateInstanceStorageConfig.html).
     /// This member is required.
     public var attributeType: ConnectClientTypes.InstanceAttributeType?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
@@ -70530,6 +70537,7 @@ extension ConnectClientTypes.ReplicationStatusSummary {
         value.region = try reader["Region"].readIfPresent()
         value.replicationStatus = try reader["ReplicationStatus"].readIfPresent()
         value.replicationStatusReason = try reader["ReplicationStatusReason"].readIfPresent()
+        value.regionalAccessUrl = try reader["RegionalAccessUrl"].readIfPresent()
         return value
     }
 }

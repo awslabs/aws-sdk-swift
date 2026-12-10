@@ -264,6 +264,7 @@ extension OrganizationsClientTypes {
         case emailVerificationCodeExpired
         case handshakeRateLimitExceeded
         case invalidPaymentInstrument
+        case invalidResourceState
         case masterAccountAddressDoesNotMatchMarketplace
         case masterAccountMissingBusinessLicense
         case masterAccountMissingContactInfo
@@ -274,6 +275,12 @@ extension OrganizationsClientTypes {
         case maxTagLimitExceeded
         case memberAccountPaymentInstrumentRequired
         case minPolicyTypeAttachmentLimitExceeded
+        case oneTimePasscodeAttemptsExceeded
+        case oneTimePasscodeExpired
+        case oneTimePasscodeInvalid
+        case oneTimePasscodeNotApplicable
+        case oneTimePasscodeRequired
+        case oneTimePasscodeResendLimitExceeded
         case organizationNotInAllFeaturesMode
         case ouDepthLimitExceeded
         case ouNumberLimitExceeded
@@ -316,6 +323,7 @@ extension OrganizationsClientTypes {
                 .emailVerificationCodeExpired,
                 .handshakeRateLimitExceeded,
                 .invalidPaymentInstrument,
+                .invalidResourceState,
                 .masterAccountAddressDoesNotMatchMarketplace,
                 .masterAccountMissingBusinessLicense,
                 .masterAccountMissingContactInfo,
@@ -326,6 +334,12 @@ extension OrganizationsClientTypes {
                 .maxTagLimitExceeded,
                 .memberAccountPaymentInstrumentRequired,
                 .minPolicyTypeAttachmentLimitExceeded,
+                .oneTimePasscodeAttemptsExceeded,
+                .oneTimePasscodeExpired,
+                .oneTimePasscodeInvalid,
+                .oneTimePasscodeNotApplicable,
+                .oneTimePasscodeRequired,
+                .oneTimePasscodeResendLimitExceeded,
                 .organizationNotInAllFeaturesMode,
                 .ouDepthLimitExceeded,
                 .ouNumberLimitExceeded,
@@ -374,6 +388,7 @@ extension OrganizationsClientTypes {
             case .emailVerificationCodeExpired: return "EMAIL_VERIFICATION_CODE_EXPIRED"
             case .handshakeRateLimitExceeded: return "HANDSHAKE_RATE_LIMIT_EXCEEDED"
             case .invalidPaymentInstrument: return "INVALID_PAYMENT_INSTRUMENT"
+            case .invalidResourceState: return "INVALID_RESOURCE_STATE"
             case .masterAccountAddressDoesNotMatchMarketplace: return "MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE"
             case .masterAccountMissingBusinessLicense: return "MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE"
             case .masterAccountMissingContactInfo: return "MASTER_ACCOUNT_MISSING_CONTACT_INFO"
@@ -384,6 +399,12 @@ extension OrganizationsClientTypes {
             case .maxTagLimitExceeded: return "MAX_TAG_LIMIT_EXCEEDED"
             case .memberAccountPaymentInstrumentRequired: return "MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED"
             case .minPolicyTypeAttachmentLimitExceeded: return "MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED"
+            case .oneTimePasscodeAttemptsExceeded: return "ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED"
+            case .oneTimePasscodeExpired: return "ONE_TIME_PASSCODE_EXPIRED"
+            case .oneTimePasscodeInvalid: return "ONE_TIME_PASSCODE_INVALID"
+            case .oneTimePasscodeNotApplicable: return "ONE_TIME_PASSCODE_NOT_APPLICABLE"
+            case .oneTimePasscodeRequired: return "ONE_TIME_PASSCODE_REQUIRED"
+            case .oneTimePasscodeResendLimitExceeded: return "ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED"
             case .organizationNotInAllFeaturesMode: return "ORGANIZATION_NOT_IN_ALL_FEATURES_MODE"
             case .ouDepthLimitExceeded: return "OU_DEPTH_LIMIT_EXCEEDED"
             case .ouNumberLimitExceeded: return "OU_NUMBER_LIMIT_EXCEEDED"
@@ -448,6 +469,8 @@ extension OrganizationsClientTypes {
 ///
 /// * INVALID_PAYMENT_INSTRUMENT: You cannot remove an account because no supported payment method is associated with the account. Amazon Web Services does not support cards issued by financial institutions in Russia or Belarus. For more information, see [Managing your Amazon Web Services payments](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-general.html).
 ///
+/// * INVALID_RESOURCE_STATE: The resource isn't in a valid state for this request. For example, you can't request a one-time passcode for a handshake that isn't in the OPEN state.
+///
 /// * MASTER_ACCOUNT_ADDRESS_DOES_NOT_MATCH_MARKETPLACE: To create an account in this organization, you first must migrate the organization's management account to the marketplace that corresponds to the management account's address. All accounts in an organization must be associated with the same marketplace.
 ///
 /// * MASTER_ACCOUNT_MISSING_BUSINESS_LICENSE: Applies only to the Amazon Web Services Regions in China. To create an organization, the master must have a valid business license. For more information, contact customer support.
@@ -467,6 +490,18 @@ extension OrganizationsClientTypes {
 /// * MEMBER_ACCOUNT_PAYMENT_INSTRUMENT_REQUIRED: To complete this operation with this member account, you first must associate a valid payment instrument, such as a credit card, with the account. For more information, see [Considerations before removing an account from an organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_account-before-remove.html) in the Organizations User Guide.
 ///
 /// * MIN_POLICY_TYPE_ATTACHMENT_LIMIT_EXCEEDED: You attempted to detach a policy from an entity that would cause the entity to have fewer than the minimum number of policies of a certain type required.
+///
+/// * ONE_TIME_PASSCODE_ATTEMPTS_EXCEEDED: Too many incorrect one-time passcode attempts. Request a new passcode with ResendOneTimePasscode, and then try again.
+///
+/// * ONE_TIME_PASSCODE_EXPIRED: The one-time passcode expired. A passcode is valid for 15 minutes. Request a new passcode with ResendOneTimePasscode, and then try again.
+///
+/// * ONE_TIME_PASSCODE_INVALID: The one-time passcode doesn't match. Check the passcode in the most recent email, and then try again.
+///
+/// * ONE_TIME_PASSCODE_NOT_APPLICABLE: One-time passcodes don't apply to this resource.
+///
+/// * ONE_TIME_PASSCODE_REQUIRED: This operation requires a one-time passcode. In the OneTimePasscode parameter, specify the passcode that we sent to the primary email address of the account.
+///
+/// * ONE_TIME_PASSCODE_RESEND_LIMIT_EXCEEDED: You requested the maximum number of new one-time passcodes for this resource. For next steps, see the Organizations User Guide.
 ///
 /// * ORGANIZATION_NOT_IN_ALL_FEATURES_MODE: You attempted to perform an operation that requires the organization to be configured to support all features. An organization that supports only consolidated billing features can't perform this operation.
 ///
@@ -1053,11 +1088,15 @@ public struct AcceptHandshakeInput: Swift.Sendable {
     /// ID for the handshake that you want to accept. The [regex pattern](http://wikipedia.org/wiki/regex) for handshake ID string requires "h-" followed by from 8 to 32 lowercase letters or digits.
     /// This member is required.
     public var handshakeId: Swift.String?
+    /// The one-time passcode that we sent to the primary email address of the invited account. Required only when the handshake's Resources includes a VERIFICATION_METHOD entry with the value ONE_TIME_PASSCODE. If you requested a new passcode, specify the most recent one. If you specify this parameter for a handshake that doesn't require a passcode, the operation fails with ConstraintViolationException and the reason ONE_TIME_PASSCODE_NOT_APPLICABLE.
+    public var oneTimePasscode: Swift.String?
 
     public init(
-        handshakeId: Swift.String? = nil
+        handshakeId: Swift.String? = nil,
+        oneTimePasscode: Swift.String? = nil
     ) {
         self.handshakeId = handshakeId
+        self.oneTimePasscode = oneTimePasscode
     }
 }
 
@@ -1169,6 +1208,7 @@ extension OrganizationsClientTypes {
         case responsibilityTransfer
         case transferStartTimestamp
         case transferType
+        case verificationMethod
         case sdkUnknown(Swift.String)
 
         public static var allCases: [HandshakeResourceType] {
@@ -1186,7 +1226,8 @@ extension OrganizationsClientTypes {
                 .parentHandshake,
                 .responsibilityTransfer,
                 .transferStartTimestamp,
-                .transferType
+                .transferType,
+                .verificationMethod
             ]
         }
 
@@ -1211,6 +1252,7 @@ extension OrganizationsClientTypes {
             case .responsibilityTransfer: return "RESPONSIBILITY_TRANSFER"
             case .transferStartTimestamp: return "TRANSFER_START_TIMESTAMP"
             case .transferType: return "TRANSFER_TYPE"
+            case .verificationMethod: return "VERIFICATION_METHOD"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5050,6 +5092,56 @@ public struct RemoveAccountFromOrganizationInput: Swift.Sendable {
     }
 }
 
+/// You just requested a one-time passcode. You can request a new one after the time shown in NextPasscodeAvailableAt.
+public struct OneTimePasscodeResendCooldownException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The date and time when you can request the next one-time passcode.
+        public internal(set) var nextPasscodeAvailableAt: Foundation.Date? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "OneTimePasscodeResendCooldownException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        nextPasscodeAvailableAt: Foundation.Date? = nil
+    ) {
+        self.properties.message = message
+        self.properties.nextPasscodeAvailableAt = nextPasscodeAvailableAt
+    }
+}
+
+public struct ResendOneTimePasscodeInput: Swift.Sendable {
+    /// The ID of the resource that you want a new one-time passcode for, such as a handshake that requires one. The [regex pattern](http://wikipedia.org/wiki/regex) for handshake ID string requires "h-" followed by from 8 to 32 lowercase letters or digits.
+    /// This member is required.
+    public var resourceId: Swift.String?
+
+    public init(
+        resourceId: Swift.String? = nil
+    ) {
+        self.resourceId = resourceId
+    }
+}
+
+public struct ResendOneTimePasscodeOutput: Swift.Sendable {
+    /// The number of new passcodes that you can still request for this resource.
+    public var passcodesRemaining: Swift.Int?
+
+    public init(
+        passcodesRemaining: Swift.Int? = nil
+    ) {
+        self.passcodesRemaining = passcodesRemaining
+    }
+}
+
 public struct TagResourceInput: Swift.Sendable {
     /// The ID of the resource to add a tag to. You can specify any of the following taggable resources.
     ///
@@ -5282,6 +5374,8 @@ extension OrganizationsClientTypes {
         /// * OWNER_NAME: Name of the sender.
         ///
         /// * NOTES: Additional text included by the sender for the recipient.
+        ///
+        /// * VERIFICATION_METHOD: Verification required to accept the handshake. The value ONE_TIME_PASSCODE means the recipient must specify a one-time passcode in the OneTimePasscode parameter of AcceptHandshake.
         public var type: OrganizationsClientTypes.HandshakeResourceType?
         /// Additional information for the handshake. The format of the value string must match the requirements of the specified type.
         public var value: Swift.String?

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.lexruntimev2#AWSDeepSenseRunTimeServiceApi2_0",
+    "modelPath": "codegen/sdk-codegen/aws-models/lex-runtime-v2.json"
+}

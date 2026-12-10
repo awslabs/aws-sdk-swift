@@ -632,7 +632,7 @@ extension InterconnectClient {
 extension InterconnectClient {
     /// Performs the `AcceptConnectionProposal` operation on the `Interconnect` service.
     ///
-    /// Accepts a connection proposal which was generated at a supported partner's portal. The proposal contains the Environment and bandwidth that were chosen on the partner's portal and cannot be modified. Upon accepting the proposal a connection will be made between the AWS network as accessed via the selected Attach Point and the network previously selected network on the partner's portal.
+    /// Accepts a connection proposal which was generated at a supported partner's portal. The proposal contains the [Environment] and bandwidth that were chosen on the partner's portal and cannot be modified. Upon accepting the proposal a connection will be made between the Amazon Web Services network as accessed via the selected [AttachPoint] and the network previously selected network on the partner's portal.
     ///
     /// - Parameter input: [no documentation found] (Type: `AcceptConnectionProposalInput`)
     ///
@@ -642,6 +642,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -696,7 +697,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptConnectionProposalInput, AcceptConnectionProposalOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptConnectionProposalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptConnectionProposalInput, AcceptConnectionProposalOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionProposalInput, AcceptConnectionProposalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionProposalInput, AcceptConnectionProposalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptConnectionProposalInput, AcceptConnectionProposalOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -717,7 +718,7 @@ extension InterconnectClient {
 
     /// Performs the `CreateConnection` operation on the `Interconnect` service.
     ///
-    /// Initiates the process to create a Connection across the specified Environment. The Environment dictates the specified partner and location to which the other end of the connection should attach. You can see a list of the available Environments by calling [ListEnvironments] The Attach Point specifies where within the AWS Network your connection will logically connect. After a successful call to this method, the resulting [Connection] will return an Activation Key which will need to be brought to the specific partner's portal to confirm the [Connection] on both sides. (See [Environment$activationPageUrl] for a direct link to the partner portal).
+    /// Initiates the process to create a Connection across the specified Environment. The Environment dictates the specified partner and location to which the other end of the connection should attach. You can see a list of the available Environments by calling [ListEnvironments] The [AttachPoint] specifies where within the Amazon Web Services Network your connection will logically connect. After a successful call to this method, the resulting [Connection] will return an Activation Key which will need to be brought to the specific partner's portal to confirm the [Connection] on both sides. (See [Environment$activationPageUrl] for a direct link to the partner portal).
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateConnectionInput`)
     ///
@@ -727,6 +728,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -781,7 +783,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectionInput, CreateConnectionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConnectionInput, CreateConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInput, CreateConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInput, CreateConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConnectionInput, CreateConnectionOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -802,7 +804,7 @@ extension InterconnectClient {
 
     /// Performs the `DeleteConnection` operation on the `Interconnect` service.
     ///
-    /// Deletes an existing Connection with the supplied identifier. This operation will also inform the remote partner of your intention to delete your connection. Note, the partner may still require you to delete to fully clean up resources, but the network connectivity provided by the [Connection] will cease to exist.
+    /// Deletes an existing [Connection] with the supplied identifier. This operation will also inform the remote partner of your intention to delete your connection. Note, the partner may still require you to delete to fully clean up resources, but the network connectivity provided by the [Connection] will cease to exist.
     ///
     /// - Parameter input: [no documentation found] (Type: `DeleteConnectionInput`)
     ///
@@ -812,6 +814,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -866,7 +869,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteConnectionInput, DeleteConnectionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteConnectionInput, DeleteConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteConnectionInput, DeleteConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteConnectionInput, DeleteConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteConnectionInput, DeleteConnectionOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -887,7 +890,7 @@ extension InterconnectClient {
 
     /// Performs the `DescribeConnectionProposal` operation on the `Interconnect` service.
     ///
-    /// Describes the details of a connection proposal generated at a partner's portal.
+    /// Describes the details of a connection proposal generated at a partner's portal. This proposal is delivered in the form of an Activation Key.
     ///
     /// - Parameter input: [no documentation found] (Type: `DescribeConnectionProposalInput`)
     ///
@@ -897,6 +900,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -950,7 +954,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeConnectionProposalInput, DescribeConnectionProposalOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeConnectionProposalOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeConnectionProposalInput, DescribeConnectionProposalOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeConnectionProposalInput, DescribeConnectionProposalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeConnectionProposalInput, DescribeConnectionProposalOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeConnectionProposalInput, DescribeConnectionProposalOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -981,6 +985,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1034,7 +1039,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInput, GetConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInput, GetConnectionOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1065,6 +1070,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1118,7 +1124,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetEnvironmentInput, GetEnvironmentOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetEnvironmentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetEnvironmentInput, GetEnvironmentOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEnvironmentInput, GetEnvironmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetEnvironmentInput, GetEnvironmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetEnvironmentInput, GetEnvironmentOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1137,9 +1143,94 @@ extension InterconnectClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetPartnerAvailabilitySearch` operation on the `Interconnect` service.
+    ///
+    /// Retrieves the status and results of a partner availability search started with [StartPartnerAvailabilitySearch]. Partners add results as they respond. While the search is still running, the response contains the results received so far. The search and its results remain available for 24 hours after the search starts.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetPartnerAvailabilitySearchInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetPartnerAvailabilitySearchOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
+    /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
+    /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
+    /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
+    /// - `ResourceNotFoundException` : The request specifies a resource that does not exist on the server.
+    /// - `ServiceQuotaExceededException` : The requested operation would result in the calling principal exceeding their allotted quota.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    public func getPartnerAvailabilitySearch(input: GetPartnerAvailabilitySearchInput) async throws -> GetPartnerAvailabilitySearchOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = InterconnectClient.getPartnerAvailabilitySearchOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getPartnerAvailabilitySearch")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "interconnect")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetPartnerAvailabilitySearchOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Interconnect", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetPartnerAvailabilitySearchOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPartnerAvailabilitySearchInput, GetPartnerAvailabilitySearchOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Interconnect")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetPartnerAvailabilitySearch")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListAttachPoints` operation on the `Interconnect` service.
     ///
-    /// Lists all Attach Points the caller has access to that are valid for the specified [Environment].
+    /// Lists all [AttachPoint] options the caller has access to that are valid for the specified [Environment].
     ///
     /// - Parameter input: [no documentation found] (Type: `ListAttachPointsInput`)
     ///
@@ -1149,6 +1240,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1202,7 +1294,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAttachPointsInput, ListAttachPointsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAttachPointsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAttachPointsInput, ListAttachPointsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAttachPointsInput, ListAttachPointsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAttachPointsInput, ListAttachPointsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAttachPointsInput, ListAttachPointsOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1244,6 +1336,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1297,7 +1390,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionsInput, ListConnectionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionsInput, ListConnectionsOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1318,7 +1411,7 @@ extension InterconnectClient {
 
     /// Performs the `ListEnvironments` operation on the `Interconnect` service.
     ///
-    /// Lists all of the environments that can produce connections that will land in the called AWS region.
+    /// Provides the list of all [Environment] objects known to the service. When creating a [Connection], the selected [Environment] is used to determine the partner and location the resulting connectivity provides access to.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListEnvironmentsInput`)
     ///
@@ -1328,6 +1421,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1381,7 +1475,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListEnvironmentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListEnvironmentsInput, ListEnvironmentsOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1400,9 +1494,94 @@ extension InterconnectClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListPartnerAvailabilitySearches` operation on the `Interconnect` service.
+    ///
+    /// Lists the partner availability searches that you started in the last 24 hours. Each item is a summary that doesn't include the searched address. For more information about the address and the partner results, see [GetPartnerAvailabilitySearch]. We recommend using pagination to ensure that the operation returns quickly and successfully.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListPartnerAvailabilitySearchesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListPartnerAvailabilitySearchesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
+    /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
+    /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
+    /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
+    /// - `ResourceNotFoundException` : The request specifies a resource that does not exist on the server.
+    /// - `ServiceQuotaExceededException` : The requested operation would result in the calling principal exceeding their allotted quota.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    public func listPartnerAvailabilitySearches(input: ListPartnerAvailabilitySearchesInput) async throws -> ListPartnerAvailabilitySearchesOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = InterconnectClient.listPartnerAvailabilitySearchesOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listPartnerAvailabilitySearches")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "interconnect")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListPartnerAvailabilitySearchesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Interconnect", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListPartnerAvailabilitySearchesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPartnerAvailabilitySearchesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartnerAvailabilitySearchesInput, ListPartnerAvailabilitySearchesOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Interconnect")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListPartnerAvailabilitySearches")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListTagsForResource` operation on the `Interconnect` service.
     ///
-    /// List all current tags on the specified resource. Currently this supports [Connection] resources.
+    /// List all current tags on the specified resource. Currently this only supports [Connection] resources.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListTagsForResourceInput`)
     ///
@@ -1412,6 +1591,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1465,7 +1645,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1484,9 +1664,95 @@ extension InterconnectClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `StartPartnerAvailabilitySearch` operation on the `Interconnect` service.
+    ///
+    /// Starts a search for Last Mile partners that can provide connectivity at the specified address. The search runs in the background. Use [GetPartnerAvailabilitySearch] with the returned identifier to get the results. By calling StartPartnerAvailabilitySearch, you authorize Amazon Web Services to share the address, Amazon Web Services Region, and bandwidth in your request with the partners that Amazon Web Services queries for availability. You certify that you have the authority to share this information. Providing the partner with your information might involve transferring it to another country or region.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `StartPartnerAvailabilitySearchInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `StartPartnerAvailabilitySearchOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
+    /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
+    /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
+    /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
+    /// - `ResourceNotFoundException` : The request specifies a resource that does not exist on the server.
+    /// - `ServiceQuotaExceededException` : The requested operation would result in the calling principal exceeding their allotted quota.
+    /// - `ThrottlingException` : The request was denied due to request throttling.
+    public func startPartnerAvailabilitySearch(input: StartPartnerAvailabilitySearchInput) async throws -> StartPartnerAvailabilitySearchOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = InterconnectClient.startPartnerAvailabilitySearchOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "startPartnerAvailabilitySearch")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "interconnect")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyRPCv2CBOR.HTTPClientProtocol()
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<StartPartnerAvailabilitySearchOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Interconnect", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartPartnerAvailabilitySearchOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(overrides: ["smithy-protocol": "rpc-v2-cbor", "Accept": "application/cbor"]))
+        builder.interceptors.add(ClientRuntime.CborValidateResponseHeaderMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(contentType: "application/cbor"))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>())
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPartnerAvailabilitySearchInput, StartPartnerAvailabilitySearchOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Interconnect")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StartPartnerAvailabilitySearch")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `TagResource` operation on the `Interconnect` service.
     ///
-    /// Add new tags to the specified resource.
+    /// Add new tags to the specified resource. Currently this only supports [Connection] resources.
     ///
     /// - Parameter input: [no documentation found] (Type: `TagResourceInput`)
     ///
@@ -1496,6 +1762,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1549,7 +1816,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1570,7 +1837,7 @@ extension InterconnectClient {
 
     /// Performs the `UntagResource` operation on the `Interconnect` service.
     ///
-    /// Removes tags from the specified resource.
+    /// Removes tags from the specified resource. Currently this only supports [Connection] resources.
     ///
     /// - Parameter input: [no documentation found] (Type: `UntagResourceInput`)
     ///
@@ -1580,6 +1847,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1633,7 +1901,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))
@@ -1664,6 +1932,7 @@ extension InterconnectClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` : The calling principal is not allowed to access the specified resource, or the resource does not exist.
+    /// - `ConflictException` : The request was denied due to a conflict.
     /// - `InterconnectClientException` : The request was denied due to incorrect client supplied parameters.
     /// - `InterconnectServerException` : The request resulted in an exception internal to the service.
     /// - `InterconnectValidationException` : The input fails to satisfy the constraints specified.
@@ -1718,7 +1987,7 @@ extension InterconnectClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectionInput, UpdateConnectionOutput>())
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConnectionInput, UpdateConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionInput, UpdateConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionInput, UpdateConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Interconnect"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConnectionInput, UpdateConnectionOutput>(serviceID: serviceName, version: InterconnectClient.version, config: config))

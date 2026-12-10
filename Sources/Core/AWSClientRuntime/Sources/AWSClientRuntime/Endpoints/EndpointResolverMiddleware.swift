@@ -24,7 +24,6 @@ import Foundation
 
 @_spi(AWSEndpointResolverMiddleware)
 public struct AWSEndpointResolverMiddleware<OperationStackOutput, Params: EndpointsRequestContextProviding> {
-    public let id: Swift.String = "EndpointResolverMiddleware"
     let paramsBlock: (Context) throws -> Params
     let resolverBlock: (Params) throws -> Endpoint
     let authSchemeResolver: ClientRuntime.EndpointsAuthSchemeResolver

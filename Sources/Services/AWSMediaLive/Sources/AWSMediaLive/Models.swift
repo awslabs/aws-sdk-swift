@@ -5682,7 +5682,7 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
-    /// Maximum JPEG XS input bitrate in megabits per second
+    /// The maximum bitrate of a JPEG XS input, in megabits per second. MAX_500_MBPS is 500 Mbps.
     public enum JpegXsInputMaximumBitrate: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case max500Mbps
         case sdkUnknown(Swift.String)
@@ -5709,7 +5709,7 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
-    /// Maximum JPEG XS input resolution; HD is 720 to 1080 lines of vertical resolution
+    /// The maximum resolution of a JPEG XS input. HD is 720 to 1080 lines of vertical resolution.
     public enum JpegXsInputResolution: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case hd
         case sdkUnknown(Swift.String)
@@ -5736,13 +5736,13 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
-    /// Specification of the JPEG XS input for this channel. Use instead of inputSpecification when the input codec is JPEG XS.
+    /// Specification of the JPEG XS (TR-07) input for a channel. Use this specification instead of InputSpecification for a channel that ingests JPEG XS video in an MPEG-2 transport stream from MEDIACONNECT or MEDIACONNECT_ROUTER inputs. All three fields are required, and each field has one valid value.
     public struct JpegXsInputSpecification: Swift.Sendable {
-        /// Input codec. Must be JPEGXS.
+        /// The input codec. The only valid value is JPEGXS.
         public var codec: MediaLiveClientTypes.InputCodec?
-        /// Maximum JPEG XS input bitrate
+        /// The maximum input bitrate. The only valid value is MAX_500_MBPS.
         public var maximumBitrate: MediaLiveClientTypes.JpegXsInputMaximumBitrate?
-        /// Maximum JPEG XS input resolution
+        /// The maximum input resolution. The only valid value is HD.
         public var resolution: MediaLiveClientTypes.JpegXsInputResolution?
 
         public init(
@@ -6067,7 +6067,7 @@ extension MediaLiveClientTypes {
         public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
         /// Specification of network and file inputs for this channel
         public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-        /// Specification of JPEG XS inputs for this channel
+        /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video. Such a channel uses this specification instead of inputSpecification.
         public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
         /// Linked Channel Settings for this channel.
         public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -9217,6 +9217,56 @@ extension MediaLiveClientTypes {
         ) {
             self.arn = arn
             self.name = name
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// A named motion graphics overlay composited onto one or more named video descriptions (for example a Starfish smart-crop rendition). An activate action references an overlay by name to give it its own HTML content; a deactivate action clears every overlay.
+    public struct MotionGraphicsOverlay: Swift.Sendable {
+        /// A name for this overlay, unique within motionGraphicsOverlays. Schedule action overlays reference it by name.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The names of the video descriptions this overlay is composited onto.
+        /// This member is required.
+        public var videoDescriptionNames: [Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            videoDescriptionNames: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.videoDescriptionNames = videoDescriptionNames
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Settings to specify the content to render into one named motion graphics overlay.
+    public struct MotionGraphicsOverlayActivateSettings: Swift.Sendable {
+        /// The name of a motion graphics overlay configured in encoderSettings.motionGraphicsConfiguration.motionGraphicsOverlays[].name on the channel.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Key used to extract the password from EC2 Parameter store
+        public var passwordParam: Swift.String?
+        /// URI of the HTML5 content to be rendered into this overlay.
+        /// This member is required.
+        public var url: Swift.String?
+        /// Documentation update needed
+        public var username: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            passwordParam: Swift.String? = nil,
+            url: Swift.String? = nil,
+            username: Swift.String? = nil
+        ) {
+            self.name = name
+            self.passwordParam = passwordParam
+            self.url = url
+            self.username = username
         }
     }
 }
@@ -12425,12 +12475,52 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
-    /// The vendor-specified custom profile options
+    /// The frequency mode for watermark embedding. Controls how embedding_frequency and initial_offset parameters are interpreted.
+    public enum AbWatermarkingFrequencyMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case frames
+        case milliseconds
+        case `none`
+        case periodical
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AbWatermarkingFrequencyMode] {
+            return [
+                .frames,
+                .milliseconds,
+                .none,
+                .periodical
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .frames: return "FRAMES"
+            case .milliseconds: return "MILLISECONDS"
+            case .none: return "NONE"
+            case .periodical: return "PERIODICAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Choose this profile when watermark robustness and detectability are your top priority. Provides direct control over embedding strength (PSNR) and frequency.
     public struct AbWatermarkingCustomProfile: Swift.Sendable {
-        /// The frequency with which watermarks will be embedded, in milliseconds.
+        /// The frequency at which watermarks will be embedded When frequencyMode is milliseconds, this field represents milliseconds When frequencyMode is frames or periodical, this field represents a frame count When frequencyMode is none, watermarking is disabled and this field will have no effect See the documentation for frequencyMode for more detail about how these values are used. It is recommended that this setting results in at least one watermarked frame per GOP.
         /// This member is required.
         public var embeddingFrequency: Swift.Double?
-        /// The number of frames after scene-cut to embed the watermark.
+        /// The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds. 'none' - Periodic watermarking is disabled 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period. 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
+        public var frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode?
+        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this parameter to -1 if there are no particular preferences.
+        public var initialOffset: Swift.Int?
+        /// The number of frames after scene-cut to embed the watermark. Set to -1 to disable watermarking by scene-cut detection.
         /// This member is required.
         public var sceneCut: Swift.Double?
         /// The target PSNR of the watermarked frame
@@ -12439,10 +12529,14 @@ extension MediaLiveClientTypes {
 
         public init(
             embeddingFrequency: Swift.Double? = nil,
+            frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode? = nil,
+            initialOffset: Swift.Int? = nil,
             sceneCut: Swift.Double? = nil,
             targetPsnr: Swift.Double? = nil
         ) {
             self.embeddingFrequency = embeddingFrequency
+            self.frequencyMode = frequencyMode
+            self.initialOffset = initialOffset
             self.sceneCut = sceneCut
             self.targetPsnr = targetPsnr
         }
@@ -12459,6 +12553,7 @@ extension MediaLiveClientTypes {
         case hq
         case mezzanine
         case robust
+        case vmask
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AbWatermarkingProfile] {
@@ -12468,7 +12563,8 @@ extension MediaLiveClientTypes {
                 .default,
                 .hq,
                 .mezzanine,
-                .robust
+                .robust,
+                .vmask
             ]
         }
 
@@ -12485,8 +12581,91 @@ extension MediaLiveClientTypes {
             case .hq: return "HQ"
             case .mezzanine: return "MEZZANINE"
             case .robust: return "ROBUST"
+            case .vmask: return "VMASK"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Preset for the visibility mask mode.
+    public enum AbWatermarkingVmaskPreset: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case light
+        case medium
+        case strong
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AbWatermarkingVmaskPreset] {
+            return [
+                .custom,
+                .light,
+                .medium,
+                .strong
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .light: return "LIGHT"
+            case .medium: return "MEDIUM"
+            case .strong: return "STRONG"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Choose this profile when preserving video fidelity is your top priority. Offers content-aware watermark placement with fine-grained control over visibility.
+    public struct AbWatermarkingVmaskProfile: Swift.Sendable {
+        /// The frequency at which watermarks will be embedded When frequencyMode is milliseconds, this field represents milliseconds When frequencyMode is frames or periodical, this field represents a frame count When frequencyMode is none, watermarking is disabled and this field will have no effect See the documentation for frequencyMode for more detail about how these values are used. It is recommended that this setting results in at least one watermarked frame per GOP.
+        /// This member is required.
+        public var embeddingFrequency: Swift.Double?
+        /// The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds. 'none' - Periodic watermarking is disabled 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period. 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
+        public var frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode?
+        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this parameter to -1 if there are no particular preferences.
+        public var initialOffset: Swift.Int?
+        /// The visibility mask preset. When set to "custom", the psnrLf, psnrHf, and strength values are used directly. Other presets use predefined PSNR and strength values.
+        /// This member is required.
+        public var preset: MediaLiveClientTypes.AbWatermarkingVmaskPreset?
+        /// The base PSNR value for high-frequency embedding. Controls watermark strength in textured/detailed areas of the frame. This value is required when preset is set to "custom"
+        public var psnrHf: Swift.Double?
+        /// The base PSNR value for low-frequency embedding. Controls watermark strength in smooth/flat areas of the frame. This value is required when preset is set to "custom"
+        public var psnrLf: Swift.Double?
+        /// The number of frames after scene-cut to embed the watermark. Set to -1 to disable watermarking by scene-cut detection.
+        /// This member is required.
+        public var sceneCut: Swift.Double?
+        /// The visibility mask strength. Higher values provide stronger masking of the watermark in visually sensitive regions. This value is required when preset is set to "custom"
+        public var strength: Swift.Double?
+
+        public init(
+            embeddingFrequency: Swift.Double? = nil,
+            frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode? = nil,
+            initialOffset: Swift.Int? = nil,
+            preset: MediaLiveClientTypes.AbWatermarkingVmaskPreset? = nil,
+            psnrHf: Swift.Double? = nil,
+            psnrLf: Swift.Double? = nil,
+            sceneCut: Swift.Double? = nil,
+            strength: Swift.Double? = nil
+        ) {
+            self.embeddingFrequency = embeddingFrequency
+            self.frequencyMode = frequencyMode
+            self.initialOffset = initialOffset
+            self.preset = preset
+            self.psnrHf = psnrHf
+            self.psnrLf = psnrLf
+            self.sceneCut = sceneCut
+            self.strength = strength
         }
     }
 }
@@ -12542,6 +12721,8 @@ extension MediaLiveClientTypes {
         /// The vendor-provided profile choice.
         /// This member is required.
         public var profile: MediaLiveClientTypes.AbWatermarkingProfile?
+        /// The vendor-provided visibility mask profile values. Used when profile is set to "vmask". Vmask provides content-adaptive embedding that masks out frame areas where the watermark may become visible.
+        public var vmaskProfile: MediaLiveClientTypes.AbWatermarkingVmaskProfile?
         /// The number of bits that compose the watermarking identifier to be embedded.
         public var watermarkIdLength: MediaLiveClientTypes.AbWatermarkerIdLength?
 
@@ -12553,6 +12734,7 @@ extension MediaLiveClientTypes {
             operatorId: Swift.Int? = nil,
             polyPeriod: Swift.Int? = nil,
             profile: MediaLiveClientTypes.AbWatermarkingProfile? = nil,
+            vmaskProfile: MediaLiveClientTypes.AbWatermarkingVmaskProfile? = nil,
             watermarkIdLength: MediaLiveClientTypes.AbWatermarkerIdLength? = nil
         ) {
             self.additionalDestinationsAlternateDestinations = additionalDestinationsAlternateDestinations
@@ -12562,6 +12744,7 @@ extension MediaLiveClientTypes {
             self.operatorId = operatorId
             self.polyPeriod = polyPeriod
             self.profile = profile
+            self.vmaskProfile = vmaskProfile
             self.watermarkIdLength = watermarkIdLength
         }
     }
@@ -13961,6 +14144,8 @@ extension MediaLiveClientTypes {
         /// The vendor-provided profile choice.
         /// This member is required.
         public var profile: MediaLiveClientTypes.AbWatermarkingProfile?
+        /// The vendor-provided visibility mask profile values. Used when profile is set to "vmask". Vmask provides content-adaptive embedding that masks out frame areas where the watermark may become visible.
+        public var vmaskProfile: MediaLiveClientTypes.AbWatermarkingVmaskProfile?
         /// The number of bits that compose the watermarking identifier to be embedded.
         public var watermarkIdLength: MediaLiveClientTypes.AbWatermarkerIdLength?
 
@@ -13972,6 +14157,7 @@ extension MediaLiveClientTypes {
             operatorId: Swift.Int? = nil,
             polyPeriod: Swift.Int? = nil,
             profile: MediaLiveClientTypes.AbWatermarkingProfile? = nil,
+            vmaskProfile: MediaLiveClientTypes.AbWatermarkingVmaskProfile? = nil,
             watermarkIdLength: MediaLiveClientTypes.AbWatermarkerIdLength? = nil
         ) {
             self.additionalDestinationsAlternateDestinations = additionalDestinationsAlternateDestinations
@@ -13981,6 +14167,7 @@ extension MediaLiveClientTypes {
             self.operatorId = operatorId
             self.polyPeriod = polyPeriod
             self.profile = profile
+            self.vmaskProfile = vmaskProfile
             self.watermarkIdLength = watermarkIdLength
         }
     }
@@ -15441,6 +15628,8 @@ extension MediaLiveClientTypes {
     public struct MotionGraphicsActivateScheduleActionSettings: Swift.Sendable {
         /// Duration (in milliseconds) that motion graphics should render on to the video stream. Leaving out this property or setting to 0 will result in rendering continuing until a deactivate action is processed.
         public var duration: Swift.Int?
+        /// Content to render into each named motion graphics overlay configured on the channel. Each entry applies only to the overlay it names. The url, username and passwordParam properties of this action apply only to the main motion graphic of the channel. The url property is optional only when this list contains at least one entry.
+        public var overlays: [MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings]?
         /// Key used to extract the password from EC2 Parameter store
         public var passwordParam: Swift.String?
         /// URI of the HTML5 content to be rendered into the live stream.
@@ -15450,11 +15639,13 @@ extension MediaLiveClientTypes {
 
         public init(
             duration: Swift.Int? = nil,
+            overlays: [MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings]? = nil,
             passwordParam: Swift.String? = nil,
             url: Swift.String? = nil,
             username: Swift.String? = nil
         ) {
             self.duration = duration
+            self.overlays = overlays
             self.passwordParam = passwordParam
             self.url = url
             self.username = username
@@ -18907,12 +19098,23 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// Dolby Vision Profile 8.4 is the HLG-based variant of Dolby Vision Profile 8. Two signaling forms exist, depending on whether or not to support SDR backward compatibility, selected by the alternative_transfer_function field in H265Settings.
+    public struct DolbyVision84Settings: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// H265 Color Space Settings
     public struct H265ColorSpaceSettings: Swift.Sendable {
         /// Passthrough applies no color space conversion to the output
         public var colorSpacePassthroughSettings: MediaLiveClientTypes.ColorSpacePassthroughSettings?
         /// Dolby Vision81 Settings
         public var dolbyVision81Settings: MediaLiveClientTypes.DolbyVision81Settings?
+        /// Dolby Vision Profile 8.4 is the HLG-based variant of Dolby Vision Profile 8. Two signaling forms exist, depending on whether or not to support SDR backward compatibility, selected by the alternative_transfer_function field in H265Settings.
+        public var dolbyVision84Settings: MediaLiveClientTypes.DolbyVision84Settings?
         /// Hdr10 Settings
         public var hdr10Settings: MediaLiveClientTypes.Hdr10Settings?
         /// Hlg2020 Settings
@@ -18925,6 +19127,7 @@ extension MediaLiveClientTypes {
         public init(
             colorSpacePassthroughSettings: MediaLiveClientTypes.ColorSpacePassthroughSettings? = nil,
             dolbyVision81Settings: MediaLiveClientTypes.DolbyVision81Settings? = nil,
+            dolbyVision84Settings: MediaLiveClientTypes.DolbyVision84Settings? = nil,
             hdr10Settings: MediaLiveClientTypes.Hdr10Settings? = nil,
             hlg2020Settings: MediaLiveClientTypes.Hlg2020Settings? = nil,
             rec601Settings: MediaLiveClientTypes.Rec601Settings? = nil,
@@ -18932,6 +19135,7 @@ extension MediaLiveClientTypes {
         ) {
             self.colorSpacePassthroughSettings = colorSpacePassthroughSettings
             self.dolbyVision81Settings = dolbyVision81Settings
+            self.dolbyVision84Settings = dolbyVision84Settings
             self.hdr10Settings = hdr10Settings
             self.hlg2020Settings = hlg2020Settings
             self.rec601Settings = rec601Settings
@@ -19531,7 +19735,11 @@ extension MediaLiveClientTypes {
         public var adaptiveQuantization: MediaLiveClientTypes.H265AdaptiveQuantization?
         /// Indicates that AFD values will be written into the output stream. If afdSignaling is "auto", the system will try to preserve the input AFD value (in cases where multiple AFD values are valid). If set to "fixed", the AFD value will be the value configured in the fixedAfd parameter.
         public var afdSignaling: MediaLiveClientTypes.AfdSignaling?
-        /// Whether or not EML should insert an Alternative Transfer Function SEI message to support backwards compatibility with non-HDR decoders and displays.
+        /// When video uses HLG color space, whether to support backward compatibility with SDR decoders and displays.
+        ///
+        /// * 'insert': support SDR backward compatibility. Writes the VUI transferCharacteristics to 14 (BT.2020 10-bit) and emits an Alternative Transfer Characteristics SEI carrying preferredTransferCharacteristics=18.
+        ///
+        /// * 'omit' (the default): do not support SDR backward compatibility. Write the VUI transferCharacteristics to 18 (HLG) and do not insert such SEI. For Dolby Vision 8.4 this field also sets Chroma Location following H.265 (2018-02)
         public var alternativeTransferFunction: MediaLiveClientTypes.H265AlternativeTransferFunction?
         /// Average bitrate in bits/second. Required when the rate control mode is VBR or CBR. Not used for QVBR. In an MS Smooth output group, each output must have a unique value when its bitrate is rounded down to the nearest multiple of 1000.
         public var bitrate: Swift.Int?
@@ -21662,15 +21870,19 @@ extension MediaLiveClientTypes {
     public struct MotionGraphicsConfiguration: Swift.Sendable {
         /// Motion Graphics Insertion
         public var motionGraphicsInsertion: MediaLiveClientTypes.MotionGraphicsInsertion?
+        /// Named overlays composited onto specific video descriptions (for example Starfish smart-crop renditions). Each overlay is driven independently by schedule actions that reference it by name, alongside the regular full-frame overlay.
+        public var motionGraphicsOverlays: [MediaLiveClientTypes.MotionGraphicsOverlay]?
         /// Motion Graphics Settings
         /// This member is required.
         public var motionGraphicsSettings: MediaLiveClientTypes.MotionGraphicsSettings?
 
         public init(
             motionGraphicsInsertion: MediaLiveClientTypes.MotionGraphicsInsertion? = nil,
+            motionGraphicsOverlays: [MediaLiveClientTypes.MotionGraphicsOverlay]? = nil,
             motionGraphicsSettings: MediaLiveClientTypes.MotionGraphicsSettings? = nil
         ) {
             self.motionGraphicsInsertion = motionGraphicsInsertion
+            self.motionGraphicsOverlays = motionGraphicsOverlays
             self.motionGraphicsSettings = motionGraphicsSettings
         }
     }
@@ -21925,7 +22137,7 @@ extension MediaLiveClientTypes {
         public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
         /// Specification of network and file inputs for this channel
         public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-        /// Specification of JPEG XS inputs for this channel
+        /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
         public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
         /// Linked Channel Settings for this channel.
         public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -22243,7 +22455,7 @@ public struct CreateChannelInput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. Set this field instead of inputSpecification when the channel ingests JPEG XS video in an MPEG-2 transport stream. Every input attached to the channel must be a MEDIACONNECT or MEDIACONNECT_ROUTER input. You can't set this field together with inputSpecification or cdiInputSpecification, on a MediaLive Anywhere channel, or on a channel that has a multiplex output destination.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// The linked channel settings for the channel.
     public var linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings?
@@ -24007,7 +24219,7 @@ public struct DeleteChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -24737,7 +24949,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -27197,7 +27409,7 @@ public struct RestartChannelPipelinesOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -27318,7 +27530,7 @@ public struct StartChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -27841,7 +28053,7 @@ public struct StopChannelOutput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. This field is present only on a channel that ingests JPEG XS video in an MPEG-2 transport stream. Such a channel uses this specification instead of inputSpecification, and every input attached to it is a MEDIACONNECT or MEDIACONNECT_ROUTER input.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// Linked Channel Settings for this channel.
     public var linkedChannelSettings: MediaLiveClientTypes.DescribeLinkedChannelSettings?
@@ -28092,7 +28304,7 @@ public struct UpdateChannelInput: Swift.Sendable {
     public var inputAttachments: [MediaLiveClientTypes.InputAttachment]?
     /// Specification of network and file inputs for this channel
     public var inputSpecification: MediaLiveClientTypes.InputSpecification?
-    /// Specification of JPEG XS inputs for this channel
+    /// Specification of the JPEG XS (TR-07) input for this channel. Set this field instead of inputSpecification when the channel ingests JPEG XS video in an MPEG-2 transport stream. Every input attached to the channel must be a MEDIACONNECT or MEDIACONNECT_ROUTER input. You can't set this field together with inputSpecification or cdiInputSpecification, on a MediaLive Anywhere channel, or on a channel that has a multiplex output destination. To switch an existing channel between inputSpecification and jpegXsInputSpecification, stop the channel first.
     public var jpegXsInputSpecification: MediaLiveClientTypes.JpegXsInputSpecification?
     /// The linked channel settings for the channel.
     public var linkedChannelSettings: MediaLiveClientTypes.LinkedChannelSettings?
@@ -36136,6 +36348,8 @@ extension MediaLiveClientTypes.AbWatermarkingCustomProfile {
     static func write(value: MediaLiveClientTypes.AbWatermarkingCustomProfile?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["embeddingFrequency"].write(value.embeddingFrequency)
+        try writer["frequencyMode"].write(value.frequencyMode)
+        try writer["initialOffset"].write(value.initialOffset)
         try writer["sceneCut"].write(value.sceneCut)
         try writer["targetPsnr"].write(value.targetPsnr)
     }
@@ -36146,6 +36360,37 @@ extension MediaLiveClientTypes.AbWatermarkingCustomProfile {
         value.embeddingFrequency = try reader["embeddingFrequency"].readIfPresent() ?? 0.0
         value.sceneCut = try reader["sceneCut"].readIfPresent() ?? 0.0
         value.targetPsnr = try reader["targetPsnr"].readIfPresent() ?? 0.0
+        value.frequencyMode = try reader["frequencyMode"].readIfPresent()
+        value.initialOffset = try reader["initialOffset"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaLiveClientTypes.AbWatermarkingVmaskProfile {
+
+    static func write(value: MediaLiveClientTypes.AbWatermarkingVmaskProfile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["embeddingFrequency"].write(value.embeddingFrequency)
+        try writer["frequencyMode"].write(value.frequencyMode)
+        try writer["initialOffset"].write(value.initialOffset)
+        try writer["preset"].write(value.preset)
+        try writer["psnrHf"].write(value.psnrHf)
+        try writer["psnrLf"].write(value.psnrLf)
+        try writer["sceneCut"].write(value.sceneCut)
+        try writer["strength"].write(value.strength)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.AbWatermarkingVmaskProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.AbWatermarkingVmaskProfile()
+        value.embeddingFrequency = try reader["embeddingFrequency"].readIfPresent() ?? 0.0
+        value.frequencyMode = try reader["frequencyMode"].readIfPresent()
+        value.initialOffset = try reader["initialOffset"].readIfPresent()
+        value.preset = try reader["preset"].readIfPresent() ?? .sdkUnknown("")
+        value.psnrHf = try reader["psnrHf"].readIfPresent()
+        value.psnrLf = try reader["psnrLf"].readIfPresent()
+        value.sceneCut = try reader["sceneCut"].readIfPresent() ?? 0.0
+        value.strength = try reader["strength"].readIfPresent()
         return value
     }
 }
@@ -37423,6 +37668,7 @@ extension MediaLiveClientTypes.CmafIngestAbWatermarkerIrdetoSettings {
         try writer["operatorId"].write(value.operatorId)
         try writer["polyPeriod"].write(value.polyPeriod)
         try writer["profile"].write(value.profile)
+        try writer["vmaskProfile"].write(value.vmaskProfile, with: MediaLiveClientTypes.AbWatermarkingVmaskProfile.write(value:to:))
         try writer["watermarkIdLength"].write(value.watermarkIdLength)
     }
 
@@ -37437,6 +37683,7 @@ extension MediaLiveClientTypes.CmafIngestAbWatermarkerIrdetoSettings {
         value.polyPeriod = try reader["polyPeriod"].readIfPresent()
         value.profile = try reader["profile"].readIfPresent() ?? .sdkUnknown("")
         value.watermarkIdLength = try reader["watermarkIdLength"].readIfPresent()
+        value.vmaskProfile = try reader["vmaskProfile"].readIfPresent(with: MediaLiveClientTypes.AbWatermarkingVmaskProfile.read(from:))
         return value
     }
 }
@@ -37735,6 +37982,19 @@ extension MediaLiveClientTypes.DolbyVision81Settings {
     static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.DolbyVision81Settings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         return MediaLiveClientTypes.DolbyVision81Settings()
+    }
+}
+
+extension MediaLiveClientTypes.DolbyVision84Settings {
+
+    static func write(value: MediaLiveClientTypes.DolbyVision84Settings?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.DolbyVision84Settings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return MediaLiveClientTypes.DolbyVision84Settings()
     }
 }
 
@@ -38570,6 +38830,7 @@ extension MediaLiveClientTypes.H265ColorSpaceSettings {
         guard let value else { return }
         try writer["colorSpacePassthroughSettings"].write(value.colorSpacePassthroughSettings, with: MediaLiveClientTypes.ColorSpacePassthroughSettings.write(value:to:))
         try writer["dolbyVision81Settings"].write(value.dolbyVision81Settings, with: MediaLiveClientTypes.DolbyVision81Settings.write(value:to:))
+        try writer["dolbyVision84Settings"].write(value.dolbyVision84Settings, with: MediaLiveClientTypes.DolbyVision84Settings.write(value:to:))
         try writer["hdr10Settings"].write(value.hdr10Settings, with: MediaLiveClientTypes.Hdr10Settings.write(value:to:))
         try writer["hlg2020Settings"].write(value.hlg2020Settings, with: MediaLiveClientTypes.Hlg2020Settings.write(value:to:))
         try writer["rec601Settings"].write(value.rec601Settings, with: MediaLiveClientTypes.Rec601Settings.write(value:to:))
@@ -38585,6 +38846,7 @@ extension MediaLiveClientTypes.H265ColorSpaceSettings {
         value.rec601Settings = try reader["rec601Settings"].readIfPresent(with: MediaLiveClientTypes.Rec601Settings.read(from:))
         value.rec709Settings = try reader["rec709Settings"].readIfPresent(with: MediaLiveClientTypes.Rec709Settings.read(from:))
         value.hlg2020Settings = try reader["hlg2020Settings"].readIfPresent(with: MediaLiveClientTypes.Hlg2020Settings.read(from:))
+        value.dolbyVision84Settings = try reader["dolbyVision84Settings"].readIfPresent(with: MediaLiveClientTypes.DolbyVision84Settings.read(from:))
         return value
     }
 }
@@ -40140,6 +40402,7 @@ extension MediaLiveClientTypes.MediaPackageV2AbWatermarkerIrdetoSettings {
         try writer["operatorId"].write(value.operatorId)
         try writer["polyPeriod"].write(value.polyPeriod)
         try writer["profile"].write(value.profile)
+        try writer["vmaskProfile"].write(value.vmaskProfile, with: MediaLiveClientTypes.AbWatermarkingVmaskProfile.write(value:to:))
         try writer["watermarkIdLength"].write(value.watermarkIdLength)
     }
 
@@ -40154,6 +40417,7 @@ extension MediaLiveClientTypes.MediaPackageV2AbWatermarkerIrdetoSettings {
         value.polyPeriod = try reader["polyPeriod"].readIfPresent()
         value.profile = try reader["profile"].readIfPresent() ?? .sdkUnknown("")
         value.watermarkIdLength = try reader["watermarkIdLength"].readIfPresent()
+        value.vmaskProfile = try reader["vmaskProfile"].readIfPresent(with: MediaLiveClientTypes.AbWatermarkingVmaskProfile.read(from:))
         return value
     }
 }
@@ -40275,6 +40539,7 @@ extension MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings {
     static func write(value: MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["duration"].write(value.duration)
+        try writer["overlays"].writeList(value.overlays, memberWritingClosure: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["passwordParam"].write(value.passwordParam)
         try writer["url"].write(value.url)
         try writer["username"].write(value.username)
@@ -40287,6 +40552,7 @@ extension MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings {
         value.passwordParam = try reader["passwordParam"].readIfPresent()
         value.url = try reader["url"].readIfPresent()
         value.username = try reader["username"].readIfPresent()
+        value.overlays = try reader["overlays"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -40296,6 +40562,7 @@ extension MediaLiveClientTypes.MotionGraphicsConfiguration {
     static func write(value: MediaLiveClientTypes.MotionGraphicsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["motionGraphicsInsertion"].write(value.motionGraphicsInsertion)
+        try writer["motionGraphicsOverlays"].writeList(value.motionGraphicsOverlays, memberWritingClosure: MediaLiveClientTypes.MotionGraphicsOverlay.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["motionGraphicsSettings"].write(value.motionGraphicsSettings, with: MediaLiveClientTypes.MotionGraphicsSettings.write(value:to:))
     }
 
@@ -40304,6 +40571,7 @@ extension MediaLiveClientTypes.MotionGraphicsConfiguration {
         var value = MediaLiveClientTypes.MotionGraphicsConfiguration()
         value.motionGraphicsInsertion = try reader["motionGraphicsInsertion"].readIfPresent()
         value.motionGraphicsSettings = try reader["motionGraphicsSettings"].readIfPresent(with: MediaLiveClientTypes.MotionGraphicsSettings.read(from:))
+        value.motionGraphicsOverlays = try reader["motionGraphicsOverlays"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.MotionGraphicsOverlay.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -40318,6 +40586,44 @@ extension MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings {
     static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         return MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings()
+    }
+}
+
+extension MediaLiveClientTypes.MotionGraphicsOverlay {
+
+    static func write(value: MediaLiveClientTypes.MotionGraphicsOverlay?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["videoDescriptionNames"].writeList(value.videoDescriptionNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsOverlay {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.MotionGraphicsOverlay()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.videoDescriptionNames = try reader["videoDescriptionNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings {
+
+    static func write(value: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["passwordParam"].write(value.passwordParam)
+        try writer["url"].write(value.url)
+        try writer["username"].write(value.username)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.passwordParam = try reader["passwordParam"].readIfPresent()
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.username = try reader["username"].readIfPresent()
+        return value
     }
 }
 
