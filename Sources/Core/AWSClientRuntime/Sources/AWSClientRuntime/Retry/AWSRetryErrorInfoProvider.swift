@@ -45,7 +45,6 @@ public enum AWSRetryErrorInfoProvider: RetryErrorInfoProvider {
     // operation does not model the error. A modeled error is a normal service error, not a rejection.
     private static let credentialRejectionErrorCodes = [
         "ExpiredToken",
-        "InvalidToken",
         "ExpiredTokenException",
     ]
 
