@@ -812,7 +812,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func associateBusinessPlan(input: AssociateBusinessPlanInput) async throws -> AssociateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -892,7 +892,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelBusinessPlan(input: CancelBusinessPlanInput) async throws -> CancelBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -973,7 +973,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelBusinessPlanSubmissionTask(input: CancelBusinessPlanSubmissionTaskInput) async throws -> CancelBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1297,7 +1297,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createBusinessPlan(input: CreateBusinessPlanInput) async throws -> CreateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1379,7 +1379,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createBusinessPlanItem(input: CreateBusinessPlanItemInput) async throws -> CreateBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1622,7 +1622,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func deleteBusinessPlanAttachment(input: DeleteBusinessPlanAttachmentInput) async throws -> DeleteBusinessPlanAttachmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1703,7 +1703,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func deleteBusinessPlanItem(input: DeleteBusinessPlanItemInput) async throws -> DeleteBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1862,7 +1862,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func disassociateBusinessPlan(input: DisassociateBusinessPlanInput) async throws -> DisassociateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2020,7 +2020,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlan(input: GetBusinessPlanInput) async throws -> GetBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2099,7 +2099,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanAttachment(input: GetBusinessPlanAttachmentInput) async throws -> GetBusinessPlanAttachmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2178,7 +2178,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanAttachmentImportTask(input: GetBusinessPlanAttachmentImportTaskInput) async throws -> GetBusinessPlanAttachmentImportTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2257,7 +2257,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanItem(input: GetBusinessPlanItemInput) async throws -> GetBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2336,7 +2336,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanItemSchema(input: GetBusinessPlanItemSchemaInput) async throws -> GetBusinessPlanItemSchemaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2414,7 +2414,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanSettings(input: GetBusinessPlanSettingsInput) async throws -> GetBusinessPlanSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2493,7 +2493,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getBusinessPlanSubmissionTask(input: GetBusinessPlanSubmissionTaskInput) async throws -> GetBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3360,7 +3360,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAssociations(input: ListBusinessPlanAssociationsInput) async throws -> ListBusinessPlanAssociationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3439,7 +3439,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAttachmentImportTasks(input: ListBusinessPlanAttachmentImportTasksInput) async throws -> ListBusinessPlanAttachmentImportTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3518,7 +3518,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanAttachments(input: ListBusinessPlanAttachmentsInput) async throws -> ListBusinessPlanAttachmentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3597,7 +3597,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanHistory(input: ListBusinessPlanHistoryInput) async throws -> ListBusinessPlanHistoryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3675,7 +3675,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanItems(input: ListBusinessPlanItemsInput) async throws -> ListBusinessPlanItemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3754,7 +3754,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlanSubmissionTasks(input: ListBusinessPlanSubmissionTasksInput) async throws -> ListBusinessPlanSubmissionTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3832,7 +3832,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listBusinessPlans(input: ListBusinessPlansInput) async throws -> ListBusinessPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4303,7 +4303,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putBusinessPlanSettings(input: PutBusinessPlanSettingsInput) async throws -> PutBusinessPlanSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4625,7 +4625,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startBusinessPlanAttachmentImportTask(input: StartBusinessPlanAttachmentImportTaskInput) async throws -> StartBusinessPlanAttachmentImportTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4706,7 +4706,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startBusinessPlanSubmissionTask(input: StartBusinessPlanSubmissionTaskInput) async throws -> StartBusinessPlanSubmissionTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5272,7 +5272,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateBusinessPlan(input: UpdateBusinessPlanInput) async throws -> UpdateBusinessPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5352,7 +5352,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateBusinessPlanItem(input: UpdateBusinessPlanItemInput) async throws -> UpdateBusinessPlanItemOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

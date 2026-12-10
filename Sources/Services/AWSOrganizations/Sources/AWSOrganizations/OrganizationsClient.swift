@@ -13480,7 +13480,7 @@ extension OrganizationsClient {
     /// - `UnsupportedAPIEndpointException` : This action isn't available in the current Amazon Web Services Region.
     public func resendOneTimePasscode(input: ResendOneTimePasscodeInput) async throws -> ResendOneTimePasscodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

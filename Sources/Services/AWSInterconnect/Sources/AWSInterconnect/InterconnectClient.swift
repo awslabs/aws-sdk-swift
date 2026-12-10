@@ -1164,7 +1164,7 @@ extension InterconnectClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func getPartnerAvailabilitySearch(input: GetPartnerAvailabilitySearchInput) async throws -> GetPartnerAvailabilitySearchOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1515,7 +1515,7 @@ extension InterconnectClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func listPartnerAvailabilitySearches(input: ListPartnerAvailabilitySearchesInput) async throws -> ListPartnerAvailabilitySearchesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1685,7 +1685,7 @@ extension InterconnectClient {
     /// - `ThrottlingException` : The request was denied due to request throttling.
     public func startPartnerAvailabilitySearch(input: StartPartnerAvailabilitySearchInput) async throws -> StartPartnerAvailabilitySearchOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

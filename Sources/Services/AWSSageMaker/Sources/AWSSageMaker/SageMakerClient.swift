@@ -34096,7 +34096,7 @@ extension SageMakerClient {
     /// - `ResourceNotFound` : Resource being access is not found.
     public func updateTrainingPlan(input: UpdateTrainingPlanInput) async throws -> UpdateTrainingPlanOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
