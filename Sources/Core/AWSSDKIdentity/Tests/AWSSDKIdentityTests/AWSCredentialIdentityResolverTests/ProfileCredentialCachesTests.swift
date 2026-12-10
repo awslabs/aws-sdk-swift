@@ -117,6 +117,31 @@ final class ProfileCredentialCachesTests: XCTestCase {
         XCTAssertTrue(statCache is PlainExpiryCache)
     }
 
+    // MARK: - (C) The config files are parsed once and reused across requests
+
+    func testConfigParsedOnceAndReusedAcrossRequests() async throws {
+        let configPath = try writeTempConfig("""
+        [profile default]
+        aws_access_key_id = ak
+        aws_secret_access_key = sk
+        """)
+        let subject = ProfileCredentialCaches(
+            profileName: "default", configFilePath: configPath, credentialsFilePath: configPath, now: { Date() }
+        )
+
+        // The first resolve parses the files and caches both the parsed config and the credentials.
+        let first = try await subject.getIdentity(identityProperties: nil)
+        XCTAssertEqual(first.accessKey, "ak")
+
+        // Delete the config file. If resolve re-read the files on every request the next lookup would
+        // fail to find the profile. Because the parse is cached and the static credentials (which never
+        // expire) are still cached, resolution keeps working without touching the filesystem again.
+        try FileManager.default.removeItem(atPath: configPath)
+
+        let second = try await subject.getIdentity(identityProperties: nil)
+        XCTAssertEqual(second.accessKey, "ak")
+    }
+
     // MARK: - Helpers
 
     private func assertSingleSource(

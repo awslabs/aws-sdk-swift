@@ -114,6 +114,11 @@ actor ProfileCredentialCaches {
     /// the same kind appearing twice in a `source_profile` chain gets its own cache.
     private var caches: [CacheKey: any AWSCredentialIdentityResolver] = [:]
 
+    /// fileBasedConfig is the parsed config + credentials files, read once on first use and reused, so that
+    /// serving cached credentials doesn't re-read the files on every request. Each source still reads its
+    /// own current settings when it fetches, so edits to those values are picked up at the next refresh.
+    private var fileBasedConfig: CRTFileBasedConfiguration?
+
     init(
         profileName: String?,
         configFilePath: String?,
@@ -145,6 +150,18 @@ actor ProfileCredentialCaches {
         }
     }
 
+    /// loadConfig parses the config and credentials files once and caches the result, so repeated
+    /// resolves (for example in the default chain) don't re-read the files on every request.
+    private func loadConfig() throws -> CRTFileBasedConfiguration {
+        if let fileBasedConfig { return fileBasedConfig }
+        let config = try CRTFileBasedConfiguration(
+            configFilePath: configFilePath,
+            credentialsFilePath: credentialsFilePath
+        )
+        fileBasedConfig = config
+        return config
+    }
+
     private func resolve(
         identityProperties: Attributes?,
         currentProfileName: String,
@@ -159,10 +176,7 @@ actor ProfileCredentialCaches {
             )
         }
 
-        let fileBasedConfig = try CRTFileBasedConfiguration(
-            configFilePath: configFilePath,
-            credentialsFilePath: credentialsFilePath
-        )
+        let fileBasedConfig = try loadConfig()
 
         guard let profile = fileBasedConfig.getSection(
             name: currentProfileName,
@@ -240,10 +254,11 @@ actor ProfileCredentialCaches {
         let profileName = profile.name
         let configFilePath = self.configFilePath
         let credentialsFilePath = self.credentialsFilePath
-        let roleArn = profile.val(for: "role_arn")
-        let sessionName = profile.val(for: "role_session_name")
+        // source_profile is read here only to detect the self-referencing edge case, which is a kind
+        // decision. The assume-role sources read role_arn, role_session_name, source_profile and
+        // credential_source fresh when they fetch, so edits to those values are picked up at the next
+        // refresh rather than captured once here.
         let sourceProfile = profile.val(for: "source_profile")
-        let credentialSource = profile.val(for: "credential_source")
 
         // 0. Handle edge case for self-referencing profile without prior chain.
         if profile.hasStaticCredentials() &&
@@ -252,6 +267,9 @@ actor ProfileCredentialCaches {
             sourceProfile == profileName {
             sources.append(Source(kind: .assumeRoleSelfReference, isEligible: true, resolver:
                 ClosureAWSCredentialIdentityResolver { identityProperties in
+                    let currentProfile = try Self.freshProfile(
+                        named: profileName, configFilePath: configFilePath, credentialsFilePath: credentialsFilePath
+                    )
                     let sourceCreds = try await SharedConfigStaticAWSCredentialIdentityResolver(
                         profileName: profileName,
                         configFilePath: configFilePath,
@@ -267,8 +285,8 @@ actor ProfileCredentialCaches {
                         awsCredentialIdentityResolver: StaticAWSCredentialIdentityResolver(
                             sourceCredsWithUpdatedFeatureIDs
                         ),
-                        roleArn: roleArn!,
-                        sessionName: sessionName
+                        roleArn: try Self.requiredValue(currentProfile, "role_arn", profileName: profileName),
+                        sessionName: currentProfile.val(for: "role_session_name")
                     ).getIdentity(identityProperties: identityProperties)
                 }
             ))
@@ -295,16 +313,24 @@ actor ProfileCredentialCaches {
         if profile.hasSourceProfile() {
             sources.append(Source(kind: .assumeRoleSourceProfile, isEligible: true, resolver:
                 ClosureAWSCredentialIdentityResolver { [self] identityProperties in
+                    let currentProfile = try Self.freshProfile(
+                        named: profileName,
+                        configFilePath: configFilePath,
+                        credentialsFilePath: credentialsFilePath
+                    )
+                    let sourceProfileName = try Self.requiredValue(
+                        currentProfile, "source_profile", profileName: profileName
+                    )
                     let sourceCreds = try await self.resolve(
                         identityProperties: identityProperties,
-                        currentProfileName: sourceProfile!,
+                        currentProfileName: sourceProfileName,
                         visitedProfiles: visitedProfiles,
                         credentialFeatureIDs: [CredentialFeatureID.CREDENTIALS_PROFILE_SOURCE_PROFILE.rawValue]
                     )
                     return try await STSAssumeRoleAWSCredentialIdentityResolver(
                         awsCredentialIdentityResolver: StaticAWSCredentialIdentityResolver(sourceCreds),
-                        roleArn: roleArn!,
-                        sessionName: sessionName
+                        roleArn: try Self.requiredValue(currentProfile, "role_arn", profileName: profileName),
+                        sessionName: currentProfile.val(for: "role_session_name")
                     ).getIdentity(identityProperties: identityProperties)
                 }
             ))
@@ -314,8 +340,16 @@ actor ProfileCredentialCaches {
         if profile.hasCredentialSource() {
             sources.append(Source(kind: .assumeRoleCredentialSource, isEligible: true, resolver:
                 ClosureAWSCredentialIdentityResolver { identityProperties in
+                    let currentProfile = try Self.freshProfile(
+                        named: profileName,
+                        configFilePath: configFilePath,
+                        credentialsFilePath: credentialsFilePath
+                    )
+                    let credentialSource = try Self.requiredValue(
+                        currentProfile, "credential_source", profileName: profileName
+                    )
                     let sourceCreds = try await Self.resolveFromCredentialSource(
-                        source: credentialSource!,
+                        source: credentialSource,
                         identityProperties: identityProperties
                     )
                     let sourceCredsWithUpdatedFeatureIDs = Self.prependFeatureIDs(
@@ -328,8 +362,8 @@ actor ProfileCredentialCaches {
                         awsCredentialIdentityResolver: StaticAWSCredentialIdentityResolver(
                             sourceCredsWithUpdatedFeatureIDs
                         ),
-                        roleArn: roleArn!,
-                        sessionName: sessionName
+                        roleArn: try Self.requiredValue(currentProfile, "role_arn", profileName: profileName),
+                        sessionName: currentProfile.val(for: "role_session_name")
                     ).getIdentity(identityProperties: identityProperties)
                 }
             ))
@@ -396,6 +430,44 @@ actor ProfileCredentialCaches {
         return sources
     }
     // swiftlint:enable function_body_length
+
+    /// freshProfile re-reads a profile section from the config and credentials files so an assume-role
+    /// source picks up current role_arn, role_session_name, source_profile and credential_source values
+    /// when it fetches. It builds its own CRTFileBasedConfiguration rather than the actor's cached one,
+    /// so it stays nonisolated for use inside the source closures.
+    nonisolated static func freshProfile(
+        named profileName: String,
+        configFilePath: String?,
+        credentialsFilePath: String?
+    ) throws -> CRTFileBasedConfigurationSection {
+        let config = try CRTFileBasedConfiguration(
+            configFilePath: configFilePath,
+            credentialsFilePath: credentialsFilePath
+        )
+        guard let profile = config.getSection(name: profileName, sectionType: .profile) else {
+            throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                "ProfileAWSCredentialIdentityResolver: "
+                + "Profile with name \(profileName) doesn't exist."
+            )
+        }
+        return profile
+    }
+
+    /// requiredValue returns a profile setting that must be present, throwing a resolve error when it's
+    /// missing rather than force-unwrapping.
+    nonisolated static func requiredValue(
+        _ profile: CRTFileBasedConfigurationSection,
+        _ key: String,
+        profileName: String
+    ) throws -> String {
+        guard let value = profile.val(for: key) else {
+            throw AWSCredentialIdentityResolverError.failedToResolveAWSCredentials(
+                "ProfileAWSCredentialIdentityResolver: "
+                + "Profile \(profileName) is missing required setting \(key)."
+            )
+        }
+        return value
+    }
 
     private static func resolveFromCredentialSource(
         source: String,
