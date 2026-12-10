@@ -28,6 +28,7 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
         MockURLProtocol.expectedURL = nil
         MockURLProtocol.expectedHeaders = [:]
         MockURLProtocol.unexpectedHeaders = [:]
+        MockURLProtocol.acceptedURLs = []
 
         // Instantiate URLSession to use.
         let config = URLSessionConfiguration.ephemeral
@@ -46,6 +47,7 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
         MockURLProtocol.expectedURL = nil
         MockURLProtocol.expectedHeaders = [:]
         MockURLProtocol.unexpectedHeaders = [:]
+        MockURLProtocol.acceptedURLs = []
         super.tearDown()
     }
 
@@ -162,15 +164,56 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
             "creds.internal": ["169.254.170.23", "fd00:ec2::23"],
             "ecs.internal": ["169.254.170.2"],
         ]
-        try await assertFullURIAllowed("http://localhost/credentials", dns: dns)
-        try await assertFullURIAllowed("http://localhost:8080/credentials", dns: dns)
-        try await assertFullURIAllowed("http://creds.internal/credentials", dns: dns)
-        try await assertFullURIAllowed("http://ecs.internal/credentials", dns: dns)
+        try await assertFullURIAllowed(
+            "http://localhost/credentials", dns: dns,
+            connectsTo: "http://127.0.0.1/credentials", hostHeader: "localhost"
+        )
+        try await assertFullURIAllowed(
+            "http://localhost:8080/credentials", dns: dns,
+            connectsTo: "http://127.0.0.1:8080/credentials", hostHeader: "localhost:8080"
+        )
+        try await assertFullURIAllowed(
+            "http://creds.internal/credentials", dns: dns,
+            connectsTo: "http://169.254.170.23/credentials", hostHeader: "creds.internal"
+        )
+        try await assertFullURIAllowed(
+            "http://ecs.internal/credentials", dns: dns,
+            connectsTo: "http://169.254.170.2/credentials", hostHeader: "ecs.internal"
+        )
+    }
+
+    func testFullURIConnectsToValidatedAddressOfHostName() async throws {
+        MockURLProtocol.expectedHeaders.updateValue("env-token", forKey: "Authorization")
+        setenv("AWS_CONTAINER_AUTHORIZATION_TOKEN", "env-token", 1)
+        try await assertFullURIAllowed(
+            "http://creds.internal:8080/v1/credentials?a=b%20c", dns: ["creds.internal": ["169.254.170.23"]],
+            connectsTo: "http://169.254.170.23:8080/v1/credentials?a=b%20c", hostHeader: "creds.internal:8080"
+        )
+        try await assertFullURIAllowed(
+            "http://creds6.internal/v1/credentials", dns: ["creds6.internal": ["FD00:EC2:0:0:0:0:0:23"]],
+            connectsTo: "http://[fd00:ec2::23]/v1/credentials", hostHeader: "creds6.internal"
+        )
+        try await assertFullURIAllowed(
+            "http://mapped.internal/v1/credentials", dns: ["mapped.internal": ["::ffff:127.0.0.1"]],
+            connectsTo: "http://127.0.0.1/v1/credentials", hostHeader: "mapped.internal"
+        )
+    }
+
+    func testFullURIFallsBackToNextValidatedAddress() async throws {
+        // The mock fails requests to any URL other than the expected one, so [::1] fails and 127.0.0.1 succeeds.
+        try await assertFullURIAllowed(
+            "http://localhost/credentials", dns: ["localhost": ["::1", "127.0.0.1", "::1"]],
+            connectsTo: "http://127.0.0.1/credentials", hostHeader: "localhost"
+        )
     }
 
     func testFullURIAllowsLocalhostWithDefaultHostResolver() async throws {
         let fullURI = "http://localhost/credentials"
-        MockURLProtocol.expectedURL = URL(string: fullURI)!
+        MockURLProtocol.acceptedURLs = [
+            URL(string: "http://127.0.0.1/credentials")!,
+            URL(string: "http://[::1]/credentials")!,
+        ]
+        MockURLProtocol.expectedHeaders.updateValue("localhost", forKey: "Host")
         setenv("AWS_CONTAINER_CREDENTIALS_FULL_URI", fullURI, 1)
         let creds = try await ECSAWSCredentialIdentityResolver(urlSession: session, maxRetries: 0)
             .getIdentity(identityProperties: nil)
@@ -196,6 +239,66 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
         try await assertFullURIRejected("ftp://192.168.1.1/creds")
     }
 
+    func testFullURIRejectsSchemesOtherThanHTTPAndHTTPS() async throws {
+        let dns = ["localhost": ["127.0.0.1"]]
+        try await assertFullURIRejected("ftp://localhost/creds", dns: dns)
+        try await assertFullURIRejected("ftp://127.0.0.1/creds")
+        try await assertFullURIRejected("ws://169.254.170.2/creds")
+        try await assertFullURIRejected("file://localhost/creds", dns: dns)
+    }
+
+    func testFullURIRejectsLegacyNumericIPv4Forms() async throws {
+        // The fake DNS resolves every form to an allowed address, so only the numeric host check can reject them.
+        let forms = ["127.1", "2130706433", "0x7f.0.0.1", "0x7f000001", "0177.0.0.1", "127.000.000.001", "127.0.0.1."]
+        let dns = Dictionary(uniqueKeysWithValues: forms.map { ($0, ["127.0.0.1"]) })
+        for host in forms {
+            try await assertFullURIRejected("http://\(host)/creds", dns: dns)
+        }
+    }
+
+    func testFullURIAllowsHostNamesWithNumericOrHexLabels() async throws {
+        let dns = [
+            "deadbeef": ["127.0.0.1"],
+            "123.localhost": ["127.0.0.1"],
+            "0xcafe.internal": ["169.254.170.23"],
+        ]
+        try await assertFullURIAllowed(
+            "http://deadbeef/creds", dns: dns, connectsTo: "http://127.0.0.1/creds", hostHeader: "deadbeef"
+        )
+        try await assertFullURIAllowed(
+            "http://123.localhost/creds", dns: dns, connectsTo: "http://127.0.0.1/creds", hostHeader: "123.localhost"
+        )
+        try await assertFullURIAllowed(
+            "http://0xcafe.internal/creds", dns: dns,
+            connectsTo: "http://169.254.170.23/creds", hostHeader: "0xcafe.internal"
+        )
+    }
+
+    func testFullURIAllowsIPv4MappedIPv6Addresses() async throws {
+        try await assertFullURIAllowed("http://[::ffff:127.0.0.1]/creds")
+        try await assertFullURIAllowed("http://[::ffff:169.254.170.2]/creds")
+        try await assertFullURIAllowed("http://[::ffff:a9fe:aa17]/creds") // 169.254.170.23
+        try await assertFullURIAllowed(
+            "http://mapped.internal/creds", dns: ["mapped.internal": ["::ffff:127.0.0.1"]],
+            connectsTo: "http://127.0.0.1/creds", hostHeader: "mapped.internal"
+        )
+        try await assertFullURIRejected("http://[::ffff:192.168.1.1]/creds")
+        try await assertFullURIRejected("http://mapped.example.com/creds", dns: ["mapped.example.com": ["::ffff:10.0.0.1"]])
+    }
+
+    func testFullURIHostResolutionPropagatesCancellation() async throws {
+        setenv("AWS_CONTAINER_CREDENTIALS_FULL_URI", "http://localhost/creds", 1)
+        let resolver = ECSAWSCredentialIdentityResolver(urlSession: session, maxRetries: 0) { _ in
+            throw CancellationError()
+        }
+        do {
+            _ = try await resolver.getIdentity(identityProperties: nil)
+            XCTFail("Expected CancellationError")
+        } catch is CancellationError {
+            // Expected.
+        }
+    }
+
     func testFullURIRejectsHostNameResolvingToDisallowedAddresses() async throws {
         let dns = [
             "awscredentials.amazonaws.com": ["52.94.0.1"],
@@ -218,13 +321,28 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
 
     /// Asserts the full URI is accepted. Hosts are resolved with `dns`, a fake that fails for unlisted hosts,
     /// so with the default empty `dns` this also asserts that no host name resolution is needed.
+    ///
+    /// - Parameters:
+    ///   - connectsTo: The URL the request must be sent to, if not `fullURI` (e.g. a validated IP address).
+    ///   - hostHeader: The `Host` header the request must set, if any.
     private func assertFullURIAllowed(
         _ fullURI: String,
         dns: [String: [String]] = [:],
+        connectsTo: String? = nil,
+        hostHeader: String? = nil,
         file: StaticString = #filePath,
         line: UInt = #line
     ) async throws {
-        MockURLProtocol.expectedURL = URL(string: fullURI)!
+        MockURLProtocol.expectedURL = URL(string: connectsTo ?? fullURI)!
+        if let hostHeader {
+            MockURLProtocol.expectedHeaders["Host"] = hostHeader
+        } else {
+            MockURLProtocol.unexpectedHeaders["Host"] = "unexpected"
+        }
+        defer {
+            MockURLProtocol.expectedHeaders["Host"] = nil
+            MockURLProtocol.unexpectedHeaders["Host"] = nil
+        }
         setenv("AWS_CONTAINER_CREDENTIALS_FULL_URI", fullURI, 1)
         do {
             let creds = try await makeResolver(dns: dns).getIdentity(identityProperties: nil)
@@ -250,6 +368,8 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
             let message = "\(error)"
             XCTAssertTrue(
                 message.contains("The IP address in resolved URL is invalid")
+                    || message.contains("The scheme of resolved URL is invalid")
+                    || message.contains("is not a valid IP address or host name")
                     || message.contains("does not resolve exclusively to allowed IP addresses")
                     || message.contains("Failed to resolve the host in resolved URL"),
                 "Expected \(fullURI) to be rejected by URL validation, but got: \(error)",
@@ -271,6 +391,8 @@ private class MockURLProtocol: URLProtocol {
     nonisolated(unsafe) static var expectedURL: URL?
     nonisolated(unsafe) static var expectedHeaders: [String: String] = [:]
     nonisolated(unsafe) static var unexpectedHeaders: [String: String] = [:]
+    /// URLs accepted in addition to `expectedURL`.
+    nonisolated(unsafe) static var acceptedURLs: [URL] = []
     nonisolated(unsafe) static let responseJSON: [String: Any] = [
         "AccessKeyId": "access-123",
         "SecretAccessKey": "secret-123",
@@ -288,13 +410,13 @@ private class MockURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        guard let expectedURL = Self.expectedURL else {
+        guard let expectedURL = Self.expectedURL ?? Self.acceptedURLs.first else {
             client?.urlProtocol(self, didFailWithError: NSError(domain: "MockError", code: 1))
             return
         }
 
         // Validate URL.
-        guard request.url == expectedURL else {
+        guard request.url == expectedURL || request.url.map(Self.acceptedURLs.contains) == true else {
             client?.urlProtocol(self, didFailWithError: NSError(domain: "InvalidURL", code: 404))
             return
         }
