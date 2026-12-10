@@ -1992,6 +1992,81 @@ extension CloudFormationClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteTypePolicy` operation on the `CloudFormation` service.
+    ///
+    /// Deletes the type policy for a private resource type. The type must be in your current account and Region. After you delete the policy, other accounts can't use the type. Only the management account can call this action. The account must belong to an organization in Organizations. Deleting a type policy doesn't deregister or change the type. The type stays registered in your account. The type might have no type policy. In that case, the call still succeeds and changes nothing. Before you delete a type policy, check your member accounts. They might have stacks that use this type. After you delete the policy, those accounts can't use the type. Stack operations that rely on it might fail. CloudFormation records DeleteTypePolicy calls as events in CloudTrail. These events appear in the management account. We recommend that you watch them. For more about sharing resource types, see [PutTypePolicy].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteTypePolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteTypePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `CFNRegistryException` : An error occurred during a CloudFormation registry operation.
+    /// - `TypeNotFoundException` : The specified extension doesn't exist in the CloudFormation registry.
+    public func deleteTypePolicy(input: DeleteTypePolicyInput) async throws -> DeleteTypePolicyOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudFormationClient.deleteTypePolicyOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteTypePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudformation")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSQuery.HTTPClientProtocol(version: "2010-05-15")
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTypePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudFormation", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteTypePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudFormation"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTypePolicyInput, DeleteTypePolicyOutput>(serviceID: serviceName, version: CloudFormationClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudFormation")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteTypePolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeregisterType` operation on the `CloudFormation` service.
     ///
     /// Marks an extension or extension version as DEPRECATED in the CloudFormation registry, removing it from active use. Deprecated extensions or extension versions cannot be used in CloudFormation operations. To deregister an entire extension, you must individually deregister all active versions of that extension. If an extension has only a single active version, deregistering that version results in the extension itself being deregistered and marked as deprecated in the registry. You can't deregister the default version of an extension if there are other active version of that extension. If you do deregister the default version of an extension, the extension type itself is deregistered as well and marked as deprecated. To view the deprecation status of an extension or extension version, use [DescribeType](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DescribeType.html). For more information, see [Remove third-party private extensions from your account](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/registry-private-deregister-extension.html) in the CloudFormation User Guide.
@@ -4330,6 +4405,82 @@ extension CloudFormationClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetTypePolicy` operation on the `CloudFormation` service.
+    ///
+    /// Returns the type policy for a private resource type. The type must be in your current account and Region. A type policy says which accounts can use the type. Those accounts are in your organization. Only the management account can call this action. The account must belong to an organization in Organizations. The type might have no type policy yet. In that case, this action returns a TypePolicyNotFoundException error. For more about sharing resource types, see [PutTypePolicy].
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetTypePolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetTypePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `CFNRegistryException` : An error occurred during a CloudFormation registry operation.
+    /// - `TypeNotFoundException` : The specified extension doesn't exist in the CloudFormation registry.
+    /// - `TypePolicyNotFoundException` : The specified resource type doesn't have a type policy. To create one, use [PutTypePolicy].
+    public func getTypePolicy(input: GetTypePolicyInput) async throws -> GetTypePolicyOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudFormationClient.getTypePolicyOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getTypePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudformation")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSQuery.HTTPClientProtocol(version: "2010-05-15")
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTypePolicyInput, GetTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTypePolicyInput, GetTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTypePolicyInput, GetTypePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetTypePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudFormation", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetTypePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetTypePolicyInput, GetTypePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTypePolicyInput, GetTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTypePolicyInput, GetTypePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudFormation"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTypePolicyInput, GetTypePolicyOutput>(serviceID: serviceName, version: CloudFormationClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudFormation")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetTypePolicy")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ImportStacksToStackSet` operation on the `CloudFormation` service.
     ///
     /// Import existing stacks into a new StackSets. Use the stack import operation to import up to 10 stacks into a new StackSet in the same account as the source stack or in a different administrator account and Region, by specifying the stack ID of the stack you intend to import.
@@ -6004,6 +6155,110 @@ extension CloudFormationClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudFormation")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PublishType")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutTypePolicy` operation on the `CloudFormation` service.
+    ///
+    /// Creates or replaces the type policy for a private resource type. The type must be in your current account and Region. A type policy shares the type with other accounts. Those accounts are in your organization in Organizations. Allowed accounts can use the type in their templates. They refer to it by its type name. They don't need to register or activate it. You must call this action as the organization's management account. That account must own the type. To register the type, use [RegisterType]. You can share only private resource types (RESOURCE). You can't share modules or Hooks. You can't share a type with accounts outside the organization. A type policy works only in the Region where you create it. Each type has no more than one type policy. If a policy already exists, PutTypePolicy replaces it. A type policy uses the IAM JSON policy format. It can have 1 to 25 statements. The document can be up to 8,192 characters. A type policy must meet the following requirements:
+    ///
+    /// * Version must be 2012-10-17.
+    ///
+    /// * Effect must be Allow or Deny. An explicit Deny beats any Allow.
+    ///
+    /// * Action must be exactly cloudformation:DescribeType.
+    ///
+    /// * Resource must be the unversioned ARN of the type. Use the ARN in the management account and current Region. For example: arn:aws:cloudformation:us-east-1:123456789012:type/resource/MyOrg-Storage-Bucket. Don't add a version ID. Don't add a trailing wildcard such as /*.
+    ///
+    /// * Principal must be "*" or an AWS principal. An AWS principal lists 1 to 50 account IDs or account root ARNs. A "*" principal must also include a Condition. The condition must use aws:PrincipalOrgID or aws:PrincipalOrgPaths.
+    ///
+    /// * Condition supports only a few operators and keys. Use StringEquals with aws:PrincipalOrgID. Or use ForAnyValue:StringEquals or ForAnyValue:StringLike with aws:PrincipalOrgPaths. Condition values must stay in your own organization. ForAnyValue:StringEquals matches an account's full path. To cover an organizational unit (OU), use ForAnyValue:StringLike. This also covers its child OUs. Use a path that ends in /*.
+    ///
+    /// * NotAction, NotResource, and NotPrincipal aren't supported. Sid values must be alphanumeric.
+    ///
+    ///
+    /// A shared type has these security notes:
+    ///
+    /// * Credentials in member accounts – The type's execution role isn't shared. The management account set that role. It did so when it registered the type. In a member account, the type's handlers need Amazon Web Services credentials. They get them from the stack operation's RoleARN parameter. The caller sets this service role. Without a RoleARN, the handlers get no credentials. CloudFormation doesn't pass the caller's credentials to them. The shared type might call Amazon Web Services services. Then the member account must set a RoleARN. That role must grant the permissions the type needs.
+    ///
+    /// * Handler logs – The management account can set a logging configuration (LoggingConfig). It sets this when it registers the type. If it does, CloudFormation sends handler logs to the management account's log group. These logs come from stack operations in member accounts. They can include resource property values. They can also include error messages.
+    ///
+    /// * Name precedence – Templates refer to types by name. A member account might have its own private type with the same name. A public or Amazon Web Services type might also share the name. In either case, CloudFormation uses that type instead of the shared type. To prevent this, deny cloudformation:RegisterType for those accounts. Use IAM policies or service control policies (SCPs).
+    ///
+    /// * Monitoring – CloudFormation records PutTypePolicy and DeleteTypePolicy calls as events in CloudTrail. These events appear in the management account. Watch them. They track which accounts can use your types.
+    ///
+    ///
+    /// To view a type policy, use [GetTypePolicy]. To stop sharing a type, use [DeleteTypePolicy]. Type policies aren't supported in the Amazon Web Services GovCloud (US) Regions or the Amazon Web Services China Regions.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutTypePolicyInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutTypePolicyOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `CFNRegistryException` : An error occurred during a CloudFormation registry operation.
+    /// - `TypeNotFoundException` : The specified extension doesn't exist in the CloudFormation registry.
+    /// - `ValidationException` : The request isn't valid. For example, the type policy document doesn't meet the requirements for [PutTypePolicy].
+    public func putTypePolicy(input: PutTypePolicyInput) async throws -> PutTypePolicyOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = CloudFormationClient.putTypePolicyOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putTypePolicy")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "cloudformation")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSQuery.HTTPClientProtocol(version: "2010-05-15")
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutTypePolicyInput, PutTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutTypePolicyInput, PutTypePolicyOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutTypePolicyInput, PutTypePolicyOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutTypePolicyOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("CloudFormation", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutTypePolicyOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutTypePolicyInput, PutTypePolicyOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutTypePolicyInput, PutTypePolicyOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutTypePolicyInput, PutTypePolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "CloudFormation"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutTypePolicyInput, PutTypePolicyOutput>(serviceID: serviceName, version: CloudFormationClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "CloudFormation")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutTypePolicy")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

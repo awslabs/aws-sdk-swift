@@ -2105,12 +2105,16 @@ extension ElementalInferenceClientTypes {
     public enum DataSourceSport: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case americanFootball
         case basketball
+        case iceHockey
+        case soccer
         case sdkUnknown(Swift.String)
 
         public static var allCases: [DataSourceSport] {
             return [
                 .americanFootball,
-                .basketball
+                .basketball,
+                .iceHockey,
+                .soccer
             ]
         }
 
@@ -2123,6 +2127,8 @@ extension ElementalInferenceClientTypes {
             switch self {
             case .americanFootball: return "american-football"
             case .basketball: return "basketball"
+            case .iceHockey: return "ice-hockey"
+            case .soccer: return "soccer"
             case let .sdkUnknown(s): return s
             }
         }
@@ -3649,7 +3655,15 @@ public struct SearchFixturesInput: Swift.Sendable {
     public var maxResults: Swift.Int?
     /// The token that identifies the batch of results that you want to see. For example, you submit a SearchFixtures request with maxResults set at 5. The service returns the first batch of results (up to 5) and a nextToken value. To see the next batch of results, you submit the SearchFixtures request a second time, with the same search criteria, and specify the nextToken value.
     public var nextToken: Swift.String?
-    /// The sport to search for fixtures. Valid values: basketball (search for basketball fixtures), american-football (search for american-football fixtures).
+    /// The sport to search for fixtures. Valid values:
+    ///
+    /// * basketball
+    ///
+    /// * american-football
+    ///
+    /// * ice-hockey
+    ///
+    /// * soccer
     /// This member is required.
     public var sport: ElementalInferenceClientTypes.DataSourceSport?
     /// The first day of the search window, in UTC. The search includes fixtures that are scheduled on this day. Specify the date in ISO 8601 format, as YYYY-MM-DD. For example, 2026-03-14.
@@ -5151,6 +5165,7 @@ enum DeleteFeedPolicyOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "TooManyRequestException": return try TooManyRequestException.makeError(baseError: baseError)

@@ -18352,6 +18352,7 @@ extension ConnectClientTypes {
         case enhancedContactMonitoring
         case highVolumeOutbound
         case inboundCalls
+        case liveScreenMonitoring
         case messageStreaming
         case multiPartyChatConference
         case multiPartyConference
@@ -18370,6 +18371,7 @@ extension ConnectClientTypes {
                 .enhancedContactMonitoring,
                 .highVolumeOutbound,
                 .inboundCalls,
+                .liveScreenMonitoring,
                 .messageStreaming,
                 .multiPartyChatConference,
                 .multiPartyConference,
@@ -18394,6 +18396,7 @@ extension ConnectClientTypes {
             case .enhancedContactMonitoring: return "ENHANCED_CONTACT_MONITORING"
             case .highVolumeOutbound: return "HIGH_VOLUME_OUTBOUND"
             case .inboundCalls: return "INBOUND_CALLS"
+            case .liveScreenMonitoring: return "LIVE_SCREEN_MONITORING"
             case .messageStreaming: return "MESSAGE_STREAMING"
             case .multiPartyChatConference: return "MULTI_PARTY_CHAT_CONFERENCE"
             case .multiPartyConference: return "MULTI_PARTY_CONFERENCE"
@@ -37926,7 +37929,7 @@ public struct UpdateHoursOfOperationOverrideInput: Swift.Sendable {
 }
 
 public struct UpdateInstanceAttributeInput: Swift.Sendable {
-    /// The type of attribute. Only allowlisted customers can consume USE_CUSTOM_TTS_VOICES. To access this feature, contact Amazon Web Services Support for allowlisting. If you set the attribute type as MESSAGE_STREAMING, you need to update the Lex bot alias resource based policy to include the lex:RecognizeMessageAsync action for the connect instance ARN resource. If you set the attribute type AUTO_MUTE_AGENT_ON_HOLD to true, the system automatically mutes agents while they're on hold and unmutes them when they resume the contact. Agents can't change their mute state while on hold.
+    /// The type of attribute. Only allowlisted customers can consume USE_CUSTOM_TTS_VOICES. To access this feature, contact Amazon Web Services Support for allowlisting. If you set the attribute type as MESSAGE_STREAMING, you need to update the Lex bot alias resource based policy to include the lex:RecognizeMessageAsync action for the connect instance ARN resource. If you set the attribute type AUTO_MUTE_AGENT_ON_HOLD to true, the system automatically mutes agents while they're on hold and unmutes them when they resume the contact. Agents can't change their mute state while on hold. If you set the attribute type LIVE_SCREEN_MONITORING to true, Amazon Connect records live screen monitoring sessions. The instance must also have a storage configuration for the SCREEN_RECORDINGS resource type. For more information about storage configurations, see [AssociateInstanceStorageConfig](https://docs.aws.amazon.com/connect/latest/APIReference/API_AssociateInstanceStorageConfig.html).
     /// This member is required.
     public var attributeType: ConnectClientTypes.InstanceAttributeType?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If not provided, the Amazon Web Services SDK populates this field. For more information about idempotency, see [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).

@@ -275,6 +275,144 @@ public struct ListRealtimeContactAnalysisSegmentsInput: Swift.Sendable {
 
 extension ConnectContactLensClientTypes {
 
+    public enum AutomatedInteractionSummaryFailureCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case crisOnlyFeature
+        case failedSafetyGuidelines
+        case insufficientConversationContent
+        case internalError
+        case invalidAnalysisConfiguration
+        case quotaExceeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutomatedInteractionSummaryFailureCode] {
+            return [
+                .crisOnlyFeature,
+                .failedSafetyGuidelines,
+                .insufficientConversationContent,
+                .internalError,
+                .invalidAnalysisConfiguration,
+                .quotaExceeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .crisOnlyFeature: return "CRIS_ONLY_FEATURE"
+            case .failedSafetyGuidelines: return "FAILED_SAFETY_GUIDELINES"
+            case .insufficientConversationContent: return "INSUFFICIENT_CONVERSATION_CONTENT"
+            case .internalError: return "INTERNAL_ERROR"
+            case .invalidAnalysisConfiguration: return "INVALID_ANALYSIS_CONFIGURATION"
+            case .quotaExceeded: return "QUOTA_EXCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    public enum AutomatedInteractionSummaryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutomatedInteractionSummaryStatus] {
+            return [
+                .completed,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    /// Information about the automated interaction summary. This summary describes the self-service part of the contact, such as the customer's interaction with an interactive voice response (IVR) system, before the contact reaches an agent.
+    public struct AutomatedInteractionSummary: Swift.Sendable {
+        /// The content of the summary.
+        public var content: Swift.String?
+        /// If the summary failed to be generated, one of the following failure codes occurs:
+        ///
+        /// * QUOTA_EXCEEDED: The number of concurrent analytics jobs reached your service quota.
+        ///
+        /// * INSUFFICIENT_CONVERSATION_CONTENT: The automated interaction did not have enough content to generate a summary.
+        ///
+        /// * FAILED_SAFETY_GUIDELINES: The generated summary cannot be provided because it failed to meet system safety guidelines.
+        ///
+        /// * INVALID_ANALYSIS_CONFIGURATION: This code occurs when, for example, you're using a [language](https://docs.aws.amazon.com/connect/latest/adminguide/supported-languages.html#supported-languages-contact-lens) that isn't supported by generative AI-powered summaries.
+        ///
+        /// * INTERNAL_ERROR: Internal system error.
+        ///
+        /// * CRIS_ONLY_FEATURE: The summary requires cross-Region inference, which is not enabled for your instance.
+        public var failureCode: ConnectContactLensClientTypes.AutomatedInteractionSummaryFailureCode?
+        /// Whether the summary was successfully COMPLETED or FAILED to be generated.
+        /// This member is required.
+        public var status: ConnectContactLensClientTypes.AutomatedInteractionSummaryStatus?
+
+        public init(
+            content: Swift.String? = nil,
+            failureCode: ConnectContactLensClientTypes.AutomatedInteractionSummaryFailureCode? = nil,
+            status: ConnectContactLensClientTypes.AutomatedInteractionSummaryStatus? = nil
+        ) {
+            self.content = content
+            self.failureCode = failureCode
+            self.status = status
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    public enum InteractionStage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case afterContactWork
+        case agentInteraction
+        case automatedInteraction
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InteractionStage] {
+            return [
+                .afterContactWork,
+                .agentInteraction,
+                .automatedInteraction
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .afterContactWork: return "AFTER_CONTACT_WORK"
+            case .agentInteraction: return "AGENT_INTERACTION"
+            case .automatedInteraction: return "AUTOMATED_INTERACTION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
     /// The section of the contact audio where a match was detected.
     public struct PointOfInterest: Swift.Sendable {
         /// The beginning offset (in milliseconds) where the match was detected.
@@ -318,6 +456,12 @@ extension ConnectContactLensClientTypes {
 
     /// Provides the category rules that are used to automatically categorize contacts based on uttered keywords and phrases.
     public struct Categories: Swift.Sendable {
+        /// The stage of the contact in which the categories matched. The value is one of the following:
+        ///
+        /// * AGENT_INTERACTION: The part of the contact after an agent joins and before the contact disconnects or the agent starts after contact work (ACW).
+        ///
+        /// * AFTER_CONTACT_WORK: After contact work (ACW), after the conversation with the agent ends.
+        public var interactionStage: ConnectContactLensClientTypes.InteractionStage?
         /// The category rules that have been matched in the analyzed segment.
         /// This member is required.
         public var matchedCategories: [Swift.String]?
@@ -326,9 +470,11 @@ extension ConnectContactLensClientTypes {
         public var matchedDetails: [Swift.String: ConnectContactLensClientTypes.CategoryDetails]?
 
         public init(
+            interactionStage: ConnectContactLensClientTypes.InteractionStage? = nil,
             matchedCategories: [Swift.String]? = nil,
             matchedDetails: [Swift.String: ConnectContactLensClientTypes.CategoryDetails]? = nil
         ) {
+            self.interactionStage = interactionStage
             self.matchedCategories = matchedCategories
             self.matchedDetails = matchedDetails
         }
@@ -420,19 +566,23 @@ extension ConnectContactLensClientTypes {
         ///
         /// * MAX_PACKAGE_FEATURE_ONLY: Information extraction is only available in Amazon Connect Customer instances.
         public var failureCode: ConnectContactLensClientTypes.ExtractedInformationFailureCode?
+        /// The stage of the contact from which the information was extracted. For extracted information, the value is AGENT_INTERACTION: the part of the contact after an agent joins and before the contact disconnects or the agent starts after contact work (ACW).
+        public var interactionStage: ConnectContactLensClientTypes.InteractionStage?
 
         public init(
             extractedValues: [ConnectContactLensClientTypes.ExtractedInformationValue]? = nil,
             extractionDefinitionDisplayLabel: Swift.String? = nil,
             extractionDefinitionId: Swift.String? = nil,
             extractionDefinitionName: Swift.String? = nil,
-            failureCode: ConnectContactLensClientTypes.ExtractedInformationFailureCode? = nil
+            failureCode: ConnectContactLensClientTypes.ExtractedInformationFailureCode? = nil,
+            interactionStage: ConnectContactLensClientTypes.InteractionStage? = nil
         ) {
             self.extractedValues = extractedValues
             self.extractionDefinitionDisplayLabel = extractionDefinitionDisplayLabel
             self.extractionDefinitionId = extractionDefinitionId
             self.extractionDefinitionName = extractionDefinitionName
             self.failureCode = failureCode
+            self.interactionStage = interactionStage
         }
     }
 }
@@ -440,6 +590,7 @@ extension ConnectContactLensClientTypes {
 extension ConnectContactLensClientTypes {
 
     public enum PostContactSummaryFailureCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case crisOnlyFeature
         case failedSafetyGuidelines
         case insufficientConversationContent
         case internalError
@@ -449,6 +600,7 @@ extension ConnectContactLensClientTypes {
 
         public static var allCases: [PostContactSummaryFailureCode] {
             return [
+                .crisOnlyFeature,
                 .failedSafetyGuidelines,
                 .insufficientConversationContent,
                 .internalError,
@@ -464,6 +616,7 @@ extension ConnectContactLensClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .crisOnlyFeature: return "CRIS_ONLY_FEATURE"
             case .failedSafetyGuidelines: return "FAILED_SAFETY_GUIDELINES"
             case .insufficientConversationContent: return "INSUFFICIENT_CONVERSATION_CONTENT"
             case .internalError: return "INTERNAL_ERROR"
@@ -521,6 +674,8 @@ extension ConnectContactLensClientTypes {
         /// * INVALID_ANALYSIS_CONFIGURATION: This code occurs when, for example, you're using a [language](https://docs.aws.amazon.com/connect/latest/adminguide/supported-languages.html#supported-languages-contact-lens) that isn't supported by generative AI-powered post-contact summaries.
         ///
         /// * INTERNAL_ERROR: Internal system error.
+        ///
+        /// * CRIS_ONLY_FEATURE: The summary requires cross-Region inference, which is not enabled for your instance.
         public var failureCode: ConnectContactLensClientTypes.PostContactSummaryFailureCode?
         /// Whether the summary was successfully COMPLETED or FAILED to be generated.
         /// This member is required.
@@ -534,6 +689,35 @@ extension ConnectContactLensClientTypes {
             self.content = content
             self.failureCode = failureCode
             self.status = status
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    public enum InputType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dtmf
+        case voice
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InputType] {
+            return [
+                .dtmf,
+                .voice
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dtmf: return "DTMF"
+            case .voice: return "VOICE"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -623,6 +807,14 @@ extension ConnectContactLensClientTypes {
         /// The identifier of the transcript.
         /// This member is required.
         public var id: Swift.String?
+        /// How the customer provided this input. Valid values are VOICE and DTMF (keypad entry).
+        public var inputType: ConnectContactLensClientTypes.InputType?
+        /// The stage of the contact in which this piece of transcript occurred. For transcripts, the value is one of the following:
+        ///
+        /// * AUTOMATED_INTERACTION: The self-service part of the contact, such as an interactive voice response (IVR) system, before an agent joins.
+        ///
+        /// * AGENT_INTERACTION: The part of the contact after an agent joins and before the contact disconnects or the agent starts after contact work (ACW).
+        public var interactionStage: ConnectContactLensClientTypes.InteractionStage?
         /// List of positions where issues were detected on the transcript.
         public var issuesDetected: [ConnectContactLensClientTypes.IssueDetected]?
         /// The language code detected for this piece of transcript, for example, en-US.
@@ -641,6 +833,8 @@ extension ConnectContactLensClientTypes {
             content: Swift.String? = nil,
             endOffsetMillis: Swift.Int? = nil,
             id: Swift.String? = nil,
+            inputType: ConnectContactLensClientTypes.InputType? = nil,
+            interactionStage: ConnectContactLensClientTypes.InteractionStage? = nil,
             issuesDetected: [ConnectContactLensClientTypes.IssueDetected]? = nil,
             languageCode: Swift.String? = nil,
             participantId: Swift.String? = nil,
@@ -651,6 +845,8 @@ extension ConnectContactLensClientTypes {
             self.content = content
             self.endOffsetMillis = endOffsetMillis
             self.id = id
+            self.inputType = inputType
+            self.interactionStage = interactionStage
             self.issuesDetected = issuesDetected
             self.languageCode = languageCode
             self.participantId = participantId
@@ -664,6 +860,8 @@ extension ConnectContactLensClientTypes {
 
     /// An analyzed segment for a real-time analysis session.
     public struct RealtimeContactAnalysisSegment: Swift.Sendable {
+        /// Information about the automated interaction summary. This summary describes the self-service part of the contact, before the contact reaches an agent.
+        public var automatedInteractionSummary: ConnectContactLensClientTypes.AutomatedInteractionSummary?
         /// The matched category rules.
         public var categories: ConnectContactLensClientTypes.Categories?
         /// The extracted information from the conversation.
@@ -674,11 +872,13 @@ extension ConnectContactLensClientTypes {
         public var transcript: ConnectContactLensClientTypes.Transcript?
 
         public init(
+            automatedInteractionSummary: ConnectContactLensClientTypes.AutomatedInteractionSummary? = nil,
             categories: ConnectContactLensClientTypes.Categories? = nil,
             extractedInformation: ConnectContactLensClientTypes.ExtractedInformation? = nil,
             postContactSummary: ConnectContactLensClientTypes.PostContactSummary? = nil,
             transcript: ConnectContactLensClientTypes.Transcript? = nil
         ) {
+            self.automatedInteractionSummary = automatedInteractionSummary
             self.categories = categories
             self.extractedInformation = extractedInformation
             self.postContactSummary = postContactSummary
@@ -825,6 +1025,18 @@ extension ThrottlingException {
     }
 }
 
+extension ConnectContactLensClientTypes.AutomatedInteractionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.AutomatedInteractionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.AutomatedInteractionSummary()
+        value.content = try reader["Content"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.failureCode = try reader["FailureCode"].readIfPresent()
+        return value
+    }
+}
+
 extension ConnectContactLensClientTypes.Categories {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.Categories {
@@ -832,6 +1044,7 @@ extension ConnectContactLensClientTypes.Categories {
         var value = ConnectContactLensClientTypes.Categories()
         value.matchedCategories = try reader["MatchedCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.matchedDetails = try reader["MatchedDetails"].readMapIfPresent(valueReadingClosure: ConnectContactLensClientTypes.CategoryDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.interactionStage = try reader["InteractionStage"].readIfPresent()
         return value
     }
 }
@@ -886,6 +1099,7 @@ extension ConnectContactLensClientTypes.ExtractedInformation {
         value.extractionDefinitionDisplayLabel = try reader["ExtractionDefinitionDisplayLabel"].readIfPresent()
         value.extractedValues = try reader["ExtractedValues"].readListIfPresent(memberReadingClosure: ConnectContactLensClientTypes.ExtractedInformationValue.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.failureCode = try reader["FailureCode"].readIfPresent()
+        value.interactionStage = try reader["InteractionStage"].readIfPresent()
         return value
     }
 }
@@ -943,6 +1157,7 @@ extension ConnectContactLensClientTypes.RealtimeContactAnalysisSegment {
         value.categories = try reader["Categories"].readIfPresent(with: ConnectContactLensClientTypes.Categories.read(from:))
         value.postContactSummary = try reader["PostContactSummary"].readIfPresent(with: ConnectContactLensClientTypes.PostContactSummary.read(from:))
         value.extractedInformation = try reader["ExtractedInformation"].readIfPresent(with: ConnectContactLensClientTypes.ExtractedInformation.read(from:))
+        value.automatedInteractionSummary = try reader["AutomatedInteractionSummary"].readIfPresent(with: ConnectContactLensClientTypes.AutomatedInteractionSummary.read(from:))
         return value
     }
 }
@@ -979,6 +1194,8 @@ extension ConnectContactLensClientTypes.Transcript {
         value.sentiment = try reader["Sentiment"].readIfPresent()
         value.issuesDetected = try reader["IssuesDetected"].readListIfPresent(memberReadingClosure: ConnectContactLensClientTypes.IssueDetected.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.languageCode = try reader["LanguageCode"].readIfPresent()
+        value.interactionStage = try reader["InteractionStage"].readIfPresent()
+        value.inputType = try reader["InputType"].readIfPresent()
         return value
     }
 }

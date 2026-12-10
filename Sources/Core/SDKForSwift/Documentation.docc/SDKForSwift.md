@@ -19,6 +19,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyAWSJSON](/sdk-for-swift/latest/api/smithyawsjson/documentation/smithyawsjson)
 
+[SmithyAWSQuery](/sdk-for-swift/latest/api/smithyawsquery/documentation/smithyawsquery)
+
 [SmithyCBOR](/sdk-for-swift/latest/api/smithycbor/documentation/smithycbor)
 
 [SmithyChecksums](/sdk-for-swift/latest/api/smithychecksums/documentation/smithychecksums)
@@ -936,6 +938,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 [AWSSocialMessaging](/sdk-for-swift/latest/api/awssocialmessaging/documentation/awssocialmessaging)
 
 [AWSSsmSap](/sdk-for-swift/latest/api/awsssmsap/documentation/awsssmsap)
+
+[AWSStartups](/sdk-for-swift/latest/api/awsstartups/documentation/awsstartups)
 
 [AWSStorageGateway](/sdk-for-swift/latest/api/awsstoragegateway/documentation/awsstoragegateway)
 

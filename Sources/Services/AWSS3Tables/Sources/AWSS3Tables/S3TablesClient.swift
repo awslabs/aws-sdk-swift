@@ -3844,7 +3844,7 @@ extension S3TablesClient {
     ///
     /// * The maximum payload size is 50 MiB (52,428,800 bytes). If the payload is larger, the request fails with a BadRequestException error.
     ///
-    /// * The maximum number of rows in a payload is 500,000. If the payload contains more rows, the request fails with a BadRequestException error.
+    /// * The maximum number of rows in a payload is 100,000. If the payload contains more rows, the request fails with a BadRequestException error.
     ///
     /// * Only the default channel is supported. If you specify any other channelId, the request fails with a BadRequestException error.
     ///

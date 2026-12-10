@@ -9223,6 +9223,56 @@ extension MediaLiveClientTypes {
 
 extension MediaLiveClientTypes {
 
+    /// A named motion graphics overlay composited onto one or more named video descriptions (for example a Starfish smart-crop rendition). An activate action references an overlay by name to give it its own HTML content; a deactivate action clears every overlay.
+    public struct MotionGraphicsOverlay: Swift.Sendable {
+        /// A name for this overlay, unique within motionGraphicsOverlays. Schedule action overlays reference it by name.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The names of the video descriptions this overlay is composited onto.
+        /// This member is required.
+        public var videoDescriptionNames: [Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            videoDescriptionNames: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.videoDescriptionNames = videoDescriptionNames
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
+    /// Settings to specify the content to render into one named motion graphics overlay.
+    public struct MotionGraphicsOverlayActivateSettings: Swift.Sendable {
+        /// The name of a motion graphics overlay configured in encoderSettings.motionGraphicsConfiguration.motionGraphicsOverlays[].name on the channel.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Key used to extract the password from EC2 Parameter store
+        public var passwordParam: Swift.String?
+        /// URI of the HTML5 content to be rendered into this overlay.
+        /// This member is required.
+        public var url: Swift.String?
+        /// Documentation update needed
+        public var username: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            passwordParam: Swift.String? = nil,
+            url: Swift.String? = nil,
+            username: Swift.String? = nil
+        ) {
+            self.name = name
+            self.passwordParam = passwordParam
+            self.url = url
+            self.username = username
+        }
+    }
+}
+
+extension MediaLiveClientTypes {
+
     /// Pair of multicast url and source ip address (optional) that make up a multicast source.
     public struct MulticastSourceCreateRequest: Swift.Sendable {
         /// This represents the ip address of the device sending the secondary multicast stream.
@@ -12468,7 +12518,7 @@ extension MediaLiveClientTypes {
         public var embeddingFrequency: Swift.Double?
         /// The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds. 'none' - Periodic watermarking is disabled 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period. 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
         public var frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode?
-        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this paramter to -1 if there are no particular preferences.
+        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this parameter to -1 if there are no particular preferences.
         public var initialOffset: Swift.Int?
         /// The number of frames after scene-cut to embed the watermark. Set to -1 to disable watermarking by scene-cut detection.
         /// This member is required.
@@ -12583,7 +12633,7 @@ extension MediaLiveClientTypes {
         public var embeddingFrequency: Swift.Double?
         /// The frequency mode to use with the embeddingFrequency and initialOffset parameters. Default is milliseconds. 'none' - Periodic watermarking is disabled 'periodical' - The embeddingFrequency parameter specifies a regular distance (in frames) between embedded watermarks. It guarantees that each Nth frame is watermarked 'frames' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in frames. At least one frame will be watermarked during the specified period. 'milliseconds' - The embeddingFrequency parameter specifies the maximum interval between embedded watermarks in milliseconds. At least one frame will be watermarked during the specified period.
         public var frequencyMode: MediaLiveClientTypes.AbWatermarkingFrequencyMode?
-        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this paramter to -1 if there are no particular preferences.
+        /// The initial offset for the first embedded watermark (in frames). This parameter is used for periodic watermarking only when frequencyMode is either "periodical" or "frames". The offset value cannot exceed the value of the embeddingFrequency parameter. Set this parameter to -1 if there are no particular preferences.
         public var initialOffset: Swift.Int?
         /// The visibility mask preset. When set to "custom", the psnrLf, psnrHf, and strength values are used directly. Other presets use predefined PSNR and strength values.
         /// This member is required.
@@ -15578,6 +15628,8 @@ extension MediaLiveClientTypes {
     public struct MotionGraphicsActivateScheduleActionSettings: Swift.Sendable {
         /// Duration (in milliseconds) that motion graphics should render on to the video stream. Leaving out this property or setting to 0 will result in rendering continuing until a deactivate action is processed.
         public var duration: Swift.Int?
+        /// Content to render into each named motion graphics overlay configured on the channel. Each entry applies only to the overlay it names. The url, username and passwordParam properties of this action apply only to the main motion graphic of the channel. The url property is optional only when this list contains at least one entry.
+        public var overlays: [MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings]?
         /// Key used to extract the password from EC2 Parameter store
         public var passwordParam: Swift.String?
         /// URI of the HTML5 content to be rendered into the live stream.
@@ -15587,11 +15639,13 @@ extension MediaLiveClientTypes {
 
         public init(
             duration: Swift.Int? = nil,
+            overlays: [MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings]? = nil,
             passwordParam: Swift.String? = nil,
             url: Swift.String? = nil,
             username: Swift.String? = nil
         ) {
             self.duration = duration
+            self.overlays = overlays
             self.passwordParam = passwordParam
             self.url = url
             self.username = username
@@ -21816,15 +21870,19 @@ extension MediaLiveClientTypes {
     public struct MotionGraphicsConfiguration: Swift.Sendable {
         /// Motion Graphics Insertion
         public var motionGraphicsInsertion: MediaLiveClientTypes.MotionGraphicsInsertion?
+        /// Named overlays composited onto specific video descriptions (for example Starfish smart-crop renditions). Each overlay is driven independently by schedule actions that reference it by name, alongside the regular full-frame overlay.
+        public var motionGraphicsOverlays: [MediaLiveClientTypes.MotionGraphicsOverlay]?
         /// Motion Graphics Settings
         /// This member is required.
         public var motionGraphicsSettings: MediaLiveClientTypes.MotionGraphicsSettings?
 
         public init(
             motionGraphicsInsertion: MediaLiveClientTypes.MotionGraphicsInsertion? = nil,
+            motionGraphicsOverlays: [MediaLiveClientTypes.MotionGraphicsOverlay]? = nil,
             motionGraphicsSettings: MediaLiveClientTypes.MotionGraphicsSettings? = nil
         ) {
             self.motionGraphicsInsertion = motionGraphicsInsertion
+            self.motionGraphicsOverlays = motionGraphicsOverlays
             self.motionGraphicsSettings = motionGraphicsSettings
         }
     }
@@ -40481,6 +40539,7 @@ extension MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings {
     static func write(value: MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["duration"].write(value.duration)
+        try writer["overlays"].writeList(value.overlays, memberWritingClosure: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["passwordParam"].write(value.passwordParam)
         try writer["url"].write(value.url)
         try writer["username"].write(value.username)
@@ -40493,6 +40552,7 @@ extension MediaLiveClientTypes.MotionGraphicsActivateScheduleActionSettings {
         value.passwordParam = try reader["passwordParam"].readIfPresent()
         value.url = try reader["url"].readIfPresent()
         value.username = try reader["username"].readIfPresent()
+        value.overlays = try reader["overlays"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -40502,6 +40562,7 @@ extension MediaLiveClientTypes.MotionGraphicsConfiguration {
     static func write(value: MediaLiveClientTypes.MotionGraphicsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["motionGraphicsInsertion"].write(value.motionGraphicsInsertion)
+        try writer["motionGraphicsOverlays"].writeList(value.motionGraphicsOverlays, memberWritingClosure: MediaLiveClientTypes.MotionGraphicsOverlay.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["motionGraphicsSettings"].write(value.motionGraphicsSettings, with: MediaLiveClientTypes.MotionGraphicsSettings.write(value:to:))
     }
 
@@ -40510,6 +40571,7 @@ extension MediaLiveClientTypes.MotionGraphicsConfiguration {
         var value = MediaLiveClientTypes.MotionGraphicsConfiguration()
         value.motionGraphicsInsertion = try reader["motionGraphicsInsertion"].readIfPresent()
         value.motionGraphicsSettings = try reader["motionGraphicsSettings"].readIfPresent(with: MediaLiveClientTypes.MotionGraphicsSettings.read(from:))
+        value.motionGraphicsOverlays = try reader["motionGraphicsOverlays"].readListIfPresent(memberReadingClosure: MediaLiveClientTypes.MotionGraphicsOverlay.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -40524,6 +40586,44 @@ extension MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings {
     static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         return MediaLiveClientTypes.MotionGraphicsDeactivateScheduleActionSettings()
+    }
+}
+
+extension MediaLiveClientTypes.MotionGraphicsOverlay {
+
+    static func write(value: MediaLiveClientTypes.MotionGraphicsOverlay?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["videoDescriptionNames"].writeList(value.videoDescriptionNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsOverlay {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.MotionGraphicsOverlay()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.videoDescriptionNames = try reader["videoDescriptionNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings {
+
+    static func write(value: MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["passwordParam"].write(value.passwordParam)
+        try writer["url"].write(value.url)
+        try writer["username"].write(value.username)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaLiveClientTypes.MotionGraphicsOverlayActivateSettings()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.passwordParam = try reader["passwordParam"].readIfPresent()
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.username = try reader["username"].readIfPresent()
+        return value
     }
 }
 

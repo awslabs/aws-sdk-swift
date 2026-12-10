@@ -3821,6 +3821,28 @@ extension CloudFormationClientTypes {
     }
 }
 
+public struct DeleteTypePolicyInput: Swift.Sendable {
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type whose type policy you want to delete, for example MyOrg::Storage::Bucket.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct DeleteTypePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeregisterTypeInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the extension. Conditional: You must specify either TypeName and Type, or Arn.
     public var arn: Swift.String?
@@ -7508,12 +7530,14 @@ extension CloudFormationClientTypes {
 extension CloudFormationClientTypes {
 
     public enum Visibility: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case org
         case `private`
         case `public`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Visibility] {
             return [
+                .org,
                 .private,
                 .public
             ]
@@ -7526,6 +7550,7 @@ extension CloudFormationClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .org: return "ORG"
             case .private: return "PRIVATE"
             case .public: return "PUBLIC"
             case let .sdkUnknown(s): return s
@@ -8458,6 +8483,70 @@ public struct GetTemplateSummaryOutput: Swift.Sendable {
         self.resourceTypes = resourceTypes
         self.version = version
         self.warnings = warnings
+    }
+}
+
+/// The specified resource type doesn't have a type policy. To create one, use [PutTypePolicy].
+public struct TypePolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A message with details about the error that occurred.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "TypePolicyNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetTypePolicyInput: Swift.Sendable {
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type whose type policy you want to return, for example MyOrg::Storage::Bucket.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct GetTypePolicyOutput: Swift.Sendable {
+    /// The ID of the organization in Organizations that the type policy applies to.
+    public var organizationId: Swift.String?
+    /// The ID of the Amazon Web Services account that owns the resource type and the type policy. This is the management account of the organization.
+    public var ownerAccountId: Swift.String?
+    /// The type policy document, in JSON format. CloudFormation returns the policy in a normalized form, so key order and whitespace might differ from the document that you specified in [PutTypePolicy].
+    public var policyDocument: Swift.String?
+    /// The date and time when the type policy was created or last updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        organizationId: Swift.String? = nil,
+        ownerAccountId: Swift.String? = nil,
+        policyDocument: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.organizationId = organizationId
+        self.ownerAccountId = ownerAccountId
+        self.policyDocument = policyDocument
+        self.updatedAt = updatedAt
     }
 }
 
@@ -10796,6 +10885,56 @@ public struct PublishTypeOutput: Swift.Sendable {
     ) {
         self.publicTypeArn = publicTypeArn
     }
+}
+
+/// The request isn't valid. For example, the type policy document doesn't meet the requirements for [PutTypePolicy].
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct PutTypePolicyInput: Swift.Sendable {
+    /// The type policy document, in JSON format, that specifies which accounts in your organization can use the resource type. The document can be up to 8,192 characters. Each statement's Resource must be exactly the unversioned ARN of the resource type, for example arn:aws:cloudformation:us-east-1:123456789012:type/resource/MyOrg-Storage-Bucket, with no version ID and no trailing wildcard. For the full list of policy requirements, see [PutTypePolicy].
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The kind of extension. The only supported value is RESOURCE.
+    /// This member is required.
+    public var type: CloudFormationClientTypes.RegistryType?
+    /// The name of the private resource type to share, for example MyOrg::Storage::Bucket. The resource type must be registered in the management account in the current Region and must not be deprecated.
+    /// This member is required.
+    public var typeName: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        type: CloudFormationClientTypes.RegistryType? = nil,
+        typeName: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.type = type
+        self.typeName = typeName
+    }
+}
+
+public struct PutTypePolicyOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 /// Error reserved for use by the [CloudFormation CLI](https://docs.aws.amazon.com/cloudformation-cli/latest/userguide/what-is-cloudformation-cli.html). CloudFormation doesn't return this error to users.

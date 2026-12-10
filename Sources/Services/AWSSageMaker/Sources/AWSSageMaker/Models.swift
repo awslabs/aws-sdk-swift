@@ -22763,6 +22763,38 @@ extension SageMakerClientTypes {
 
 extension SageMakerClientTypes {
 
+    public enum SpaceFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case quickStartTemplates
+        case remoteAccess
+        case sharedSpaceCreation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SpaceFeature] {
+            return [
+                .quickStartTemplates,
+                .remoteAccess,
+                .sharedSpaceCreation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .quickStartTemplates: return "QuickStartTemplates"
+            case .remoteAccess: return "RemoteAccess"
+            case .sharedSpaceCreation: return "SharedSpaceCreation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SageMakerClientTypes {
+
     /// Studio settings. If these settings are applied on a user level, they take priority over the settings applied on a domain level.
     public struct StudioWebPortalSettings: Swift.Sendable {
         /// The execution role session name mode. If this value is set to USER_IDENTITY, the session name of the execution role corresponds to the user's identity. For IAM domains, the session name is the IAM session name used to generate the presigned URL. For IAM Identity Center domains, the session name is the username of the associated IAM Identity Center user. If this value is set to STATIC or is not set, the session name defaults to SageMaker.
@@ -22775,19 +22807,32 @@ extension SageMakerClientTypes {
         public var hiddenMlTools: [SageMakerClientTypes.MlTools]?
         /// The version aliases you are hiding from the Studio user interface.
         public var hiddenSageMakerImageVersionAliases: [SageMakerClientTypes.HiddenSageMakerImage]?
+        /// The space features that are hidden from the Studio user interface. Valid values:
+        ///
+        /// * RemoteAccess - Hides the remote access option for a space.
+        ///
+        /// * QuickStartTemplates - Hides the space templates.
+        ///
+        /// * SharedSpaceCreation - Hides the option to create shared spaces.
+        ///
+        ///
+        /// Hiding a feature changes only what Studio displays. It does not restrict the corresponding API operations.
+        public var hiddenSpaceFeatures: [SageMakerClientTypes.SpaceFeature]?
 
         public init(
             executionRoleSessionNameMode: SageMakerClientTypes.ExecutionRoleSessionNameMode? = nil,
             hiddenAppTypes: [SageMakerClientTypes.AppType]? = nil,
             hiddenInstanceTypes: [SageMakerClientTypes.AppInstanceType]? = nil,
             hiddenMlTools: [SageMakerClientTypes.MlTools]? = nil,
-            hiddenSageMakerImageVersionAliases: [SageMakerClientTypes.HiddenSageMakerImage]? = nil
+            hiddenSageMakerImageVersionAliases: [SageMakerClientTypes.HiddenSageMakerImage]? = nil,
+            hiddenSpaceFeatures: [SageMakerClientTypes.SpaceFeature]? = nil
         ) {
             self.executionRoleSessionNameMode = executionRoleSessionNameMode
             self.hiddenAppTypes = hiddenAppTypes
             self.hiddenInstanceTypes = hiddenInstanceTypes
             self.hiddenMlTools = hiddenMlTools
             self.hiddenSageMakerImageVersionAliases = hiddenSageMakerImageVersionAliases
+            self.hiddenSpaceFeatures = hiddenSpaceFeatures
         }
     }
 }

@@ -947,25 +947,27 @@ extension InvoicingClientTypes {
 
     /// Specifies the preferences for e-invoice delivery, including document types, attachment types, and customization settings.
     public struct EinvoiceDeliveryPreference: Swift.Sendable {
-        /// The method to use for testing the connection to the procurement portal.
+        /// The method to use for testing the connection to the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to PROD_ENV_DOLLAR_TEST; TEST_ENV_REPLAY_TEST isn't supported. Amazon Web Services sends one test event with the e-invoice ID TEST-EINVOICE instead.
         /// This member is required.
         public var connectionTestingMethod: InvoicingClientTypes.ConnectionTestingMethod?
         /// The date when e-invoice delivery should be activated for this preference.
         /// This member is required.
         public var einvoiceDeliveryActivationDate: Foundation.Date?
-        /// The types of attachments to include with the e-invoice delivery.
+        /// The types of attachments to include with the e-invoice delivery. Not supported for a CUSTOM preference.
         public var einvoiceDeliveryAttachmentTypes: [InvoicingClientTypes.EinvoiceDeliveryAttachmentType]?
-        /// The types of e-invoice documents to be delivered.
+        /// The types of e-invoice documents to be delivered. A CUSTOM preference doesn't support AWS_REQUEST_FOR_PAYMENT.
         /// This member is required.
         public var einvoiceDeliveryDocumentTypes: [InvoicingClientTypes.EinvoiceDeliveryDocumentType]?
         /// The communication protocol to use for e-invoice delivery. The value depends on the portal:
         ///
         /// * For Zip, use Universal Business Language (UBL).
         ///
+        /// * For CUSTOM, this is a placeholder. Set it to CXML.
+        ///
         /// * For all other procurement portals, use commerce eXtensible Markup Language (cXML).
         /// This member is required.
         public var `protocol`: InvoicingClientTypes.ModelProtocol?
-        /// The sources of purchase order data to use for e-invoice generation and delivery.
+        /// The sources of purchase order data to use for e-invoice generation and delivery. A CUSTOM preference doesn't support an entry for AWS_REQUEST_FOR_PAYMENT.
         /// This member is required.
         public var purchaseOrderDataSources: [InvoicingClientTypes.PurchaseOrderDataSource]?
 
@@ -1006,6 +1008,7 @@ extension InvoicingClientTypes {
 
     public enum ProcurementPortalName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case coupa
+        case custom
         case sapBusinessNetwork
         case zip
         case sdkUnknown(Swift.String)
@@ -1013,6 +1016,7 @@ extension InvoicingClientTypes {
         public static var allCases: [ProcurementPortalName] {
             return [
                 .coupa,
+                .custom,
                 .sapBusinessNetwork,
                 .zip
             ]
@@ -1026,6 +1030,7 @@ extension InvoicingClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .coupa: return "COUPA"
+            case .custom: return "CUSTOM"
             case .sapBusinessNetwork: return "SAP_BUSINESS_NETWORK"
             case .zip: return "ZIP"
             case let .sdkUnknown(s): return s
@@ -1127,20 +1132,19 @@ extension InvoicingClientTypes {
 }
 
 public struct CreateProcurementPortalPreferenceInput: Swift.Sendable {
-    /// The domain identifier for the buyer in the procurement portal.
+    /// The domain identifier for the buyer in the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to NetworkID.
     /// This member is required.
     public var buyerDomain: InvoicingClientTypes.BuyerDomain?
-    /// The unique identifier for the buyer in the procurement portal.
+    /// The unique identifier for the buyer in the procurement portal. For a CUSTOM preference, specify a label of your choice, without spaces.
     /// This member is required.
     public var buyerIdentifier: Swift.String?
     /// A unique, case-sensitive identifier that you provide to ensure idempotency of the request.
     public var clientToken: Swift.String?
-    /// List of contact information for portal administrators and technical contacts responsible for the e-invoice integration.
-    /// This member is required.
+    /// List of contact information for portal administrators and technical contacts responsible for the e-invoice integration. Specify exactly one contact when EinvoiceDeliveryEnabled or PurchaseOrderRetrievalEnabled is true, for every procurement portal except CUSTOM. For a CUSTOM preference, omit this member.
     public var contacts: [InvoicingClientTypes.Contact]?
     /// The production email address that receives customer invoices for Zip.
     public var einvoiceDeliveryEmail: Swift.String?
-    /// Indicates whether e-invoice delivery is enabled for this procurement portal preference. Set to true to enable e-invoice delivery, false to disable.
+    /// Indicates whether e-invoice delivery is enabled for this procurement portal preference. Set to true to enable e-invoice delivery, false to disable. A CUSTOM preference sends events only when this is true.
     /// This member is required.
     public var einvoiceDeliveryEnabled: Swift.Bool?
     /// Specifies the e-invoice delivery configuration including document types, attachment types, and customization settings for the portal.
@@ -1149,31 +1153,39 @@ public struct CreateProcurementPortalPreferenceInput: Swift.Sendable {
     public var marketplacePunchOutEnabled: Swift.Bool?
     /// The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
     public var marketplacePunchOutPreference: InvoicingClientTypes.MarketplacePunchOutPreference?
-    /// The endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL.
+    /// The endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL. Not supported for a CUSTOM preference.
     public var procurementPortalInstanceEndpoint: Swift.String?
-    /// The name of the procurement portal.
+    /// The name of the procurement portal. Valid values:
+    ///
+    /// * SAP_BUSINESS_NETWORK: Deliver e-invoices to SAP Business Network.
+    ///
+    /// * COUPA: Deliver e-invoices to Coupa.
+    ///
+    /// * CUSTOM: Receive an Amazon EventBridge event for each matching e-invoice instead of delivering e-invoices to a procurement portal. After you create the preference, Amazon Web Services sends one test event with the e-invoice ID TEST-EINVOICE.
     /// This member is required.
     public var procurementPortalName: InvoicingClientTypes.ProcurementPortalName?
-    /// The shared secret or authentication credential used to establish secure communication with the procurement portal. This value must be encrypted at rest.
+    /// The shared secret or authentication credential used to establish secure communication with the procurement portal. This value must be encrypted at rest. Not supported for a CUSTOM preference.
     public var procurementPortalSharedSecret: Swift.String?
-    /// Indicates whether purchase order retrieval is enabled for this procurement portal preference. Set to true to enable PO retrieval, false to disable.
+    /// Indicates whether purchase order retrieval is enabled for this procurement portal preference. Set to true to enable PO retrieval, false to disable. Must be false for a CUSTOM preference.
     /// This member is required.
     public var purchaseOrderRetrievalEnabled: Swift.Bool?
     /// The tags to apply to this procurement portal preference resource. Each tag consists of a key and an optional value.
     public var resourceTags: [InvoicingClientTypes.ResourceTag]?
     /// Specifies criteria for selecting which invoices should be processed using a particular procurement portal preference.
     public var selector: InvoicingClientTypes.ProcurementPortalPreferenceSelector?
-    /// The domain identifier for the supplier in the procurement portal.
+    /// The domain identifier for the supplier in the procurement portal. For a CUSTOM preference, this is a placeholder. Set it to NetworkID.
     /// This member is required.
     public var supplierDomain: InvoicingClientTypes.SupplierDomain?
     /// Specifies the supplier identifier in the procurement portal. The value depends on the portal:
     ///
     /// * For Coupa, specify a free-form value.
     ///
+    /// * For CUSTOM, this is a placeholder. Set it to AWS.
+    ///
     /// * For all other portals, call ListProcurementPortals to get the portal identifier, and then call ListProcurementPortalSuppliers. Use the exact SupplierIdentifier that the operation returns for the appropriate environment.
     /// This member is required.
     public var supplierIdentifier: Swift.String?
-    /// Configuration settings for the test environment of the procurement portal. Includes test credentials and endpoints that are used for validation before production deployment.
+    /// Configuration settings for the test environment of the procurement portal. Includes test credentials and endpoints that are used for validation before production deployment. Not supported for a CUSTOM preference.
     public var testEnvPreference: InvoicingClientTypes.TestEnvPreferenceInput?
 
     public init(
@@ -1330,6 +1342,38 @@ public struct DeleteProcurementPortalPreferenceOutput: Swift.Sendable {
 
 extension InvoicingClientTypes {
 
+    /// The standard format of an e-invoice document.
+    public enum DocumentFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Commerce eXtensible Markup Language (cXML) 1.2.
+        case cxml12
+        /// OASIS Universal Business Language (UBL) 2.1.
+        case ubl21
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DocumentFormat] {
+            return [
+                .cxml12,
+                .ubl21
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cxml12: return "CXML_1_2"
+            case .ubl21: return "UBL_2_1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension InvoicingClientTypes {
+
     public enum EinvoiceDeliveryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case delivered
         case notDelivered
@@ -1434,6 +1478,45 @@ extension InvoicingClientTypes {
             self.invoiceReceivers = invoiceReceivers
             self.names = names
         }
+    }
+}
+
+public struct GetEinvoiceDocumentInput: Swift.Sendable {
+    /// The standard format to return the e-invoice document in.
+    /// This member is required.
+    public var documentFormat: InvoicingClientTypes.DocumentFormat?
+    /// The ID of the e-invoice to get the document for.
+    /// This member is required.
+    public var einvoiceId: Swift.String?
+
+    public init(
+        documentFormat: InvoicingClientTypes.DocumentFormat? = nil,
+        einvoiceId: Swift.String? = nil
+    ) {
+        self.documentFormat = documentFormat
+        self.einvoiceId = einvoiceId
+    }
+}
+
+public struct GetEinvoiceDocumentOutput: Swift.Sendable {
+    /// The e-invoice document, as an XML string in the requested format.
+    /// This member is required.
+    public var document: Swift.String?
+    /// The standard format that the document was generated in.
+    /// This member is required.
+    public var documentFormat: InvoicingClientTypes.DocumentFormat?
+    /// The ID of the e-invoice that the document was generated for.
+    /// This member is required.
+    public var einvoiceId: Swift.String?
+
+    public init(
+        document: Swift.String? = nil,
+        documentFormat: InvoicingClientTypes.DocumentFormat? = nil,
+        einvoiceId: Swift.String? = nil
+    ) {
+        self.document = document
+        self.documentFormat = documentFormat
+        self.einvoiceId = einvoiceId
     }
 }
 
@@ -1716,7 +1799,7 @@ extension InvoicingClientTypes {
         /// The unique identifier for the buyer in the procurement portal.
         /// This member is required.
         public var buyerIdentifier: Swift.String?
-        /// List of contact information for portal administrators and technical contacts.
+        /// List of contact information for portal administrators and technical contacts. This list is empty for a CUSTOM preference.
         public var contacts: [InvoicingClientTypes.Contact]?
         /// The date and time when the procurement portal preference was created.
         /// This member is required.
@@ -2597,8 +2680,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 public struct PutProcurementPortalPreferenceInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure idempotency of the request.
     public var clientToken: Swift.String?
-    /// Updated list of contact information for portal administrators and technical contacts.
-    /// This member is required.
+    /// Updated list of contact information for portal administrators and technical contacts. Specify exactly one contact when EinvoiceDeliveryEnabled or PurchaseOrderRetrievalEnabled is true, for every procurement portal except CUSTOM. For a CUSTOM preference, omit this member.
     public var contacts: [InvoicingClientTypes.Contact]?
     /// Updated flag indicating whether e-invoice delivery is enabled for this procurement portal preference.
     /// This member is required.
@@ -2609,19 +2691,19 @@ public struct PutProcurementPortalPreferenceInput: Swift.Sendable {
     public var marketplacePunchOutEnabled: Swift.Bool?
     /// The configuration for Amazon Web Services Marketplace PunchOut. This member is required for Coupa when MarketplacePunchOutEnabled is true.
     public var marketplacePunchOutPreference: InvoicingClientTypes.MarketplacePunchOutPreference?
-    /// The updated endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL.
+    /// The updated endpoint URL where e-invoices will be delivered to the procurement portal. Must be a valid HTTPS URL. Not supported for a CUSTOM preference.
     public var procurementPortalInstanceEndpoint: Swift.String?
     /// The Amazon Resource Name (ARN) of the procurement portal preference to update.
     /// This member is required.
     public var procurementPortalPreferenceArn: Swift.String?
-    /// The updated shared secret or authentication credential for the procurement portal. This value must be encrypted at rest.
+    /// The updated shared secret or authentication credential for the procurement portal. This value must be encrypted at rest. Not supported for a CUSTOM preference.
     public var procurementPortalSharedSecret: Swift.String?
-    /// Updated flag indicating whether purchase order retrieval is enabled for this procurement portal preference.
+    /// Updated flag indicating whether purchase order retrieval is enabled for this procurement portal preference. Must be false for a CUSTOM preference.
     /// This member is required.
     public var purchaseOrderRetrievalEnabled: Swift.Bool?
     /// Specifies criteria for selecting which invoices should be processed using a particular procurement portal preference.
     public var selector: InvoicingClientTypes.ProcurementPortalPreferenceSelector?
-    /// Updated configuration settings for the test environment of the procurement portal.
+    /// Updated configuration settings for the test environment of the procurement portal. Not supported for a CUSTOM preference.
     public var testEnvPreference: InvoicingClientTypes.TestEnvPreferenceInput?
 
     public init(
