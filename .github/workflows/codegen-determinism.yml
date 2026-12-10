@@ -26,7 +26,7 @@ jobs:
       - name: Configure Xcode
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Checkout aws-sdk-swift
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           path: aws-sdk-swift
       - name: Checkout smithy-swift with composite action
@@ -39,7 +39,7 @@ jobs:
       - name: Check Codegen Determinism
         run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
       - name: Upload Hash Manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: codegen-determinism-manifest-apple
           path: manifest.txt
@@ -50,7 +50,7 @@ jobs:
     container: swift:6.4-amazonlinux2023
     steps:
       - name: Checkout aws-sdk-swift
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           path: aws-sdk-swift
       - name: Checkout smithy-swift with composite action
@@ -65,7 +65,7 @@ jobs:
       - name: Check Codegen Determinism
         run: ./aws-sdk-swift/scripts/ci_steps/check_codegen_determinism.sh smithy-swift manifest.txt
       - name: Upload Hash Manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: codegen-determinism-manifest-al2023
           path: manifest.txt
@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download Hash Manifests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: codegen-determinism-manifest-*
       - name: Compare Linux and macOS Output
