@@ -153,7 +153,7 @@ public struct SSOAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
 // sso-sesion flow (in SSOBearerTokenIdentityResolver):
 //   - Token file is located in ~/.aws/sso/cache/<SHA-1-hash-of-sso-session-name>.json
 //   - Refreshes SSO token if it's about to expire / has expired.
-private struct SSOBearerTokenLegacyResolver {
+struct SSOBearerTokenLegacyResolver {
     func getSSOTokenWithLegacyFlow(
         profileName: String,
         fileBasedConfig: CRTFileBasedConfiguration
@@ -170,10 +170,19 @@ private struct SSOBearerTokenLegacyResolver {
         }
 
         let tokenURL = try getSSOTokenFileURL(ssoStartURL: ssoStartURL)
+        return try bearerTokenIdentity(fromTokenFileURL: tokenURL)
+    }
+
+    // bearerTokenIdentity loads the legacy token from the given file and returns a bearer identity. If
+    // the token has expired it throws RecoverableWhileCachedValidError: a legacy token can't be refreshed,
+    // so the cache keeps serving still-valid cached role credentials and surfaces the re-login message only
+    // once they expire, matching the sso-session path.
+    func bearerTokenIdentity(fromTokenFileURL tokenURL: URL) throws -> BearerTokenIdentity {
         let token = try loadToken(fileURL: tokenURL)
 
         guard Date() < token.expiresAt else {
-            throw NonRecoverableCredentialError(
+            throw RecoverableWhileCachedValidError(
+                underlying: nil,
                 actionableMessage: "SSOAWSCredentialIdentityResolver: "
                     + "SSO token retrieved with legacy flow has expired. "
                     + "Sign in again, for example with `aws sso login`."
