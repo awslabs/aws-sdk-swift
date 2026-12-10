@@ -633,6 +633,80 @@ extension EndUserMessagingClient {
 }
 
 extension EndUserMessagingClient {
+    /// Performs the `CreateAgreementAcceptance` operation on the `EndUserMessaging` service.
+    ///
+    /// Accepts an agreement for your account. An account has at most one agreement acceptance for each agreement, in any status. If you withdrew an acceptance, use UpdateAgreementAcceptance to accept again. If AWS revoked your acceptance, you can't create a new one.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateAgreementAcceptanceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateAgreementAcceptanceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `ConflictException` : The request conflicts with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func createAgreementAcceptance(input: CreateAgreementAcceptanceInput) async throws -> CreateAgreementAcceptanceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createAgreementAcceptance")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(CreateAgreementAcceptanceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: CreateAgreementAcceptanceInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateAgreementAcceptanceOutput>(CreateAgreementAcceptanceOutput.httpOutput(from:), CreateAgreementAcceptanceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateAgreementAcceptanceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateAgreementAcceptanceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateAgreementAcceptanceInput, CreateAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateAgreementAcceptance")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `CreateBrandProfile` operation on the `EndUserMessaging` service.
     ///
     /// Creates a brand profile. A brand profile is a lightweight container that holds your brand identity information as flexible attributes. After you create a brand profile, use the CreateBrandProfileAttributes operation to add company information, addresses, compliance documents, and logos.
@@ -649,7 +723,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func createBrandProfile(input: CreateBrandProfileInput) async throws -> CreateBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -725,7 +799,7 @@ extension EndUserMessagingClient {
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func createBrandProfileAttributes(input: CreateBrandProfileAttributesInput) async throws -> CreateBrandProfileAttributesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -801,7 +875,7 @@ extension EndUserMessagingClient {
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func createBrandProfileFromRegistration(input: CreateBrandProfileFromRegistrationInput) async throws -> CreateBrandProfileFromRegistrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -876,7 +950,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func createNotifyCodeConfiguration(input: CreateNotifyCodeConfigurationInput) async throws -> CreateNotifyCodeConfigurationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -951,7 +1025,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func createRegistrationsFromBrandProfile(input: CreateRegistrationsFromBrandProfileInput) async throws -> CreateRegistrationsFromBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1010,6 +1084,76 @@ extension EndUserMessagingClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DeleteAgreementAcceptance` operation on the `EndUserMessaging` service.
+    ///
+    /// Deletes an agreement acceptance. A later CreateAgreementAcceptance returns a new ID. You can't delete an agreement acceptance while its status is REVOKED. To withdraw your acceptance but keep the record visible, use UpdateAgreementAcceptance with an acceptanceStatus of WITHDRAWN.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteAgreementAcceptanceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteAgreementAcceptanceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func deleteAgreementAcceptance(input: DeleteAgreementAcceptanceInput) async throws -> DeleteAgreementAcceptanceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .delete)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteAgreementAcceptance")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(DeleteAgreementAcceptanceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DeleteAgreementAcceptanceOutput>(DeleteAgreementAcceptanceOutput.httpOutput(from:), DeleteAgreementAcceptanceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteAgreementAcceptanceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteAgreementAcceptanceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteAgreementAcceptanceInput, DeleteAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteAgreementAcceptance")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DeleteBrandProfile` operation on the `EndUserMessaging` service.
     ///
     /// Deletes a brand profile. This operation also deletes the attributes of the profile and any associated media. The request fails if deletion protection is enabled for the profile.
@@ -1026,7 +1170,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func deleteBrandProfile(input: DeleteBrandProfileInput) async throws -> DeleteBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1097,7 +1241,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func deleteBrandProfileAttribute(input: DeleteBrandProfileAttributeInput) async throws -> DeleteBrandProfileAttributeOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1168,7 +1312,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func deleteNotifyCodeConfiguration(input: DeleteNotifyCodeConfigurationInput) async throws -> DeleteNotifyCodeConfigurationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -1223,6 +1367,147 @@ extension EndUserMessagingClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetAgreement` operation on the `EndUserMessaging` service.
+    ///
+    /// Retrieves an agreement, including a presigned URL for its document. If the agreement name or version doesn't exist, the operation returns a ValidationException. The operation also returns agreements that aren't active, so that you can preview upcoming features.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetAgreementInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetAgreementOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func getAgreement(input: GetAgreementInput) async throws -> GetAgreementOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getAgreement")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetAgreementInput, GetAgreementOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetAgreementInput, GetAgreementOutput>(GetAgreementInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAgreementInput, GetAgreementOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<GetAgreementInput, GetAgreementOutput>(GetAgreementInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAgreementOutput>(GetAgreementOutput.httpOutput(from:), GetAgreementOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAgreementInput, GetAgreementOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetAgreementOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetAgreementOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementInput, GetAgreementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementInput, GetAgreementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementInput, GetAgreementOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetAgreement")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetAgreementAcceptance` operation on the `EndUserMessaging` service.
+    ///
+    /// Retrieves an agreement acceptance.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetAgreementAcceptanceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetAgreementAcceptanceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func getAgreementAcceptance(input: GetAgreementAcceptanceInput) async throws -> GetAgreementAcceptanceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .get)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getAgreementAcceptance")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(GetAgreementAcceptanceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>())
+        builder.serialize(ClientRuntime.QueryItemMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(GetAgreementAcceptanceInput.queryItemProvider(_:)))
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAgreementAcceptanceOutput>(GetAgreementAcceptanceOutput.httpOutput(from:), GetAgreementAcceptanceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetAgreementAcceptanceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetAgreementAcceptanceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAgreementAcceptanceInput, GetAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetAgreementAcceptance")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetBrandProfile` operation on the `EndUserMessaging` service.
     ///
     /// Retrieves the metadata for a brand profile, including its name, status, deletion protection setting, and timestamps. To retrieve the attributes of the profile, use the ListBrandProfileAttributes operation.
@@ -1238,7 +1523,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func getBrandProfile(input: GetBrandProfileInput) async throws -> GetBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1308,7 +1593,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func getBrandProfileAttribute(input: GetBrandProfileAttributeInput) async throws -> GetBrandProfileAttributeOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1369,7 +1654,7 @@ extension EndUserMessagingClient {
     ///
     /// - Parameter input: [no documentation found] (Type: `GetJobInput`)
     ///
-    /// - Returns: Information about an async job tracked by the service. GetJob returns the full Job, which may grow detail-only fields that are not part of the JobSummary list view. (Type: `GetJobOutput`)
+    /// - Returns: Describes an asynchronous job that the service tracks. GetJob returns all of the details of a job. (Type: `GetJobOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
@@ -1378,7 +1663,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func getJob(input: GetJobInput) async throws -> GetJobOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1448,7 +1733,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func getNotifyCodeConfiguration(input: GetNotifyCodeConfigurationInput) async throws -> GetNotifyCodeConfigurationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1503,6 +1788,150 @@ extension EndUserMessagingClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `ListAgreementAcceptances` operation on the `EndUserMessaging` service.
+    ///
+    /// Retrieves a paginated list of the agreement acceptances in your account. The response doesn't include the agreements. Use the nextToken parameter to retrieve additional results. You can filter by the agreementName and acceptanceStatus names.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListAgreementAcceptancesInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListAgreementAcceptancesOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func listAgreementAcceptances(input: ListAgreementAcceptancesInput) async throws -> ListAgreementAcceptancesOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listAgreementAcceptances")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(ListAgreementAcceptancesInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: ListAgreementAcceptancesInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAgreementAcceptancesOutput>(ListAgreementAcceptancesOutput.httpOutput(from:), ListAgreementAcceptancesOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListAgreementAcceptancesOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListAgreementAcceptancesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementAcceptancesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementAcceptancesInput, ListAgreementAcceptancesOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListAgreementAcceptances")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListAgreements` operation on the `EndUserMessaging` service.
+    ///
+    /// Retrieves a paginated list of agreements. The response doesn't include the agreementUrl of each agreement. To retrieve the document, use GetAgreement. Use the nextToken parameter to retrieve additional results. You can filter by the agreementName and agreementStatus names.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListAgreementsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListAgreementsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func listAgreements(input: ListAgreementsInput) async throws -> ListAgreementsOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listAgreements")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<ListAgreementsInput, ListAgreementsOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<ListAgreementsInput, ListAgreementsOutput>(ListAgreementsInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListAgreementsInput, ListAgreementsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListAgreementsInput, ListAgreementsOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<ListAgreementsInput, ListAgreementsOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: ListAgreementsInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListAgreementsInput, ListAgreementsOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<ListAgreementsOutput>(ListAgreementsOutput.httpOutput(from:), ListAgreementsOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListAgreementsInput, ListAgreementsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListAgreementsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListAgreementsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListAgreementsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListAgreementsInput, ListAgreementsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListAgreementsInput, ListAgreementsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListAgreementsInput, ListAgreementsOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListAgreements")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `ListBrandProfileAttributes` operation on the `EndUserMessaging` service.
     ///
     /// Retrieves a paginated list of the attributes for a brand profile.
@@ -1518,7 +1947,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listBrandProfileAttributes(input: ListBrandProfileAttributesInput) async throws -> ListBrandProfileAttributesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1588,7 +2017,7 @@ extension EndUserMessagingClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listBrandProfiles(input: ListBrandProfilesInput) async throws -> ListBrandProfilesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1658,7 +2087,7 @@ extension EndUserMessagingClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listJobs(input: ListJobsInput) async throws -> ListJobsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1728,7 +2157,7 @@ extension EndUserMessagingClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listNotifyCodeConfigurations(input: ListNotifyCodeConfigurationsInput) async throws -> ListNotifyCodeConfigurationsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1799,7 +2228,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listRegistrationsFromBrandProfile(input: ListRegistrationsFromBrandProfileInput) async throws -> ListRegistrationsFromBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1870,7 +2299,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1942,7 +2371,7 @@ extension EndUserMessagingClient {
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func sendNotifyCodeVerification(input: SendNotifyCodeVerificationInput) async throws -> SendNotifyCodeVerificationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2016,7 +2445,7 @@ extension EndUserMessagingClient {
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ServiceQuotaExceededException` : The request would exceed a service quota for your account.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2089,7 +2518,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -2145,6 +2574,80 @@ extension EndUserMessagingClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `UpdateAgreementAcceptance` operation on the `EndUserMessaging` service.
+    ///
+    /// Withdraws an agreement acceptance, accepts again after a withdrawal, or accepts the latest version of the agreement. You can't update an agreement acceptance while its status is REVOKED.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateAgreementAcceptanceInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateAgreementAcceptanceOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
+    /// - `ConflictException` : The request conflicts with the current state of the resource.
+    /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
+    /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
+    /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+    public func updateAgreementAcceptance(input: UpdateAgreementAcceptanceInput) async throws -> UpdateAgreementAcceptanceOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .put)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateAgreementAcceptance")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "end-user-messaging")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(UpdateAgreementAcceptanceInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: UpdateAgreementAcceptanceInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateAgreementAcceptanceOutput>(UpdateAgreementAcceptanceOutput.httpOutput(from:), UpdateAgreementAcceptanceOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAgreementAcceptanceOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EndUserMessaging", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateAgreementAcceptanceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EndUserMessaging"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAgreementAcceptanceInput, UpdateAgreementAcceptanceOutput>(serviceID: serviceName, version: EndUserMessagingClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EndUserMessaging")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateAgreementAcceptance")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `UpdateBrandProfile` operation on the `EndUserMessaging` service.
     ///
     /// Updates the name or the deletion protection setting of a brand profile. To change the information that is stored in the profile, use the brand profile attribute operations.
@@ -2161,7 +2664,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func updateBrandProfile(input: UpdateBrandProfileInput) async throws -> UpdateBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2235,7 +2738,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func updateBrandProfileAttribute(input: UpdateBrandProfileAttributeInput) async throws -> UpdateBrandProfileAttributeOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2309,7 +2812,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func updateBrandProfileFromRegistration(input: UpdateBrandProfileFromRegistrationInput) async throws -> UpdateBrandProfileFromRegistrationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2384,7 +2887,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func updateNotifyCodeConfiguration(input: UpdateNotifyCodeConfigurationInput) async throws -> UpdateNotifyCodeConfigurationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2458,7 +2961,7 @@ extension EndUserMessagingClient {
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ResourceNotFoundException` : The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func updateRegistrationsFromBrandProfile(input: UpdateRegistrationsFromBrandProfileInput) async throws -> UpdateRegistrationsFromBrandProfileOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2531,7 +3034,7 @@ extension EndUserMessagingClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
     /// - `InternalServerException` : An unexpected error occurred during the processing of the request.
     /// - `ThrottlingException` : The request was denied because it exceeded the allowed request rate.
-    /// - `ValidationException` : A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
     public func validateNotifyCodeVerification(input: ValidateNotifyCodeVerificationInput) async throws -> ValidateNotifyCodeVerificationOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)

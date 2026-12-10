@@ -1706,6 +1706,11 @@ public struct CreatePresignedNotebookUrlOutput: Swift.Sendable {
     }
 }
 
+extension CreatePresignedNotebookUrlOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreatePresignedNotebookUrlOutput(authTokenExpirationTime: \(Swift.String(describing: authTokenExpirationTime)), notebookUrl: \(Swift.String(describing: notebookUrl)), authToken: \"CONTENT_REDACTED\")"}
+}
+
 extension AthenaClientTypes {
 
     public enum SystemTableName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -3536,6 +3541,11 @@ public struct GetSessionEndpointOutput: Swift.Sendable {
         self.authTokenExpirationTime = authTokenExpirationTime
         self.endpointUrl = endpointUrl
     }
+}
+
+extension GetSessionEndpointOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetSessionEndpointOutput(authTokenExpirationTime: \(Swift.String(describing: authTokenExpirationTime)), endpointUrl: \(Swift.String(describing: endpointUrl)), authToken: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetSessionStatusInput: Swift.Sendable {

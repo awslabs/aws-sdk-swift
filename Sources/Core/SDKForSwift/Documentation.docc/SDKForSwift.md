@@ -27,6 +27,8 @@ This SDK is open-source.  Code is available on Github [here](https://github.com/
 
 [SmithyChecksumsAPI](/sdk-for-swift/latest/api/smithychecksumsapi/documentation/smithychecksumsapi)
 
+[SmithyEC2Query](/sdk-for-swift/latest/api/smithyec2query/documentation/smithyec2query)
+
 [SmithyEventStreams](/sdk-for-swift/latest/api/smithyeventstreams/documentation/smithyeventstreams)
 
 [SmithyEventStreamsAPI](/sdk-for-swift/latest/api/smithyeventstreamsapi/documentation/smithyeventstreamsapi)

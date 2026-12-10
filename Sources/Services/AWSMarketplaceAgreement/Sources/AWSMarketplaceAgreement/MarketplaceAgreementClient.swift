@@ -2040,7 +2040,7 @@ extension MarketplaceAgreementClient {
 
     /// Performs the `GetAgreementRequestApprovalPlans` operation on the `MarketplaceAgreement` service.
     ///
-    /// Retrieves the approval plans that apply to an agreement request. Only the acceptor of the agreement request can call this operation. Each approval plan lists its approval levels and the approvers at each level. Pass the planReference of an approval plan to StartAgreementApprovals to start an agreement approval for it.
+    /// Retrieves the approval plans that apply to an agreement request. The acceptor, or the management account or a delegated administrator of the acceptor's AWS organization, can call this operation. Each approval plan lists its approval levels and the approvers at each level. Pass the planReference of an approval plan to StartAgreementApprovals to start an agreement approval for it.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetAgreementRequestApprovalPlansInput`)
     ///

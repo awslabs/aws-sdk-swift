@@ -264,6 +264,68 @@ extension ListDomainsForPackageInput: ClientRuntime.PaginateToken {
         )}
 }
 extension OpenSearchClient {
+    /// Paginate over `[ListIngestionJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIngestionJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIngestionJobsOutput`
+    public func listIngestionJobsPaginated(input: ListIngestionJobsInput) -> ClientRuntime.PaginatorSequence<ListIngestionJobsInput, ListIngestionJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListIngestionJobsInput, ListIngestionJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIngestionJobs(input:))
+    }
+}
+
+extension ListIngestionJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIngestionJobsInput {
+        return ListIngestionJobsInput(
+            domainName: self.domainName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIngestionJobsInput, OperationStackOutput == ListIngestionJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIngestionJobsPaginated`
+    /// to access the nested member `[OpenSearchClientTypes.IngestionJobSummary]`
+    /// - Returns: `[OpenSearchClientTypes.IngestionJobSummary]`
+    public func ingestionJobSummaries() async throws -> [OpenSearchClientTypes.IngestionJobSummary] {
+        return try await self.asyncCompactMap { item in item.ingestionJobSummaries }
+    }
+}
+extension OpenSearchClient {
+    /// Paginate over `[ListIngestionStreamsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIngestionStreamsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIngestionStreamsOutput`
+    public func listIngestionStreamsPaginated(input: ListIngestionStreamsInput) -> ClientRuntime.PaginatorSequence<ListIngestionStreamsInput, ListIngestionStreamsOutput> {
+        return ClientRuntime.PaginatorSequence<ListIngestionStreamsInput, ListIngestionStreamsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIngestionStreams(input:))
+    }
+}
+
+extension ListIngestionStreamsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIngestionStreamsInput {
+        return ListIngestionStreamsInput(
+            domainName: self.domainName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIngestionStreamsInput, OperationStackOutput == ListIngestionStreamsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIngestionStreamsPaginated`
+    /// to access the nested member `[OpenSearchClientTypes.IngestionStreamSummary]`
+    /// - Returns: `[OpenSearchClientTypes.IngestionStreamSummary]`
+    public func ingestionStreamSummaries() async throws -> [OpenSearchClientTypes.IngestionStreamSummary] {
+        return try await self.asyncCompactMap { item in item.ingestionStreamSummaries }
+    }
+}
+extension OpenSearchClient {
     /// Paginate over `[ListInstanceTypeDetailsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service

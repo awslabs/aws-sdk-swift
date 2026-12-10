@@ -3352,6 +3352,8 @@ public struct CreateTargetGroupInput: Swift.Sendable {
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
     /// [HTTP/HTTPS protocol] The protocol version. Specify GRPC to send requests to targets using gRPC. Specify HTTP2 to send requests to targets using HTTP/2. The default is HTTP1, which sends requests to targets using HTTP/1.1.
     public var protocolVersion: Swift.String?
+    /// Specifies whether to enable QUIC connection ID encryption for the target group. You can enable it only if the protocol is QUIC or TCP_QUIC and the IP address type is ipv4. The default is false. If you enable it, Elastic Load Balancing creates a secret in your Amazon Web Services account that it manages for you in Amazon Web Services Secrets Manager (Secrets Manager), and rotates the encryption keys automatically. Your targets read their keys from the secret and use them to encrypt the server ID and the nonce in the connection IDs that they generate. You can't enable or disable QUIC connection ID encryption after you create the target group. For more information, see [Encrypt QUIC connection IDs for your Network Load Balancer target groups](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/quic-cid-encryption.html).
+    public var quicCidEncryptionEnabled: Swift.Bool?
     /// The tags to assign to the target group.
     public var tags: [ElasticLoadBalancingv2ClientTypes.Tag]?
     /// The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
@@ -3385,6 +3387,7 @@ public struct CreateTargetGroupInput: Swift.Sendable {
         port: Swift.Int? = nil,
         `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
         protocolVersion: Swift.String? = nil,
+        quicCidEncryptionEnabled: Swift.Bool? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil,
         targetControlPort: Swift.Int? = nil,
         targetType: ElasticLoadBalancingv2ClientTypes.TargetTypeEnum? = nil,
@@ -3404,11 +3407,104 @@ public struct CreateTargetGroupInput: Swift.Sendable {
         self.port = port
         self.`protocol` = `protocol`
         self.protocolVersion = protocolVersion
+        self.quicCidEncryptionEnabled = quicCidEncryptionEnabled
         self.tags = tags
         self.targetControlPort = targetControlPort
         self.targetType = targetType
         self.unhealthyThresholdCount = unhealthyThresholdCount
         self.vpcId = vpcId
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum QuicCidEncryptionSecretReasonEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case secretAccessDenied
+        case secretDeleted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuicCidEncryptionSecretReasonEnum] {
+            return [
+                .secretAccessDenied,
+                .secretDeleted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .secretAccessDenied: return "Secret.AccessDenied"
+            case .secretDeleted: return "Secret.Deleted"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum QuicCidEncryptionSecretStatusEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case impaired
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuicCidEncryptionSecretStatusEnum] {
+            return [
+                .active,
+                .impaired
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .impaired: return "impaired"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Describes the QUIC connection ID encryption settings for a target group, including the secret that holds the encryption keys and the status of that secret.
+    public struct QuicCidEncryption: Swift.Sendable {
+        /// The reason that the secret status is impaired. The possible values are:
+        ///
+        /// * Secret.AccessDenied – Your keys are still readable and your connections are unaffected, but the load balancer can't rotate the secret. Restore access to the secret for Elastic Load Balancing.
+        ///
+        /// * Secret.Deleted – The secret no longer exists, so your targets can't read keys. If the secret is still in its recovery window, restore it and then set a rotation schedule in Secrets Manager. Otherwise, create a new target group.
+        ///
+        ///
+        /// After you correct the condition, the status stays impaired until the next rotation.
+        public var reason: ElasticLoadBalancingv2ClientTypes.QuicCidEncryptionSecretReasonEnum?
+        /// The Amazon Resource Name (ARN) of the secret that Elastic Load Balancing manages for you in Secrets Manager. Your targets read their encryption keys from this secret.
+        public var secretArn: Swift.String?
+        /// The status of the secret. The possible values are:
+        ///
+        /// * active – The secret is available for normal use and rotation.
+        ///
+        /// * impaired – The load balancer can't rotate the secret. For the cause, see Reason.
+        public var secretStatus: ElasticLoadBalancingv2ClientTypes.QuicCidEncryptionSecretStatusEnum?
+
+        public init(
+            reason: ElasticLoadBalancingv2ClientTypes.QuicCidEncryptionSecretReasonEnum? = nil,
+            secretArn: Swift.String? = nil,
+            secretStatus: ElasticLoadBalancingv2ClientTypes.QuicCidEncryptionSecretStatusEnum? = nil
+        ) {
+            self.reason = reason
+            self.secretArn = secretArn
+            self.secretStatus = secretStatus
+        }
     }
 }
 
@@ -3442,6 +3538,8 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
         /// [HTTP/HTTPS protocol] The protocol version. The possible values are GRPC, HTTP1, and HTTP2.
         public var protocolVersion: Swift.String?
+        /// The QUIC connection ID encryption settings for the target group. This appears only if QUIC connection ID encryption is enabled for the target group.
+        public var quicCidEncryption: ElasticLoadBalancingv2ClientTypes.QuicCidEncryption?
         /// The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
         public var targetControlPort: Swift.Int?
         /// The Amazon Resource Name (ARN) of the target group.
@@ -3469,6 +3567,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             port: Swift.Int? = nil,
             `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
             protocolVersion: Swift.String? = nil,
+            quicCidEncryption: ElasticLoadBalancingv2ClientTypes.QuicCidEncryption? = nil,
             targetControlPort: Swift.Int? = nil,
             targetGroupArn: Swift.String? = nil,
             targetGroupName: Swift.String? = nil,
@@ -3489,6 +3588,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             self.port = port
             self.`protocol` = `protocol`
             self.protocolVersion = protocolVersion
+            self.quicCidEncryption = quicCidEncryption
             self.targetControlPort = targetControlPort
             self.targetGroupArn = targetGroupArn
             self.targetGroupName = targetGroupName
@@ -6400,6 +6500,7 @@ extension CreateTargetGroupInput {
         try writer["Port"].write(value.port)
         try writer["Protocol"].write(value.`protocol`)
         try writer["ProtocolVersion"].write(value.protocolVersion)
+        try writer["QuicCidEncryptionEnabled"].write(value.quicCidEncryptionEnabled)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TargetControlPort"].write(value.targetControlPort)
         try writer["TargetType"].write(value.targetType)
@@ -9667,6 +9768,18 @@ extension ElasticLoadBalancingv2ClientTypes.QueryStringKeyValuePair {
     }
 }
 
+extension ElasticLoadBalancingv2ClientTypes.QuicCidEncryption {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.QuicCidEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.QuicCidEncryption()
+        value.secretArn = try reader["SecretArn"].readIfPresent()
+        value.secretStatus = try reader["SecretStatus"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        return value
+    }
+}
+
 extension ElasticLoadBalancingv2ClientTypes.RedirectActionConfig {
 
     static func write(value: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig?, to writer: SmithyFormURL.Writer) throws {
@@ -9909,6 +10022,7 @@ extension ElasticLoadBalancingv2ClientTypes.TargetGroup {
         value.protocolVersion = try reader["ProtocolVersion"].readIfPresent()
         value.ipAddressType = try reader["IpAddressType"].readIfPresent()
         value.targetControlPort = try reader["TargetControlPort"].readIfPresent()
+        value.quicCidEncryption = try reader["QuicCidEncryption"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.QuicCidEncryption.read(from:))
         return value
     }
 }

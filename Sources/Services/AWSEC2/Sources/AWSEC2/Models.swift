@@ -11178,6 +11178,25 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacementResponse: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a volume.
     public struct Volume: Swift.Sendable {
         /// This parameter is not returned by CreateVolume. Information about the volume attachments.
@@ -11232,6 +11251,8 @@ extension EC2ClientTypes {
         public var volumeId: Swift.String?
         /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
         /// The volume type.
         public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -11260,6 +11281,7 @@ extension EC2ClientTypes {
             volumeArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
             self.attachments = attachments
@@ -11286,6 +11308,7 @@ extension EC2ClientTypes {
             self.volumeArn = volumeArn
             self.volumeId = volumeId
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeType = volumeType
         }
     }
@@ -22883,6 +22906,25 @@ public struct CreateFpgaImageOutput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacement: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct EbsBlockDevice: Swift.Sendable {
         /// The Availability Zone where the EBS volume will be created (for example, us-east-1a). Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. If neither is specified, Amazon EC2 automatically selects an Availability Zone within the Region. This parameter is not supported when using [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html), [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
@@ -22937,6 +22979,8 @@ extension EC2ClientTypes {
         ///
         /// This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html) and [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html). Valid range: 100 - 300 MiB/s
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacement?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
         /// * gp2: 1 - 16,384 GiB
@@ -22971,6 +23015,7 @@ extension EC2ClientTypes {
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
@@ -22986,6 +23031,7 @@ extension EC2ClientTypes {
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeSize = volumeSize
             self.volumeType = volumeType
         }
@@ -41351,6 +41397,8 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. Valid range: 100 - 300 MiB/s
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacement?
     /// The volume type. This parameter can be one of the following values:
     ///
     /// * General Purpose SSD: gp2 | gp3
@@ -41389,6 +41437,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         throughput: Swift.Int? = nil,
         trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.availabilityZone = availabilityZone
@@ -41408,6 +41457,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         self.throughput = throughput
         self.trimOnAttach = trimOnAttach
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -41466,6 +41516,8 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var volumeId: Swift.String?
     /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
     /// The volume type.
     public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -41494,6 +41546,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeId: Swift.String? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.attachments = attachments
@@ -41520,6 +41573,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.volumeArn = volumeArn
         self.volumeId = volumeId
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -106253,6 +106307,7 @@ extension CreateVolumeInput {
         try writer["Throughput"].write(value.throughput)
         try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("CreateVolume")
         try writer["Version"].write("2016-11-15")
@@ -118861,6 +118916,7 @@ extension CreateVolumeOutput {
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeType = try reader["volumeType"].readIfPresent()
         return value
     }
@@ -141693,6 +141749,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeSize"].write(value.volumeSize)
         try writer["VolumeType"].write(value.volumeType)
     }
@@ -141714,6 +141771,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         value.volumeInitializationRate = try reader["VolumeInitializationRate"].readIfPresent()
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.ebsCardIndex = try reader["EbsCardIndex"].readIfPresent()
+        value.volumePlacement = try reader["VolumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacement.read(from:))
         return value
     }
 }
@@ -153224,6 +153282,7 @@ extension EC2ClientTypes.Volume {
         value.sseType = try reader["sseType"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
         value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
@@ -153312,6 +153371,34 @@ extension EC2ClientTypes.VolumeModification {
         value.targetMultiAvailabilityZoneConfiguration = try reader["targetMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.targetTrimOnAttach = try reader["targetTrimOnAttach"].readIfPresent()
         value.originalTrimOnAttach = try reader["originalTrimOnAttach"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacement {
+
+    static func write(value: EC2ClientTypes.VolumePlacement?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["GroupId"].write(value.groupId)
+        try writer["PartitionNumber"].write(value.partitionNumber)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacement()
+        value.groupId = try reader["GroupId"].readIfPresent()
+        value.partitionNumber = try reader["PartitionNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacementResponse {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacementResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacementResponse()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.partitionNumber = try reader["partitionNumber"].readIfPresent()
         return value
     }
 }
