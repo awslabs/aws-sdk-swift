@@ -249,11 +249,17 @@ class ECSAWSCredentialIdentityResolverTests: XCTestCase {
 
     func testFullURIRejectsLegacyNumericIPv4Forms() async throws {
         // The fake DNS resolves every form to an allowed address, so only the numeric host check can reject them.
-        let forms = ["127.1", "2130706433", "0x7f.0.0.1", "0x7f000001", "0177.0.0.1", "127.000.000.001", "127.0.0.1."]
+        let forms = [
+            "127.1", "2130706433", "0x7f.0.0.1", "0x7f000001", "0177.0.0.1", "127.0.0.1.",
+            // Leading zeros: `inet_pton` accepts these on Apple platforms, so they must be rejected explicitly.
+            "127.000.000.001", "0127.0.0.1", "127.0.0.010", "169.254.170.02",
+        ]
         let dns = Dictionary(uniqueKeysWithValues: forms.map { ($0, ["127.0.0.1"]) })
         for host in forms {
             try await assertFullURIRejected("http://\(host)/creds", dns: dns)
         }
+        try await assertFullURIRejected("http://[::ffff:0127.0.0.1]/creds")
+        try await assertFullURIRejected("http://[::ffff:127.000.000.001]/creds")
     }
 
     func testFullURIAllowsHostNamesWithNumericOrHexLabels() async throws {

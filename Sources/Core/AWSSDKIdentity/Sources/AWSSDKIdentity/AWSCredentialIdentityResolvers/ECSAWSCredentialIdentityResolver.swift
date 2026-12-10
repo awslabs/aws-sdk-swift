@@ -245,75 +245,6 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         }
     }
 
-    /// Returns `url` with its host replaced by the IP address literal for `ipAddress`.
-    private static func url(_ url: URL, withIPAddress ipAddress: [UInt8]) -> URL? {
-        guard let address = ipAddressString(ipAddress),
-              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-        components.percentEncodedHost = ipAddress.count == 16 ? "[\(address)]" : address
-        return components.url
-    }
-
-    /// Formats 4 or 16 address bytes as an IPv4 or IPv6 address literal (without brackets).
-    private static func ipAddressString(_ ipAddress: [UInt8]) -> String? {
-        let family = ipAddress.count == 4 ? AF_INET : AF_INET6
-        var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
-        let result = ipAddress.withUnsafeBytes { bytes in
-            inet_ntop(family, bytes.baseAddress, &buffer, socklen_t(buffer.count))
-        }
-        return result == nil ? nil : String(cString: buffer)
-    }
-
-    private func isAllowedIPAddress(_ ipAddress: [UInt8]) -> Bool {
-        let isIPv4Loopback = ipAddress.count == 4 && ipAddress[0] == 127 // Loopback CIDR 127.0.0.0/8.
-        return isIPv4Loopback || Self.allowedIPAddresses.contains(ipAddress)
-    }
-
-    /// IP addresses allowed over HTTP in addition to the IPv4 loopback CIDR.
-    ///
-    /// - ECS container host: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
-    /// - EKS Pod Identity Agent (IPv4 and IPv6):
-    ///   https://docs.aws.amazon.com/eks/latest/userguide/pod-id-agent-setup.html
-    private static let allowedIPAddresses: [[UInt8]] = [
-        "169.254.170.2", // ECS container host.
-        "169.254.170.23", // EKS Pod Identity Agent (IPv4).
-        "fd00:ec2::23", // EKS Pod Identity Agent (IPv6).
-        "::1", // IPv6 loopback.
-    ].compactMap(ipAddressBytes)
-
-    /// Parses an IPv4 (dotted-decimal) or IPv6 address literal.
-    ///
-    /// `URL.host` returns IPv6 address literals without the enclosing square brackets, so `host` is expected to be
-    /// unbracketed.
-    ///
-    /// - Returns: The address bytes in network byte order (4 bytes for IPv4, 16 bytes for IPv6),
-    ///   or `nil` if `host` is not an IP address literal. IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) are
-    ///   returned as the 4 bytes of the IPv4 address they map to.
-    private static func ipAddressBytes(_ host: String) -> [UInt8]? {
-        var ipv4 = in_addr()
-        if inet_pton(AF_INET, host, &ipv4) == 1 {
-            return withUnsafeBytes(of: &ipv4) { Array($0) }
-        }
-        var ipv6 = in6_addr()
-        if inet_pton(AF_INET6, host, &ipv6) == 1 {
-            let bytes = withUnsafeBytes(of: &ipv6) { Array($0) }
-            let ipv4MappedPrefix: [UInt8] = Array(repeating: 0, count: 10) + [0xff, 0xff]
-            return bytes.starts(with: ipv4MappedPrefix) ? Array(bytes.suffix(4)) : bytes
-        }
-        return nil
-    }
-
-    /// Whether the last label of `host` is numeric (decimal digits, or `0x` followed by hex digits).
-    ///
-    /// A host like this is an IPv4 address in some legacy form, not a host name (the "ends in a number" rule of
-    /// the WHATWG URL Standard). A trailing dot is ignored.
-    private static func endsInNumber(_ host: String) -> Bool {
-        var labels = host.split(separator: ".", omittingEmptySubsequences: false)
-        if labels.count > 1, labels.last?.isEmpty == true { labels.removeLast() }
-        guard let last = labels.last?.lowercased(), !last.isEmpty else { return false }
-        if last.allSatisfy(\.isASCIIDigit) { return true }
-        return last.hasPrefix("0x") && last.dropFirst(2).allSatisfy(\.isASCIIHexDigit)
-    }
-
     private func fetchCredentials(request: URLRequest) async throws -> AWSCredentialIdentity {
         // If status code is 200, parse response payload into AWS credentials and return it.
         do {
@@ -351,6 +282,99 @@ public struct ECSAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
                 + "Failed to retrieve credentials: \(error)"
             )
         }
+    }
+}
+
+// MARK: - IP address helpers
+
+extension ECSAWSCredentialIdentityResolver {
+
+    /// Returns `url` with its host replaced by the IP address literal for `ipAddress`.
+    private static func url(_ url: URL, withIPAddress ipAddress: [UInt8]) -> URL? {
+        guard let address = ipAddressString(ipAddress),
+              var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        components.percentEncodedHost = ipAddress.count == 16 ? "[\(address)]" : address
+        return components.url
+    }
+
+    /// Formats 4 or 16 address bytes as an IPv4 or IPv6 address literal (without brackets).
+    private static func ipAddressString(_ ipAddress: [UInt8]) -> String? {
+        let family = ipAddress.count == 4 ? AF_INET : AF_INET6
+        var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
+        let result = ipAddress.withUnsafeBytes { bytes in
+            inet_ntop(family, bytes.baseAddress, &buffer, socklen_t(buffer.count))
+        }
+        guard result != nil else { return nil }
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    }
+
+    private func isAllowedIPAddress(_ ipAddress: [UInt8]) -> Bool {
+        let isIPv4Loopback = ipAddress.count == 4 && ipAddress[0] == 127 // Loopback CIDR 127.0.0.0/8.
+        return isIPv4Loopback || Self.allowedIPAddresses.contains(ipAddress)
+    }
+
+    /// IP addresses allowed over HTTP in addition to the IPv4 loopback CIDR.
+    ///
+    /// - ECS container host: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+    /// - EKS Pod Identity Agent (IPv4 and IPv6):
+    ///   https://docs.aws.amazon.com/eks/latest/userguide/pod-id-agent-setup.html
+    private static let allowedIPAddresses: [[UInt8]] = [
+        "169.254.170.2", // ECS container host.
+        "169.254.170.23", // EKS Pod Identity Agent (IPv4).
+        "fd00:ec2::23", // EKS Pod Identity Agent (IPv6).
+        "::1", // IPv6 loopback.
+    ].compactMap(ipAddressBytes)
+
+    /// Parses an IPv4 (dotted-decimal) or IPv6 address literal.
+    ///
+    /// `URL.host` returns IPv6 address literals without the enclosing square brackets, so `host` is expected to be
+    /// unbracketed.
+    ///
+    /// - Returns: The address bytes in network byte order (4 bytes for IPv4, 16 bytes for IPv6),
+    ///   or `nil` if `host` is not an IP address literal. IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) are
+    ///   returned as the 4 bytes of the IPv4 address they map to.
+    private static func ipAddressBytes(_ host: String) -> [UInt8]? {
+        // `inet_pton` accepts leading zeros on Apple platforms (e.g. `0127.0.0.1` as 127.0.0.1) but not on Linux,
+        // and other parsers read them as octal (87.0.0.1), so only canonical dotted-decimal IPv4 is accepted.
+        // This also applies to IPv4 embedded in IPv6 (`::ffff:a.b.c.d`).
+        if host.contains("."), !isCanonicalDottedDecimal(String(host.split(separator: ":").last ?? "")) {
+            return nil
+        }
+        var ipv4 = in_addr()
+        if inet_pton(AF_INET, host, &ipv4) == 1 {
+            return withUnsafeBytes(of: &ipv4) { Array($0) }
+        }
+        var ipv6 = in6_addr()
+        if inet_pton(AF_INET6, host, &ipv6) == 1 {
+            let bytes = withUnsafeBytes(of: &ipv6) { Array($0) }
+            let ipv4MappedPrefix: [UInt8] = Array(repeating: 0, count: 10) + [0xff, 0xff]
+            return bytes.starts(with: ipv4MappedPrefix) ? Array(bytes.suffix(4)) : bytes
+        }
+        return nil
+    }
+
+    /// Whether `string` is an IPv4 address in canonical dotted-decimal form: four decimal numbers from 0 to 255,
+    /// without leading zeros.
+    private static func isCanonicalDottedDecimal(_ string: String) -> Bool {
+        let parts = string.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count == 4 && parts.allSatisfy { part in
+            guard (1...3).contains(part.count), part.allSatisfy(\.isASCIIDigit), let value = Int(part) else {
+                return false
+            }
+            return value <= 255 && (part.count == 1 || part.first != "0")
+        }
+    }
+
+    /// Whether the last label of `host` is numeric (decimal digits, or `0x` followed by hex digits).
+    ///
+    /// A host like this is an IPv4 address in some legacy form, not a host name (the "ends in a number" rule of
+    /// the WHATWG URL Standard). A trailing dot is ignored.
+    private static func endsInNumber(_ host: String) -> Bool {
+        var labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        if labels.count > 1, labels.last?.isEmpty == true { labels.removeLast() }
+        guard let last = labels.last?.lowercased(), !last.isEmpty else { return false }
+        if last.allSatisfy(\.isASCIIDigit) { return true }
+        return last.hasPrefix("0x") && last.dropFirst(2).allSatisfy(\.isASCIIHexDigit)
     }
 }
 
