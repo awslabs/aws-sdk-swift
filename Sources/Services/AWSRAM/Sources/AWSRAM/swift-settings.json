@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.ram#AmazonResourceSharing",
+    "modelPath": "codegen/sdk-codegen/aws-models/ram.json"
+}

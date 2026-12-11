@@ -454,8 +454,8 @@ val w02_awsQuery = listOf( // 7 svcs
 val schemaBasedRestJson1Services: List<String> = buildList {
     addAll(w01_restJson1)
     addAll(w02_restJson1)
-    // addAll(w03_restJson1)
-    // addAll(w04_restJson1)
+    addAll(w03_restJson1)
+    addAll(w04_restJson1)
     // addAll(w05_restJson1)
     // addAll(w06_restJson1)
     // addAll(w07_restJson1)

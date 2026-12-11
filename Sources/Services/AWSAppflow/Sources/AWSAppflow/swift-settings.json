@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.appflow#SandstoneConfigurationServiceLambda",
+    "modelPath": "codegen/sdk-codegen/aws-models/appflow.json"
+}
