@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.autoscaling#AutoScaling_2011_01_01",
+    "modelPath": "codegen/sdk-codegen/aws-models/auto-scaling.json"
+}

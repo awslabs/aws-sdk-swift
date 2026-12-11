@@ -424,6 +424,31 @@ val w11_restJson1 = listOf( // 27 svcs
     "com.amazonaws.sagemakertrainingsessionruntime#",
 )
 
+// Schema-based serde rollout waves for awsQuery services.
+// Services are those in aws-sdk-go-v2's w20_awsQuery wave, in the same order, split in two:
+// https://github.com/aws/aws-sdk-go-v2/blob/main/codegen/sdk-codegen/build.gradle.kts
+// CloudWatch also has the awsQuery trait, but it is already schema-based because it supports rpcv2Cbor.
+// Entries are service shape ID prefixes.
+val w01_awsQuery = listOf( // 8 svcs
+    "com.amazonaws.cloudsearch#",
+    "com.amazonaws.elasticbeanstalk#",
+    "com.amazonaws.redshift#",
+    "com.amazonaws.ses#",
+    "com.amazonaws.autoscaling#",
+    "com.amazonaws.cloudformation#",
+    "com.amazonaws.iam#",
+    "com.amazonaws.elasticloadbalancingv2#",
+)
+val w02_awsQuery = listOf( // 7 svcs
+    "com.amazonaws.elasticloadbalancing#",
+    "com.amazonaws.docdb#",
+    "com.amazonaws.neptune#",
+    "com.amazonaws.rds#",
+    "com.amazonaws.sts#",
+    "com.amazonaws.sns#",
+    "com.amazonaws.elasticache#",
+)
+
 // restJson1 services that are code-generated with schema-based serde.
 // Uncomment a wave to roll it out.
 val schemaBasedRestJson1Services: List<String> = buildList {
@@ -444,6 +469,12 @@ val schemaBasedRestJson1Services: List<String> = buildList {
     add("com.amazonaws.polly#")
 }
 
+// awsQuery services that are code-generated with schema-based serde.
+// Uncomment a wave to roll it out.
+val schemaBasedAWSQueryServices: List<String> = buildList {
+    addAll(w01_awsQuery)
+    // addAll(w02_awsQuery)
+}
 
 // Returns true if the service should be code-generated with schema-based serde.
 // Services may also be opted in with the `forceSchemaBasedServices` property, a comma-separated
@@ -453,7 +484,7 @@ fun useForceSchemaBased(service: ServiceShape): Boolean {
         ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
         .orEmpty()
     val serviceId = service.id.toString()
-    return (schemaBasedRestJson1Services + overrides).any { serviceId.startsWith(it) }
+    return (schemaBasedRestJson1Services + schemaBasedAWSQueryServices + overrides).any { serviceId.startsWith(it) }
 }
 
 // Returns an AwsService model for every JSON file found in in directory defined by property `modelsDirProp`

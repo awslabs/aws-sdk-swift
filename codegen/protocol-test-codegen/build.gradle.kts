@@ -45,6 +45,7 @@ val enabledProtocols = listOf(
     ProtocolTest("RestXmlTestSDK", "aws.protocoltests.restxml#RestXml"),
     ProtocolTest("RestXmlWithNamespaceTestSDK", "aws.protocoltests.restxml.xmlns#RestXmlWithNamespace"),
     ProtocolTest("AWSQueryTestSDK", "aws.protocoltests.query#AwsQuery"),
+    ProtocolTest("AWSQueryTestSDKSchemaBased", "aws.protocoltests.query#AwsQuery", forceSchemaBased = true),
     ProtocolTest("RPCV2CBORTestSDK", "smithy.protocoltests.rpcv2Cbor#RpcV2Protocol"),
     ProtocolTest("AWSJson10TestQueryCompatSDK", "aws.protocoltests.json10#QueryCompatibleJsonRpc10"),
     ProtocolTest("RPCV2CBORTestQueryCompatSDK", "aws.protocoltests.rpcv2cbor#QueryCompatibleRpcV2Protocol"),

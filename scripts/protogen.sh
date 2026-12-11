@@ -26,6 +26,7 @@ rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codege
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/RestXmlWithNamespaceTestSDK/swift-codegen/RestXmlWithNamespaceTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/Ec2QueryTestSDK/swift-codegen/Ec2QueryTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSQueryTestSDK/swift-codegen/AWSQueryTestSDK/Package.swift
+rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/AWSQueryTestSDKSchemaBased/swift-codegen/AWSQueryTestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/APIGatewayTestSDK/swift-codegen/APIGatewayTestSDK/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/APIGatewayTestSDKSchemaBased/swift-codegen/APIGatewayTestSDKSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codegen/GlacierTestSDK/swift-codegen/GlacierTestSDK/Package.swift
@@ -42,6 +43,7 @@ rm -f codegen/protocol-test-codegen/build/smithyprojections/protocol-test-codege
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/RestJsonExtras/swift-codegen/RestJsonExtras/Package.swift
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/RestJsonExtrasSchemaBased/swift-codegen/RestJsonExtrasSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/AwsQueryExtras/swift-codegen/AwsQueryExtras/Package.swift
+rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/AwsQueryExtrasSchemaBased/swift-codegen/AwsQueryExtrasSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/StringArrayEndpointParam/swift-codegen/StringArrayEndpointParam/Package.swift
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/StringArrayEndpointParamSchemaBased/swift-codegen/StringArrayEndpointParamSchemaBased/Package.swift
 rm -f codegen/protocol-test-codegen-local/build/smithyprojections/protocol-test-codegen-local/EndpointBDD/swift-codegen/EndpointBDD/Package.swift
