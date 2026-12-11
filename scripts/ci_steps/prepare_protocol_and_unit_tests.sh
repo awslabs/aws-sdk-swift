@@ -15,6 +15,7 @@ cat Package.swift
 ./gradlew -p codegen/smithy-aws-swift-codegen build
 ./gradlew -p codegen/protocol-test-codegen build
 ./gradlew -p codegen/protocol-test-codegen-local build
+./gradlew -p codegen/presign-test-codegen build
 ./gradlew --stop
 
 # Run aws-sdk-swift protocol and unit tests as a separate step

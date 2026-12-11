@@ -14,5 +14,6 @@ rm -rf codegen/.build
 rm -rf codegen/sdk-codegen/build
 rm -rf codegen/protocol-test-codegen/build
 rm -rf codegen/protocol-test-codegen-local/build
+rm -rf codegen/presign-test-codegen/build
 rm -rf codegen/smithy-aws-swift-codegen/build
 
