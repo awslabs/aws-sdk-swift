@@ -7,7 +7,10 @@
 
 import Foundation
 import XCTest
-@testable import class AWSSDKIdentity.CachedAWSCredentialIdentityResolver
+import struct Smithy.Attributes
+import struct SmithyIdentity.AWSCredentialIdentity
+import protocol SmithyIdentity.AWSCredentialIdentityResolver
+@testable import AWSSDKIdentity
 
 class CachedAWSCredentialIdentityResolverTests: XCTestCase {
 
@@ -73,5 +76,57 @@ class CachedAWSCredentialIdentityResolverTests: XCTestCase {
         XCTAssertEqual(credentials.accessKey, accessKey)
         XCTAssertEqual(credentials.secret, secret)
         XCTAssertEqual(credentials.accountID, accountID)
+    }
+
+    // An eligible SDK source is wrapped in a CredentialsCache, so the refresh lifecycle decides when to
+    // refetch and refreshTime is ignored. refreshTime 0 would refetch on every call in the plain path.
+    func testEligibleSourceUsesRefreshLifecycleIgnoringRefreshTime() async throws {
+        let counter = Counter()
+        let expiration = Date().addingTimeInterval(3600)
+        let source = EligibleMockResolver {
+            await counter.increment()
+            return AWSCredentialIdentity(accessKey: "AK", secret: "SK", expiration: expiration)
+        }
+        let subject = CachedAWSCredentialIdentityResolver(source: source, refreshTime: 0, now: { Date() })
+
+        _ = try await subject.getIdentity()
+        _ = try await subject.getIdentity()
+        _ = try await subject.getIdentity()
+
+        let count = await counter.get()
+        XCTAssertEqual(count, 1, "an eligible SDK source should be cached by the refresh lifecycle, not refetched per refreshTime")
+    }
+
+    // Invalidating an eligible-source wrapper routes through the lifecycle cache and forces the next call
+    // to refresh. A customer's own source has no lifecycle cache, so invalidate is a no-op there.
+    func testEligibleSourceInvalidateForcesRefresh() async throws {
+        let counter = Counter()
+        let expiration = Date().addingTimeInterval(3600)
+        let source = EligibleMockResolver {
+            await counter.increment()
+            let n = await counter.get()
+            return AWSCredentialIdentity(accessKey: "AK\(n)", secret: "SK", expiration: expiration)
+        }
+        let subject = CachedAWSCredentialIdentityResolver(source: source, refreshTime: 60, now: { Date() })
+
+        let first = try await subject.getIdentity()
+        XCTAssertEqual(first.accessKey, "AK1")
+
+        await subject.invalidate(first)
+        let second = try await subject.getIdentity()
+        XCTAssertEqual(second.accessKey, "AK2", "invalidate should route through the lifecycle cache and force a refresh")
+    }
+}
+
+/// An SDK-style source the refresh lifecycle covers, for exercising the eligible-source path.
+private struct EligibleMockResolver: AWSCredentialIdentityResolver, RefreshLifecycleEligible {
+    let onGetIdentity: @Sendable () async throws -> AWSCredentialIdentity
+
+    init(_ onGetIdentity: @escaping @Sendable () async throws -> AWSCredentialIdentity) {
+        self.onGetIdentity = onGetIdentity
+    }
+
+    func getIdentity(identityProperties: Attributes?) async throws -> AWSCredentialIdentity {
+        try await onGetIdentity()
     }
 }

@@ -6,6 +6,7 @@
 //
 
 @_spi(FileBasedConfig) import AWSSDKCommon
+import InternalAWSSSOOIDC
 import struct Foundation.Data
 import struct Foundation.Date
 import class Foundation.FileManager
@@ -73,11 +74,23 @@ public struct SSOAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
         if let ssoSessionName {
             region = try getProperty(ssoSessionName, .ssoSession, "sso_region", fileBasedConfig)
             tokenFeatureIDs = [CredentialFeatureID.CREDENTIALS_PROFILE_SSO.rawValue]
-            ssoToken = try await SSOBearerTokenIdentityResolver(
-                profileName: resolvedProfileName,
-                configFilePath: configFilePath,
-                credentialFeatureIDs: credentialFeatureIDs + tokenFeatureIDs
-            ).getIdentity(identityProperties: identityProperties)
+            do {
+                ssoToken = try await SSOBearerTokenIdentityResolver(
+                    profileName: resolvedProfileName,
+                    configFilePath: configFilePath,
+                    credentialFeatureIDs: credentialFeatureIDs + tokenFeatureIDs
+                ).getIdentity(identityProperties: identityProperties)
+            } catch let error where error is ClientError || error is InvalidGrantException {
+                // An expired or ended SSO session surfaces either as a ClientError or, when CreateToken
+                // rejects the refresh grant, as InvalidGrantException (a modeled service error, not a
+                // ClientError). Either way the token cannot be refreshed without `aws sso login`, so
+                // signal the cache to keep serving still-valid cached credentials and surface the
+                // re-login message once they expire.
+                throw RecoverableWhileCachedValidError(
+                    underlying: error,
+                    actionableMessage: "Failed to resolve SSO token. Sign in again, for example with `aws sso login`."
+                )
+            }
         } else { // Handle Legacy token flow.
             region = try getProperty(resolvedProfileName, .profile, "sso_region", fileBasedConfig)
             tokenFeatureIDs = [CredentialFeatureID.CREDENTIALS_PROFILE_SSO_LEGACY.rawValue]
@@ -140,7 +153,7 @@ public struct SSOAWSCredentialIdentityResolver: AWSCredentialIdentityResolver {
 // sso-sesion flow (in SSOBearerTokenIdentityResolver):
 //   - Token file is located in ~/.aws/sso/cache/<SHA-1-hash-of-sso-session-name>.json
 //   - Refreshes SSO token if it's about to expire / has expired.
-private struct SSOBearerTokenLegacyResolver {
+struct SSOBearerTokenLegacyResolver {
     func getSSOTokenWithLegacyFlow(
         profileName: String,
         fileBasedConfig: CRTFileBasedConfiguration
@@ -157,12 +170,22 @@ private struct SSOBearerTokenLegacyResolver {
         }
 
         let tokenURL = try getSSOTokenFileURL(ssoStartURL: ssoStartURL)
+        return try bearerTokenIdentity(fromTokenFileURL: tokenURL)
+    }
+
+    // bearerTokenIdentity loads the legacy token from the given file and returns a bearer identity. If
+    // the token has expired it throws RecoverableWhileCachedValidError: a legacy token can't be refreshed,
+    // so the cache keeps serving still-valid cached role credentials and surfaces the re-login message only
+    // once they expire, matching the sso-session path.
+    func bearerTokenIdentity(fromTokenFileURL tokenURL: URL) throws -> BearerTokenIdentity {
         let token = try loadToken(fileURL: tokenURL)
 
         guard Date() < token.expiresAt else {
-            throw ClientError.invalidValue(
-                "SSOAWSCredentialIdentityResolver: "
-                + "SSO token retrieved with legacy flow has expired."
+            throw RecoverableWhileCachedValidError(
+                underlying: nil,
+                actionableMessage: "SSOAWSCredentialIdentityResolver: "
+                    + "SSO token retrieved with legacy flow has expired. "
+                    + "Sign in again, for example with `aws sso login`."
             )
         }
 
@@ -193,9 +216,10 @@ private struct SSOBearerTokenLegacyResolver {
             let token = try decoder.decode(SSOToken.self, from: data)
             return token
         } catch {
-            throw ClientError.dataNotFound(
-                "SSOAWSCredentialIdentityResolver: "
-                + "Failed to load SSO token with legacy flow."
+            throw NonRecoverableCredentialError(
+                underlying: error,
+                actionableMessage: "SSOAWSCredentialIdentityResolver: "
+                    + "Failed to load SSO token with legacy flow. Sign in again, for example with `aws sso login`."
             )
         }
     }
