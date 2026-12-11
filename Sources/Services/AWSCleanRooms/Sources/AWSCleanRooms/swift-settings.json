@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.cleanrooms#AWSBastionControlPlaneServiceLambda",
+    "modelPath": "codegen/sdk-codegen/aws-models/cleanrooms.json"
+}

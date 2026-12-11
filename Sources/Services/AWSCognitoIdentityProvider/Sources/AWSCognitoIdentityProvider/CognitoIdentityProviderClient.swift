@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -61,7 +62,6 @@ import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 import struct Smithy.Document
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -74,6 +74,7 @@ public final class CognitoIdentityProviderClient: AWSClientRuntime.AWSServiceCli
     public let config: CognitoIdentityProviderClient.CognitoIdentityProviderClientConfig
     let serviceName = "Cognito Identity Provider"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use CognitoIdentityProviderClient.CognitoIdentityProviderClientConfig instead")
     public typealias Config = CognitoIdentityProviderClient.CognitoIdentityProviderClientConfiguration
@@ -84,6 +85,7 @@ public final class CognitoIdentityProviderClient: AWSClientRuntime.AWSServiceCli
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: CognitoIdentityProviderClient.CognitoIdentityProviderClientConfig) instead")
@@ -128,6 +130,7 @@ extension CognitoIdentityProviderClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +177,7 @@ extension CognitoIdentityProviderClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +204,7 @@ extension CognitoIdentityProviderClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Cognito Identity Provider")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +234,7 @@ extension CognitoIdentityProviderClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +261,7 @@ extension CognitoIdentityProviderClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Cognito Identity Provider")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +292,7 @@ extension CognitoIdentityProviderClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +323,7 @@ extension CognitoIdentityProviderClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Cognito Identity Provider"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +368,7 @@ extension CognitoIdentityProviderClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +415,7 @@ extension CognitoIdentityProviderClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +442,7 @@ extension CognitoIdentityProviderClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Cognito Identity Provider")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +472,7 @@ extension CognitoIdentityProviderClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +499,7 @@ extension CognitoIdentityProviderClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Cognito Identity Provider")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +530,7 @@ extension CognitoIdentityProviderClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +561,7 @@ extension CognitoIdentityProviderClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Cognito Identity Provider"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +596,7 @@ extension CognitoIdentityProviderClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -637,7 +654,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserImportInProgressException` : This exception is thrown when you're trying to modify a user pool while a user import job is in progress for that pool.
     public func addCustomAttributes(input: AddCustomAttributesInput) async throws -> AddCustomAttributesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -667,7 +684,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddCustomAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -678,7 +696,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddCustomAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddCustomAttributesInput, AddCustomAttributesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -716,7 +734,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func addUserPoolClientSecret(input: AddUserPoolClientSecretInput) async throws -> AddUserPoolClientSecretOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -746,7 +764,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AddUserPoolClientSecretOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -757,7 +776,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AddUserPoolClientSecretOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AddUserPoolClientSecretInput, AddUserPoolClientSecretOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -800,7 +819,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminAddUserToGroup(input: AdminAddUserToGroupInput) async throws -> AdminAddUserToGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -830,7 +849,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminAddUserToGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -841,7 +861,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminAddUserToGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminAddUserToGroupInput, AdminAddUserToGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -892,7 +912,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminConfirmSignUp(input: AdminConfirmSignUpInput) async throws -> AdminConfirmSignUpOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -922,7 +942,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminConfirmSignUpOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -933,7 +954,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminConfirmSignUpOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminConfirmSignUpInput, AdminConfirmSignUpOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -986,7 +1007,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminCreateUser(input: AdminCreateUserInput) async throws -> AdminCreateUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1016,7 +1037,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminCreateUserInput, AdminCreateUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminCreateUserInput, AdminCreateUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminCreateUserInput, AdminCreateUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminCreateUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1027,7 +1049,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminCreateUserInput, AdminCreateUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminCreateUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminCreateUserInput, AdminCreateUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminCreateUserInput, AdminCreateUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminCreateUserInput, AdminCreateUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminCreateUserInput, AdminCreateUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1071,7 +1093,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminDeleteSoftwareToken(input: AdminDeleteSoftwareTokenInput) async throws -> AdminDeleteSoftwareTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1101,7 +1123,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminDeleteSoftwareTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1112,7 +1135,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminDeleteSoftwareTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminDeleteSoftwareTokenInput, AdminDeleteSoftwareTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1155,7 +1178,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminDeleteUser(input: AdminDeleteUserInput) async throws -> AdminDeleteUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1185,7 +1208,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminDeleteUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1196,7 +1220,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminDeleteUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminDeleteUserInput, AdminDeleteUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1239,7 +1263,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminDeleteUserAttributes(input: AdminDeleteUserAttributesInput) async throws -> AdminDeleteUserAttributesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1269,7 +1293,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminDeleteUserAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1280,7 +1305,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminDeleteUserAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminDeleteUserAttributesInput, AdminDeleteUserAttributesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1324,7 +1349,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminDisableProviderForUser(input: AdminDisableProviderForUserInput) async throws -> AdminDisableProviderForUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1354,7 +1379,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminDisableProviderForUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1365,7 +1391,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminDisableProviderForUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminDisableProviderForUserInput, AdminDisableProviderForUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1408,7 +1434,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminDisableUser(input: AdminDisableUserInput) async throws -> AdminDisableUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1438,7 +1464,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminDisableUserInput, AdminDisableUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminDisableUserInput, AdminDisableUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminDisableUserInput, AdminDisableUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminDisableUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1449,7 +1476,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminDisableUserInput, AdminDisableUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminDisableUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminDisableUserInput, AdminDisableUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDisableUserInput, AdminDisableUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminDisableUserInput, AdminDisableUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminDisableUserInput, AdminDisableUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1492,7 +1519,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminEnableUser(input: AdminEnableUserInput) async throws -> AdminEnableUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1522,7 +1549,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminEnableUserInput, AdminEnableUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminEnableUserInput, AdminEnableUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminEnableUserInput, AdminEnableUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminEnableUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1533,7 +1561,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminEnableUserInput, AdminEnableUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminEnableUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminEnableUserInput, AdminEnableUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminEnableUserInput, AdminEnableUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminEnableUserInput, AdminEnableUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminEnableUserInput, AdminEnableUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1577,7 +1605,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminForgetDevice(input: AdminForgetDeviceInput) async throws -> AdminForgetDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1607,7 +1635,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminForgetDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1618,7 +1647,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminForgetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminForgetDeviceInput, AdminForgetDeviceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1661,7 +1690,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func adminGetDevice(input: AdminGetDeviceInput) async throws -> AdminGetDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1691,7 +1720,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminGetDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1702,7 +1732,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminGetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminGetDeviceInput, AdminGetDeviceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1745,7 +1775,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminGetUser(input: AdminGetUserInput) async throws -> AdminGetUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1775,7 +1805,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminGetUserInput, AdminGetUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminGetUserInput, AdminGetUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminGetUserInput, AdminGetUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminGetUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1786,7 +1817,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminGetUserInput, AdminGetUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminGetUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminGetUserInput, AdminGetUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetUserInput, AdminGetUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetUserInput, AdminGetUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminGetUserInput, AdminGetUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1836,7 +1867,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminGetUserAuthFactors(input: AdminGetUserAuthFactorsInput) async throws -> AdminGetUserAuthFactorsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1866,7 +1897,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminGetUserAuthFactorsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1877,7 +1909,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminGetUserAuthFactorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminGetUserAuthFactorsInput, AdminGetUserAuthFactorsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -1939,7 +1971,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminInitiateAuth(input: AdminInitiateAuthInput) async throws -> AdminInitiateAuthOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1969,7 +2001,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminInitiateAuthOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1980,7 +2013,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminInitiateAuthOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminInitiateAuthInput, AdminInitiateAuthOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2025,7 +2058,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminLinkProviderForUser(input: AdminLinkProviderForUserInput) async throws -> AdminLinkProviderForUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2055,7 +2088,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminLinkProviderForUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2066,7 +2100,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminLinkProviderForUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminLinkProviderForUserInput, AdminLinkProviderForUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2109,7 +2143,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func adminListDevices(input: AdminListDevicesInput) async throws -> AdminListDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2139,7 +2173,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminListDevicesInput, AdminListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminListDevicesInput, AdminListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminListDevicesInput, AdminListDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminListDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2150,7 +2185,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminListDevicesInput, AdminListDevicesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminListDevicesInput, AdminListDevicesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListDevicesInput, AdminListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListDevicesInput, AdminListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminListDevicesInput, AdminListDevicesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2193,7 +2228,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminListGroupsForUser(input: AdminListGroupsForUserInput) async throws -> AdminListGroupsForUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2223,7 +2258,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminListGroupsForUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2234,7 +2270,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminListGroupsForUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminListGroupsForUserInput, AdminListGroupsForUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2278,7 +2314,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolAddOnNotEnabledException` : This exception is thrown when user pool add-ons aren't enabled.
     public func adminListUserAuthEvents(input: AdminListUserAuthEventsInput) async throws -> AdminListUserAuthEventsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2308,7 +2344,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminListUserAuthEventsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2319,7 +2356,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminListUserAuthEventsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminListUserAuthEventsInput, AdminListUserAuthEventsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2358,7 +2395,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminListUserSessions(input: AdminListUserSessionsInput) async throws -> AdminListUserSessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2388,7 +2425,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminListUserSessionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2399,7 +2437,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminListUserSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminListUserSessionsInput, AdminListUserSessionsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2442,7 +2480,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminRemoveUserFromGroup(input: AdminRemoveUserFromGroupInput) async throws -> AdminRemoveUserFromGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2472,7 +2510,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminRemoveUserFromGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2483,7 +2522,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminRemoveUserFromGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminRemoveUserFromGroupInput, AdminRemoveUserFromGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2533,7 +2572,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminResetUserPassword(input: AdminResetUserPasswordInput) async throws -> AdminResetUserPasswordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2563,7 +2602,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminResetUserPasswordOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2574,7 +2614,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminResetUserPasswordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminResetUserPasswordInput, AdminResetUserPasswordOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2633,7 +2673,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminRespondToAuthChallenge(input: AdminRespondToAuthChallengeInput) async throws -> AdminRespondToAuthChallengeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2663,7 +2703,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminRespondToAuthChallengeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2674,7 +2715,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminRespondToAuthChallengeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminRespondToAuthChallengeInput, AdminRespondToAuthChallengeOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2713,7 +2754,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminRevokeUserSession(input: AdminRevokeUserSessionInput) async throws -> AdminRevokeUserSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2743,7 +2784,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminRevokeUserSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2754,7 +2796,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminRevokeUserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminRevokeUserSessionInput, AdminRevokeUserSessionOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2798,7 +2840,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminSetUserMFAPreference(input: AdminSetUserMFAPreferenceInput) async throws -> AdminSetUserMFAPreferenceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2828,7 +2870,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminSetUserMFAPreferenceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2839,7 +2882,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminSetUserMFAPreferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminSetUserMFAPreferenceInput, AdminSetUserMFAPreferenceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2884,7 +2927,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminSetUserPassword(input: AdminSetUserPasswordInput) async throws -> AdminSetUserPasswordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2914,7 +2957,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminSetUserPasswordOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2925,7 +2969,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminSetUserPasswordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminSetUserPasswordInput, AdminSetUserPasswordOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -2967,7 +3011,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminSetUserSettings(input: AdminSetUserSettingsInput) async throws -> AdminSetUserSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2997,7 +3041,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminSetUserSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3008,7 +3053,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminSetUserSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminSetUserSettingsInput, AdminSetUserSettingsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3052,7 +3097,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolAddOnNotEnabledException` : This exception is thrown when user pool add-ons aren't enabled.
     public func adminUpdateAuthEventFeedback(input: AdminUpdateAuthEventFeedbackInput) async throws -> AdminUpdateAuthEventFeedbackOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3082,7 +3127,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminUpdateAuthEventFeedbackOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3093,7 +3139,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminUpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminUpdateAuthEventFeedbackInput, AdminUpdateAuthEventFeedbackOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3137,7 +3183,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminUpdateDeviceStatus(input: AdminUpdateDeviceStatusInput) async throws -> AdminUpdateDeviceStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3167,7 +3213,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminUpdateDeviceStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3178,7 +3225,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminUpdateDeviceStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminUpdateDeviceStatusInput, AdminUpdateDeviceStatusOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3231,7 +3278,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminUpdateUserAttributes(input: AdminUpdateUserAttributesInput) async throws -> AdminUpdateUserAttributesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3261,7 +3308,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminUpdateUserAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3272,7 +3320,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminUpdateUserAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminUpdateUserAttributesInput, AdminUpdateUserAttributesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3324,7 +3372,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func adminUserGlobalSignOut(input: AdminUserGlobalSignOutInput) async throws -> AdminUserGlobalSignOutOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3354,7 +3402,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AdminUserGlobalSignOutOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3365,7 +3414,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AdminUserGlobalSignOutOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AdminUserGlobalSignOutInput, AdminUserGlobalSignOutOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3405,7 +3454,7 @@ extension CognitoIdentityProviderClient {
     /// - `SoftwareTokenMFANotFoundException` : This exception is thrown when the software token time-based one-time password (TOTP) multi-factor authentication (MFA) isn't activated for the user pool.
     public func associateSoftwareToken(input: AssociateSoftwareTokenInput) async throws -> AssociateSoftwareTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3433,7 +3482,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateSoftwareTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3444,7 +3494,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateSoftwareTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateSoftwareTokenInput, AssociateSoftwareTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3495,7 +3545,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func cancelPointInTimeRecovery(input: CancelPointInTimeRecoveryInput) async throws -> CancelPointInTimeRecoveryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3525,7 +3575,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelPointInTimeRecoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3536,7 +3587,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelPointInTimeRecoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelPointInTimeRecoveryInput, CancelPointInTimeRecoveryOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3581,7 +3632,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func changePassword(input: ChangePasswordInput) async throws -> ChangePasswordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3609,7 +3660,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ChangePasswordInput, ChangePasswordOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ChangePasswordInput, ChangePasswordOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ChangePasswordInput, ChangePasswordOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ChangePasswordOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3620,7 +3672,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ChangePasswordInput, ChangePasswordOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ChangePasswordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ChangePasswordInput, ChangePasswordOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ChangePasswordInput, ChangePasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ChangePasswordInput, ChangePasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ChangePasswordInput, ChangePasswordOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3666,7 +3718,7 @@ extension CognitoIdentityProviderClient {
     /// - `WebAuthnRelyingPartyMismatchException` : This exception is thrown when the given passkey credential is associated with a different relying party ID than the user pool relying party ID.
     public func completeWebAuthnRegistration(input: CompleteWebAuthnRegistrationInput) async throws -> CompleteWebAuthnRegistrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3694,7 +3746,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CompleteWebAuthnRegistrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3705,7 +3758,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CompleteWebAuthnRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CompleteWebAuthnRegistrationInput, CompleteWebAuthnRegistrationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3752,7 +3805,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func confirmDevice(input: ConfirmDeviceInput) async throws -> ConfirmDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3780,7 +3833,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ConfirmDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3791,7 +3845,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ConfirmDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ConfirmDeviceInput, ConfirmDeviceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3841,7 +3895,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func confirmForgotPassword(input: ConfirmForgotPasswordInput) async throws -> ConfirmForgotPasswordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3869,7 +3923,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ConfirmForgotPasswordOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3880,7 +3935,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ConfirmForgotPasswordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ConfirmForgotPasswordInput, ConfirmForgotPasswordOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -3928,7 +3983,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func confirmSignUp(input: ConfirmSignUpInput) async throws -> ConfirmSignUpOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3956,7 +4011,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ConfirmSignUpOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3967,7 +4023,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ConfirmSignUpOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ConfirmSignUpInput, ConfirmSignUpOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4019,7 +4075,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createCIMDPolicy(input: CreateCIMDPolicyInput) async throws -> CreateCIMDPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4049,7 +4105,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCIMDPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4060,7 +4117,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCIMDPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCIMDPolicyInput, CreateCIMDPolicyOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4104,7 +4161,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createGroup(input: CreateGroupInput) async throws -> CreateGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4134,7 +4191,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateGroupInput, CreateGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateGroupInput, CreateGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateGroupInput, CreateGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4145,7 +4203,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateGroupInput, CreateGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateGroupInput, CreateGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGroupInput, CreateGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateGroupInput, CreateGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateGroupInput, CreateGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4188,7 +4246,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createIdentityProvider(input: CreateIdentityProviderInput) async throws -> CreateIdentityProviderOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4218,7 +4276,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateIdentityProviderOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4229,7 +4288,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateIdentityProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateIdentityProviderInput, CreateIdentityProviderOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4274,7 +4333,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createManagedLoginBranding(input: CreateManagedLoginBrandingInput) async throws -> CreateManagedLoginBrandingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4304,7 +4363,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateManagedLoginBrandingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4315,7 +4375,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateManagedLoginBrandingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateManagedLoginBrandingInput, CreateManagedLoginBrandingOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4358,7 +4418,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createResourceServer(input: CreateResourceServerInput) async throws -> CreateResourceServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4388,7 +4448,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateResourceServerInput, CreateResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateResourceServerInput, CreateResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateResourceServerInput, CreateResourceServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateResourceServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4399,7 +4460,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateResourceServerInput, CreateResourceServerOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateResourceServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateResourceServerInput, CreateResourceServerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceServerInput, CreateResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateResourceServerInput, CreateResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateResourceServerInput, CreateResourceServerOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4444,7 +4505,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createTerms(input: CreateTermsInput) async throws -> CreateTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4474,7 +4535,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateTermsInput, CreateTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateTermsInput, CreateTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateTermsInput, CreateTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4485,7 +4547,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateTermsInput, CreateTermsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateTermsInput, CreateTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTermsInput, CreateTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateTermsInput, CreateTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateTermsInput, CreateTermsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4529,7 +4591,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createUserImportJob(input: CreateUserImportJobInput) async throws -> CreateUserImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4559,7 +4621,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserImportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4570,7 +4633,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserImportJobInput, CreateUserImportJobOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4624,7 +4687,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolTaggingException` : This exception is thrown when a user pool tag can't be set or updated.
     public func createUserPool(input: CreateUserPoolInput) async throws -> CreateUserPoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4654,7 +4717,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserPoolInput, CreateUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserPoolInput, CreateUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserPoolInput, CreateUserPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4665,7 +4729,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateUserPoolInput, CreateUserPoolOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserPoolInput, CreateUserPoolOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolInput, CreateUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolInput, CreateUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserPoolInput, CreateUserPoolOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4718,7 +4782,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func createUserPoolClient(input: CreateUserPoolClientInput) async throws -> CreateUserPoolClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4748,7 +4812,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserPoolClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4759,7 +4824,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserPoolClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserPoolClientInput, CreateUserPoolClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4810,7 +4875,7 @@ extension CognitoIdentityProviderClient {
     /// - `ResourceNotFoundException` : This exception is thrown when the Amazon Cognito service can't find the requested resource.
     public func createUserPoolDomain(input: CreateUserPoolDomainInput) async throws -> CreateUserPoolDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4840,7 +4905,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserPoolDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4851,7 +4917,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserPoolDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserPoolDomainInput, CreateUserPoolDomainOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4903,7 +4969,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolTaggingException` : This exception is thrown when a user pool tag can't be set or updated.
     public func createUserPoolReplica(input: CreateUserPoolReplicaInput) async throws -> CreateUserPoolReplicaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4933,7 +4999,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateUserPoolReplicaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -4944,7 +5011,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateUserPoolReplicaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateUserPoolReplicaInput, CreateUserPoolReplicaOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -4987,7 +5054,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteCIMDPolicy(input: DeleteCIMDPolicyInput) async throws -> DeleteCIMDPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5017,7 +5084,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteCIMDPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5028,7 +5096,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteCIMDPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteCIMDPolicyInput, DeleteCIMDPolicyOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5070,7 +5138,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteGroup(input: DeleteGroupInput) async throws -> DeleteGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5100,7 +5168,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteGroupInput, DeleteGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteGroupInput, DeleteGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteGroupInput, DeleteGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5111,7 +5180,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteGroupInput, DeleteGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteGroupInput, DeleteGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteGroupInput, DeleteGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteGroupInput, DeleteGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteGroupInput, DeleteGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5154,7 +5223,7 @@ extension CognitoIdentityProviderClient {
     /// - `UnsupportedIdentityProviderException` : This exception is thrown when the specified identifier isn't supported.
     public func deleteIdentityProvider(input: DeleteIdentityProviderInput) async throws -> DeleteIdentityProviderOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5184,7 +5253,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteIdentityProviderOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5195,7 +5265,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteIdentityProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteIdentityProviderInput, DeleteIdentityProviderOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5238,7 +5308,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteManagedLoginBranding(input: DeleteManagedLoginBrandingInput) async throws -> DeleteManagedLoginBrandingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5268,7 +5338,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteManagedLoginBrandingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5279,7 +5350,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteManagedLoginBrandingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteManagedLoginBrandingInput, DeleteManagedLoginBrandingOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5321,7 +5392,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteResourceServer(input: DeleteResourceServerInput) async throws -> DeleteResourceServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5351,7 +5422,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteResourceServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5362,7 +5434,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteResourceServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteResourceServerInput, DeleteResourceServerOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5405,7 +5477,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteTerms(input: DeleteTermsInput) async throws -> DeleteTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5435,7 +5507,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteTermsInput, DeleteTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteTermsInput, DeleteTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteTermsInput, DeleteTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5446,7 +5519,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteTermsInput, DeleteTermsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteTermsInput, DeleteTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTermsInput, DeleteTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteTermsInput, DeleteTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteTermsInput, DeleteTermsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5488,7 +5561,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func deleteUser(input: DeleteUserInput) async throws -> DeleteUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5516,7 +5589,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserInput, DeleteUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserInput, DeleteUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserInput, DeleteUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5527,7 +5601,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserInput, DeleteUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserInput, DeleteUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserInput, DeleteUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserInput, DeleteUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserInput, DeleteUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5569,7 +5643,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func deleteUserAttributes(input: DeleteUserAttributesInput) async throws -> DeleteUserAttributesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5597,7 +5671,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5608,7 +5683,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserAttributesInput, DeleteUserAttributesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5647,7 +5722,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserImportInProgressException` : This exception is thrown when you're trying to modify a user pool while a user import job is in progress for that pool.
     public func deleteUserPool(input: DeleteUserPoolInput) async throws -> DeleteUserPoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5677,7 +5752,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5688,7 +5764,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserPoolInput, DeleteUserPoolOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5727,7 +5803,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteUserPoolClient(input: DeleteUserPoolClientInput) async throws -> DeleteUserPoolClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5757,7 +5833,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserPoolClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5768,7 +5845,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserPoolClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserPoolClientInput, DeleteUserPoolClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5805,7 +5882,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteUserPoolClientSecret(input: DeleteUserPoolClientSecretInput) async throws -> DeleteUserPoolClientSecretOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5835,7 +5912,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserPoolClientSecretOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5846,7 +5924,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserPoolClientSecretOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserPoolClientSecretInput, DeleteUserPoolClientSecretOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5884,7 +5962,7 @@ extension CognitoIdentityProviderClient {
     /// - `ResourceNotFoundException` : This exception is thrown when the Amazon Cognito service can't find the requested resource.
     public func deleteUserPoolDomain(input: DeleteUserPoolDomainInput) async throws -> DeleteUserPoolDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5914,7 +5992,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserPoolDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -5925,7 +6004,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserPoolDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserPoolDomainInput, DeleteUserPoolDomainOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -5967,7 +6046,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteUserPoolReplica(input: DeleteUserPoolReplicaInput) async throws -> DeleteUserPoolReplicaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5997,7 +6076,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteUserPoolReplicaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6008,7 +6088,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteUserPoolReplicaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteUserPoolReplicaInput, DeleteUserPoolReplicaOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6049,7 +6129,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func deleteWebAuthnCredential(input: DeleteWebAuthnCredentialInput) async throws -> DeleteWebAuthnCredentialOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6077,7 +6157,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DeleteWebAuthnCredentialOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6088,7 +6169,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteWebAuthnCredentialOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteWebAuthnCredentialInput, DeleteWebAuthnCredentialOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6129,7 +6210,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeCIMDPolicy(input: DescribeCIMDPolicyInput) async throws -> DescribeCIMDPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6159,7 +6240,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeCIMDPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6170,7 +6252,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeCIMDPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeCIMDPolicyInput, DescribeCIMDPolicyOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6207,7 +6289,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeIdentityProvider(input: DescribeIdentityProviderInput) async throws -> DescribeIdentityProviderOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6237,7 +6319,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeIdentityProviderOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6248,7 +6331,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeIdentityProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeIdentityProviderInput, DescribeIdentityProviderOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6286,7 +6369,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeManagedLoginBranding(input: DescribeManagedLoginBrandingInput) async throws -> DescribeManagedLoginBrandingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6316,7 +6399,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeManagedLoginBrandingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6327,7 +6411,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeManagedLoginBrandingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeManagedLoginBrandingInput, DescribeManagedLoginBrandingOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6365,7 +6449,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeManagedLoginBrandingByClient(input: DescribeManagedLoginBrandingByClientInput) async throws -> DescribeManagedLoginBrandingByClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6395,7 +6479,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeManagedLoginBrandingByClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6406,7 +6491,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeManagedLoginBrandingByClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeManagedLoginBrandingByClientInput, DescribeManagedLoginBrandingByClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6456,7 +6541,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describePointInTimeRecovery(input: DescribePointInTimeRecoveryInput) async throws -> DescribePointInTimeRecoveryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6486,7 +6571,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribePointInTimeRecoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6497,7 +6583,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribePointInTimeRecoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribePointInTimeRecoveryInput, DescribePointInTimeRecoveryOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6535,7 +6621,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeResourceServer(input: DescribeResourceServerInput) async throws -> DescribeResourceServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6565,7 +6651,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeResourceServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6576,7 +6663,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeResourceServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeResourceServerInput, DescribeResourceServerOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6615,7 +6702,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolAddOnNotEnabledException` : This exception is thrown when user pool add-ons aren't enabled.
     public func describeRiskConfiguration(input: DescribeRiskConfigurationInput) async throws -> DescribeRiskConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6645,7 +6732,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeRiskConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6656,7 +6744,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeRiskConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeRiskConfigurationInput, DescribeRiskConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6698,7 +6786,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeTerms(input: DescribeTermsInput) async throws -> DescribeTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6728,7 +6816,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTermsInput, DescribeTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTermsInput, DescribeTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTermsInput, DescribeTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6739,7 +6828,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeTermsInput, DescribeTermsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTermsInput, DescribeTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTermsInput, DescribeTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTermsInput, DescribeTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTermsInput, DescribeTermsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6781,7 +6870,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeTermsByClient(input: DescribeTermsByClientInput) async throws -> DescribeTermsByClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6811,7 +6900,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeTermsByClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6822,7 +6912,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeTermsByClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeTermsByClientInput, DescribeTermsByClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6860,7 +6950,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeUserImportJob(input: DescribeUserImportJobInput) async throws -> DescribeUserImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6890,7 +6980,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeUserImportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6901,7 +6992,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeUserImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeUserImportJobInput, DescribeUserImportJobOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -6944,7 +7035,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolTaggingException` : This exception is thrown when a user pool tag can't be set or updated.
     public func describeUserPool(input: DescribeUserPoolInput) async throws -> DescribeUserPoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6974,7 +7065,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeUserPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -6985,7 +7077,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeUserPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeUserPoolInput, DescribeUserPoolOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7027,7 +7119,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func describeUserPoolClient(input: DescribeUserPoolClientInput) async throws -> DescribeUserPoolClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7057,7 +7149,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeUserPoolClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7068,7 +7161,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeUserPoolClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeUserPoolClientInput, DescribeUserPoolClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7109,7 +7202,7 @@ extension CognitoIdentityProviderClient {
     /// - `ResourceNotFoundException` : This exception is thrown when the Amazon Cognito service can't find the requested resource.
     public func describeUserPoolDomain(input: DescribeUserPoolDomainInput) async throws -> DescribeUserPoolDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7139,7 +7232,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DescribeUserPoolDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7150,7 +7244,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DescribeUserPoolDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DescribeUserPoolDomainInput, DescribeUserPoolDomainOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7193,7 +7287,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func forgetDevice(input: ForgetDeviceInput) async throws -> ForgetDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7221,7 +7315,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ForgetDeviceInput, ForgetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ForgetDeviceInput, ForgetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ForgetDeviceInput, ForgetDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ForgetDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7232,7 +7327,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ForgetDeviceInput, ForgetDeviceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ForgetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ForgetDeviceInput, ForgetDeviceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ForgetDeviceInput, ForgetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ForgetDeviceInput, ForgetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ForgetDeviceInput, ForgetDeviceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7280,7 +7375,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func forgotPassword(input: ForgotPasswordInput) async throws -> ForgotPasswordOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7308,7 +7403,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ForgotPasswordInput, ForgotPasswordOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ForgotPasswordInput, ForgotPasswordOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ForgotPasswordInput, ForgotPasswordOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ForgotPasswordOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7319,7 +7415,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ForgotPasswordInput, ForgotPasswordOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ForgotPasswordOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ForgotPasswordInput, ForgotPasswordOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ForgotPasswordInput, ForgotPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ForgotPasswordInput, ForgotPasswordOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ForgotPasswordInput, ForgotPasswordOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7361,7 +7457,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getCSVHeader(input: GetCSVHeaderInput) async throws -> GetCSVHeaderOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7391,7 +7487,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCSVHeaderOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7402,7 +7499,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCSVHeaderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCSVHeaderInput, GetCSVHeaderOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7441,7 +7538,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getClientToken(input: GetClientTokenInput) async throws -> GetClientTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7471,7 +7568,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetClientTokenInput, GetClientTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetClientTokenInput, GetClientTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetClientTokenInput, GetClientTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetClientTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7482,7 +7580,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetClientTokenInput, GetClientTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetClientTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetClientTokenInput, GetClientTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetClientTokenInput, GetClientTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetClientTokenInput, GetClientTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetClientTokenInput, GetClientTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7525,7 +7623,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getDerivedToken(input: GetDerivedTokenInput) async throws -> GetDerivedTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7555,7 +7653,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDerivedTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7566,7 +7665,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDerivedTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDerivedTokenInput, GetDerivedTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7609,7 +7708,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getDevice(input: GetDeviceInput) async throws -> GetDeviceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7637,7 +7736,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetDeviceInput, GetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetDeviceInput, GetDeviceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetDeviceInput, GetDeviceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetDeviceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7648,7 +7748,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetDeviceInput, GetDeviceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetDeviceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetDeviceInput, GetDeviceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceInput, GetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetDeviceInput, GetDeviceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetDeviceInput, GetDeviceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7690,7 +7790,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getGroup(input: GetGroupInput) async throws -> GetGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7720,7 +7820,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetGroupInput, GetGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetGroupInput, GetGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetGroupInput, GetGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7731,7 +7832,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetGroupInput, GetGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetGroupInput, GetGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetGroupInput, GetGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetGroupInput, GetGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetGroupInput, GetGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7768,7 +7869,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getIdentityProviderByIdentifier(input: GetIdentityProviderByIdentifierInput) async throws -> GetIdentityProviderByIdentifierOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7798,7 +7899,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetIdentityProviderByIdentifierOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7809,7 +7911,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetIdentityProviderByIdentifierOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetIdentityProviderByIdentifierInput, GetIdentityProviderByIdentifierOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7850,7 +7952,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getLogDeliveryConfiguration(input: GetLogDeliveryConfigurationInput) async throws -> GetLogDeliveryConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7880,7 +7982,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetLogDeliveryConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7891,7 +7994,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetLogDeliveryConfigurationInput, GetLogDeliveryConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -7932,7 +8035,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getProvisionedLimit(input: GetProvisionedLimitInput) async throws -> GetProvisionedLimitOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7962,7 +8065,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProvisionedLimitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -7973,7 +8077,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProvisionedLimitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProvisionedLimitInput, GetProvisionedLimitOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8013,7 +8117,7 @@ extension CognitoIdentityProviderClient {
     /// - `ResourceNotFoundException` : This exception is thrown when the Amazon Cognito service can't find the requested resource.
     public func getSigningCertificate(input: GetSigningCertificateInput) async throws -> GetSigningCertificateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8043,7 +8147,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetSigningCertificateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8054,7 +8159,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetSigningCertificateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetSigningCertificateInput, GetSigningCertificateOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8098,7 +8203,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getTokensFromRefreshToken(input: GetTokensFromRefreshTokenInput) async throws -> GetTokensFromRefreshTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8126,7 +8231,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetTokensFromRefreshTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8137,7 +8243,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetTokensFromRefreshTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetTokensFromRefreshTokenInput, GetTokensFromRefreshTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8175,7 +8281,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getUICustomization(input: GetUICustomizationInput) async throws -> GetUICustomizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8205,7 +8311,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUICustomizationInput, GetUICustomizationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUICustomizationInput, GetUICustomizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUICustomizationInput, GetUICustomizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUICustomizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8216,7 +8323,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUICustomizationInput, GetUICustomizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUICustomizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUICustomizationInput, GetUICustomizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUICustomizationInput, GetUICustomizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUICustomizationInput, GetUICustomizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUICustomizationInput, GetUICustomizationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8258,7 +8365,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getUser(input: GetUserInput) async throws -> GetUserOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8286,7 +8393,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserInput, GetUserOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserInput, GetUserOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserInput, GetUserOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8297,7 +8405,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserInput, GetUserOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserInput, GetUserOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserInput, GetUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserInput, GetUserOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserInput, GetUserOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8347,7 +8455,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getUserAttributeVerificationCode(input: GetUserAttributeVerificationCodeInput) async throws -> GetUserAttributeVerificationCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8375,7 +8483,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserAttributeVerificationCodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8386,7 +8495,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserAttributeVerificationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserAttributeVerificationCodeInput, GetUserAttributeVerificationCodeOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8435,7 +8544,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func getUserAuthFactors(input: GetUserAuthFactorsInput) async throws -> GetUserAuthFactorsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8463,7 +8572,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserAuthFactorsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8474,7 +8584,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserAuthFactorsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserAuthFactorsInput, GetUserAuthFactorsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8512,7 +8622,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getUserPoolClientSessionConfiguration(input: GetUserPoolClientSessionConfigurationInput) async throws -> GetUserPoolClientSessionConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8542,7 +8652,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserPoolClientSessionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8553,7 +8664,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserPoolClientSessionConfigurationInput, GetUserPoolClientSessionConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8605,7 +8716,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getUserPoolMfaConfig(input: GetUserPoolMfaConfigInput) async throws -> GetUserPoolMfaConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8635,7 +8746,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserPoolMfaConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8646,7 +8758,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserPoolMfaConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserPoolMfaConfigInput, GetUserPoolMfaConfigOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8684,7 +8796,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func getUserPoolSessionConfiguration(input: GetUserPoolSessionConfigurationInput) async throws -> GetUserPoolSessionConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8714,7 +8826,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetUserPoolSessionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8725,7 +8838,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetUserPoolSessionConfigurationInput, GetUserPoolSessionConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8775,7 +8888,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotConfirmedException` : This exception is thrown when a user isn't confirmed successfully.
     public func globalSignOut(input: GlobalSignOutInput) async throws -> GlobalSignOutOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8803,7 +8916,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GlobalSignOutInput, GlobalSignOutOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GlobalSignOutInput, GlobalSignOutOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GlobalSignOutInput, GlobalSignOutOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GlobalSignOutOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8814,7 +8928,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GlobalSignOutInput, GlobalSignOutOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GlobalSignOutOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GlobalSignOutInput, GlobalSignOutOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GlobalSignOutInput, GlobalSignOutOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GlobalSignOutInput, GlobalSignOutOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GlobalSignOutInput, GlobalSignOutOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8872,7 +8986,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func initiateAuth(input: InitiateAuthInput) async throws -> InitiateAuthOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -8900,7 +9014,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<InitiateAuthInput, InitiateAuthOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<InitiateAuthInput, InitiateAuthOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<InitiateAuthInput, InitiateAuthOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<InitiateAuthOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -8911,7 +9026,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<InitiateAuthInput, InitiateAuthOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InitiateAuthOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiateAuthInput, InitiateAuthOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiateAuthInput, InitiateAuthOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiateAuthInput, InitiateAuthOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiateAuthInput, InitiateAuthOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -8995,7 +9110,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func initiatePointInTimeRecovery(input: InitiatePointInTimeRecoveryInput) async throws -> InitiatePointInTimeRecoveryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9025,7 +9140,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<InitiatePointInTimeRecoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9036,7 +9152,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<InitiatePointInTimeRecoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<InitiatePointInTimeRecoveryInput, InitiatePointInTimeRecoveryOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9077,7 +9193,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listCIMDPolicies(input: ListCIMDPoliciesInput) async throws -> ListCIMDPoliciesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9107,7 +9223,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCIMDPoliciesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9118,7 +9235,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCIMDPoliciesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCIMDPoliciesInput, ListCIMDPoliciesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9159,7 +9276,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listClientMetadataURLs(input: ListClientMetadataURLsInput) async throws -> ListClientMetadataURLsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9189,7 +9306,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListClientMetadataURLsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9200,7 +9318,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListClientMetadataURLsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListClientMetadataURLsInput, ListClientMetadataURLsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9243,7 +9361,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func listDevices(input: ListDevicesInput) async throws -> ListDevicesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9271,7 +9389,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListDevicesInput, ListDevicesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListDevicesInput, ListDevicesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListDevicesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9282,7 +9401,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListDevicesInput, ListDevicesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListDevicesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListDevicesInput, ListDevicesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDevicesInput, ListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListDevicesInput, ListDevicesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListDevicesInput, ListDevicesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9324,7 +9443,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listGroups(input: ListGroupsInput) async throws -> ListGroupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9354,7 +9473,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListGroupsInput, ListGroupsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListGroupsInput, ListGroupsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListGroupsInput, ListGroupsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListGroupsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9365,7 +9485,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListGroupsInput, ListGroupsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListGroupsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListGroupsInput, ListGroupsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGroupsInput, ListGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListGroupsInput, ListGroupsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListGroupsInput, ListGroupsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9406,7 +9526,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listIdentityProviders(input: ListIdentityProvidersInput) async throws -> ListIdentityProvidersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9436,7 +9556,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListIdentityProvidersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9447,7 +9568,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListIdentityProvidersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListIdentityProvidersInput, ListIdentityProvidersOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9497,7 +9618,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listPointInTimeRecoveries(input: ListPointInTimeRecoveriesInput) async throws -> ListPointInTimeRecoveriesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9527,7 +9648,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPointInTimeRecoveriesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9538,7 +9660,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPointInTimeRecoveriesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPointInTimeRecoveriesInput, ListPointInTimeRecoveriesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9580,7 +9702,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listResourceServers(input: ListResourceServersInput) async throws -> ListResourceServersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9610,7 +9732,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListResourceServersInput, ListResourceServersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListResourceServersInput, ListResourceServersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListResourceServersInput, ListResourceServersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListResourceServersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9621,7 +9744,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListResourceServersInput, ListResourceServersOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListResourceServersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListResourceServersInput, ListResourceServersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceServersInput, ListResourceServersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListResourceServersInput, ListResourceServersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListResourceServersInput, ListResourceServersOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9659,7 +9782,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9689,7 +9812,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9700,7 +9824,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9742,7 +9866,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listTerms(input: ListTermsInput) async throws -> ListTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9772,7 +9896,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTermsInput, ListTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTermsInput, ListTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTermsInput, ListTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9783,7 +9908,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTermsInput, ListTermsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTermsInput, ListTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTermsInput, ListTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTermsInput, ListTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTermsInput, ListTermsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9825,7 +9950,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUserImportJobs(input: ListUserImportJobsInput) async throws -> ListUserImportJobsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9855,7 +9980,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserImportJobsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9866,7 +9992,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserImportJobsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserImportJobsInput, ListUserImportJobsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9903,7 +10029,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUserPoolClientSecrets(input: ListUserPoolClientSecretsInput) async throws -> ListUserPoolClientSecretsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -9933,7 +10059,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserPoolClientSecretsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -9944,7 +10071,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserPoolClientSecretsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserPoolClientSecretsInput, ListUserPoolClientSecretsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -9986,7 +10113,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUserPoolClients(input: ListUserPoolClientsInput) async throws -> ListUserPoolClientsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10016,7 +10143,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserPoolClientsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10027,7 +10155,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserPoolClientsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserPoolClientsInput, ListUserPoolClientsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10069,7 +10197,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUserPoolReplicas(input: ListUserPoolReplicasInput) async throws -> ListUserPoolReplicasOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10099,7 +10227,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserPoolReplicasOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10110,7 +10239,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserPoolReplicasOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserPoolReplicasInput, ListUserPoolReplicasOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10150,7 +10279,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUserPools(input: ListUserPoolsInput) async throws -> ListUserPoolsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10180,7 +10309,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserPoolsInput, ListUserPoolsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserPoolsInput, ListUserPoolsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserPoolsInput, ListUserPoolsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserPoolsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10191,7 +10321,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserPoolsInput, ListUserPoolsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserPoolsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserPoolsInput, ListUserPoolsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolsInput, ListUserPoolsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserPoolsInput, ListUserPoolsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserPoolsInput, ListUserPoolsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10233,7 +10363,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func listUserSessions(input: ListUserSessionsInput) async throws -> ListUserSessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10261,7 +10391,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUserSessionsInput, ListUserSessionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUserSessionsInput, ListUserSessionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUserSessionsInput, ListUserSessionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUserSessionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10272,7 +10403,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUserSessionsInput, ListUserSessionsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUserSessionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUserSessionsInput, ListUserSessionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserSessionsInput, ListUserSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUserSessionsInput, ListUserSessionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUserSessionsInput, ListUserSessionsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10314,7 +10445,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUsers(input: ListUsersInput) async throws -> ListUsersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10344,7 +10475,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUsersInput, ListUsersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUsersInput, ListUsersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUsersInput, ListUsersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUsersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10355,7 +10487,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUsersInput, ListUsersOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUsersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUsersInput, ListUsersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUsersInput, ListUsersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUsersInput, ListUsersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUsersInput, ListUsersOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10397,7 +10529,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listUsersInGroup(input: ListUsersInGroupInput) async throws -> ListUsersInGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10427,7 +10559,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListUsersInGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10438,7 +10571,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListUsersInGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListUsersInGroupInput, ListUsersInGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10478,7 +10611,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func listWebAuthnCredentials(input: ListWebAuthnCredentialsInput) async throws -> ListWebAuthnCredentialsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10506,7 +10639,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListWebAuthnCredentialsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10517,7 +10651,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListWebAuthnCredentialsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListWebAuthnCredentialsInput, ListWebAuthnCredentialsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10565,7 +10699,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func resendConfirmationCode(input: ResendConfirmationCodeInput) async throws -> ResendConfirmationCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10593,7 +10727,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ResendConfirmationCodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10604,7 +10739,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ResendConfirmationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ResendConfirmationCodeInput, ResendConfirmationCodeOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10660,7 +10795,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func respondToAuthChallenge(input: RespondToAuthChallengeInput) async throws -> RespondToAuthChallengeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10688,7 +10823,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RespondToAuthChallengeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10699,7 +10835,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RespondToAuthChallengeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RespondToAuthChallengeInput, RespondToAuthChallengeOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10739,7 +10875,7 @@ extension CognitoIdentityProviderClient {
     /// - `UnsupportedTokenTypeException` : Exception that is thrown when an unsupported token is passed to an operation.
     public func revokeToken(input: RevokeTokenInput) async throws -> RevokeTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10767,7 +10903,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RevokeTokenInput, RevokeTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RevokeTokenInput, RevokeTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RevokeTokenInput, RevokeTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RevokeTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10778,7 +10915,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RevokeTokenInput, RevokeTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RevokeTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RevokeTokenInput, RevokeTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RevokeTokenInput, RevokeTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RevokeTokenInput, RevokeTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RevokeTokenInput, RevokeTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10820,7 +10957,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func revokeUserSession(input: RevokeUserSessionInput) async throws -> RevokeUserSessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10848,7 +10985,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RevokeUserSessionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10859,7 +10997,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RevokeUserSessionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RevokeUserSessionInput, RevokeUserSessionOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10904,7 +11042,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func setLogDeliveryConfiguration(input: SetLogDeliveryConfigurationInput) async throws -> SetLogDeliveryConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -10934,7 +11072,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetLogDeliveryConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -10945,7 +11084,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetLogDeliveryConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetLogDeliveryConfigurationInput, SetLogDeliveryConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -10997,7 +11136,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolAddOnNotEnabledException` : This exception is thrown when user pool add-ons aren't enabled.
     public func setRiskConfiguration(input: SetRiskConfigurationInput) async throws -> SetRiskConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11027,7 +11166,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetRiskConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11038,7 +11178,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetRiskConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetRiskConfigurationInput, SetRiskConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11080,7 +11220,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func setUICustomization(input: SetUICustomizationInput) async throws -> SetUICustomizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11110,7 +11250,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUICustomizationInput, SetUICustomizationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUICustomizationInput, SetUICustomizationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUICustomizationInput, SetUICustomizationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUICustomizationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11121,7 +11262,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUICustomizationInput, SetUICustomizationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUICustomizationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUICustomizationInput, SetUICustomizationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUICustomizationInput, SetUICustomizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUICustomizationInput, SetUICustomizationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUICustomizationInput, SetUICustomizationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11162,7 +11303,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func setUserMFAPreference(input: SetUserMFAPreferenceInput) async throws -> SetUserMFAPreferenceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11190,7 +11331,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUserMFAPreferenceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11201,7 +11343,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUserMFAPreferenceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUserMFAPreferenceInput, SetUserMFAPreferenceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11248,7 +11390,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func setUserPoolClientSessionConfiguration(input: SetUserPoolClientSessionConfigurationInput) async throws -> SetUserPoolClientSessionConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11278,7 +11420,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUserPoolClientSessionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11289,7 +11432,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUserPoolClientSessionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUserPoolClientSessionConfigurationInput, SetUserPoolClientSessionConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11338,7 +11481,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func setUserPoolMfaConfig(input: SetUserPoolMfaConfigInput) async throws -> SetUserPoolMfaConfigOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11368,7 +11511,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUserPoolMfaConfigOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11379,7 +11523,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUserPoolMfaConfigOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUserPoolMfaConfigInput, SetUserPoolMfaConfigOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11426,7 +11570,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func setUserPoolSessionConfiguration(input: SetUserPoolSessionConfigurationInput) async throws -> SetUserPoolSessionConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11456,7 +11600,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUserPoolSessionConfigurationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11467,7 +11612,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUserPoolSessionConfigurationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUserPoolSessionConfigurationInput, SetUserPoolSessionConfigurationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11508,7 +11653,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func setUserSettings(input: SetUserSettingsInput) async throws -> SetUserSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11536,7 +11681,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SetUserSettingsInput, SetUserSettingsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SetUserSettingsInput, SetUserSettingsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SetUserSettingsInput, SetUserSettingsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SetUserSettingsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11547,7 +11693,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SetUserSettingsInput, SetUserSettingsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SetUserSettingsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SetUserSettingsInput, SetUserSettingsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserSettingsInput, SetUserSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SetUserSettingsInput, SetUserSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SetUserSettingsInput, SetUserSettingsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11596,7 +11742,7 @@ extension CognitoIdentityProviderClient {
     /// - `UsernameExistsException` : This exception is thrown when Amazon Cognito encounters a user name that already exists in the user pool.
     public func signUp(input: SignUpInput) async throws -> SignUpOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11624,7 +11770,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SignUpInput, SignUpOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SignUpInput, SignUpOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SignUpInput, SignUpOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SignUpOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11635,7 +11782,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SignUpInput, SignUpOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SignUpOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SignUpInput, SignUpOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SignUpInput, SignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SignUpInput, SignUpOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SignUpInput, SignUpOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11686,7 +11833,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func startPointInTimeRecovery(input: StartPointInTimeRecoveryInput) async throws -> StartPointInTimeRecoveryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11716,7 +11863,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartPointInTimeRecoveryOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11727,7 +11875,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartPointInTimeRecoveryOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartPointInTimeRecoveryInput, StartPointInTimeRecoveryOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11766,7 +11914,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func startUserImportJob(input: StartUserImportJobInput) async throws -> StartUserImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11796,7 +11944,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartUserImportJobInput, StartUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartUserImportJobInput, StartUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartUserImportJobInput, StartUserImportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartUserImportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11807,7 +11956,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartUserImportJobInput, StartUserImportJobOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartUserImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartUserImportJobInput, StartUserImportJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartUserImportJobInput, StartUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartUserImportJobInput, StartUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartUserImportJobInput, StartUserImportJobOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11849,7 +11998,7 @@ extension CognitoIdentityProviderClient {
     /// - `WebAuthnNotEnabledException` : This exception is thrown when the passkey feature isn't enabled for the user pool.
     public func startWebAuthnRegistration(input: StartWebAuthnRegistrationInput) async throws -> StartWebAuthnRegistrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11877,7 +12026,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartWebAuthnRegistrationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11888,7 +12038,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartWebAuthnRegistrationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartWebAuthnRegistrationInput, StartWebAuthnRegistrationOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -11927,7 +12077,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func stopUserImportJob(input: StopUserImportJobInput) async throws -> StopUserImportJobOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -11957,7 +12107,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StopUserImportJobInput, StopUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StopUserImportJobInput, StopUserImportJobOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StopUserImportJobInput, StopUserImportJobOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StopUserImportJobOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -11968,7 +12119,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StopUserImportJobInput, StopUserImportJobOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StopUserImportJobOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StopUserImportJobInput, StopUserImportJobOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopUserImportJobInput, StopUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StopUserImportJobInput, StopUserImportJobOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StopUserImportJobInput, StopUserImportJobOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12006,7 +12157,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12036,7 +12187,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12047,7 +12199,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12085,7 +12237,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12115,7 +12267,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12126,7 +12279,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12166,7 +12319,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolAddOnNotEnabledException` : This exception is thrown when user pool add-ons aren't enabled.
     public func updateAuthEventFeedback(input: UpdateAuthEventFeedbackInput) async throws -> UpdateAuthEventFeedbackOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12194,7 +12347,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateAuthEventFeedbackOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12205,7 +12359,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateAuthEventFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateAuthEventFeedbackInput, UpdateAuthEventFeedbackOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12257,7 +12411,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateCIMDPolicy(input: UpdateCIMDPolicyInput) async throws -> UpdateCIMDPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12287,7 +12441,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCIMDPolicyOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12298,7 +12453,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCIMDPolicyOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCIMDPolicyInput, UpdateCIMDPolicyOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12349,7 +12504,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateClientMetadataURLState(input: UpdateClientMetadataURLStateInput) async throws -> UpdateClientMetadataURLStateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12379,7 +12534,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateClientMetadataURLStateOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12390,7 +12546,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateClientMetadataURLStateOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateClientMetadataURLStateInput, UpdateClientMetadataURLStateOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12433,7 +12589,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func updateDeviceStatus(input: UpdateDeviceStatusInput) async throws -> UpdateDeviceStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12461,7 +12617,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateDeviceStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12472,7 +12629,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateDeviceStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateDeviceStatusInput, UpdateDeviceStatusOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12514,7 +12671,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateGroup(input: UpdateGroupInput) async throws -> UpdateGroupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12544,7 +12701,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateGroupInput, UpdateGroupOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateGroupInput, UpdateGroupOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateGroupInput, UpdateGroupOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateGroupOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12555,7 +12713,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateGroupInput, UpdateGroupOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateGroupOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateGroupInput, UpdateGroupOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateGroupInput, UpdateGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateGroupInput, UpdateGroupOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateGroupInput, UpdateGroupOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12598,7 +12756,7 @@ extension CognitoIdentityProviderClient {
     /// - `UnsupportedIdentityProviderException` : This exception is thrown when the specified identifier isn't supported.
     public func updateIdentityProvider(input: UpdateIdentityProviderInput) async throws -> UpdateIdentityProviderOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12628,7 +12786,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateIdentityProviderOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12639,7 +12798,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateIdentityProviderOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateIdentityProviderInput, UpdateIdentityProviderOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12682,7 +12841,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateManagedLoginBranding(input: UpdateManagedLoginBrandingInput) async throws -> UpdateManagedLoginBrandingOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12712,7 +12871,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateManagedLoginBrandingOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12723,7 +12883,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateManagedLoginBrandingOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateManagedLoginBrandingInput, UpdateManagedLoginBrandingOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12765,7 +12925,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateProvisionedLimit(input: UpdateProvisionedLimitInput) async throws -> UpdateProvisionedLimitOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12795,7 +12955,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateProvisionedLimitOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12806,7 +12967,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateProvisionedLimitOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateProvisionedLimitInput, UpdateProvisionedLimitOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12848,7 +13009,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateResourceServer(input: UpdateResourceServerInput) async throws -> UpdateResourceServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12878,7 +13039,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateResourceServerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12889,7 +13051,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResourceServerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResourceServerInput, UpdateResourceServerOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -12933,7 +13095,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateTerms(input: UpdateTermsInput) async throws -> UpdateTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -12963,7 +13125,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateTermsInput, UpdateTermsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateTermsInput, UpdateTermsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateTermsInput, UpdateTermsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateTermsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -12974,7 +13137,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateTermsInput, UpdateTermsOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateTermsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateTermsInput, UpdateTermsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTermsInput, UpdateTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateTermsInput, UpdateTermsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateTermsInput, UpdateTermsOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13026,7 +13189,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func updateUserAttributes(input: UpdateUserAttributesInput) async throws -> UpdateUserAttributesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13054,7 +13217,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserAttributesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13065,7 +13229,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserAttributesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserAttributesInput, UpdateUserAttributesOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13122,7 +13286,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserPoolTaggingException` : This exception is thrown when a user pool tag can't be set or updated.
     public func updateUserPool(input: UpdateUserPoolInput) async throws -> UpdateUserPoolOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13152,7 +13316,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserPoolOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13163,7 +13328,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserPoolOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserPoolInput, UpdateUserPoolOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13216,7 +13381,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateUserPoolClient(input: UpdateUserPoolClientInput) async throws -> UpdateUserPoolClientOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13246,7 +13411,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserPoolClientOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13257,7 +13423,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserPoolClientOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserPoolClientInput, UpdateUserPoolClientOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13308,7 +13474,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateUserPoolDomain(input: UpdateUserPoolDomainInput) async throws -> UpdateUserPoolDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13338,7 +13504,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserPoolDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13349,7 +13516,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserPoolDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserPoolDomainInput, UpdateUserPoolDomainOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13391,7 +13558,7 @@ extension CognitoIdentityProviderClient {
     /// - `TooManyRequestsException` : This exception is thrown when the user has made too many requests for a given operation.
     public func updateUserPoolReplica(input: UpdateUserPoolReplicaInput) async throws -> UpdateUserPoolReplicaOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13421,7 +13588,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateUserPoolReplicaOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13432,7 +13600,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateUserPoolReplicaOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateUserPoolReplicaInput, UpdateUserPoolReplicaOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13478,7 +13646,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func verifySoftwareToken(input: VerifySoftwareTokenInput) async throws -> VerifySoftwareTokenOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13506,7 +13674,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<VerifySoftwareTokenOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13517,7 +13686,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<VerifySoftwareTokenOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<VerifySoftwareTokenInput, VerifySoftwareTokenOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))
@@ -13563,7 +13732,7 @@ extension CognitoIdentityProviderClient {
     /// - `UserNotFoundException` : This exception is thrown when a user isn't found.
     public func verifyUserAttribute(input: VerifyUserAttributeInput) async throws -> VerifyUserAttributeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -13591,7 +13760,8 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<VerifyUserAttributeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Cognito Identity Provider", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -13602,7 +13772,7 @@ extension CognitoIdentityProviderClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>(contentType: "application/x-amz-json-1.1"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<VerifyUserAttributeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Cognito Identity Provider"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<VerifyUserAttributeInput, VerifyUserAttributeOutput>(serviceID: serviceName, version: CognitoIdentityProviderClient.version, config: config))

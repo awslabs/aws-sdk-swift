@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.mq#mq",
+    "modelPath": "codegen/sdk-codegen/aws-models/mq.json"
+}

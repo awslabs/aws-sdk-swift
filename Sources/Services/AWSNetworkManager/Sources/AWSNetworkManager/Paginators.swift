@@ -874,6 +874,51 @@ extension PaginatorSequence where OperationStackInput == ListContextStoresInput,
     }
 }
 extension NetworkManagerClient {
+    /// Paginate over `[ListCoreNetworkDryRunRoutesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCoreNetworkDryRunRoutesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCoreNetworkDryRunRoutesOutput`
+    public func listCoreNetworkDryRunRoutesPaginated(input: ListCoreNetworkDryRunRoutesInput) -> ClientRuntime.PaginatorSequence<ListCoreNetworkDryRunRoutesInput, ListCoreNetworkDryRunRoutesOutput> {
+        return ClientRuntime.PaginatorSequence<ListCoreNetworkDryRunRoutesInput, ListCoreNetworkDryRunRoutesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCoreNetworkDryRunRoutes(input:))
+    }
+}
+
+extension ListCoreNetworkDryRunRoutesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCoreNetworkDryRunRoutesInput {
+        return ListCoreNetworkDryRunRoutesInput(
+            coreNetworkId: self.coreNetworkId,
+            destinationFilters: self.destinationFilters,
+            dryRunChangeStates: self.dryRunChangeStates,
+            edgeLocation: self.edgeLocation,
+            exactCidrMatches: self.exactCidrMatches,
+            isOverlappingRoute: self.isOverlappingRoute,
+            longestPrefixMatches: self.longestPrefixMatches,
+            maxResults: self.maxResults,
+            networkFunctionGroupName: self.networkFunctionGroupName,
+            nextToken: token,
+            policyVersionId: self.policyVersionId,
+            prefixListIds: self.prefixListIds,
+            segmentName: self.segmentName,
+            states: self.states,
+            subnetOfMatches: self.subnetOfMatches,
+            supernetOfMatches: self.supernetOfMatches,
+            types: self.types
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCoreNetworkDryRunRoutesInput, OperationStackOutput == ListCoreNetworkDryRunRoutesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCoreNetworkDryRunRoutesPaginated`
+    /// to access the nested member `[NetworkManagerClientTypes.NetworkRoute]`
+    /// - Returns: `[NetworkManagerClientTypes.NetworkRoute]`
+    public func networkRoutes() async throws -> [NetworkManagerClientTypes.NetworkRoute] {
+        return try await self.asyncCompactMap { item in item.networkRoutes }
+    }
+}
+extension NetworkManagerClient {
     /// Paginate over `[ListCoreNetworkPolicyVersionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1006,6 +1051,68 @@ extension PaginatorSequence where OperationStackInput == ListCoreNetworksInput, 
     /// - Returns: `[NetworkManagerClientTypes.CoreNetworkSummary]`
     public func coreNetworks() async throws -> [NetworkManagerClientTypes.CoreNetworkSummary] {
         return try await self.asyncCompactMap { item in item.coreNetworks }
+    }
+}
+extension NetworkManagerClient {
+    /// Paginate over `[ListNetworkScopePrincipalsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListNetworkScopePrincipalsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListNetworkScopePrincipalsOutput`
+    public func listNetworkScopePrincipalsPaginated(input: ListNetworkScopePrincipalsInput) -> ClientRuntime.PaginatorSequence<ListNetworkScopePrincipalsInput, ListNetworkScopePrincipalsOutput> {
+        return ClientRuntime.PaginatorSequence<ListNetworkScopePrincipalsInput, ListNetworkScopePrincipalsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNetworkScopePrincipals(input:))
+    }
+}
+
+extension ListNetworkScopePrincipalsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListNetworkScopePrincipalsInput {
+        return ListNetworkScopePrincipalsInput(
+            maxResults: self.maxResults,
+            networkScopeId: self.networkScopeId,
+            nextToken: token,
+            principals: self.principals
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListNetworkScopePrincipalsInput, OperationStackOutput == ListNetworkScopePrincipalsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listNetworkScopePrincipalsPaginated`
+    /// to access the nested member `[NetworkManagerClientTypes.NetworkScopePrincipal]`
+    /// - Returns: `[NetworkManagerClientTypes.NetworkScopePrincipal]`
+    public func networkScopePrincipals() async throws -> [NetworkManagerClientTypes.NetworkScopePrincipal] {
+        return try await self.asyncCompactMap { item in item.networkScopePrincipals }
+    }
+}
+extension NetworkManagerClient {
+    /// Paginate over `[ListNetworkScopesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListNetworkScopesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListNetworkScopesOutput`
+    public func listNetworkScopesPaginated(input: ListNetworkScopesInput) -> ClientRuntime.PaginatorSequence<ListNetworkScopesInput, ListNetworkScopesOutput> {
+        return ClientRuntime.PaginatorSequence<ListNetworkScopesInput, ListNetworkScopesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNetworkScopes(input:))
+    }
+}
+
+extension ListNetworkScopesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListNetworkScopesInput {
+        return ListNetworkScopesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListNetworkScopesInput, OperationStackOutput == ListNetworkScopesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listNetworkScopesPaginated`
+    /// to access the nested member `[NetworkManagerClientTypes.NetworkScopeSummary]`
+    /// - Returns: `[NetworkManagerClientTypes.NetworkScopeSummary]`
+    public func networkScopes() async throws -> [NetworkManagerClientTypes.NetworkScopeSummary] {
+        return try await self.asyncCompactMap { item in item.networkScopes }
     }
 }
 extension NetworkManagerClient {

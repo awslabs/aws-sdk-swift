@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iam#AWSIdentityManagementV20100508",
+    "modelPath": "codegen/sdk-codegen/aws-models/iam.json"
+}

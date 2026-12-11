@@ -29,6 +29,17 @@ import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
+
+public struct TagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 extension WickrClientTypes {
 
     public enum AccessLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -352,6 +363,11 @@ public struct BatchCreateUserInput: Swift.Sendable {
     }
 }
 
+extension BatchCreateUserInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchCreateUserInput(networkId: \(Swift.String(describing: networkId)), users: \(Swift.String(describing: users)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 extension WickrClientTypes {
 
     /// Contains error information for a user operation that failed in a batch user request.
@@ -508,6 +524,11 @@ public struct BatchDeleteUserInput: Swift.Sendable {
     }
 }
 
+extension BatchDeleteUserInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchDeleteUserInput(networkId: \(Swift.String(describing: networkId)), userIds: \(Swift.String(describing: userIds)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 extension WickrClientTypes {
 
     /// Contains information about a user that was successfully processed in a batch user operation.
@@ -604,6 +625,11 @@ public struct BatchLookupUserUnameInput: Swift.Sendable {
     }
 }
 
+extension BatchLookupUserUnameInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchLookupUserUnameInput(networkId: \(Swift.String(describing: networkId)), unames: \(Swift.String(describing: unames)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 extension WickrClientTypes {
 
     /// Contains error information for a username hash lookup that failed in a batch uname lookup request.
@@ -689,6 +715,11 @@ public struct BatchReinviteUserInput: Swift.Sendable {
     }
 }
 
+extension BatchReinviteUserInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchReinviteUserInput(networkId: \(Swift.String(describing: networkId)), userIds: \(Swift.String(describing: userIds)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 public struct BatchReinviteUserOutput: Swift.Sendable {
     /// A list of reinvitation attempts that failed, including error details explaining why each user could not be reinvited.
     public var failed: [WickrClientTypes.BatchUserErrorResponseItem]?
@@ -734,6 +765,11 @@ public struct BatchResetDevicesForUserInput: Swift.Sendable {
     }
 }
 
+extension BatchResetDevicesForUserInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchResetDevicesForUserInput(appIds: \(Swift.String(describing: appIds)), networkId: \(Swift.String(describing: networkId)), userId: \(Swift.String(describing: userId)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 public struct BatchResetDevicesForUserOutput: Swift.Sendable {
     /// A list of device reset attempts that failed, including error details explaining why each device could not be reset.
     public var failed: [WickrClientTypes.BatchDeviceErrorResponseItem]?
@@ -777,6 +813,11 @@ public struct BatchToggleUserSuspendStatusInput: Swift.Sendable {
         self.suspend = suspend
         self.userIds = userIds
     }
+}
+
+extension BatchToggleUserSuspendStatusInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchToggleUserSuspendStatusInput(networkId: \(Swift.String(describing: networkId)), suspend: \(Swift.String(describing: suspend)), userIds: \(Swift.String(describing: userIds)), clientToken: \"CONTENT_REDACTED\")"}
 }
 
 public struct BatchToggleUserSuspendStatusOutput: Swift.Sendable {
@@ -1083,6 +1124,8 @@ public struct CreateNetworkInput: Swift.Sendable {
     /// The access level for the network. Valid values are STANDARD or PREMIUM, which determine the features and capabilities available to network members.
     /// This member is required.
     public var accessLevel: WickrClientTypes.AccessLevel?
+    /// A unique token used to make CreateNetwork idempotent. Requests using the same token and identical parameters return the original result for eight hours; reusing the token with different parameters returns a validation error.
+    public var clientToken: Swift.String?
     /// Specifies whether to enable a premium free trial for the network. It is optional and has a default value as false. When set to true, the network starts with premium features for a limited trial period.
     public var enablePremiumFreeTrial: Swift.Bool?
     /// The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
@@ -1090,18 +1133,29 @@ public struct CreateNetworkInput: Swift.Sendable {
     /// The name for the new network. Must be between 1 and 20 characters.
     /// This member is required.
     public var networkName: Swift.String?
+    /// The tag key-value pairs to apply to the network when it is created. If you don't specify tags, the network is created without any.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         accessLevel: WickrClientTypes.AccessLevel? = nil,
+        clientToken: Swift.String? = nil,
         enablePremiumFreeTrial: Swift.Bool? = nil,
         encryptionKeyArn: Swift.String? = nil,
-        networkName: Swift.String? = nil
+        networkName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
     ) {
         self.accessLevel = accessLevel
+        self.clientToken = clientToken
         self.enablePremiumFreeTrial = enablePremiumFreeTrial
         self.encryptionKeyArn = encryptionKeyArn
         self.networkName = networkName
+        self.tags = tags
     }
+}
+
+extension CreateNetworkInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateNetworkInput(accessLevel: \(Swift.String(describing: accessLevel)), enablePremiumFreeTrial: \(Swift.String(describing: enablePremiumFreeTrial)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), networkName: \(Swift.String(describing: networkName)), tags: \(Swift.String(describing: tags)), clientToken: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateNetworkOutput: Swift.Sendable {
@@ -1232,6 +1286,11 @@ public struct CreateSecurityGroupInput: Swift.Sendable {
         self.networkId = networkId
         self.securityGroupSettings = securityGroupSettings
     }
+}
+
+extension CreateSecurityGroupInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSecurityGroupInput(name: \(Swift.String(describing: name)), networkId: \(Swift.String(describing: networkId)), securityGroupSettings: \(Swift.String(describing: securityGroupSettings)), clientToken: \"CONTENT_REDACTED\")"}
 }
 
 extension WickrClientTypes {
@@ -1600,6 +1659,11 @@ public struct DeleteNetworkInput: Swift.Sendable {
     }
 }
 
+extension DeleteNetworkInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DeleteNetworkInput(networkId: \(Swift.String(describing: networkId)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
 public struct DeleteNetworkOutput: Swift.Sendable {
     /// A message indicating that the network deletion has been initiated successfully.
     public var message: Swift.String?
@@ -1869,6 +1933,8 @@ public struct GetNetworkOutput: Swift.Sendable {
     public var networkName: Swift.String?
     /// The current standing or status of the network.
     public var standing: Swift.Int?
+    /// The tag key-value pairs associated with the network.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         accessLevel: WickrClientTypes.AccessLevel? = nil,
@@ -1879,7 +1945,8 @@ public struct GetNetworkOutput: Swift.Sendable {
         networkArn: Swift.String? = nil,
         networkId: Swift.String? = nil,
         networkName: Swift.String? = nil,
-        standing: Swift.Int? = nil
+        standing: Swift.Int? = nil,
+        tags: [Swift.String: Swift.String]? = nil
     ) {
         self.accessLevel = accessLevel
         self.awsAccountId = awsAccountId
@@ -1890,6 +1957,7 @@ public struct GetNetworkOutput: Swift.Sendable {
         self.networkId = networkId
         self.networkName = networkName
         self.standing = standing
+        self.tags = tags
     }
 }
 
@@ -1944,24 +2012,32 @@ public struct GetNetworkSettingsOutput: Swift.Sendable {
 }
 
 public struct GetOidcInfoInput: Swift.Sendable {
-    /// The CA certificate for secure communication with the OIDC provider (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The CA certificate for secure communication with the OIDC provider (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var certificate: Swift.String?
-    /// The OAuth client ID for retrieving access tokens (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth client ID for retrieving access tokens (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var clientId: Swift.String?
-    /// The OAuth client secret for retrieving access tokens (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth client secret for retrieving access tokens (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var clientSecret: Swift.String?
-    /// The authorization code for retrieving access tokens (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The authorization code for retrieving access tokens (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var code: Swift.String?
-    /// The PKCE code verifier for enhanced security in the OAuth flow (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The PKCE code verifier for enhanced security in the OAuth flow (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var codeVerifier: Swift.String?
-    /// The OAuth grant type for retrieving access tokens (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The OAuth grant type for retrieving access tokens (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var grantType: Swift.String?
     /// The ID of the Wickr network whose OIDC configuration will be retrieved.
     /// This member is required.
     public var networkId: Swift.String?
-    /// The redirect URI for the OAuth flow (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The redirect URI for the OAuth flow (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var redirectUri: Swift.String?
-    /// The URL for the OIDC provider (optional).
+    /// Deprecated. This member is retained only for backward compatibility. Do not send OIDC token exchange data through GetOidcInfo query parameters. The URL for the OIDC provider (optional).
+    @available(*, deprecated, message: "Do not send OIDC token exchange data through GetOidcInfo query parameters. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var url: Swift.String?
 
     public init(
@@ -2069,21 +2145,22 @@ extension WickrClientTypes.OidcConfigInfo: Swift.CustomDebugStringConvertible {
 
 extension WickrClientTypes {
 
-    /// Contains OAuth token information returned from the identity provider, including access tokens, ID tokens, and PKCE parameters used for secure authentication.
+    /// Deprecated. This shape is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. Contains OAuth token information returned from the identity provider, including access tokens, ID tokens, and PKCE parameters used for secure authentication.
+    @available(*, deprecated, message: "Do not use GetOidcInfo for OIDC token exchange. This shape is retained only for backward compatibility. API deprecated since 2026-10-05")
     public struct OidcTokenInfo: Swift.Sendable {
-        /// The OAuth access token that can be used to access protected resources on behalf of the authenticated user.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OAuth access token that can be used to access protected resources on behalf of the authenticated user.
         public var accessToken: Swift.String?
-        /// The PKCE code challenge, a transformed version of the code verifier sent during the authorization request for verification.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The PKCE code challenge, a transformed version of the code verifier sent during the authorization request for verification.
         public var codeChallenge: Swift.String?
-        /// The PKCE (Proof Key for Code Exchange) code verifier, a cryptographically random string used to enhance security in the OAuth flow.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The PKCE (Proof Key for Code Exchange) code verifier, a cryptographically random string used to enhance security in the OAuth flow.
         public var codeVerifier: Swift.String?
-        /// The lifetime of the access token in seconds, indicating when the token will expire and need to be refreshed.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The lifetime of the access token in seconds, indicating when the token will expire and need to be refreshed.
         public var expiresIn: Swift.Int?
-        /// The OpenID Connect ID token containing user identity information and authentication context as a signed JWT.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OpenID Connect ID token containing user identity information and authentication context as a signed JWT.
         public var idToken: Swift.String?
-        /// The OAuth refresh token that can be used to obtain new access tokens without requiring the user to re-authenticate.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The OAuth refresh token that can be used to obtain new access tokens without requiring the user to re-authenticate.
         public var refreshToken: Swift.String?
-        /// The type of access token issued, typically 'Bearer', which indicates how the token should be used in API requests.
+        /// Deprecated as part of OidcTokenInfo, which is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. The type of access token issued, typically 'Bearer', which indicates how the token should be used in API requests.
         public var tokenType: Swift.String?
 
         public init(
@@ -2109,7 +2186,8 @@ extension WickrClientTypes {
 public struct GetOidcInfoOutput: Swift.Sendable {
     /// The OpenID Connect configuration information for the network, including issuer, client ID, scopes, and other SSO settings.
     public var openidConnectInfo: WickrClientTypes.OidcConfigInfo?
-    /// OAuth token information including access token, refresh token, and expiration details (only present if token parameters were provided in the request).
+    /// Deprecated. This member is retained only for backward compatibility. Do not use GetOidcInfo for OIDC token exchange. OAuth token information including access token, refresh token, and expiration details (only present if token parameters were provided in the request).
+    @available(*, deprecated, message: "Do not use GetOidcInfo for OIDC token exchange. This member is retained only for backward compatibility. API deprecated since 2026-10-05")
     public var tokenInfo: WickrClientTypes.OidcTokenInfo?
 
     public init(
@@ -2191,6 +2269,37 @@ public struct GetSecurityGroupOutput: Swift.Sendable {
         securityGroup: WickrClientTypes.SecurityGroup? = nil
     ) {
         self.securityGroup = securityGroup
+    }
+}
+
+public struct GetServerlessDataRetentionResourcesInput: Swift.Sendable {
+    /// The ID of the Wickr network for which to retrieve serverless data retention resources.
+    /// This member is required.
+    public var networkId: Swift.String?
+
+    public init(
+        networkId: Swift.String? = nil
+    ) {
+        self.networkId = networkId
+    }
+}
+
+public struct GetServerlessDataRetentionResourcesOutput: Swift.Sendable {
+    /// The ARN of the Amazon Web Services KMS key used to encrypt retained data.
+    public var kmsKeyArn: Swift.String?
+    /// The ARN of the Amazon Web Services KMS key used for password recovery.
+    public var passwordRecoveryKmsKeyArn: Swift.String?
+    /// The name of the Amazon S3 bucket where retained data is stored.
+    public var s3BucketName: Swift.String?
+
+    public init(
+        kmsKeyArn: Swift.String? = nil,
+        passwordRecoveryKmsKeyArn: Swift.String? = nil,
+        s3BucketName: Swift.String? = nil
+    ) {
+        self.kmsKeyArn = kmsKeyArn
+        self.passwordRecoveryKmsKeyArn = passwordRecoveryKmsKeyArn
+        self.s3BucketName = s3BucketName
     }
 }
 
@@ -2634,6 +2743,8 @@ extension WickrClientTypes {
         public var networkName: Swift.String?
         /// The current standing or status of the network.
         public var standing: Swift.Int?
+        /// The tag key-value pairs associated with the network.
+        public var tags: [Swift.String: Swift.String]?
 
         public init(
             accessLevel: WickrClientTypes.AccessLevel? = nil,
@@ -2644,7 +2755,8 @@ extension WickrClientTypes {
             networkArn: Swift.String? = nil,
             networkId: Swift.String? = nil,
             networkName: Swift.String? = nil,
-            standing: Swift.Int? = nil
+            standing: Swift.Int? = nil,
+            tags: [Swift.String: Swift.String]? = nil
         ) {
             self.accessLevel = accessLevel
             self.awsAccountId = awsAccountId
@@ -2655,6 +2767,7 @@ extension WickrClientTypes {
             self.networkId = networkId
             self.networkName = networkName
             self.standing = standing
+            self.tags = tags
         }
     }
 }
@@ -2767,6 +2880,29 @@ public struct ListSecurityGroupUsersOutput: Swift.Sendable {
     }
 }
 
+public struct ListTagsForResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the network whose tags you want to list. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+public struct ListTagsForResourceOutput: Swift.Sendable {
+    /// The tag key-value pairs associated with the network.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.tags = tags
+    }
+}
+
 public enum UserStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
     /// The user has accepted their invitation and is active in the network.
     case active
@@ -2863,6 +2999,47 @@ public struct ListUsersOutput: Swift.Sendable {
     }
 }
 
+public struct UpdateNetworkInput: Swift.Sendable {
+    /// A unique identifier for this request to ensure idempotency.
+    public var clientToken: Swift.String?
+    /// The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
+    public var encryptionKeyArn: Swift.String?
+    /// The ID of the Wickr network to update.
+    /// This member is required.
+    public var networkId: Swift.String?
+    /// The new name for the network. Must be between 1 and 20 characters.
+    /// This member is required.
+    public var networkName: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        networkId: Swift.String? = nil,
+        networkName: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.encryptionKeyArn = encryptionKeyArn
+        self.networkId = networkId
+        self.networkName = networkName
+    }
+}
+
+extension UpdateNetworkInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateNetworkInput(encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), networkId: \(Swift.String(describing: networkId)), networkName: \(Swift.String(describing: networkName)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateNetworkOutput: Swift.Sendable {
+    /// A message indicating that the network was updated successfully.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
 extension WickrClientTypes {
 
     public enum Status: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -2938,6 +3115,43 @@ extension WickrClientTypes {
             self.enableTrustedDataFormat = enableTrustedDataFormat
             self.readReceiptConfig = readReceiptConfig
         }
+    }
+}
+
+public struct PutServerlessDataRetentionResourcesInput: Swift.Sendable {
+    /// The ARN of the Amazon Web Services KMS key used to encrypt retained data.
+    /// This member is required.
+    public var kmsKeyArn: Swift.String?
+    /// The ID of the Wickr network for which to configure serverless data retention resources.
+    /// This member is required.
+    public var networkId: Swift.String?
+    /// The optional ARN of the Amazon Web Services KMS key used for password recovery of serverless data retention resources.
+    public var passwordRecoveryKmsKeyArn: Swift.String?
+    /// The name of the Amazon S3 bucket where retained data is stored.
+    /// This member is required.
+    public var s3BucketName: Swift.String?
+
+    public init(
+        kmsKeyArn: Swift.String? = nil,
+        networkId: Swift.String? = nil,
+        passwordRecoveryKmsKeyArn: Swift.String? = nil,
+        s3BucketName: Swift.String? = nil
+    ) {
+        self.kmsKeyArn = kmsKeyArn
+        self.networkId = networkId
+        self.passwordRecoveryKmsKeyArn = passwordRecoveryKmsKeyArn
+        self.s3BucketName = s3BucketName
+    }
+}
+
+public struct PutServerlessDataRetentionResourcesOutput: Swift.Sendable {
+    /// A message indicating the result of the operation.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
     }
 }
 
@@ -3222,6 +3436,115 @@ extension RegisterOpentdfConfigOutput: Swift.CustomDebugStringConvertible {
         "RegisterOpentdfConfigOutput(clientId: \(Swift.String(describing: clientId)), domain: \(Swift.String(describing: domain)), provider: \(Swift.String(describing: provider)), clientSecret: \"CONTENT_REDACTED\")"}
 }
 
+public struct RegisterServerlessDataRetentionPortfolioInput: Swift.Sendable {
+    /// The ID of the Wickr network to register for serverless data retention.
+    /// This member is required.
+    public var networkId: Swift.String?
+
+    public init(
+        networkId: Swift.String? = nil
+    ) {
+        self.networkId = networkId
+    }
+}
+
+public struct RegisterServerlessDataRetentionPortfolioOutput: Swift.Sendable {
+    /// The ID of the Service Catalog portfolio associated with the network.
+    /// This member is required.
+    public var portfolioId: Swift.String?
+
+    public init(
+        portfolioId: Swift.String? = nil
+    ) {
+        self.portfolioId = portfolioId
+    }
+}
+
+public struct StartServerlessDataRetentionBotDeviceInput: Swift.Sendable {
+    /// The ID of the Wickr network for which to start the serverless data retention bot device.
+    /// This member is required.
+    public var networkId: Swift.String?
+
+    public init(
+        networkId: Swift.String? = nil
+    ) {
+        self.networkId = networkId
+    }
+}
+
+public struct StartServerlessDataRetentionBotDeviceOutput: Swift.Sendable {
+    /// A message indicating the result of the start operation.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct StopDataRetentionBotDeviceInput: Swift.Sendable {
+    /// The type of data retention bot device to stop. Valid values are serverless or dockerimage.
+    /// This member is required.
+    public var dataRetentionType: Swift.String?
+    /// The ID of the Wickr network for which to stop the data retention bot device.
+    /// This member is required.
+    public var networkId: Swift.String?
+
+    public init(
+        dataRetentionType: Swift.String? = nil,
+        networkId: Swift.String? = nil
+    ) {
+        self.dataRetentionType = dataRetentionType
+        self.networkId = networkId
+    }
+}
+
+public struct StopDataRetentionBotDeviceOutput: Swift.Sendable {
+    /// A message indicating the result of the stop operation.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the network to tag. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The tag key-value pairs to add or update.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        arn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.arn = arn
+        self.tags = tags
+    }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the network from which to remove tags. For example, arn:aws:wickr:us-east-1:123456789012:network/12345678.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The tag keys to remove from the network.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        arn: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.arn = arn
+        self.tagKeys = tagKeys
+    }
+}
+
 public struct UpdateBotInput: Swift.Sendable {
     /// The unique identifier of the bot to update.
     /// This member is required.
@@ -3323,42 +3646,6 @@ public struct UpdateGuestUserInput: Swift.Sendable {
 
 public struct UpdateGuestUserOutput: Swift.Sendable {
     /// A message indicating the result of the update operation.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.message = message
-    }
-}
-
-public struct UpdateNetworkInput: Swift.Sendable {
-    /// A unique identifier for this request to ensure idempotency.
-    public var clientToken: Swift.String?
-    /// The ARN of the Amazon Web Services KMS customer managed key to use for encrypting sensitive data in the network.
-    public var encryptionKeyArn: Swift.String?
-    /// The ID of the Wickr network to update.
-    /// This member is required.
-    public var networkId: Swift.String?
-    /// The new name for the network. Must be between 1 and 20 characters.
-    /// This member is required.
-    public var networkName: Swift.String?
-
-    public init(
-        clientToken: Swift.String? = nil,
-        encryptionKeyArn: Swift.String? = nil,
-        networkId: Swift.String? = nil,
-        networkName: Swift.String? = nil
-    ) {
-        self.clientToken = clientToken
-        self.encryptionKeyArn = encryptionKeyArn
-        self.networkId = networkId
-        self.networkName = networkName
-    }
-}
-
-public struct UpdateNetworkOutput: Swift.Sendable {
-    /// A message indicating that the network was updated successfully.
     public var message: Swift.String?
 
     public init(
@@ -3501,12 +3788,15 @@ public struct UpdateUserInput: Swift.Sendable {
 
 public struct UpdateUserOutput: Swift.Sendable {
     /// Indicates whether the user can be verified through a custom invite code.
+    @available(*, deprecated, message: "Invite code fields are no longer returned in UpdateUser responses. API deprecated since 2026-07-30")
     public var codeValidation: Swift.Bool?
     /// The updated first name of the user.
     public var firstName: Swift.String?
     /// The updated invite code for the user, if applicable.
+    @available(*, deprecated, message: "Invite code fields are no longer returned in UpdateUser responses. Use BatchCreateUser for invite code functionality. API deprecated since 2026-07-30")
     public var inviteCode: Swift.String?
     /// The expiration time of the user's invite code, specified in epoch seconds.
+    @available(*, deprecated, message: "Invite code fields are no longer returned in UpdateUser responses. API deprecated since 2026-07-30")
     public var inviteExpiration: Swift.Int?
     /// The updated last name of the user.
     public var lastName: Swift.String?
@@ -3742,6 +4032,17 @@ extension CreateNetworkInput {
     }
 }
 
+extension CreateNetworkInput {
+
+    static func headerProvider(_ value: CreateNetworkInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let clientToken = value.clientToken {
+            items.add(SmithyHTTPAPI.Header(name: "X-Client-Token", value: Swift.String(clientToken)))
+        }
+        return items
+    }
+}
+
 extension CreateSecurityGroupInput {
 
     static func urlPathProvider(_ value: CreateSecurityGroupInput) -> Swift.String? {
@@ -3953,6 +4254,16 @@ extension GetSecurityGroupInput {
             return nil
         }
         return "/networks/\(networkId.urlPercentEncoding())/security-groups/\(groupId.urlPercentEncoding())"
+    }
+}
+
+extension GetServerlessDataRetentionResourcesInput {
+
+    static func urlPathProvider(_ value: GetServerlessDataRetentionResourcesInput) -> Swift.String? {
+        guard let networkId = value.networkId else {
+            return nil
+        }
+        return "/networks/\(networkId.urlPercentEncoding())/data-retention-bots/serverless/resources"
     }
 }
 
@@ -4268,6 +4579,16 @@ extension ListSecurityGroupUsersInput {
     }
 }
 
+extension ListTagsForResourceInput {
+
+    static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
+        guard let arn = value.arn else {
+            return nil
+        }
+        return "/tags/\(arn.urlPercentEncoding())"
+    }
+}
+
 extension ListUsersInput {
 
     static func urlPathProvider(_ value: ListUsersInput) -> Swift.String? {
@@ -4322,6 +4643,16 @@ extension ListUsersInput {
     }
 }
 
+extension PutServerlessDataRetentionResourcesInput {
+
+    static func urlPathProvider(_ value: PutServerlessDataRetentionResourcesInput) -> Swift.String? {
+        guard let networkId = value.networkId else {
+            return nil
+        }
+        return "/networks/\(networkId.urlPercentEncoding())/data-retention-bots/serverless/resources"
+    }
+}
+
 extension RegisterOidcConfigInput {
 
     static func urlPathProvider(_ value: RegisterOidcConfigInput) -> Swift.String? {
@@ -4359,6 +4690,72 @@ extension RegisterOpentdfConfigInput {
         if let dryRun = value.dryRun {
             let dryRunQueryItem = Smithy.URIQueryItem(name: "dryRun".urlPercentEncoding(), value: Swift.String(dryRun).urlPercentEncoding())
             items.append(dryRunQueryItem)
+        }
+        return items
+    }
+}
+
+extension RegisterServerlessDataRetentionPortfolioInput {
+
+    static func urlPathProvider(_ value: RegisterServerlessDataRetentionPortfolioInput) -> Swift.String? {
+        guard let networkId = value.networkId else {
+            return nil
+        }
+        return "/networks/\(networkId.urlPercentEncoding())/data-retention-bots/serverless/portfolio"
+    }
+}
+
+extension StartServerlessDataRetentionBotDeviceInput {
+
+    static func urlPathProvider(_ value: StartServerlessDataRetentionBotDeviceInput) -> Swift.String? {
+        guard let networkId = value.networkId else {
+            return nil
+        }
+        return "/networks/\(networkId.urlPercentEncoding())/data-retention-bots/device/start"
+    }
+}
+
+extension StopDataRetentionBotDeviceInput {
+
+    static func urlPathProvider(_ value: StopDataRetentionBotDeviceInput) -> Swift.String? {
+        guard let networkId = value.networkId else {
+            return nil
+        }
+        return "/networks/\(networkId.urlPercentEncoding())/data-retention-bots/device/stop"
+    }
+}
+
+extension TagResourceInput {
+
+    static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
+        guard let arn = value.arn else {
+            return nil
+        }
+        return "/tags/\(arn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func urlPathProvider(_ value: UntagResourceInput) -> Swift.String? {
+        guard let arn = value.arn else {
+            return nil
+        }
+        return "/tags/\(arn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func queryItemProvider(_ value: UntagResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let tagKeys = value.tagKeys else {
+            let message = "Creating a URL Query Item failed. tagKeys is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        tagKeys.forEach { queryItemValue in
+            let queryItem = Smithy.URIQueryItem(name: "tagKeys".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+            items.append(queryItem)
         }
         return items
     }
@@ -4521,6 +4918,7 @@ extension CreateNetworkInput {
         try writer["enablePremiumFreeTrial"].write(value.enablePremiumFreeTrial)
         try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
         try writer["networkName"].write(value.networkName)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -4530,6 +4928,16 @@ extension CreateSecurityGroupInput {
         guard let value else { return }
         try writer["name"].write(value.name)
         try writer["securityGroupSettings"].write(value.securityGroupSettings, with: WickrClientTypes.SecurityGroupSettingsRequest.write(value:to:))
+    }
+}
+
+extension PutServerlessDataRetentionResourcesInput {
+
+    static func write(value: PutServerlessDataRetentionResourcesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["passwordRecoveryKmsKeyArn"].write(value.passwordRecoveryKmsKeyArn)
+        try writer["s3BucketName"].write(value.s3BucketName)
     }
 }
 
@@ -4567,6 +4975,22 @@ extension RegisterOpentdfConfigInput {
         try writer["clientSecret"].write(value.clientSecret)
         try writer["domain"].write(value.domain)
         try writer["provider"].write(value.provider)
+    }
+}
+
+extension StopDataRetentionBotDeviceInput {
+
+    static func write(value: StopDataRetentionBotDeviceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataRetentionType"].write(value.dataRetentionType)
+    }
+}
+
+extension TagResourceInput {
+
+    static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -4913,6 +5337,7 @@ extension GetNetworkOutput {
         value.networkId = try reader["networkId"].readIfPresent() ?? ""
         value.networkName = try reader["networkName"].readIfPresent() ?? ""
         value.standing = try reader["standing"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -4965,6 +5390,20 @@ extension GetSecurityGroupOutput {
         let reader = responseReader
         var value = GetSecurityGroupOutput()
         value.securityGroup = try reader["securityGroup"].readIfPresent(with: WickrClientTypes.SecurityGroup.read(from:))
+        return value
+    }
+}
+
+extension GetServerlessDataRetentionResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetServerlessDataRetentionResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetServerlessDataRetentionResourcesOutput()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.passwordRecoveryKmsKeyArn = try reader["passwordRecoveryKmsKeyArn"].readIfPresent()
+        value.s3BucketName = try reader["s3BucketName"].readIfPresent()
         return value
     }
 }
@@ -5097,6 +5536,18 @@ extension ListSecurityGroupUsersOutput {
     }
 }
 
+extension ListTagsForResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTagsForResourceOutput()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension ListUsersOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListUsersOutput {
@@ -5106,6 +5557,18 @@ extension ListUsersOutput {
         var value = ListUsersOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.users = try reader["users"].readListIfPresent(memberReadingClosure: WickrClientTypes.User.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PutServerlessDataRetentionResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutServerlessDataRetentionResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutServerlessDataRetentionResourcesOutput()
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -5170,6 +5633,56 @@ extension RegisterOpentdfConfigOutput {
         value.domain = try reader["domain"].readIfPresent() ?? ""
         value.provider = try reader["provider"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension RegisterServerlessDataRetentionPortfolioOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RegisterServerlessDataRetentionPortfolioOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RegisterServerlessDataRetentionPortfolioOutput()
+        value.portfolioId = try reader["portfolioId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension StartServerlessDataRetentionBotDeviceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartServerlessDataRetentionBotDeviceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartServerlessDataRetentionBotDeviceOutput()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension StopDataRetentionBotDeviceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopDataRetentionBotDeviceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopDataRetentionBotDeviceOutput()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension TagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
+        return TagResourceOutput()
+    }
+}
+
+extension UntagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
+        return UntagResourceOutput()
     }
 }
 
@@ -5748,6 +6261,26 @@ enum GetSecurityGroupOutputError {
     }
 }
 
+enum GetServerlessDataRetentionResourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetUserOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -5927,7 +6460,47 @@ enum ListSecurityGroupUsersOutputError {
     }
 }
 
+enum ListTagsForResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListUsersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutServerlessDataRetentionResourcesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -5988,6 +6561,106 @@ enum RegisterOidcConfigTestOutputError {
 }
 
 enum RegisterOpentdfConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RegisterServerlessDataRetentionPortfolioOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartServerlessDataRetentionBotDeviceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopDataRetentionBotDeviceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestError": return try BadRequestError.makeError(baseError: baseError)
+            case "ForbiddenError": return try ForbiddenError.makeError(baseError: baseError)
+            case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
+            case "RateLimitError": return try RateLimitError.makeError(baseError: baseError)
+            case "ResourceNotFoundError": return try ResourceNotFoundError.makeError(baseError: baseError)
+            case "UnauthorizedError": return try UnauthorizedError.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationError.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UntagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -6445,6 +7118,7 @@ extension WickrClientTypes.Network {
         value.freeTrialExpiration = try reader["freeTrialExpiration"].readIfPresent()
         value.migrationState = try reader["migrationState"].readIfPresent()
         value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }

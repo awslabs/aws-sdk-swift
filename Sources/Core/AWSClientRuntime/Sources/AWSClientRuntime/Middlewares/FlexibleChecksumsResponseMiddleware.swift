@@ -11,8 +11,6 @@ import SmithyHTTPAPI
 
 public struct FlexibleChecksumsResponseMiddleware<OperationStackInput, OperationStackOutput> {
 
-    public let id: String = "FlexibleChecksumsResponseMiddleware"
-
     // The priority to validate response checksums, if multiple are present
     let CHECKSUM_HEADER_VALIDATION_PRIORITY_LIST: [String] = [
         ChecksumAlgorithm.crc32c,
@@ -94,9 +92,8 @@ public struct FlexibleChecksumsResponseMiddleware<OperationStackInput, Operation
                 checksumAlgorithm: responseChecksum
             )
 
-            // Set the response to a validating stream
-            attributes.httpResponse = response
-            attributes.httpResponse?.body = validatingStream
+            // Set the response body to a validating stream
+            response.body = validatingStream
         case .noStream:
             logger.debug("Response body is empty. Skipping response checksum validation...")
             return

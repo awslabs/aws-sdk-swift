@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.ivs#AmazonInteractiveVideoService",
+    "modelPath": "codegen/sdk-codegen/aws-models/ivs.json"
+}

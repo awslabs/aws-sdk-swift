@@ -12,7 +12,6 @@ import software.amazon.smithy.model.shapes.Shape
 import software.amazon.smithy.model.traits.TimestampFormatTrait
 import software.amazon.smithy.protocoltests.traits.HttpRequestTestCase
 import software.amazon.smithy.swift.codegen.SwiftWriter
-import software.amazon.smithy.swift.codegen.aws.protocols.awsquery.AWSQueryPlugin
 import software.amazon.smithy.swift.codegen.integration.Plugin
 import software.amazon.smithy.swift.codegen.integration.ProtocolGenerator
 import software.amazon.smithy.swift.codegen.swiftmodules.ClientRuntimeTypes
@@ -40,7 +39,7 @@ class AWSQueryCustomizations : AWSHTTPProtocolCustomizations() {
 
     override val defaultTimestampFormat = TimestampFormatTrait.Format.DATE_TIME
 
-    override val plugins: List<Plugin> = listOf(AWSQueryPlugin(), UnknownAWSHTTPServiceErrorPlugin())
+    override val plugins: List<Plugin> = listOf(UnknownAWSHTTPServiceErrorPlugin())
 
     // Every request carries the service's version.
     override fun renderClientProtocol(

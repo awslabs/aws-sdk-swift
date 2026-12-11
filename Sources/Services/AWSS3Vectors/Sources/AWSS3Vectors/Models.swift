@@ -907,6 +907,135 @@ public struct GetVectorBucketOutput: Swift.Sendable {
     }
 }
 
+public struct GetVectorBucketLoggingInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the vector bucket. Specify either vectorBucketName or vectorBucketArn.
+    public var vectorBucketArn: Swift.String?
+    /// The name of the vector bucket. Specify either vectorBucketName or vectorBucketArn.
+    public var vectorBucketName: Swift.String?
+
+    public init(
+        vectorBucketArn: Swift.String? = nil,
+        vectorBucketName: Swift.String? = nil
+    ) {
+        self.vectorBucketArn = vectorBucketArn
+        self.vectorBucketName = vectorBucketName
+    }
+}
+
+extension S3VectorsClientTypes {
+
+    public enum PartitionDateSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deliveryTime
+        case eventTime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PartitionDateSource] {
+            return [
+                .deliveryTime,
+                .eventTime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deliveryTime: return "DeliveryTime"
+            case .eventTime: return "EventTime"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3VectorsClientTypes {
+
+    /// Amazon S3 keys for log objects are partitioned in the following format: [DestinationPrefix][SourceAccountId]/[SourceRegion]/[SourceBucket]/[YYYY]/[MM]/[DD]/[YYYY]-[MM]-[DD]-[hh]-[mm]-[ss]-[UniqueString]DestinationPrefix is the value of targetPrefix, and SourceBucket is the name of the source vector bucket.
+    public struct PartitionedPrefix: Swift.Sendable {
+        /// The date to use for the log object key partitions. Valid values are EventTime, the time that the requests in the log were made, and DeliveryTime, the time that the log was delivered.
+        /// This member is required.
+        public var partitionDateSource: S3VectorsClientTypes.PartitionDateSource?
+
+        public init(
+            partitionDateSource: S3VectorsClientTypes.PartitionDateSource? = nil
+        ) {
+            self.partitionDateSource = partitionDateSource
+        }
+    }
+}
+
+extension S3VectorsClientTypes {
+
+    /// The key format of the log objects. Only partitionedPrefix is supported.
+    public struct TargetObjectKeyFormat: Swift.Sendable {
+        /// Partitions log object keys by date.
+        /// This member is required.
+        public var partitionedPrefix: S3VectorsClientTypes.PartitionedPrefix?
+
+        public init(
+            partitionedPrefix: S3VectorsClientTypes.PartitionedPrefix? = nil
+        ) {
+            self.partitionedPrefix = partitionedPrefix
+        }
+    }
+}
+
+extension S3VectorsClientTypes {
+
+    /// Describes where logs are stored and the prefix that Amazon S3 assigns to all log object keys for a vector bucket.
+    public struct LoggingEnabled: Swift.Sendable {
+        /// The name of the general purpose bucket that logs are delivered to. The bucket must be in the same Amazon Web Services Region and owned by the same Amazon Web Services account as the vector bucket. The bucket can't use SSE-KMS or DSSE-KMS default encryption and can't have S3 Object Lock enabled. The bucket also can't have Requester Pays enabled. S3 Vectors doesn't check for Requester Pays when you enable or update logging. If the target bucket has Requester Pays enabled, log records can't be delivered and are lost. You can deliver logs from multiple vector buckets to the same target bucket. In this case, choose a different targetPrefix for each vector bucket so that you can tell their log objects apart.
+        /// This member is required.
+        public var targetBucket: Swift.String?
+        /// The key format of the log objects. Log object keys are always partitioned by date.
+        /// This member is required.
+        public var targetObjectKeyFormat: S3VectorsClientTypes.TargetObjectKeyFormat?
+        /// The prefix for the keys of the log objects that are delivered to the target bucket. Specify an empty string if you don't want to add a prefix. The prefix can be up to 800 bytes in UTF-8 encoding.
+        /// This member is required.
+        public var targetPrefix: Swift.String?
+
+        public init(
+            targetBucket: Swift.String? = nil,
+            targetObjectKeyFormat: S3VectorsClientTypes.TargetObjectKeyFormat? = nil,
+            targetPrefix: Swift.String? = nil
+        ) {
+            self.targetBucket = targetBucket
+            self.targetObjectKeyFormat = targetObjectKeyFormat
+            self.targetPrefix = targetPrefix
+        }
+    }
+}
+
+extension S3VectorsClientTypes {
+
+    /// The server access logging status of a vector bucket. To enable logging, specify loggingEnabled. To disable logging, specify an empty vectorBucketLoggingStatus.
+    public struct VectorBucketLoggingStatus: Swift.Sendable {
+        /// Where logs for the vector bucket are delivered and how the log objects are named. Must be populated to enable logging.
+        public var loggingEnabled: S3VectorsClientTypes.LoggingEnabled?
+
+        public init(
+            loggingEnabled: S3VectorsClientTypes.LoggingEnabled? = nil
+        ) {
+            self.loggingEnabled = loggingEnabled
+        }
+    }
+}
+
+public struct GetVectorBucketLoggingOutput: Swift.Sendable {
+    /// The logging status of the vector bucket. If logging is disabled, loggingEnabled is absent.
+    /// This member is required.
+    public var vectorBucketLoggingStatus: S3VectorsClientTypes.VectorBucketLoggingStatus?
+
+    public init(
+        vectorBucketLoggingStatus: S3VectorsClientTypes.VectorBucketLoggingStatus? = nil
+    ) {
+        self.vectorBucketLoggingStatus = vectorBucketLoggingStatus
+    }
+}
+
 public struct GetVectorBucketPolicyInput: Swift.Sendable {
     /// The ARN of the vector bucket.
     public var vectorBucketArn: Swift.String?
@@ -1174,7 +1303,7 @@ public struct ListVectorsInput: Swift.Sendable {
     public var indexArn: Swift.String?
     /// The name of the vector index.
     public var indexName: Swift.String?
-    /// The maximum number of vectors to return on a page. If you don't specify maxResults, the ListVectors operation uses a default value of 500. If the processed dataset size exceeds 1 MB before reaching the maxResults value, the operation stops and returns the vectors that are retrieved up to that point, along with a nextToken that you can use in a subsequent request to retrieve the next set of results.
+    /// The maximum number of vectors to return on a page. If you don't specify maxResults, the ListVectors operation uses a default value of 500. If the processed dataset size exceeds 60 MB before reaching the maxResults value, the operation stops and returns the vectors that are retrieved up to that point, along with a nextToken that you can use in a subsequent request to retrieve the next set of results.
     public var maxResults: Swift.Int?
     /// Pagination token from a previous request. The value of this field is empty for an initial request.
     public var nextToken: Swift.String?
@@ -1608,6 +1737,31 @@ public struct PutVectorBucketDefaultIndexModeOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct PutVectorBucketLoggingInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the vector bucket. Specify either vectorBucketName or vectorBucketArn.
+    public var vectorBucketArn: Swift.String?
+    /// The logging status to apply to the vector bucket. To disable logging, specify an empty vectorBucketLoggingStatus.
+    /// This member is required.
+    public var vectorBucketLoggingStatus: S3VectorsClientTypes.VectorBucketLoggingStatus?
+    /// The name of the vector bucket. Specify either vectorBucketName or vectorBucketArn.
+    public var vectorBucketName: Swift.String?
+
+    public init(
+        vectorBucketArn: Swift.String? = nil,
+        vectorBucketLoggingStatus: S3VectorsClientTypes.VectorBucketLoggingStatus? = nil,
+        vectorBucketName: Swift.String? = nil
+    ) {
+        self.vectorBucketArn = vectorBucketArn
+        self.vectorBucketLoggingStatus = vectorBucketLoggingStatus
+        self.vectorBucketName = vectorBucketName
+    }
+}
+
+public struct PutVectorBucketLoggingOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct PutVectorBucketPolicyInput: Swift.Sendable {
     /// The JSON that defines the policy. For more information about bucket policies for S3 Vectors, see [Managing vector bucket policies](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bucket-policy.html) in the Amazon S3 User Guide.
     /// This member is required.
@@ -1830,6 +1984,13 @@ extension GetVectorBucketInput {
     }
 }
 
+extension GetVectorBucketLoggingInput {
+
+    static func urlPathProvider(_ value: GetVectorBucketLoggingInput) -> Swift.String? {
+        return "/GetVectorBucketLogging"
+    }
+}
+
 extension GetVectorBucketPolicyInput {
 
     static func urlPathProvider(_ value: GetVectorBucketPolicyInput) -> Swift.String? {
@@ -1879,6 +2040,13 @@ extension PutVectorBucketDefaultIndexModeInput {
 
     static func urlPathProvider(_ value: PutVectorBucketDefaultIndexModeInput) -> Swift.String? {
         return "/PutVectorBucketDefaultIndexMode"
+    }
+}
+
+extension PutVectorBucketLoggingInput {
+
+    static func urlPathProvider(_ value: PutVectorBucketLoggingInput) -> Swift.String? {
+        return "/PutVectorBucketLogging"
     }
 }
 
@@ -2037,6 +2205,15 @@ extension GetVectorBucketInput {
     }
 }
 
+extension GetVectorBucketLoggingInput {
+
+    static func write(value: GetVectorBucketLoggingInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["vectorBucketArn"].write(value.vectorBucketArn)
+        try writer["vectorBucketName"].write(value.vectorBucketName)
+    }
+}
+
 extension GetVectorBucketPolicyInput {
 
     static func write(value: GetVectorBucketPolicyInput?, to writer: SmithyJSON.Writer) throws {
@@ -2103,6 +2280,16 @@ extension PutVectorBucketDefaultIndexModeInput {
         guard let value else { return }
         try writer["defaultIndexMode"].write(value.defaultIndexMode)
         try writer["vectorBucketArn"].write(value.vectorBucketArn)
+        try writer["vectorBucketName"].write(value.vectorBucketName)
+    }
+}
+
+extension PutVectorBucketLoggingInput {
+
+    static func write(value: PutVectorBucketLoggingInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["vectorBucketArn"].write(value.vectorBucketArn)
+        try writer["vectorBucketLoggingStatus"].write(value.vectorBucketLoggingStatus, with: S3VectorsClientTypes.VectorBucketLoggingStatus.write(value:to:))
         try writer["vectorBucketName"].write(value.vectorBucketName)
     }
 }
@@ -2254,6 +2441,18 @@ extension GetVectorBucketOutput {
     }
 }
 
+extension GetVectorBucketLoggingOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetVectorBucketLoggingOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetVectorBucketLoggingOutput()
+        value.vectorBucketLoggingStatus = try reader["vectorBucketLoggingStatus"].readIfPresent(with: S3VectorsClientTypes.VectorBucketLoggingStatus.read(from:))
+        return value
+    }
+}
+
 extension GetVectorBucketPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetVectorBucketPolicyOutput {
@@ -2333,6 +2532,13 @@ extension PutVectorBucketDefaultIndexModeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutVectorBucketDefaultIndexModeOutput {
         return PutVectorBucketDefaultIndexModeOutput()
+    }
+}
+
+extension PutVectorBucketLoggingOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutVectorBucketLoggingOutput {
+        return PutVectorBucketLoggingOutput()
     }
 }
 
@@ -2545,6 +2751,22 @@ enum GetVectorBucketOutputError {
     }
 }
 
+enum GetVectorBucketLoggingOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetVectorBucketPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -2654,6 +2876,23 @@ enum PutVectorBucketDefaultIndexModeOutputError {
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutVectorBucketLoggingOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3040,6 +3279,25 @@ extension S3VectorsClientTypes.ListOutputVector {
     }
 }
 
+extension S3VectorsClientTypes.LoggingEnabled {
+
+    static func write(value: S3VectorsClientTypes.LoggingEnabled?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetBucket"].write(value.targetBucket)
+        try writer["targetObjectKeyFormat"].write(value.targetObjectKeyFormat, with: S3VectorsClientTypes.TargetObjectKeyFormat.write(value:to:))
+        try writer["targetPrefix"].write(value.targetPrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3VectorsClientTypes.LoggingEnabled {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3VectorsClientTypes.LoggingEnabled()
+        value.targetBucket = try reader["targetBucket"].readIfPresent() ?? ""
+        value.targetPrefix = try reader["targetPrefix"].readIfPresent() ?? ""
+        value.targetObjectKeyFormat = try reader["targetObjectKeyFormat"].readIfPresent(with: S3VectorsClientTypes.TargetObjectKeyFormat.read(from:))
+        return value
+    }
+}
+
 extension S3VectorsClientTypes.MetadataConfiguration {
 
     static func write(value: S3VectorsClientTypes.MetadataConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -3070,6 +3328,21 @@ extension S3VectorsClientTypes.MetadataConfigurationDelete {
     static func write(value: S3VectorsClientTypes.MetadataConfigurationDelete?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["textSearchConfigurations"].writeList(value.textSearchConfigurations, memberWritingClosure: S3VectorsClientTypes.TextSearchConfigurationKey.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension S3VectorsClientTypes.PartitionedPrefix {
+
+    static func write(value: S3VectorsClientTypes.PartitionedPrefix?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["partitionDateSource"].write(value.partitionDateSource)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3VectorsClientTypes.PartitionedPrefix {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3VectorsClientTypes.PartitionedPrefix()
+        value.partitionDateSource = try reader["partitionDateSource"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -3114,6 +3387,21 @@ extension S3VectorsClientTypes.QueryText {
         guard let value else { return }
         try writer["metadataKey"].write(value.metadataKey)
         try writer["text"].write(value.text)
+    }
+}
+
+extension S3VectorsClientTypes.TargetObjectKeyFormat {
+
+    static func write(value: S3VectorsClientTypes.TargetObjectKeyFormat?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["partitionedPrefix"].write(value.partitionedPrefix, with: S3VectorsClientTypes.PartitionedPrefix.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3VectorsClientTypes.TargetObjectKeyFormat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3VectorsClientTypes.TargetObjectKeyFormat()
+        value.partitionedPrefix = try reader["partitionedPrefix"].readIfPresent(with: S3VectorsClientTypes.PartitionedPrefix.read(from:))
+        return value
     }
 }
 
@@ -3165,6 +3453,21 @@ extension S3VectorsClientTypes.VectorBucket {
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.encryptionConfiguration = try reader["encryptionConfiguration"].readIfPresent(with: S3VectorsClientTypes.EncryptionConfiguration.read(from:))
         value.defaultIndexMode = try reader["defaultIndexMode"].readIfPresent()
+        return value
+    }
+}
+
+extension S3VectorsClientTypes.VectorBucketLoggingStatus {
+
+    static func write(value: S3VectorsClientTypes.VectorBucketLoggingStatus?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["loggingEnabled"].write(value.loggingEnabled, with: S3VectorsClientTypes.LoggingEnabled.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> S3VectorsClientTypes.VectorBucketLoggingStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3VectorsClientTypes.VectorBucketLoggingStatus()
+        value.loggingEnabled = try reader["loggingEnabled"].readIfPresent(with: S3VectorsClientTypes.LoggingEnabled.read(from:))
         return value
     }
 }

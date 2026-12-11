@@ -489,6 +489,27 @@ extension AcceptSubscriptionRequestInput: Swift.CustomDebugStringConvertible {
 
 extension DataZoneClientTypes {
 
+    /// The Amazon Web Services account and Region in which a subscription grant is fulfilled. If you don't specify a location, the grant is fulfilled in place, in the same account and Region as the published resource.
+    public struct SubscribedLocation: Swift.Sendable {
+        /// The ID of the Amazon Web Services account in which the subscription grant is fulfilled.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The Amazon Web Services Region in which the subscription grant is fulfilled.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.region = region
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
     /// The details of a metadata form.
     public struct FormOutput: Swift.Sendable {
         /// The content of the metadata form.
@@ -942,6 +963,8 @@ public struct AcceptSubscriptionRequestOutput: Swift.Sendable {
     public var createdBy: Swift.String?
     /// Specifies the reason for accepting the subscription request.
     public var decisionComment: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The unique identifier of the Amazon DataZone domain where the specified subscription request was accepted.
     /// This member is required.
     public var domainId: Swift.String?
@@ -976,6 +999,7 @@ public struct AcceptSubscriptionRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
         decisionComment: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         existingSubscriptionId: Swift.String? = nil,
         id: Swift.String? = nil,
@@ -991,6 +1015,7 @@ public struct AcceptSubscriptionRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.decisionComment = decisionComment
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.existingSubscriptionId = existingSubscriptionId
         self.id = id
@@ -1007,7 +1032,7 @@ public struct AcceptSubscriptionRequestOutput: Swift.Sendable {
 
 extension AcceptSubscriptionRequestOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AcceptSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "AcceptSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 extension DataZoneClientTypes {
@@ -4675,6 +4700,8 @@ public struct CancelSubscriptionOutput: Swift.Sendable {
     /// Specifies the Amazon DataZone user who is cancelling the subscription.
     /// This member is required.
     public var createdBy: Swift.String?
+    /// The default location in which grants for this subscription are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The unique identifier of the Amazon DataZone domain where the subscription is being cancelled.
     /// This member is required.
     public var domainId: Swift.String?
@@ -4703,6 +4730,7 @@ public struct CancelSubscriptionOutput: Swift.Sendable {
     public init(
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         id: Swift.String? = nil,
         retainPermissions: Swift.Bool? = nil,
@@ -4715,6 +4743,7 @@ public struct CancelSubscriptionOutput: Swift.Sendable {
     ) {
         self.createdAt = createdAt
         self.createdBy = createdBy
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.id = id
         self.retainPermissions = retainPermissions
@@ -11907,6 +11936,82 @@ extension DataZoneClientTypes {
     }
 }
 
+extension DataZoneClientTypes {
+
+    /// The details of the subscribed group.
+    public struct SubscribedGroupInput: Swift.Sendable {
+        /// The ID of the subscribed group.
+        public var identifier: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
+    /// The details of the subscribed IAM principal.
+    public struct SubscribedIamPrincipalInput: Swift.Sendable {
+        /// The ARN of the subscribed IAM principal.
+        public var identifier: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
+    /// The project that is to be given a subscription grant.
+    public struct SubscribedProjectInput: Swift.Sendable {
+        /// The identifier of the project that is to be given a subscription grant.
+        public var identifier: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
+    /// The subscribed user.
+    public struct SubscribedUserInput: Swift.Sendable {
+        /// The ID of the subscribed user.
+        public var identifier: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+        }
+    }
+}
+
+extension DataZoneClientTypes {
+
+    /// The principal that is to be given a subscriptiong grant.
+    public enum SubscribedPrincipalInput: Swift.Sendable {
+        /// The project that is to be given a subscription grant.
+        case project(DataZoneClientTypes.SubscribedProjectInput)
+        /// The subscribed user.
+        case user(DataZoneClientTypes.SubscribedUserInput)
+        /// The subscribed group.
+        case group(DataZoneClientTypes.SubscribedGroupInput)
+        /// The subscribed IAM principal.
+        case iam(DataZoneClientTypes.SubscribedIamPrincipalInput)
+        case sdkUnknown(Swift.String)
+    }
+}
+
 public struct CreateSubscriptionGrantInput: Swift.Sendable {
     /// The names of the assets for which the subscription grant is created.
     public var assetTargetNames: [DataZoneClientTypes.AssetTargetNameMap]?
@@ -11921,6 +12026,10 @@ public struct CreateSubscriptionGrantInput: Swift.Sendable {
     /// The entity to which the subscription is to be granted.
     /// This member is required.
     public var grantedEntity: DataZoneClientTypes.GrantedEntityInput?
+    /// The location in which the subscription grant is fulfilled. If you don't specify a location, the grant is fulfilled in place, in the same account and Region as the published resource. If you specify a location, you must provide both the account ID and the Region.
+    public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+    /// The principal to which the subscription grant is given.
+    public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipalInput?
     /// The ID of the subscription target for which the subscription grant is created.
     public var subscriptionTargetIdentifier: Swift.String?
 
@@ -11930,6 +12039,8 @@ public struct CreateSubscriptionGrantInput: Swift.Sendable {
         domainIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         grantedEntity: DataZoneClientTypes.GrantedEntityInput? = nil,
+        subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+        subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipalInput? = nil,
         subscriptionTargetIdentifier: Swift.String? = nil
     ) {
         self.assetTargetNames = assetTargetNames
@@ -11937,6 +12048,8 @@ public struct CreateSubscriptionGrantInput: Swift.Sendable {
         self.domainIdentifier = domainIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.grantedEntity = grantedEntity
+        self.subscribedLocation = subscribedLocation
+        self.subscribedPrincipal = subscribedPrincipal
         self.subscriptionTargetIdentifier = subscriptionTargetIdentifier
     }
 }
@@ -12151,6 +12264,10 @@ public struct CreateSubscriptionGrantOutput: Swift.Sendable {
     /// The status of the subscription grant.
     /// This member is required.
     public var status: DataZoneClientTypes.SubscriptionGrantOverallStatus?
+    /// The location in which the subscription grant is fulfilled.
+    public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+    /// The principal that has the subscription grant.
+    public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal?
     /// The identifier of the subscription grant.
     @available(*, deprecated, message: "Multiple subscriptions can exist for a single grant")
     public var subscriptionId: Swift.String?
@@ -12172,6 +12289,8 @@ public struct CreateSubscriptionGrantOutput: Swift.Sendable {
         grantedEntity: DataZoneClientTypes.GrantedEntity? = nil,
         id: Swift.String? = nil,
         status: DataZoneClientTypes.SubscriptionGrantOverallStatus? = nil,
+        subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+        subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal? = nil,
         subscriptionId: Swift.String? = nil,
         subscriptionTargetId: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
@@ -12185,6 +12304,8 @@ public struct CreateSubscriptionGrantOutput: Swift.Sendable {
         self.grantedEntity = grantedEntity
         self.id = id
         self.status = status
+        self.subscribedLocation = subscribedLocation
+        self.subscribedPrincipal = subscribedPrincipal
         self.subscriptionId = subscriptionId
         self.subscriptionTargetId = subscriptionTargetId
         self.updatedAt = updatedAt
@@ -12208,82 +12329,6 @@ extension DataZoneClientTypes {
     }
 }
 
-extension DataZoneClientTypes {
-
-    /// The details of the subscribed group.
-    public struct SubscribedGroupInput: Swift.Sendable {
-        /// The ID of the subscribed group.
-        public var identifier: Swift.String?
-
-        public init(
-            identifier: Swift.String? = nil
-        ) {
-            self.identifier = identifier
-        }
-    }
-}
-
-extension DataZoneClientTypes {
-
-    /// The details of the subscribed IAM principal.
-    public struct SubscribedIamPrincipalInput: Swift.Sendable {
-        /// The ARN of the subscribed IAM principal.
-        public var identifier: Swift.String?
-
-        public init(
-            identifier: Swift.String? = nil
-        ) {
-            self.identifier = identifier
-        }
-    }
-}
-
-extension DataZoneClientTypes {
-
-    /// The project that is to be given a subscription grant.
-    public struct SubscribedProjectInput: Swift.Sendable {
-        /// The identifier of the project that is to be given a subscription grant.
-        public var identifier: Swift.String?
-
-        public init(
-            identifier: Swift.String? = nil
-        ) {
-            self.identifier = identifier
-        }
-    }
-}
-
-extension DataZoneClientTypes {
-
-    /// The subscribed user.
-    public struct SubscribedUserInput: Swift.Sendable {
-        /// The ID of the subscribed user.
-        public var identifier: Swift.String?
-
-        public init(
-            identifier: Swift.String? = nil
-        ) {
-            self.identifier = identifier
-        }
-    }
-}
-
-extension DataZoneClientTypes {
-
-    /// The principal that is to be given a subscriptiong grant.
-    public enum SubscribedPrincipalInput: Swift.Sendable {
-        /// The project that is to be given a subscription grant.
-        case project(DataZoneClientTypes.SubscribedProjectInput)
-        /// The subscribed user.
-        case user(DataZoneClientTypes.SubscribedUserInput)
-        /// The subscribed group.
-        case group(DataZoneClientTypes.SubscribedGroupInput)
-        /// The subscribed IAM principal.
-        case iam(DataZoneClientTypes.SubscribedIamPrincipalInput)
-        case sdkUnknown(Swift.String)
-    }
-}
-
 public struct CreateSubscriptionRequestInput: Swift.Sendable {
     /// The asset permissions of the subscription request.
     public var assetPermissions: [DataZoneClientTypes.AssetPermission]?
@@ -12291,6 +12336,8 @@ public struct CreateSubscriptionRequestInput: Swift.Sendable {
     public var assetScopes: [DataZoneClientTypes.AcceptedAssetScope]?
     /// A unique, case-sensitive identifier that is provided to ensure the idempotency of the request.
     public var clientToken: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled. If you don't specify a location, grants are fulfilled in place, in the same account and Region as the published resource.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The ID of the Amazon DataZone domain in which the subscription request is created.
     /// This member is required.
     public var domainIdentifier: Swift.String?
@@ -12310,6 +12357,7 @@ public struct CreateSubscriptionRequestInput: Swift.Sendable {
         assetPermissions: [DataZoneClientTypes.AssetPermission]? = nil,
         assetScopes: [DataZoneClientTypes.AcceptedAssetScope]? = nil,
         clientToken: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainIdentifier: Swift.String? = nil,
         metadataForms: [DataZoneClientTypes.FormInput]? = nil,
         requestReason: Swift.String? = nil,
@@ -12319,6 +12367,7 @@ public struct CreateSubscriptionRequestInput: Swift.Sendable {
         self.assetPermissions = assetPermissions
         self.assetScopes = assetScopes
         self.clientToken = clientToken
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainIdentifier = domainIdentifier
         self.metadataForms = metadataForms
         self.requestReason = requestReason
@@ -12329,7 +12378,7 @@ public struct CreateSubscriptionRequestInput: Swift.Sendable {
 
 extension CreateSubscriptionRequestInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateSubscriptionRequestInput(assetPermissions: \(Swift.String(describing: assetPermissions)), assetScopes: \(Swift.String(describing: assetScopes)), clientToken: \(Swift.String(describing: clientToken)), domainIdentifier: \(Swift.String(describing: domainIdentifier)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), metadataForms: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "CreateSubscriptionRequestInput(assetPermissions: \(Swift.String(describing: assetPermissions)), assetScopes: \(Swift.String(describing: assetScopes)), clientToken: \(Swift.String(describing: clientToken)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainIdentifier: \(Swift.String(describing: domainIdentifier)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), metadataForms: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateSubscriptionRequestOutput: Swift.Sendable {
@@ -12341,6 +12390,8 @@ public struct CreateSubscriptionRequestOutput: Swift.Sendable {
     public var createdBy: Swift.String?
     /// The decision comment of the subscription request.
     public var decisionComment: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The ID of the Amazon DataZone domain in whcih the subscription request is created.
     /// This member is required.
     public var domainId: Swift.String?
@@ -12375,6 +12426,7 @@ public struct CreateSubscriptionRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
         decisionComment: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         existingSubscriptionId: Swift.String? = nil,
         id: Swift.String? = nil,
@@ -12390,6 +12442,7 @@ public struct CreateSubscriptionRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.decisionComment = decisionComment
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.existingSubscriptionId = existingSubscriptionId
         self.id = id
@@ -12406,7 +12459,7 @@ public struct CreateSubscriptionRequestOutput: Swift.Sendable {
 
 extension CreateSubscriptionRequestOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "CreateSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 extension DataZoneClientTypes {
@@ -14758,6 +14811,10 @@ public struct DeleteSubscriptionGrantOutput: Swift.Sendable {
     /// The status of the subscription grant that is deleted.
     /// This member is required.
     public var status: DataZoneClientTypes.SubscriptionGrantOverallStatus?
+    /// The location in which the subscription grant is fulfilled.
+    public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+    /// The principal that has the subscription grant.
+    public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal?
     /// The identifier of the subsctiption whose subscription grant is to be deleted.
     @available(*, deprecated, message: "Multiple subscriptions can exist for a single grant")
     public var subscriptionId: Swift.String?
@@ -14779,6 +14836,8 @@ public struct DeleteSubscriptionGrantOutput: Swift.Sendable {
         grantedEntity: DataZoneClientTypes.GrantedEntity? = nil,
         id: Swift.String? = nil,
         status: DataZoneClientTypes.SubscriptionGrantOverallStatus? = nil,
+        subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+        subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal? = nil,
         subscriptionId: Swift.String? = nil,
         subscriptionTargetId: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
@@ -14792,6 +14851,8 @@ public struct DeleteSubscriptionGrantOutput: Swift.Sendable {
         self.grantedEntity = grantedEntity
         self.id = id
         self.status = status
+        self.subscribedLocation = subscribedLocation
+        self.subscribedPrincipal = subscribedPrincipal
         self.subscriptionId = subscriptionId
         self.subscriptionTargetId = subscriptionTargetId
         self.updatedAt = updatedAt
@@ -17492,6 +17553,8 @@ public struct GetSubscriptionOutput: Swift.Sendable {
     /// The Amazon DataZone user who created the subscription.
     /// This member is required.
     public var createdBy: Swift.String?
+    /// The default location in which grants for this subscription are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The ID of the Amazon DataZone domain in which the subscription exists.
     /// This member is required.
     public var domainId: Swift.String?
@@ -17520,6 +17583,7 @@ public struct GetSubscriptionOutput: Swift.Sendable {
     public init(
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         id: Swift.String? = nil,
         retainPermissions: Swift.Bool? = nil,
@@ -17532,6 +17596,7 @@ public struct GetSubscriptionOutput: Swift.Sendable {
     ) {
         self.createdAt = createdAt
         self.createdBy = createdBy
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.id = id
         self.retainPermissions = retainPermissions
@@ -17584,6 +17649,10 @@ public struct GetSubscriptionGrantOutput: Swift.Sendable {
     /// The status of the subscription grant.
     /// This member is required.
     public var status: DataZoneClientTypes.SubscriptionGrantOverallStatus?
+    /// The location in which the subscription grant is fulfilled.
+    public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+    /// The principal that has the subscription grant.
+    public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal?
     /// The identifier of the subscription.
     @available(*, deprecated, message: "Multiple subscriptions can exist for a single grant")
     public var subscriptionId: Swift.String?
@@ -17605,6 +17674,8 @@ public struct GetSubscriptionGrantOutput: Swift.Sendable {
         grantedEntity: DataZoneClientTypes.GrantedEntity? = nil,
         id: Swift.String? = nil,
         status: DataZoneClientTypes.SubscriptionGrantOverallStatus? = nil,
+        subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+        subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal? = nil,
         subscriptionId: Swift.String? = nil,
         subscriptionTargetId: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
@@ -17618,6 +17689,8 @@ public struct GetSubscriptionGrantOutput: Swift.Sendable {
         self.grantedEntity = grantedEntity
         self.id = id
         self.status = status
+        self.subscribedLocation = subscribedLocation
+        self.subscribedPrincipal = subscribedPrincipal
         self.subscriptionId = subscriptionId
         self.subscriptionTargetId = subscriptionTargetId
         self.updatedAt = updatedAt
@@ -17651,6 +17724,8 @@ public struct GetSubscriptionRequestDetailsOutput: Swift.Sendable {
     public var createdBy: Swift.String?
     /// The decision comment of the subscription request.
     public var decisionComment: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The Amazon DataZone domain of the subscription request.
     /// This member is required.
     public var domainId: Swift.String?
@@ -17685,6 +17760,7 @@ public struct GetSubscriptionRequestDetailsOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
         decisionComment: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         existingSubscriptionId: Swift.String? = nil,
         id: Swift.String? = nil,
@@ -17700,6 +17776,7 @@ public struct GetSubscriptionRequestDetailsOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.decisionComment = decisionComment
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.existingSubscriptionId = existingSubscriptionId
         self.id = id
@@ -17716,7 +17793,7 @@ public struct GetSubscriptionRequestDetailsOutput: Swift.Sendable {
 
 extension GetSubscriptionRequestDetailsOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetSubscriptionRequestDetailsOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "GetSubscriptionRequestDetailsOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetSubscriptionTargetInput: Swift.Sendable {
@@ -20765,6 +20842,8 @@ public struct ListSubscriptionGrantsInput: Swift.Sendable {
     public var owningProjectId: Swift.String?
     /// The ID of the owning user.
     public var owningUserId: Swift.String?
+    /// The identifier of the user who submitted the originating subscription request. Use this parameter to list subscription grants that the caller submitted, either for themselves or on behalf of a group.
+    public var requesterId: Swift.String?
     /// Specifies the way of sorting the results of this action.
     @available(*, deprecated, message: "Results are always sorted by updatedAt API deprecated since Jan 31 2026")
     public var sortBy: DataZoneClientTypes.SortKey?
@@ -20786,6 +20865,7 @@ public struct ListSubscriptionGrantsInput: Swift.Sendable {
         owningIamPrincipalArn: Swift.String? = nil,
         owningProjectId: Swift.String? = nil,
         owningUserId: Swift.String? = nil,
+        requesterId: Swift.String? = nil,
         sortBy: DataZoneClientTypes.SortKey? = nil,
         sortOrder: DataZoneClientTypes.SortOrder? = nil,
         subscribedListingId: Swift.String? = nil,
@@ -20800,6 +20880,7 @@ public struct ListSubscriptionGrantsInput: Swift.Sendable {
         self.owningIamPrincipalArn = owningIamPrincipalArn
         self.owningProjectId = owningProjectId
         self.owningUserId = owningUserId
+        self.requesterId = requesterId
         self.sortBy = sortBy
         self.sortOrder = sortOrder
         self.subscribedListingId = subscribedListingId
@@ -20834,6 +20915,10 @@ extension DataZoneClientTypes {
         /// The status of the subscription grant.
         /// This member is required.
         public var status: DataZoneClientTypes.SubscriptionGrantOverallStatus?
+        /// The location in which the subscription grant is fulfilled.
+        public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+        /// The principal that has the subscription grant.
+        public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal?
         /// The ID of the subscription.
         @available(*, deprecated, message: "Multiple subscriptions can exist for a single grant")
         public var subscriptionId: Swift.String?
@@ -20855,6 +20940,8 @@ extension DataZoneClientTypes {
             grantedEntity: DataZoneClientTypes.GrantedEntity? = nil,
             id: Swift.String? = nil,
             status: DataZoneClientTypes.SubscriptionGrantOverallStatus? = nil,
+            subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+            subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal? = nil,
             subscriptionId: Swift.String? = nil,
             subscriptionTargetId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil,
@@ -20868,6 +20955,8 @@ extension DataZoneClientTypes {
             self.grantedEntity = grantedEntity
             self.id = id
             self.status = status
+            self.subscribedLocation = subscribedLocation
+            self.subscribedPrincipal = subscribedPrincipal
             self.subscriptionId = subscriptionId
             self.subscriptionTargetId = subscriptionTargetId
             self.updatedAt = updatedAt
@@ -20910,6 +20999,8 @@ public struct ListSubscriptionRequestsInput: Swift.Sendable {
     public var owningProjectId: Swift.String?
     /// The ID of the owning user.
     public var owningUserId: Swift.String?
+    /// The identifier of the user who submitted the originating subscription request. Use this parameter to list subscription requests that the caller submitted, either for themselves or on behalf of a group.
+    public var requesterId: Swift.String?
     /// Specifies the way to sort the results of this action.
     @available(*, deprecated, message: "Results are always sorted by updatedAt API deprecated since Jan 31 2026")
     public var sortBy: DataZoneClientTypes.SortKey?
@@ -20929,6 +21020,7 @@ public struct ListSubscriptionRequestsInput: Swift.Sendable {
         owningIamPrincipalArn: Swift.String? = nil,
         owningProjectId: Swift.String? = nil,
         owningUserId: Swift.String? = nil,
+        requesterId: Swift.String? = nil,
         sortBy: DataZoneClientTypes.SortKey? = nil,
         sortOrder: DataZoneClientTypes.SortOrder? = nil,
         status: DataZoneClientTypes.SubscriptionRequestStatus? = nil,
@@ -20942,6 +21034,7 @@ public struct ListSubscriptionRequestsInput: Swift.Sendable {
         self.owningIamPrincipalArn = owningIamPrincipalArn
         self.owningProjectId = owningProjectId
         self.owningUserId = owningUserId
+        self.requesterId = requesterId
         self.sortBy = sortBy
         self.sortOrder = sortOrder
         self.status = status
@@ -20991,6 +21084,8 @@ extension DataZoneClientTypes {
         public var createdBy: Swift.String?
         /// The decision comment of the subscription request.
         public var decisionComment: Swift.String?
+        /// The default location in which subscription grants for this subscription request are fulfilled.
+        public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
         /// The identifier of the Amazon DataZone domain in which a subscription request exists.
         /// This member is required.
         public var domainId: Swift.String?
@@ -21025,6 +21120,7 @@ extension DataZoneClientTypes {
             createdAt: Foundation.Date? = nil,
             createdBy: Swift.String? = nil,
             decisionComment: Swift.String? = nil,
+            defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
             domainId: Swift.String? = nil,
             existingSubscriptionId: Swift.String? = nil,
             id: Swift.String? = nil,
@@ -21040,6 +21136,7 @@ extension DataZoneClientTypes {
             self.createdAt = createdAt
             self.createdBy = createdBy
             self.decisionComment = decisionComment
+            self.defaultSubscribedLocation = defaultSubscribedLocation
             self.domainId = domainId
             self.existingSubscriptionId = existingSubscriptionId
             self.id = id
@@ -21057,7 +21154,7 @@ extension DataZoneClientTypes {
 
 extension DataZoneClientTypes.SubscriptionRequestSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SubscriptionRequestSummary(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataFormsSummary: \(Swift.String(describing: metadataFormsSummary)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "SubscriptionRequestSummary(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataFormsSummary: \(Swift.String(describing: metadataFormsSummary)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListSubscriptionRequestsOutput: Swift.Sendable {
@@ -21094,6 +21191,8 @@ public struct ListSubscriptionsInput: Swift.Sendable {
     public var owningProjectId: Swift.String?
     /// The ID of the owning user.
     public var owningUserId: Swift.String?
+    /// The identifier of the user who submitted the originating subscription request. Use this parameter to list subscriptions that the caller submitted, either for themselves or on behalf of a group.
+    public var requesterId: Swift.String?
     /// Specifies the way in which the results of this action are to be sorted.
     @available(*, deprecated, message: "Results are always sorted by updatedAt API deprecated since Jan 31 2026")
     public var sortBy: DataZoneClientTypes.SortKey?
@@ -21115,6 +21214,7 @@ public struct ListSubscriptionsInput: Swift.Sendable {
         owningIamPrincipalArn: Swift.String? = nil,
         owningProjectId: Swift.String? = nil,
         owningUserId: Swift.String? = nil,
+        requesterId: Swift.String? = nil,
         sortBy: DataZoneClientTypes.SortKey? = nil,
         sortOrder: DataZoneClientTypes.SortOrder? = nil,
         status: DataZoneClientTypes.SubscriptionStatus? = nil,
@@ -21129,6 +21229,7 @@ public struct ListSubscriptionsInput: Swift.Sendable {
         self.owningIamPrincipalArn = owningIamPrincipalArn
         self.owningProjectId = owningProjectId
         self.owningUserId = owningUserId
+        self.requesterId = requesterId
         self.sortBy = sortBy
         self.sortOrder = sortOrder
         self.status = status
@@ -21147,6 +21248,8 @@ extension DataZoneClientTypes {
         /// The Amazon DataZone user who created the subscription.
         /// This member is required.
         public var createdBy: Swift.String?
+        /// The default location in which grants for this subscription are fulfilled.
+        public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
         /// The identifier of the Amazon DataZone domain in which a subscription exists.
         /// This member is required.
         public var domainId: Swift.String?
@@ -21175,6 +21278,7 @@ extension DataZoneClientTypes {
         public init(
             createdAt: Foundation.Date? = nil,
             createdBy: Swift.String? = nil,
+            defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
             domainId: Swift.String? = nil,
             id: Swift.String? = nil,
             retainPermissions: Swift.Bool? = nil,
@@ -21187,6 +21291,7 @@ extension DataZoneClientTypes {
         ) {
             self.createdAt = createdAt
             self.createdBy = createdBy
+            self.defaultSubscribedLocation = defaultSubscribedLocation
             self.domainId = domainId
             self.id = id
             self.retainPermissions = retainPermissions
@@ -23866,6 +23971,8 @@ public struct RejectSubscriptionRequestOutput: Swift.Sendable {
     public var createdBy: Swift.String?
     /// The decision comment of the rejected subscription request.
     public var decisionComment: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The identifier of the Amazon DataZone domain in which the subscription request was rejected.
     /// This member is required.
     public var domainId: Swift.String?
@@ -23900,6 +24007,7 @@ public struct RejectSubscriptionRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
         decisionComment: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         existingSubscriptionId: Swift.String? = nil,
         id: Swift.String? = nil,
@@ -23915,6 +24023,7 @@ public struct RejectSubscriptionRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.decisionComment = decisionComment
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.existingSubscriptionId = existingSubscriptionId
         self.id = id
@@ -23931,7 +24040,7 @@ public struct RejectSubscriptionRequestOutput: Swift.Sendable {
 
 extension RejectSubscriptionRequestOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RejectSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "RejectSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct RemoveEntityOwnerInput: Swift.Sendable {
@@ -24043,6 +24152,8 @@ public struct RevokeSubscriptionOutput: Swift.Sendable {
     /// The identifier of the user who revoked the subscription.
     /// This member is required.
     public var createdBy: Swift.String?
+    /// The default location in which grants for this subscription are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The identifier of the Amazon DataZone domain where you want to revoke a subscription.
     /// This member is required.
     public var domainId: Swift.String?
@@ -24071,6 +24182,7 @@ public struct RevokeSubscriptionOutput: Swift.Sendable {
     public init(
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         id: Swift.String? = nil,
         retainPermissions: Swift.Bool? = nil,
@@ -24083,6 +24195,7 @@ public struct RevokeSubscriptionOutput: Swift.Sendable {
     ) {
         self.createdAt = createdAt
         self.createdBy = createdBy
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.id = id
         self.retainPermissions = retainPermissions
@@ -26724,6 +26837,10 @@ public struct UpdateSubscriptionGrantStatusOutput: Swift.Sendable {
     /// The status to be updated as part of the UpdateSubscriptionGrantStatus action.
     /// This member is required.
     public var status: DataZoneClientTypes.SubscriptionGrantOverallStatus?
+    /// The location in which the subscription grant is fulfilled.
+    public var subscribedLocation: DataZoneClientTypes.SubscribedLocation?
+    /// The principal that has the subscription grant.
+    public var subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal?
     /// The identifier of the subscription.
     @available(*, deprecated, message: "Multiple subscriptions can exist for a single grant")
     public var subscriptionId: Swift.String?
@@ -26745,6 +26862,8 @@ public struct UpdateSubscriptionGrantStatusOutput: Swift.Sendable {
         grantedEntity: DataZoneClientTypes.GrantedEntity? = nil,
         id: Swift.String? = nil,
         status: DataZoneClientTypes.SubscriptionGrantOverallStatus? = nil,
+        subscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
+        subscribedPrincipal: DataZoneClientTypes.SubscribedPrincipal? = nil,
         subscriptionId: Swift.String? = nil,
         subscriptionTargetId: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
@@ -26758,6 +26877,8 @@ public struct UpdateSubscriptionGrantStatusOutput: Swift.Sendable {
         self.grantedEntity = grantedEntity
         self.id = id
         self.status = status
+        self.subscribedLocation = subscribedLocation
+        self.subscribedPrincipal = subscribedPrincipal
         self.subscriptionId = subscriptionId
         self.subscriptionTargetId = subscriptionTargetId
         self.updatedAt = updatedAt
@@ -26801,6 +26922,8 @@ public struct UpdateSubscriptionRequestOutput: Swift.Sendable {
     public var createdBy: Swift.String?
     /// The decision comment of the UpdateSubscriptionRequest action.
     public var decisionComment: Swift.String?
+    /// The default location in which subscription grants for this subscription request are fulfilled.
+    public var defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation?
     /// The identifier of the Amazon DataZone domain in which a subscription request is to be updated.
     /// This member is required.
     public var domainId: Swift.String?
@@ -26835,6 +26958,7 @@ public struct UpdateSubscriptionRequestOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         createdBy: Swift.String? = nil,
         decisionComment: Swift.String? = nil,
+        defaultSubscribedLocation: DataZoneClientTypes.SubscribedLocation? = nil,
         domainId: Swift.String? = nil,
         existingSubscriptionId: Swift.String? = nil,
         id: Swift.String? = nil,
@@ -26850,6 +26974,7 @@ public struct UpdateSubscriptionRequestOutput: Swift.Sendable {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.decisionComment = decisionComment
+        self.defaultSubscribedLocation = defaultSubscribedLocation
         self.domainId = domainId
         self.existingSubscriptionId = existingSubscriptionId
         self.id = id
@@ -26866,7 +26991,7 @@ public struct UpdateSubscriptionRequestOutput: Swift.Sendable {
 
 extension UpdateSubscriptionRequestOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
+        "UpdateSubscriptionRequestOutput(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), defaultSubscribedLocation: \(Swift.String(describing: defaultSubscribedLocation)), domainId: \(Swift.String(describing: domainId)), existingSubscriptionId: \(Swift.String(describing: existingSubscriptionId)), id: \(Swift.String(describing: id)), metadataForms: \(Swift.String(describing: metadataForms)), reviewerId: \(Swift.String(describing: reviewerId)), status: \(Swift.String(describing: status)), subscribedListings: \(Swift.String(describing: subscribedListings)), subscribedPrincipals: \(Swift.String(describing: subscribedPrincipals)), updatedAt: \(Swift.String(describing: updatedAt)), updatedBy: \(Swift.String(describing: updatedBy)), decisionComment: \"CONTENT_REDACTED\", requestReason: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateSubscriptionTargetInput: Swift.Sendable {
@@ -30432,6 +30557,10 @@ extension ListSubscriptionGrantsInput {
             let owningGroupIdQueryItem = Smithy.URIQueryItem(name: "owningGroupId".urlPercentEncoding(), value: Swift.String(owningGroupId).urlPercentEncoding())
             items.append(owningGroupIdQueryItem)
         }
+        if let requesterId = value.requesterId {
+            let requesterIdQueryItem = Smithy.URIQueryItem(name: "requesterId".urlPercentEncoding(), value: Swift.String(requesterId).urlPercentEncoding())
+            items.append(requesterIdQueryItem)
+        }
         if let owningProjectId = value.owningProjectId {
             let owningProjectIdQueryItem = Smithy.URIQueryItem(name: "owningProjectId".urlPercentEncoding(), value: Swift.String(owningProjectId).urlPercentEncoding())
             items.append(owningProjectIdQueryItem)
@@ -30502,6 +30631,18 @@ extension ListSubscriptionRequestsInput {
             let approverProjectIdQueryItem = Smithy.URIQueryItem(name: "approverProjectId".urlPercentEncoding(), value: Swift.String(approverProjectId).urlPercentEncoding())
             items.append(approverProjectIdQueryItem)
         }
+        if let requesterId = value.requesterId {
+            let requesterIdQueryItem = Smithy.URIQueryItem(name: "requesterId".urlPercentEncoding(), value: Swift.String(requesterId).urlPercentEncoding())
+            items.append(requesterIdQueryItem)
+        }
+        if let owningProjectId = value.owningProjectId {
+            let owningProjectIdQueryItem = Smithy.URIQueryItem(name: "owningProjectId".urlPercentEncoding(), value: Swift.String(owningProjectId).urlPercentEncoding())
+            items.append(owningProjectIdQueryItem)
+        }
+        if let owningUserId = value.owningUserId {
+            let owningUserIdQueryItem = Smithy.URIQueryItem(name: "owningUserId".urlPercentEncoding(), value: Swift.String(owningUserId).urlPercentEncoding())
+            items.append(owningUserIdQueryItem)
+        }
         if let subscribedListingId = value.subscribedListingId {
             let subscribedListingIdQueryItem = Smithy.URIQueryItem(name: "subscribedListingId".urlPercentEncoding(), value: Swift.String(subscribedListingId).urlPercentEncoding())
             items.append(subscribedListingIdQueryItem)
@@ -30518,17 +30659,9 @@ extension ListSubscriptionRequestsInput {
             let sortOrderQueryItem = Smithy.URIQueryItem(name: "sortOrder".urlPercentEncoding(), value: Swift.String(sortOrder.rawValue).urlPercentEncoding())
             items.append(sortOrderQueryItem)
         }
-        if let owningProjectId = value.owningProjectId {
-            let owningProjectIdQueryItem = Smithy.URIQueryItem(name: "owningProjectId".urlPercentEncoding(), value: Swift.String(owningProjectId).urlPercentEncoding())
-            items.append(owningProjectIdQueryItem)
-        }
         if let sortBy = value.sortBy {
             let sortByQueryItem = Smithy.URIQueryItem(name: "sortBy".urlPercentEncoding(), value: Swift.String(sortBy.rawValue).urlPercentEncoding())
             items.append(sortByQueryItem)
-        }
-        if let owningUserId = value.owningUserId {
-            let owningUserIdQueryItem = Smithy.URIQueryItem(name: "owningUserId".urlPercentEncoding(), value: Swift.String(owningUserId).urlPercentEncoding())
-            items.append(owningUserIdQueryItem)
         }
         if let status = value.status {
             let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
@@ -30563,6 +30696,10 @@ extension ListSubscriptionsInput {
         if let approverProjectId = value.approverProjectId {
             let approverProjectIdQueryItem = Smithy.URIQueryItem(name: "approverProjectId".urlPercentEncoding(), value: Swift.String(approverProjectId).urlPercentEncoding())
             items.append(approverProjectIdQueryItem)
+        }
+        if let requesterId = value.requesterId {
+            let requesterIdQueryItem = Smithy.URIQueryItem(name: "requesterId".urlPercentEncoding(), value: Swift.String(requesterId).urlPercentEncoding())
+            items.append(requesterIdQueryItem)
         }
         if let owningProjectId = value.owningProjectId {
             let owningProjectIdQueryItem = Smithy.URIQueryItem(name: "owningProjectId".urlPercentEncoding(), value: Swift.String(owningProjectId).urlPercentEncoding())
@@ -31778,6 +31915,8 @@ extension CreateSubscriptionGrantInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["environmentIdentifier"].write(value.environmentIdentifier)
         try writer["grantedEntity"].write(value.grantedEntity, with: DataZoneClientTypes.GrantedEntityInput.write(value:to:))
+        try writer["subscribedLocation"].write(value.subscribedLocation, with: DataZoneClientTypes.SubscribedLocation.write(value:to:))
+        try writer["subscribedPrincipal"].write(value.subscribedPrincipal, with: DataZoneClientTypes.SubscribedPrincipalInput.write(value:to:))
         try writer["subscriptionTargetIdentifier"].write(value.subscriptionTargetIdentifier)
     }
 }
@@ -31789,6 +31928,7 @@ extension CreateSubscriptionRequestInput {
         try writer["assetPermissions"].writeList(value.assetPermissions, memberWritingClosure: DataZoneClientTypes.AssetPermission.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["assetScopes"].writeList(value.assetScopes, memberWritingClosure: DataZoneClientTypes.AcceptedAssetScope.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["clientToken"].write(value.clientToken)
+        try writer["defaultSubscribedLocation"].write(value.defaultSubscribedLocation, with: DataZoneClientTypes.SubscribedLocation.write(value:to:))
         try writer["metadataForms"].writeList(value.metadataForms, memberWritingClosure: DataZoneClientTypes.FormInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["requestReason"].write(value.requestReason)
         try writer["subscribedListings"].writeList(value.subscribedListings, memberWritingClosure: DataZoneClientTypes.SubscribedListingInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -32399,6 +32539,7 @@ extension AcceptSubscriptionRequestOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.decisionComment = try reader["decisionComment"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
@@ -32489,6 +32630,7 @@ extension CancelSubscriptionOutput {
         var value = CancelSubscriptionOutput()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.id = try reader["id"].readIfPresent() ?? ""
         value.retainPermissions = try reader["retainPermissions"].readIfPresent()
@@ -33111,6 +33253,8 @@ extension CreateSubscriptionGrantOutput {
         value.grantedEntity = try reader["grantedEntity"].readIfPresent(with: DataZoneClientTypes.GrantedEntity.read(from:))
         value.id = try reader["id"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.subscribedLocation = try reader["subscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
+        value.subscribedPrincipal = try reader["subscribedPrincipal"].readIfPresent(with: DataZoneClientTypes.SubscribedPrincipal.read(from:))
         value.subscriptionId = try reader["subscriptionId"].readIfPresent()
         value.subscriptionTargetId = try reader["subscriptionTargetId"].readIfPresent() ?? ""
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -33129,6 +33273,7 @@ extension CreateSubscriptionRequestOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.decisionComment = try reader["decisionComment"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
@@ -33427,6 +33572,8 @@ extension DeleteSubscriptionGrantOutput {
         value.grantedEntity = try reader["grantedEntity"].readIfPresent(with: DataZoneClientTypes.GrantedEntity.read(from:))
         value.id = try reader["id"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.subscribedLocation = try reader["subscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
+        value.subscribedPrincipal = try reader["subscribedPrincipal"].readIfPresent(with: DataZoneClientTypes.SubscribedPrincipal.read(from:))
         value.subscriptionId = try reader["subscriptionId"].readIfPresent()
         value.subscriptionTargetId = try reader["subscriptionTargetId"].readIfPresent() ?? ""
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -34296,6 +34443,7 @@ extension GetSubscriptionOutput {
         var value = GetSubscriptionOutput()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.id = try reader["id"].readIfPresent() ?? ""
         value.retainPermissions = try reader["retainPermissions"].readIfPresent()
@@ -34324,6 +34472,8 @@ extension GetSubscriptionGrantOutput {
         value.grantedEntity = try reader["grantedEntity"].readIfPresent(with: DataZoneClientTypes.GrantedEntity.read(from:))
         value.id = try reader["id"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.subscribedLocation = try reader["subscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
+        value.subscribedPrincipal = try reader["subscribedPrincipal"].readIfPresent(with: DataZoneClientTypes.SubscribedPrincipal.read(from:))
         value.subscriptionId = try reader["subscriptionId"].readIfPresent()
         value.subscriptionTargetId = try reader["subscriptionTargetId"].readIfPresent() ?? ""
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -34342,6 +34492,7 @@ extension GetSubscriptionRequestDetailsOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.decisionComment = try reader["decisionComment"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
@@ -34978,6 +35129,7 @@ extension RejectSubscriptionRequestOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.decisionComment = try reader["decisionComment"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
@@ -35016,6 +35168,7 @@ extension RevokeSubscriptionOutput {
         var value = RevokeSubscriptionOutput()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.id = try reader["id"].readIfPresent() ?? ""
         value.retainPermissions = try reader["retainPermissions"].readIfPresent()
@@ -35721,6 +35874,8 @@ extension UpdateSubscriptionGrantStatusOutput {
         value.grantedEntity = try reader["grantedEntity"].readIfPresent(with: DataZoneClientTypes.GrantedEntity.read(from:))
         value.id = try reader["id"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.subscribedLocation = try reader["subscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
+        value.subscribedPrincipal = try reader["subscribedPrincipal"].readIfPresent(with: DataZoneClientTypes.SubscribedPrincipal.read(from:))
         value.subscriptionId = try reader["subscriptionId"].readIfPresent()
         value.subscriptionTargetId = try reader["subscriptionTargetId"].readIfPresent() ?? ""
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -35739,6 +35894,7 @@ extension UpdateSubscriptionRequestOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.decisionComment = try reader["decisionComment"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.domainId = try reader["domainId"].readIfPresent() ?? ""
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
@@ -44836,6 +44992,23 @@ extension DataZoneClientTypes.SubscribedListingItem {
     }
 }
 
+extension DataZoneClientTypes.SubscribedLocation {
+
+    static func write(value: DataZoneClientTypes.SubscribedLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["region"].write(value.region)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataZoneClientTypes.SubscribedLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataZoneClientTypes.SubscribedLocation()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.region = try reader["region"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension DataZoneClientTypes.SubscribedPrincipal {
 
     static func read(from reader: SmithyJSON.Reader) throws -> DataZoneClientTypes.SubscribedPrincipal {
@@ -44944,6 +45117,8 @@ extension DataZoneClientTypes.SubscriptionGrantSummary {
         value.grantedEntity = try reader["grantedEntity"].readIfPresent(with: DataZoneClientTypes.GrantedEntity.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.assets = try reader["assets"].readListIfPresent(memberReadingClosure: DataZoneClientTypes.SubscribedAsset.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subscribedPrincipal = try reader["subscribedPrincipal"].readIfPresent(with: DataZoneClientTypes.SubscribedPrincipal.read(from:))
+        value.subscribedLocation = try reader["subscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         value.subscriptionId = try reader["subscriptionId"].readIfPresent()
         return value
     }
@@ -44968,6 +45143,7 @@ extension DataZoneClientTypes.SubscriptionRequestSummary {
         value.decisionComment = try reader["decisionComment"].readIfPresent()
         value.existingSubscriptionId = try reader["existingSubscriptionId"].readIfPresent()
         value.metadataFormsSummary = try reader["metadataFormsSummary"].readListIfPresent(memberReadingClosure: DataZoneClientTypes.MetadataFormSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         return value
     }
 }
@@ -44988,6 +45164,7 @@ extension DataZoneClientTypes.SubscriptionSummary {
         value.subscribedListing = try reader["subscribedListing"].readIfPresent(with: DataZoneClientTypes.SubscribedListing.read(from:))
         value.subscriptionRequestId = try reader["subscriptionRequestId"].readIfPresent()
         value.retainPermissions = try reader["retainPermissions"].readIfPresent()
+        value.defaultSubscribedLocation = try reader["defaultSubscribedLocation"].readIfPresent(with: DataZoneClientTypes.SubscribedLocation.read(from:))
         return value
     }
 }

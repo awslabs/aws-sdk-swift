@@ -275,7 +275,7 @@ public struct BatchExecuteStatementInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. When connecting to Amazon Redshift Serverless with express configuration, this parameter is optional and defaults to dev; you can also specify dev or an external database in the format database@catalog.
     public var database: Swift.String?
     /// The database user name. This parameter is required when connecting to a cluster as a database user and authenticating using temporary credentials.
     public var dbUser: Swift.String?
@@ -816,7 +816,7 @@ public struct DescribeStatementOutput: Swift.Sendable {
 public struct DescribeTableInput: Swift.Sendable {
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// A database name. The connected database is specified when you connect with your authentication credentials.
+    /// A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
     public var connectedDatabase: Swift.String?
     /// The name of the database that contains the tables to be described. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
     /// This member is required.
@@ -915,7 +915,7 @@ public struct ExecuteStatementInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. When connecting to Amazon Redshift Serverless with express configuration, this parameter is optional and defaults to dev; you can also specify dev or an external database in the format database@catalog.
     public var database: Swift.String?
     /// The database user name. This parameter is required when connecting to a cluster as a database user and authenticating using temporary credentials.
     public var dbUser: Swift.String?
@@ -1166,7 +1166,7 @@ public struct GetStatementResultV2Output: Swift.Sendable {
 public struct ListDatabasesInput: Swift.Sendable {
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials.
+    /// The name of the database. This parameter is required when authenticating using either Secrets Manager or temporary credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
     public var database: Swift.String?
     /// The database user name. This parameter is required when connecting to a cluster as a database user and authenticating using temporary credentials.
     public var dbUser: Swift.String?
@@ -1216,7 +1216,7 @@ public struct ListDatabasesOutput: Swift.Sendable {
 public struct ListSchemasInput: Swift.Sendable {
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// A database name. The connected database is specified when you connect with your authentication credentials.
+    /// A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
     public var connectedDatabase: Swift.String?
     /// The name of the database that contains the schemas to list. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
     /// This member is required.
@@ -1432,7 +1432,7 @@ public struct ListSessionsOutput: Swift.Sendable {
 public struct ListStatementsInput: Swift.Sendable {
     /// The cluster identifier. Only statements that ran on this cluster are returned. When providing ClusterIdentifier, then WorkgroupName can't be specified.
     public var clusterIdentifier: Swift.String?
-    /// The name of the database when listing statements run against a ClusterIdentifier or WorkgroupName.
+    /// The name of the database when listing statements run against a ClusterIdentifier or WorkgroupName. When listing statements run against the express-default workgroup, omit this parameter to list statements for all databases, or specify dev or an external database in the format database@catalog.
     public var database: Swift.String?
     /// The maximum number of SQL statements to return in the response. If more SQL statements exist than fit in one response, then NextToken is returned to page through the results.
     public var maxResults: Swift.Int?
@@ -1561,7 +1561,7 @@ public struct ListStatementsOutput: Swift.Sendable {
 public struct ListTablesInput: Swift.Sendable {
     /// The cluster identifier. This parameter is required when connecting to a cluster and authenticating using either Secrets Manager or temporary credentials.
     public var clusterIdentifier: Swift.String?
-    /// A database name. The connected database is specified when you connect with your authentication credentials.
+    /// A database name. The connected database is specified when you connect with your authentication credentials. This parameter isn't supported when connecting to Amazon Redshift Serverless with express configuration.
     public var connectedDatabase: Swift.String?
     /// The name of the database that contains the tables to list. If ConnectedDatabase is not specified, this is also the database to connect to with your authentication credentials.
     /// This member is required.

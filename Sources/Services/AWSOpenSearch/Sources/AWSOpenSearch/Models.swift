@@ -2154,6 +2154,118 @@ public struct CancelDomainConfigChangeOutput: Swift.Sendable {
     }
 }
 
+/// The request was denied due to request throttling. Reduce the frequency of your requests and try again.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A description of the error.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct CancelIngestionJobInput: Swift.Sendable {
+    /// The name of the domain that the ingestion job belongs to.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the ingestion job to cancel.
+    /// This member is required.
+    public var ingestionJobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionJobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionJobId = ingestionJobId
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The lifecycle status of an ingestion job.
+    public enum IngestionJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case cancelled
+        case cancelling
+        case cancelFailed
+        case completed
+        case createFailed
+        case creating
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IngestionJobStatus] {
+            return [
+                .active,
+                .cancelled,
+                .cancelling,
+                .cancelFailed,
+                .completed,
+                .createFailed,
+                .creating,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .cancelled: return "CANCELLED"
+            case .cancelling: return "CANCELLING"
+            case .cancelFailed: return "CANCEL_FAILED"
+            case .completed: return "COMPLETED"
+            case .createFailed: return "CREATE_FAILED"
+            case .creating: return "CREATING"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelIngestionJobOutput: Swift.Sendable {
+    /// The name of the domain that the ingestion job belongs to.
+    public var domainName: Swift.String?
+    /// The unique identifier of the cancelled ingestion job.
+    public var ingestionJobId: Swift.String?
+    /// The name of the cancelled ingestion job.
+    public var ingestionJobName: Swift.String?
+    /// The current status of the ingestion job.
+    public var status: OpenSearchClientTypes.IngestionJobStatus?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionJobId: Swift.String? = nil,
+        ingestionJobName: Swift.String? = nil,
+        status: OpenSearchClientTypes.IngestionJobStatus? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionJobId = ingestionJobId
+        self.ingestionJobName = ingestionJobName
+        self.status = status
+    }
+}
+
 /// Container for the request parameters to cancel a service software update.
 public struct CancelServiceSoftwareUpdateInput: Swift.Sendable {
     /// Name of the OpenSearch Service domain that you want to cancel the service software update on.
@@ -4831,30 +4943,6 @@ public struct CreateDomainOutput: Swift.Sendable {
     }
 }
 
-/// The request was denied due to request throttling. Reduce the frequency of your requests and try again.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// A description of the error.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ThrottlingException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
 public struct CreateIndexInput: Swift.Sendable {
     /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
     /// This member is required.
@@ -4918,6 +5006,635 @@ public struct CreateIndexOutput: Swift.Sendable {
         status: OpenSearchClientTypes.IndexStatus? = nil
     ) {
         self.status = status
+    }
+}
+
+/// An exception for when a request would cause a service quota to be exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A description of the error.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The Amazon S3 source configuration for an ingestion job.
+    public struct IngestionJobS3Source: Swift.Sendable {
+        /// The name or Amazon Resource Name (ARN) of the Amazon S3 bucket to ingest data from.
+        /// This member is required.
+        public var bucket: Swift.String?
+        /// The Amazon Web Services account ID that owns the Amazon S3 bucket.
+        public var bucketOwnerAccountId: Swift.String?
+        /// A key prefix that limits ingestion to objects in the Amazon S3 bucket whose keys begin with the prefix.
+        public var keyPrefix: Swift.String?
+
+        public init(
+            bucket: Swift.String? = nil,
+            bucketOwnerAccountId: Swift.String? = nil,
+            keyPrefix: Swift.String? = nil
+        ) {
+            self.bucket = bucket
+            self.bucketOwnerAccountId = bucketOwnerAccountId
+            self.keyPrefix = keyPrefix
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The source that an ingestion job ingests data from.
+    public struct IngestionJobSource: Swift.Sendable {
+        /// The Amazon S3 source configuration for the ingestion job.
+        /// This member is required.
+        public var s3: OpenSearchClientTypes.IngestionJobS3Source?
+
+        public init(
+            s3: OpenSearchClientTypes.IngestionJobS3Source? = nil
+        ) {
+            self.s3 = s3
+        }
+    }
+}
+
+public struct CreateIngestionJobInput: Swift.Sendable {
+    /// The name of the domain to ingest data into.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index where documents that fail to be ingested are recorded.
+    public var failureIndexName: Swift.String?
+    /// The name of the index to ingest documents into.
+    /// This member is required.
+    public var indexName: Swift.String?
+    /// The name of the ingestion job. The name must be unique within the domain.
+    /// This member is required.
+    public var ingestionJobName: Swift.String?
+    /// The Amazon S3 source to ingest data from.
+    /// This member is required.
+    public var source: OpenSearchClientTypes.IngestionJobSource?
+    /// A list of tags to add to the ingestion job upon creation. You can specify up to 50 tags.
+    public var tagList: [OpenSearchClientTypes.Tag]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        failureIndexName: Swift.String? = nil,
+        indexName: Swift.String? = nil,
+        ingestionJobName: Swift.String? = nil,
+        source: OpenSearchClientTypes.IngestionJobSource? = nil,
+        tagList: [OpenSearchClientTypes.Tag]? = nil
+    ) {
+        self.domainName = domainName
+        self.failureIndexName = failureIndexName
+        self.indexName = indexName
+        self.ingestionJobName = ingestionJobName
+        self.source = source
+        self.tagList = tagList
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The code that identifies an ingestion issue.
+    public enum IngestionIssueCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case destinationAccessDenied
+        case destinationResourceNotFound
+        case internalServerError
+        case sourceAccessDenied
+        case sourceResourceNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IngestionIssueCode] {
+            return [
+                .destinationAccessDenied,
+                .destinationResourceNotFound,
+                .internalServerError,
+                .sourceAccessDenied,
+                .sourceResourceNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .destinationAccessDenied: return "DESTINATION_ACCESS_DENIED"
+            case .destinationResourceNotFound: return "DESTINATION_RESOURCE_NOT_FOUND"
+            case .internalServerError: return "INTERNAL_SERVER_ERROR"
+            case .sourceAccessDenied: return "SOURCE_ACCESS_DENIED"
+            case .sourceResourceNotFound: return "SOURCE_RESOURCE_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// An issue that affects an ingestion job or ingestion stream. An issue is either a reason that the ingestion reached a terminal failure state or an active alert about an operational problem.
+    public struct IngestionIssue: Swift.Sendable {
+        /// The code that identifies the issue.
+        public var code: OpenSearchClientTypes.IngestionIssueCode?
+        /// A description of the issue.
+        public var message: Swift.String?
+
+        public init(
+            code: OpenSearchClientTypes.IngestionIssueCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The processing state of an ingestion job or ingestion stream.
+    public enum IngestionState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case ingestionComplete
+        case ingestionInProgress
+        case scanning
+        case starting
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IngestionState] {
+            return [
+                .failed,
+                .ingestionComplete,
+                .ingestionInProgress,
+                .scanning,
+                .starting,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .ingestionComplete: return "INGESTION_COMPLETE"
+            case .ingestionInProgress: return "INGESTION_IN_PROGRESS"
+            case .scanning: return "SCANNING"
+            case .starting: return "STARTING"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Processing statistics for the Amazon S3 objects in an ingestion source.
+    public struct IngestionS3Statistics: Swift.Sendable {
+        /// The number of Amazon S3 objects discovered for ingestion.
+        public var objectsDiscovered: Swift.Int?
+        /// The number of Amazon S3 objects that failed to be ingested.
+        public var objectsFailed: Swift.Int?
+        /// The number of Amazon S3 objects successfully ingested.
+        public var objectsIngested: Swift.Int?
+
+        public init(
+            objectsDiscovered: Swift.Int? = nil,
+            objectsFailed: Swift.Int? = nil,
+            objectsIngested: Swift.Int? = nil
+        ) {
+            self.objectsDiscovered = objectsDiscovered
+            self.objectsFailed = objectsFailed
+            self.objectsIngested = objectsIngested
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Processing statistics for an ingestion job or ingestion stream.
+    public struct IngestionStatistics: Swift.Sendable {
+        /// Processing statistics for the Amazon S3 source.
+        public var s3: OpenSearchClientTypes.IngestionS3Statistics?
+
+        public init(
+            s3: OpenSearchClientTypes.IngestionS3Statistics? = nil
+        ) {
+            self.s3 = s3
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Details about an ingestion job.
+    public struct IngestionJobDetail: Swift.Sendable {
+        /// Active alerts about operational issues that currently affect the ingestion job. Alerts are cleared when the issue is resolved.
+        public var activeAlerts: [OpenSearchClientTypes.IngestionIssue]?
+        /// The Amazon Resource Name (ARN) of the ingestion job.
+        public var arn: Swift.String?
+        /// The date and time when the ingestion job was created.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the domain that the ingestion job belongs to.
+        public var domainArn: Swift.String?
+        /// The name of the domain that the ingestion job belongs to.
+        public var domainName: Swift.String?
+        /// The name of the index where documents that fail to be ingested are recorded.
+        public var failureIndexName: Swift.String?
+        /// The reasons that the ingestion job reached a terminal failure state, if applicable.
+        public var failureReasons: [OpenSearchClientTypes.IngestionIssue]?
+        /// The name of the index that documents are ingested into.
+        public var indexName: Swift.String?
+        /// The unique identifier of the ingestion job.
+        public var ingestionJobId: Swift.String?
+        /// The name of the ingestion job.
+        public var ingestionJobName: Swift.String?
+        /// The Amazon S3 source that the ingestion job ingests data from.
+        public var source: OpenSearchClientTypes.IngestionJobSource?
+        /// The current processing state of the ingestion job can be one of the following values:
+        ///
+        /// * STARTING - The ingestion job is preparing to process the source.
+        ///
+        /// * SCANNING - The ingestion job is listing objects in the Amazon S3 source.
+        ///
+        /// * INGESTION_IN_PROGRESS - The ingestion job is indexing documents.
+        ///
+        /// * INGESTION_COMPLETE - The ingestion job finished indexing all discovered objects.
+        ///
+        /// * STOPPED - Processing stopped, for example because the job was cancelled.
+        ///
+        /// * FAILED - Processing stopped because of an error.
+        public var state: OpenSearchClientTypes.IngestionState?
+        /// Processing statistics for the ingestion job, such as the number of Amazon S3 objects discovered, ingested, and failed.
+        public var statistics: OpenSearchClientTypes.IngestionStatistics?
+        /// The current lifecycle status of the ingestion job can be one of the following values:
+        ///
+        /// * CREATING - The ingestion job is being created.
+        ///
+        /// * ACTIVE - The ingestion job is running.
+        ///
+        /// * COMPLETED - The ingestion job finished processing the source.
+        ///
+        /// * CANCELLING - The ingestion job is being cancelled.
+        ///
+        /// * CANCELLED - The ingestion job was cancelled.
+        ///
+        /// * FAILED - The ingestion job stopped because of an error. For details, see FailureReasons.
+        ///
+        /// * CREATE_FAILED - The ingestion job could not be created.
+        ///
+        /// * CANCEL_FAILED - The ingestion job could not be cancelled.
+        public var status: OpenSearchClientTypes.IngestionJobStatus?
+        /// The date and time when the ingestion job was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            activeAlerts: [OpenSearchClientTypes.IngestionIssue]? = nil,
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            domainArn: Swift.String? = nil,
+            domainName: Swift.String? = nil,
+            failureIndexName: Swift.String? = nil,
+            failureReasons: [OpenSearchClientTypes.IngestionIssue]? = nil,
+            indexName: Swift.String? = nil,
+            ingestionJobId: Swift.String? = nil,
+            ingestionJobName: Swift.String? = nil,
+            source: OpenSearchClientTypes.IngestionJobSource? = nil,
+            state: OpenSearchClientTypes.IngestionState? = nil,
+            statistics: OpenSearchClientTypes.IngestionStatistics? = nil,
+            status: OpenSearchClientTypes.IngestionJobStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.activeAlerts = activeAlerts
+            self.arn = arn
+            self.createdAt = createdAt
+            self.domainArn = domainArn
+            self.domainName = domainName
+            self.failureIndexName = failureIndexName
+            self.failureReasons = failureReasons
+            self.indexName = indexName
+            self.ingestionJobId = ingestionJobId
+            self.ingestionJobName = ingestionJobName
+            self.source = source
+            self.state = state
+            self.statistics = statistics
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateIngestionJobOutput: Swift.Sendable {
+    /// Details about the created ingestion job.
+    public var ingestionJobDetail: OpenSearchClientTypes.IngestionJobDetail?
+
+    public init(
+        ingestionJobDetail: OpenSearchClientTypes.IngestionJobDetail? = nil
+    ) {
+        self.ingestionJobDetail = ingestionJobDetail
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies whether an ingestion stream scans the objects that already exist in an Amazon S3 bucket before it begins processing Amazon S3 event notifications.
+    public enum IngestionInitialScan: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IngestionInitialScan] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration for an Amazon S3 bucket that an ingestion stream ingests data from.
+    public struct IngestionStreamBucketConfig: Swift.Sendable {
+        /// The name or Amazon Resource Name (ARN) of the Amazon S3 bucket to ingest data from.
+        /// This member is required.
+        public var bucket: Swift.String?
+        /// The Amazon Web Services account ID that owns the Amazon S3 bucket. If omitted, the bucket is assumed to be owned by the same account as the one in SqsArn. For cross-account buckets, you must set this value to the account ID of the bucket owner.
+        public var bucketOwnerAccountId: Swift.String?
+        /// Specifies whether to perform a one-time scan of the objects that already exist in the bucket before the stream begins processing Amazon S3 event notifications. If DISABLED, only new objects are ingested.
+        public var initialScan: OpenSearchClientTypes.IngestionInitialScan?
+
+        public init(
+            bucket: Swift.String? = nil,
+            bucketOwnerAccountId: Swift.String? = nil,
+            initialScan: OpenSearchClientTypes.IngestionInitialScan? = nil
+        ) {
+            self.bucket = bucket
+            self.bucketOwnerAccountId = bucketOwnerAccountId
+            self.initialScan = initialScan
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The Amazon S3 source configuration for an ingestion stream.
+    public struct IngestionStreamS3Source: Swift.Sendable {
+        /// The configuration for each Amazon S3 bucket that the ingestion stream ingests data from. You can specify up to 5 buckets.
+        public var buckets: [OpenSearchClientTypes.IngestionStreamBucketConfig]?
+        /// The Amazon Resource Name (ARN) of the Amazon SQS queue that receives Amazon S3 event notifications for the source buckets.
+        /// This member is required.
+        public var sqsArn: Swift.String?
+
+        public init(
+            buckets: [OpenSearchClientTypes.IngestionStreamBucketConfig]? = nil,
+            sqsArn: Swift.String? = nil
+        ) {
+            self.buckets = buckets
+            self.sqsArn = sqsArn
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The source that an ingestion stream ingests data from.
+    public struct IngestionStreamSource: Swift.Sendable {
+        /// The Amazon S3 source configuration for the ingestion stream.
+        /// This member is required.
+        public var s3: OpenSearchClientTypes.IngestionStreamS3Source?
+
+        public init(
+            s3: OpenSearchClientTypes.IngestionStreamS3Source? = nil
+        ) {
+            self.s3 = s3
+        }
+    }
+}
+
+public struct CreateIngestionStreamInput: Swift.Sendable {
+    /// The name of the domain to ingest data into.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index where documents that fail to be ingested are recorded.
+    public var failureIndexName: Swift.String?
+    /// The name of the index to ingest documents into.
+    /// This member is required.
+    public var indexName: Swift.String?
+    /// The name of the ingestion stream. The name must be unique within the domain.
+    /// This member is required.
+    public var ingestionStreamName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that OpenSearch Service assumes to read data from the source. You must use a role that is in the same account as the domain.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The Amazon S3 source to ingest data from, including the Amazon SQS queue that receives Amazon S3 event notifications.
+    /// This member is required.
+    public var source: OpenSearchClientTypes.IngestionStreamSource?
+    /// A list of tags to add to the ingestion stream upon creation. You can specify up to 50 tags.
+    public var tagList: [OpenSearchClientTypes.Tag]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        failureIndexName: Swift.String? = nil,
+        indexName: Swift.String? = nil,
+        ingestionStreamName: Swift.String? = nil,
+        roleArn: Swift.String? = nil,
+        source: OpenSearchClientTypes.IngestionStreamSource? = nil,
+        tagList: [OpenSearchClientTypes.Tag]? = nil
+    ) {
+        self.domainName = domainName
+        self.failureIndexName = failureIndexName
+        self.indexName = indexName
+        self.ingestionStreamName = ingestionStreamName
+        self.roleArn = roleArn
+        self.source = source
+        self.tagList = tagList
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The lifecycle status of an ingestion stream.
+    public enum IngestionStreamStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case createFailed
+        case creating
+        case deleted
+        case deleteFailed
+        case deleting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IngestionStreamStatus] {
+            return [
+                .active,
+                .createFailed,
+                .creating,
+                .deleted,
+                .deleteFailed,
+                .deleting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .createFailed: return "CREATE_FAILED"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleting: return "DELETING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Details about an ingestion stream.
+    public struct IngestionStreamDetail: Swift.Sendable {
+        /// Active alerts about operational issues that currently affect the ingestion stream. Alerts are cleared when the issue is resolved.
+        public var activeAlerts: [OpenSearchClientTypes.IngestionIssue]?
+        /// The Amazon Resource Name (ARN) of the ingestion stream.
+        public var arn: Swift.String?
+        /// The date and time when the ingestion stream was created.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the domain that the ingestion stream belongs to.
+        public var domainArn: Swift.String?
+        /// The name of the domain that the ingestion stream belongs to.
+        public var domainName: Swift.String?
+        /// The name of the index where documents that fail to be ingested are recorded.
+        public var failureIndexName: Swift.String?
+        /// The reasons that the ingestion stream reached a terminal failure state, if applicable.
+        public var failureReasons: [OpenSearchClientTypes.IngestionIssue]?
+        /// The name of the index that documents are ingested into.
+        public var indexName: Swift.String?
+        /// The unique identifier of the ingestion stream.
+        public var ingestionStreamId: Swift.String?
+        /// The name of the ingestion stream.
+        public var ingestionStreamName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM role that OpenSearch Service assumes to read data from the source.
+        public var roleArn: Swift.String?
+        /// The Amazon S3 source that the ingestion stream ingests data from.
+        public var source: OpenSearchClientTypes.IngestionStreamSource?
+        /// The current processing state of the ingestion stream can be one of the following values:
+        ///
+        /// * STARTING - The ingestion stream is preparing to process the source.
+        ///
+        /// * SCANNING - The ingestion stream is scanning existing objects in a bucket that has InitialScan enabled.
+        ///
+        /// * INGESTION_IN_PROGRESS - The ingestion stream is indexing documents.
+        ///
+        /// * INGESTION_COMPLETE - The ingestion stream finished indexing all objects received so far.
+        ///
+        /// * STOPPED - Processing stopped, for example because the stream was deleted.
+        ///
+        /// * FAILED - Processing stopped because of an error.
+        public var state: OpenSearchClientTypes.IngestionState?
+        /// Processing statistics for the ingestion stream, such as the number of Amazon S3 objects discovered, ingested, and failed.
+        public var statistics: OpenSearchClientTypes.IngestionStatistics?
+        /// The current lifecycle status of the ingestion stream can be one of the following values:
+        ///
+        /// * CREATING - The ingestion stream is being created.
+        ///
+        /// * ACTIVE - The ingestion stream is running.
+        ///
+        /// * DELETING - The ingestion stream is being deleted.
+        ///
+        /// * DELETED - The ingestion stream was deleted.
+        ///
+        /// * CREATE_FAILED - The ingestion stream could not be created.
+        ///
+        /// * DELETE_FAILED - The ingestion stream could not be deleted.
+        public var status: OpenSearchClientTypes.IngestionStreamStatus?
+        /// The date and time when the ingestion stream was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            activeAlerts: [OpenSearchClientTypes.IngestionIssue]? = nil,
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            domainArn: Swift.String? = nil,
+            domainName: Swift.String? = nil,
+            failureIndexName: Swift.String? = nil,
+            failureReasons: [OpenSearchClientTypes.IngestionIssue]? = nil,
+            indexName: Swift.String? = nil,
+            ingestionStreamId: Swift.String? = nil,
+            ingestionStreamName: Swift.String? = nil,
+            roleArn: Swift.String? = nil,
+            source: OpenSearchClientTypes.IngestionStreamSource? = nil,
+            state: OpenSearchClientTypes.IngestionState? = nil,
+            statistics: OpenSearchClientTypes.IngestionStatistics? = nil,
+            status: OpenSearchClientTypes.IngestionStreamStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.activeAlerts = activeAlerts
+            self.arn = arn
+            self.createdAt = createdAt
+            self.domainArn = domainArn
+            self.domainName = domainName
+            self.failureIndexName = failureIndexName
+            self.failureReasons = failureReasons
+            self.indexName = indexName
+            self.ingestionStreamId = ingestionStreamId
+            self.ingestionStreamName = ingestionStreamName
+            self.roleArn = roleArn
+            self.source = source
+            self.state = state
+            self.statistics = statistics
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateIngestionStreamOutput: Swift.Sendable {
+    /// Details about the created ingestion stream.
+    public var ingestionStreamDetail: OpenSearchClientTypes.IngestionStreamDetail?
+
+    public init(
+        ingestionStreamDetail: OpenSearchClientTypes.IngestionStreamDetail? = nil
+    ) {
+        self.ingestionStreamDetail = ingestionStreamDetail
     }
 }
 
@@ -5718,6 +6435,46 @@ public struct DeleteIndexOutput: Swift.Sendable {
     public init(
         status: OpenSearchClientTypes.IndexStatus? = nil
     ) {
+        self.status = status
+    }
+}
+
+public struct DeleteIngestionStreamInput: Swift.Sendable {
+    /// The name of the domain that the ingestion stream belongs to.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the ingestion stream to delete.
+    /// This member is required.
+    public var ingestionStreamId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionStreamId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionStreamId = ingestionStreamId
+    }
+}
+
+public struct DeleteIngestionStreamOutput: Swift.Sendable {
+    /// The name of the domain that the ingestion stream belonged to.
+    public var domainName: Swift.String?
+    /// The unique identifier of the deleted ingestion stream.
+    public var ingestionStreamId: Swift.String?
+    /// The name of the deleted ingestion stream.
+    public var ingestionStreamName: Swift.String?
+    /// The current status of the ingestion stream.
+    public var status: OpenSearchClientTypes.IngestionStreamStatus?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionStreamId: Swift.String? = nil,
+        ingestionStreamName: Swift.String? = nil,
+        status: OpenSearchClientTypes.IngestionStreamStatus? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionStreamId = ingestionStreamId
+        self.ingestionStreamName = ingestionStreamName
         self.status = status
     }
 }
@@ -9252,6 +10009,62 @@ public struct GetIndexOutput: Swift.Sendable {
     }
 }
 
+public struct GetIngestionJobInput: Swift.Sendable {
+    /// The name of the domain that the ingestion job belongs to.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the ingestion job to retrieve.
+    /// This member is required.
+    public var ingestionJobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionJobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionJobId = ingestionJobId
+    }
+}
+
+public struct GetIngestionJobOutput: Swift.Sendable {
+    /// Details about the requested ingestion job.
+    public var ingestionJobDetail: OpenSearchClientTypes.IngestionJobDetail?
+
+    public init(
+        ingestionJobDetail: OpenSearchClientTypes.IngestionJobDetail? = nil
+    ) {
+        self.ingestionJobDetail = ingestionJobDetail
+    }
+}
+
+public struct GetIngestionStreamInput: Swift.Sendable {
+    /// The name of the domain that the ingestion stream belongs to.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the ingestion stream to retrieve.
+    /// This member is required.
+    public var ingestionStreamId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        ingestionStreamId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.ingestionStreamId = ingestionStreamId
+    }
+}
+
+public struct GetIngestionStreamOutput: Swift.Sendable {
+    /// Details about the requested ingestion stream.
+    public var ingestionStreamDetail: OpenSearchClientTypes.IngestionStreamDetail?
+
+    public init(
+        ingestionStreamDetail: OpenSearchClientTypes.IngestionStreamDetail? = nil
+    ) {
+        self.ingestionStreamDetail = ingestionStreamDetail
+    }
+}
+
 public struct GetMigrationInput: Swift.Sendable {
     /// The unique identifier of the migration job to retrieve.
     /// This member is required.
@@ -10215,6 +11028,154 @@ public struct ListDomainsForPackageOutput: Swift.Sendable {
     }
 }
 
+public struct ListIngestionJobsInput: Swift.Sendable {
+    /// The name of the domain to list ingestion jobs for.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of results to return. Valid values are 1 to 100. If you don't specify a value, the default is 100. You can use nextToken to get the next page of results.
+    public var maxResults: Swift.Int?
+    /// If your initial ListIngestionJobs operation returns a nextToken, you can include the returned nextToken in subsequent ListIngestionJobs operations, which returns results in the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Summary information about an ingestion job.
+    public struct IngestionJobSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the ingestion job.
+        public var arn: Swift.String?
+        /// The date and time when the ingestion job was created.
+        public var createdAt: Foundation.Date?
+        /// The name of the index that documents are ingested into.
+        public var indexName: Swift.String?
+        /// The unique identifier of the ingestion job.
+        public var ingestionJobId: Swift.String?
+        /// The name of the ingestion job.
+        public var ingestionJobName: Swift.String?
+        /// The current lifecycle status of the ingestion job.
+        public var status: OpenSearchClientTypes.IngestionJobStatus?
+        /// The date and time when the ingestion job was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            indexName: Swift.String? = nil,
+            ingestionJobId: Swift.String? = nil,
+            ingestionJobName: Swift.String? = nil,
+            status: OpenSearchClientTypes.IngestionJobStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.indexName = indexName
+            self.ingestionJobId = ingestionJobId
+            self.ingestionJobName = ingestionJobName
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListIngestionJobsOutput: Swift.Sendable {
+    /// Summary information about each ingestion job.
+    public var ingestionJobSummaries: [OpenSearchClientTypes.IngestionJobSummary]?
+    /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        ingestionJobSummaries: [OpenSearchClientTypes.IngestionJobSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.ingestionJobSummaries = ingestionJobSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListIngestionStreamsInput: Swift.Sendable {
+    /// The name of the domain to list ingestion streams for.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of results to return. Valid values are 1 to 100. If you don't specify a value, the default is 100. You can use nextToken to get the next page of results.
+    public var maxResults: Swift.Int?
+    /// If your initial ListIngestionStreams operation returns a nextToken, you can include the returned nextToken in subsequent ListIngestionStreams operations, which returns results in the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Summary information about an ingestion stream.
+    public struct IngestionStreamSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the ingestion stream.
+        public var arn: Swift.String?
+        /// The date and time when the ingestion stream was created.
+        public var createdAt: Foundation.Date?
+        /// The name of the index that documents are ingested into.
+        public var indexName: Swift.String?
+        /// The unique identifier of the ingestion stream.
+        public var ingestionStreamId: Swift.String?
+        /// The name of the ingestion stream.
+        public var ingestionStreamName: Swift.String?
+        /// The current lifecycle status of the ingestion stream.
+        public var status: OpenSearchClientTypes.IngestionStreamStatus?
+        /// The date and time when the ingestion stream was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            indexName: Swift.String? = nil,
+            ingestionStreamId: Swift.String? = nil,
+            ingestionStreamName: Swift.String? = nil,
+            status: OpenSearchClientTypes.IngestionStreamStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.indexName = indexName
+            self.ingestionStreamId = ingestionStreamId
+            self.ingestionStreamName = ingestionStreamName
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListIngestionStreamsOutput: Swift.Sendable {
+    /// Summary information about each ingestion stream.
+    public var ingestionStreamSummaries: [OpenSearchClientTypes.IngestionStreamSummary]?
+    /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        ingestionStreamSummaries: [OpenSearchClientTypes.IngestionStreamSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.ingestionStreamSummaries = ingestionStreamSummaries
+        self.nextToken = nextToken
+    }
+}
+
 extension OpenSearchClientTypes {
 
     /// The sort order for listing insights. Possible values are ASC (ascending) and DESC (descending).
@@ -10995,30 +11956,6 @@ public struct PutDefaultApplicationSettingOutput: Swift.Sendable {
         applicationArn: Swift.String? = nil
     ) {
         self.applicationArn = applicationArn
-    }
-}
-
-/// An exception for when a request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// A description of the error.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
     }
 }
 
@@ -12631,6 +13568,19 @@ extension CancelDomainConfigChangeInput {
     }
 }
 
+extension CancelIngestionJobInput {
+
+    static func urlPathProvider(_ value: CancelIngestionJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let ingestionJobId = value.ingestionJobId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionJob/\(ingestionJobId.urlPercentEncoding())/cancel"
+    }
+}
+
 extension CancelServiceSoftwareUpdateInput {
 
     static func urlPathProvider(_ value: CancelServiceSoftwareUpdateInput) -> Swift.String? {
@@ -12666,6 +13616,26 @@ extension CreateIndexInput {
             return nil
         }
         return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index"
+    }
+}
+
+extension CreateIngestionJobInput {
+
+    static func urlPathProvider(_ value: CreateIngestionJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionJob"
+    }
+}
+
+extension CreateIngestionStreamInput {
+
+    static func urlPathProvider(_ value: CreateIngestionStreamInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionStream"
     }
 }
 
@@ -12753,6 +13723,19 @@ extension DeleteIndexInput {
             return nil
         }
         return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index/\(indexName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteIngestionStreamInput {
+
+    static func urlPathProvider(_ value: DeleteIngestionStreamInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let ingestionStreamId = value.ingestionStreamId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionStream/\(ingestionStreamId.urlPercentEncoding())"
     }
 }
 
@@ -13203,6 +14186,32 @@ extension GetIndexInput {
     }
 }
 
+extension GetIngestionJobInput {
+
+    static func urlPathProvider(_ value: GetIngestionJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let ingestionJobId = value.ingestionJobId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionJob/\(ingestionJobId.urlPercentEncoding())"
+    }
+}
+
+extension GetIngestionStreamInput {
+
+    static func urlPathProvider(_ value: GetIngestionStreamInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let ingestionStreamId = value.ingestionStreamId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionStream/\(ingestionStreamId.urlPercentEncoding())"
+    }
+}
+
 extension GetMigrationInput {
 
     static func urlPathProvider(_ value: GetMigrationInput) -> Swift.String? {
@@ -13416,6 +14425,58 @@ extension ListDomainsForPackageInput {
 extension ListDomainsForPackageInput {
 
     static func queryItemProvider(_ value: ListDomainsForPackageInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListIngestionJobsInput {
+
+    static func urlPathProvider(_ value: ListIngestionJobsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionJobs"
+    }
+}
+
+extension ListIngestionJobsInput {
+
+    static func queryItemProvider(_ value: ListIngestionJobsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListIngestionStreamsInput {
+
+    static func urlPathProvider(_ value: ListIngestionStreamsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/ingestionStreams"
+    }
+}
+
+extension ListIngestionStreamsInput {
+
+    static func queryItemProvider(_ value: ListIngestionStreamsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -14034,6 +15095,31 @@ extension CreateIndexInput {
     }
 }
 
+extension CreateIngestionJobInput {
+
+    static func write(value: CreateIngestionJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FailureIndexName"].write(value.failureIndexName)
+        try writer["IndexName"].write(value.indexName)
+        try writer["IngestionJobName"].write(value.ingestionJobName)
+        try writer["Source"].write(value.source, with: OpenSearchClientTypes.IngestionJobSource.write(value:to:))
+        try writer["TagList"].writeList(value.tagList, memberWritingClosure: OpenSearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateIngestionStreamInput {
+
+    static func write(value: CreateIngestionStreamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FailureIndexName"].write(value.failureIndexName)
+        try writer["IndexName"].write(value.indexName)
+        try writer["IngestionStreamName"].write(value.ingestionStreamName)
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["Source"].write(value.source, with: OpenSearchClientTypes.IngestionStreamSource.write(value:to:))
+        try writer["TagList"].writeList(value.tagList, memberWritingClosure: OpenSearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension CreateOutboundConnectionInput {
 
     static func write(value: CreateOutboundConnectionInput?, to writer: SmithyJSON.Writer) throws {
@@ -14552,6 +15638,21 @@ extension CancelDomainConfigChangeOutput {
     }
 }
 
+extension CancelIngestionJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelIngestionJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelIngestionJobOutput()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.ingestionJobId = try reader["IngestionJobId"].readIfPresent()
+        value.ingestionJobName = try reader["IngestionJobName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 extension CancelServiceSoftwareUpdateOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelServiceSoftwareUpdateOutput {
@@ -14618,6 +15719,30 @@ extension CreateIndexOutput {
         let reader = responseReader
         var value = CreateIndexOutput()
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CreateIngestionJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateIngestionJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateIngestionJobOutput()
+        value.ingestionJobDetail = try reader["IngestionJobDetail"].readIfPresent(with: OpenSearchClientTypes.IngestionJobDetail.read(from:))
+        return value
+    }
+}
+
+extension CreateIngestionStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateIngestionStreamOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateIngestionStreamOutput()
+        value.ingestionStreamDetail = try reader["IngestionStreamDetail"].readIfPresent(with: OpenSearchClientTypes.IngestionStreamDetail.read(from:))
         return value
     }
 }
@@ -14722,6 +15847,21 @@ extension DeleteIndexOutput {
         let reader = responseReader
         var value = DeleteIndexOutput()
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension DeleteIngestionStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteIngestionStreamOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteIngestionStreamOutput()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.ingestionStreamId = try reader["IngestionStreamId"].readIfPresent()
+        value.ingestionStreamName = try reader["IngestionStreamName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
@@ -15191,6 +16331,30 @@ extension GetIndexOutput {
     }
 }
 
+extension GetIngestionJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIngestionJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIngestionJobOutput()
+        value.ingestionJobDetail = try reader["IngestionJobDetail"].readIfPresent(with: OpenSearchClientTypes.IngestionJobDetail.read(from:))
+        return value
+    }
+}
+
+extension GetIngestionStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIngestionStreamOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIngestionStreamOutput()
+        value.ingestionStreamDetail = try reader["IngestionStreamDetail"].readIfPresent(with: OpenSearchClientTypes.IngestionStreamDetail.read(from:))
+        return value
+    }
+}
+
 extension GetMigrationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetMigrationOutput {
@@ -15348,6 +16512,32 @@ extension ListDomainsForPackageOutput {
         let reader = responseReader
         var value = ListDomainsForPackageOutput()
         value.domainPackageDetailsList = try reader["DomainPackageDetailsList"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DomainPackageDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListIngestionJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListIngestionJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListIngestionJobsOutput()
+        value.ingestionJobSummaries = try reader["IngestionJobSummaries"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListIngestionStreamsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListIngestionStreamsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListIngestionStreamsOutput()
+        value.ingestionStreamSummaries = try reader["IngestionStreamSummaries"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionStreamSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -15960,6 +17150,26 @@ enum CancelDomainConfigChangeOutputError {
     }
 }
 
+enum CancelIngestionJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CancelServiceSoftwareUpdateOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -16047,6 +17257,52 @@ enum CreateIndexOutputError {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceAlreadyExistsException": return try ResourceAlreadyExistsException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateIngestionJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateIngestionStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -16209,6 +17465,26 @@ enum DeleteIndexOutputError {
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteIngestionStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -16821,6 +18097,44 @@ enum GetIndexOutputError {
     }
 }
 
+enum GetIngestionJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIngestionStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetMigrationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -17031,6 +18345,44 @@ enum ListDomainsForPackageOutputError {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListIngestionJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListIngestionStreamsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -17761,19 +19113,6 @@ extension ConflictException {
     }
 }
 
-extension InvalidTypeException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidTypeException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidTypeException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ThrottlingException {
 
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
@@ -17787,11 +19126,11 @@ extension ThrottlingException {
     }
 }
 
-extension InvalidPaginationTokenException {
+extension InvalidTypeException {
 
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidTypeException {
         let reader = baseError.errorBodyReader
-        var value = InvalidPaginationTokenException()
+        var value = InvalidTypeException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -17805,6 +19144,19 @@ extension ServiceQuotaExceededException {
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidPaginationTokenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidPaginationTokenException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -19226,6 +20578,205 @@ extension OpenSearchClientTypes.InboundConnectionStatus {
         var value = OpenSearchClientTypes.InboundConnectionStatus()
         value.statusCode = try reader["StatusCode"].readIfPresent()
         value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionIssue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionIssue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionIssue()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionJobDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionJobDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionJobDetail()
+        value.ingestionJobId = try reader["IngestionJobId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.ingestionJobName = try reader["IngestionJobName"].readIfPresent()
+        value.indexName = try reader["IndexName"].readIfPresent()
+        value.failureIndexName = try reader["FailureIndexName"].readIfPresent()
+        value.source = try reader["Source"].readIfPresent(with: OpenSearchClientTypes.IngestionJobSource.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: OpenSearchClientTypes.IngestionStatistics.read(from:))
+        value.failureReasons = try reader["FailureReasons"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.activeAlerts = try reader["ActiveAlerts"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionJobS3Source {
+
+    static func write(value: OpenSearchClientTypes.IngestionJobS3Source?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["BucketOwnerAccountId"].write(value.bucketOwnerAccountId)
+        try writer["KeyPrefix"].write(value.keyPrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionJobS3Source {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionJobS3Source()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.bucketOwnerAccountId = try reader["BucketOwnerAccountId"].readIfPresent()
+        value.keyPrefix = try reader["KeyPrefix"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionJobSource {
+
+    static func write(value: OpenSearchClientTypes.IngestionJobSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3"].write(value.s3, with: OpenSearchClientTypes.IngestionJobS3Source.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionJobSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionJobSource()
+        value.s3 = try reader["S3"].readIfPresent(with: OpenSearchClientTypes.IngestionJobS3Source.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionJobSummary()
+        value.ingestionJobId = try reader["IngestionJobId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.ingestionJobName = try reader["IngestionJobName"].readIfPresent()
+        value.indexName = try reader["IndexName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionS3Statistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionS3Statistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionS3Statistics()
+        value.objectsDiscovered = try reader["ObjectsDiscovered"].readIfPresent()
+        value.objectsIngested = try reader["ObjectsIngested"].readIfPresent()
+        value.objectsFailed = try reader["ObjectsFailed"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStatistics()
+        value.s3 = try reader["S3"].readIfPresent(with: OpenSearchClientTypes.IngestionS3Statistics.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStreamBucketConfig {
+
+    static func write(value: OpenSearchClientTypes.IngestionStreamBucketConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["BucketOwnerAccountId"].write(value.bucketOwnerAccountId)
+        try writer["InitialScan"].write(value.initialScan)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStreamBucketConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStreamBucketConfig()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.bucketOwnerAccountId = try reader["BucketOwnerAccountId"].readIfPresent()
+        value.initialScan = try reader["InitialScan"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStreamDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStreamDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStreamDetail()
+        value.ingestionStreamId = try reader["IngestionStreamId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.ingestionStreamName = try reader["IngestionStreamName"].readIfPresent()
+        value.indexName = try reader["IndexName"].readIfPresent()
+        value.failureIndexName = try reader["FailureIndexName"].readIfPresent()
+        value.source = try reader["Source"].readIfPresent(with: OpenSearchClientTypes.IngestionStreamSource.read(from:))
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
+        value.statistics = try reader["Statistics"].readIfPresent(with: OpenSearchClientTypes.IngestionStatistics.read(from:))
+        value.failureReasons = try reader["FailureReasons"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.activeAlerts = try reader["ActiveAlerts"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStreamS3Source {
+
+    static func write(value: OpenSearchClientTypes.IngestionStreamS3Source?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Buckets"].writeList(value.buckets, memberWritingClosure: OpenSearchClientTypes.IngestionStreamBucketConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SqsArn"].write(value.sqsArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStreamS3Source {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStreamS3Source()
+        value.sqsArn = try reader["SqsArn"].readIfPresent() ?? ""
+        value.buckets = try reader["Buckets"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.IngestionStreamBucketConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStreamSource {
+
+    static func write(value: OpenSearchClientTypes.IngestionStreamSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3"].write(value.s3, with: OpenSearchClientTypes.IngestionStreamS3Source.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStreamSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStreamSource()
+        value.s3 = try reader["S3"].readIfPresent(with: OpenSearchClientTypes.IngestionStreamS3Source.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IngestionStreamSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IngestionStreamSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IngestionStreamSummary()
+        value.ingestionStreamId = try reader["IngestionStreamId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.ingestionStreamName = try reader["IngestionStreamName"].readIfPresent()
+        value.indexName = try reader["IndexName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }

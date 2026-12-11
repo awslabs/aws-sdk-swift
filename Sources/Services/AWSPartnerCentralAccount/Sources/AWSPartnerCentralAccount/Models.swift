@@ -13,18 +13,21 @@ import enum ClientRuntime.ErrorFault
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
+import struct Smithy.Document
 
 extension PartnerCentralAccountClientTypes {
 
     public enum AccessDeniedExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accessDenied
         case incompatibleBenefitAwsPartnerState
+        case incompatiblePartnerState
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AccessDeniedExceptionReason] {
             return [
                 .accessDenied,
-                .incompatibleBenefitAwsPartnerState
+                .incompatibleBenefitAwsPartnerState,
+                .incompatiblePartnerState
             ]
         }
 
@@ -37,6 +40,7 @@ extension PartnerCentralAccountClientTypes {
             switch self {
             case .accessDenied: return "ACCESS_DENIED"
             case .incompatibleBenefitAwsPartnerState: return "INCOMPATIBLE_BENEFIT_AWS_PARTNER_STATE"
+            case .incompatiblePartnerState: return "INCOMPATIBLE_PARTNER_STATE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -77,9 +81,13 @@ extension PartnerCentralAccountClientTypes {
     public enum ConflictExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accountAlreadyVerified
         case conflictClientToken
+        case duplicateBusinessPlanName
         case duplicateConnection
         case duplicateConnectionInvitation
+        case duplicateMetricName
         case duplicatePartner
+        case incompatibleBusinessPlanLinkedItem
+        case incompatibleBusinessPlanState
         case incompatibleConnectionInvitationReceiver
         case incompatibleConnectionInvitationState
         case incompatibleConnectionPreferencesRevision
@@ -87,6 +95,7 @@ extension PartnerCentralAccountClientTypes {
         case incompatiblePartnerProfileTaskState
         case incompatibleProfileState
         case incompatibleQualificationsAssociationTaskState
+        case incompatibleTaskState
         case verificationAlreadyInProgress
         case sdkUnknown(Swift.String)
 
@@ -94,9 +103,13 @@ extension PartnerCentralAccountClientTypes {
             return [
                 .accountAlreadyVerified,
                 .conflictClientToken,
+                .duplicateBusinessPlanName,
                 .duplicateConnection,
                 .duplicateConnectionInvitation,
+                .duplicateMetricName,
                 .duplicatePartner,
+                .incompatibleBusinessPlanLinkedItem,
+                .incompatibleBusinessPlanState,
                 .incompatibleConnectionInvitationReceiver,
                 .incompatibleConnectionInvitationState,
                 .incompatibleConnectionPreferencesRevision,
@@ -104,6 +117,7 @@ extension PartnerCentralAccountClientTypes {
                 .incompatiblePartnerProfileTaskState,
                 .incompatibleProfileState,
                 .incompatibleQualificationsAssociationTaskState,
+                .incompatibleTaskState,
                 .verificationAlreadyInProgress
             ]
         }
@@ -117,9 +131,13 @@ extension PartnerCentralAccountClientTypes {
             switch self {
             case .accountAlreadyVerified: return "ACCOUNT_ALREADY_VERIFIED"
             case .conflictClientToken: return "CONFLICT_CLIENT_TOKEN"
+            case .duplicateBusinessPlanName: return "DUPLICATE_BUSINESS_PLAN_NAME"
             case .duplicateConnection: return "DUPLICATE_CONNECTION"
             case .duplicateConnectionInvitation: return "DUPLICATE_CONNECTION_INVITATION"
+            case .duplicateMetricName: return "DUPLICATE_METRIC_NAME"
             case .duplicatePartner: return "DUPLICATE_PARTNER"
+            case .incompatibleBusinessPlanLinkedItem: return "INCOMPATIBLE_BUSINESS_PLAN_LINKED_ITEM"
+            case .incompatibleBusinessPlanState: return "INCOMPATIBLE_BUSINESS_PLAN_STATE"
             case .incompatibleConnectionInvitationReceiver: return "INCOMPATIBLE_CONNECTION_INVITATION_RECEIVER"
             case .incompatibleConnectionInvitationState: return "INCOMPATIBLE_CONNECTION_INVITATION_STATE"
             case .incompatibleConnectionPreferencesRevision: return "INCOMPATIBLE_CONNECTION_PREFERENCES_REVISION"
@@ -127,6 +145,7 @@ extension PartnerCentralAccountClientTypes {
             case .incompatiblePartnerProfileTaskState: return "INCOMPATIBLE_PARTNER_PROFILE_TASK_STATE"
             case .incompatibleProfileState: return "INCOMPATIBLE_PROFILE_STATE"
             case .incompatibleQualificationsAssociationTaskState: return "INCOMPATIBLE_QUALIFICATIONS_ASSOCIATION_TASK_STATE"
+            case .incompatibleTaskState: return "INCOMPATIBLE_TASK_STATE"
             case .verificationAlreadyInProgress: return "VERIFICATION_ALREADY_IN_PROGRESS"
             case let .sdkUnknown(s): return s
             }
@@ -190,6 +209,11 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
 extension PartnerCentralAccountClientTypes {
 
     public enum ResourceNotFoundExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case businessPlanAttachmentImportTaskNotFound
+        case businessPlanAttachmentNotFound
+        case businessPlanItemNotFound
+        case businessPlanNotFound
+        case businessPlanSubmissionTaskNotFound
         case connectionInvitationNotFound
         case connectionNotFound
         case partnerDomainNotFound
@@ -205,6 +229,11 @@ extension PartnerCentralAccountClientTypes {
 
         public static var allCases: [ResourceNotFoundExceptionReason] {
             return [
+                .businessPlanAttachmentImportTaskNotFound,
+                .businessPlanAttachmentNotFound,
+                .businessPlanItemNotFound,
+                .businessPlanNotFound,
+                .businessPlanSubmissionTaskNotFound,
                 .connectionInvitationNotFound,
                 .connectionNotFound,
                 .partnerDomainNotFound,
@@ -226,6 +255,11 @@ extension PartnerCentralAccountClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .businessPlanAttachmentImportTaskNotFound: return "BUSINESS_PLAN_ATTACHMENT_IMPORT_TASK_NOT_FOUND"
+            case .businessPlanAttachmentNotFound: return "BUSINESS_PLAN_ATTACHMENT_NOT_FOUND"
+            case .businessPlanItemNotFound: return "BUSINESS_PLAN_ITEM_NOT_FOUND"
+            case .businessPlanNotFound: return "BUSINESS_PLAN_NOT_FOUND"
+            case .businessPlanSubmissionTaskNotFound: return "BUSINESS_PLAN_SUBMISSION_TASK_NOT_FOUND"
             case .connectionInvitationNotFound: return "CONNECTION_INVITATION_NOT_FOUND"
             case .connectionNotFound: return "CONNECTION_NOT_FOUND"
             case .partnerDomainNotFound: return "PARTNER_DOMAIN_NOT_FOUND"
@@ -276,9 +310,12 @@ extension PartnerCentralAccountClientTypes {
 
     public enum ServiceQuotaExceededExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case limitExceededNumberOfActiveConnection
+        case limitExceededNumberOfAttachmentPerBusinessPlan
+        case limitExceededNumberOfBusinessPlanPerYear
         case limitExceededNumberOfConnectionInvitationPerDay
         case limitExceededNumberOfDomain
         case limitExceededNumberOfEmail
+        case limitExceededNumberOfItemPerBusinessPlan
         case limitExceededNumberOfOpenConnectionInvitation
         case limitExceededNumberOfProfileUpdatePerDay
         case limitExceededNumberOfProfileVisibilityUpdatePerDay
@@ -287,9 +324,12 @@ extension PartnerCentralAccountClientTypes {
         public static var allCases: [ServiceQuotaExceededExceptionReason] {
             return [
                 .limitExceededNumberOfActiveConnection,
+                .limitExceededNumberOfAttachmentPerBusinessPlan,
+                .limitExceededNumberOfBusinessPlanPerYear,
                 .limitExceededNumberOfConnectionInvitationPerDay,
                 .limitExceededNumberOfDomain,
                 .limitExceededNumberOfEmail,
+                .limitExceededNumberOfItemPerBusinessPlan,
                 .limitExceededNumberOfOpenConnectionInvitation,
                 .limitExceededNumberOfProfileUpdatePerDay,
                 .limitExceededNumberOfProfileVisibilityUpdatePerDay
@@ -304,9 +344,12 @@ extension PartnerCentralAccountClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .limitExceededNumberOfActiveConnection: return "LIMIT_EXCEEDED_NUMBER_OF_ACTIVE_CONNECTION"
+            case .limitExceededNumberOfAttachmentPerBusinessPlan: return "LIMIT_EXCEEDED_NUMBER_OF_ATTACHMENT_PER_BUSINESS_PLAN"
+            case .limitExceededNumberOfBusinessPlanPerYear: return "LIMIT_EXCEEDED_NUMBER_OF_BUSINESS_PLAN_PER_YEAR"
             case .limitExceededNumberOfConnectionInvitationPerDay: return "LIMIT_EXCEEDED_NUMBER_OF_CONNECTION_INVITATION_PER_DAY"
             case .limitExceededNumberOfDomain: return "LIMIT_EXCEEDED_NUMBER_OF_DOMAIN"
             case .limitExceededNumberOfEmail: return "LIMIT_EXCEEDED_NUMBER_OF_EMAIL"
+            case .limitExceededNumberOfItemPerBusinessPlan: return "LIMIT_EXCEEDED_NUMBER_OF_ITEM_PER_BUSINESS_PLAN"
             case .limitExceededNumberOfOpenConnectionInvitation: return "LIMIT_EXCEEDED_NUMBER_OF_OPEN_CONNECTION_INVITATION"
             case .limitExceededNumberOfProfileUpdatePerDay: return "LIMIT_EXCEEDED_NUMBER_OF_PROFILE_UPDATE_PER_DAY"
             case .limitExceededNumberOfProfileVisibilityUpdatePerDay: return "LIMIT_EXCEEDED_NUMBER_OF_PROFILE_VISIBILITY_UPDATE_PER_DAY"
@@ -380,38 +423,64 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 extension PartnerCentralAccountClientTypes {
 
     public enum BusinessValidationCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case incompatibleAnalysisDocument
+        case incompatibleAssociationResource
+        case incompatibleBusinessPlanAssociation
+        case incompatibleBusinessPlanDate
+        case incompatibleBusinessPlanItem
+        case incompatibleBusinessPlanLinkedItem
+        case incompatibleBusinessPlanParentItem
+        case incompatibleCatalog
         case incompatibleConnectionInvitationRequest
         case incompatibleDomain
         case incompatibleIdentityVerificationStatus
         case incompatibleKnowYourBusinessStatus
         case incompatibleLegalName
+        case incompatibleLocation
         case incompatiblePrimaryPartner
+        case incompatibleSubsidiaryAuthorization
         case incompatibleSubsidiaryConnection
         case ineligibleAccountTier
+        case internalProcessingError
         case invalidAccountLinkingStatus
         case invalidAccountState
+        case invalidValue
         case missingActiveSubsidiaryConnection
         case qualificationsAssociationExists
         case qualificationsAssociationLimitExceeded
         case qualificationsAssociationNotFound
+        case reworkNeeded
         case sdkUnknown(Swift.String)
 
         public static var allCases: [BusinessValidationCode] {
             return [
+                .incompatibleAnalysisDocument,
+                .incompatibleAssociationResource,
+                .incompatibleBusinessPlanAssociation,
+                .incompatibleBusinessPlanDate,
+                .incompatibleBusinessPlanItem,
+                .incompatibleBusinessPlanLinkedItem,
+                .incompatibleBusinessPlanParentItem,
+                .incompatibleCatalog,
                 .incompatibleConnectionInvitationRequest,
                 .incompatibleDomain,
                 .incompatibleIdentityVerificationStatus,
                 .incompatibleKnowYourBusinessStatus,
                 .incompatibleLegalName,
+                .incompatibleLocation,
                 .incompatiblePrimaryPartner,
+                .incompatibleSubsidiaryAuthorization,
                 .incompatibleSubsidiaryConnection,
                 .ineligibleAccountTier,
+                .internalProcessingError,
                 .invalidAccountLinkingStatus,
                 .invalidAccountState,
+                .invalidValue,
                 .missingActiveSubsidiaryConnection,
                 .qualificationsAssociationExists,
                 .qualificationsAssociationLimitExceeded,
-                .qualificationsAssociationNotFound
+                .qualificationsAssociationNotFound,
+                .reworkNeeded
             ]
         }
 
@@ -422,20 +491,33 @@ extension PartnerCentralAccountClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .incompatibleAnalysisDocument: return "INCOMPATIBLE_ANALYSIS_DOCUMENT"
+            case .incompatibleAssociationResource: return "INCOMPATIBLE_ASSOCIATION_RESOURCE"
+            case .incompatibleBusinessPlanAssociation: return "INCOMPATIBLE_BUSINESS_PLAN_ASSOCIATION"
+            case .incompatibleBusinessPlanDate: return "INCOMPATIBLE_BUSINESS_PLAN_DATE"
+            case .incompatibleBusinessPlanItem: return "INCOMPATIBLE_BUSINESS_PLAN_ITEM"
+            case .incompatibleBusinessPlanLinkedItem: return "INCOMPATIBLE_BUSINESS_PLAN_LINKED_ITEM"
+            case .incompatibleBusinessPlanParentItem: return "INCOMPATIBLE_BUSINESS_PLAN_PARENT_ITEM"
+            case .incompatibleCatalog: return "INCOMPATIBLE_CATALOG"
             case .incompatibleConnectionInvitationRequest: return "INCOMPATIBLE_CONNECTION_INVITATION_REQUEST"
             case .incompatibleDomain: return "INCOMPATIBLE_DOMAIN"
             case .incompatibleIdentityVerificationStatus: return "INCOMPATIBLE_IDENTITY_VERIFICATION_STATUS"
             case .incompatibleKnowYourBusinessStatus: return "INCOMPATIBLE_KNOW_YOUR_BUSINESS_STATUS"
             case .incompatibleLegalName: return "INCOMPATIBLE_LEGAL_NAME"
+            case .incompatibleLocation: return "INCOMPATIBLE_LOCATION"
             case .incompatiblePrimaryPartner: return "INCOMPATIBLE_PRIMARY_PARTNER"
+            case .incompatibleSubsidiaryAuthorization: return "INCOMPATIBLE_SUBSIDIARY_AUTHORIZATION"
             case .incompatibleSubsidiaryConnection: return "INCOMPATIBLE_SUBSIDIARY_CONNECTION"
             case .ineligibleAccountTier: return "INELIGIBLE_ACCOUNT_TIER"
+            case .internalProcessingError: return "INTERNAL_PROCESSING_ERROR"
             case .invalidAccountLinkingStatus: return "INVALID_ACCOUNT_LINKING_STATUS"
             case .invalidAccountState: return "INVALID_ACCOUNT_STATE"
+            case .invalidValue: return "INVALID_VALUE"
             case .missingActiveSubsidiaryConnection: return "MISSING_ACTIVE_SUBSIDIARY_CONNECTION"
             case .qualificationsAssociationExists: return "QUALIFICATIONS_ASSOCIATION_EXISTS"
             case .qualificationsAssociationLimitExceeded: return "QUALIFICATIONS_ASSOCIATION_LIMIT_EXCEEDED"
             case .qualificationsAssociationNotFound: return "QUALIFICATIONS_ASSOCIATION_NOT_FOUND"
+            case .reworkNeeded: return "REWORK_NEEDED"
             case let .sdkUnknown(s): return s
             }
         }
@@ -468,6 +550,7 @@ extension PartnerCentralAccountClientTypes {
     public enum FieldValidationCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case actionNotPermitted
         case duplicateValue
+        case invalidDateRange
         case invalidEnumValue
         case invalidStringFormat
         case invalidValue
@@ -479,6 +562,7 @@ extension PartnerCentralAccountClientTypes {
             return [
                 .actionNotPermitted,
                 .duplicateValue,
+                .invalidDateRange,
                 .invalidEnumValue,
                 .invalidStringFormat,
                 .invalidValue,
@@ -496,6 +580,7 @@ extension PartnerCentralAccountClientTypes {
             switch self {
             case .actionNotPermitted: return "ACTION_NOT_PERMITTED"
             case .duplicateValue: return "DUPLICATE_VALUE"
+            case .invalidDateRange: return "INVALID_DATE_RANGE"
             case .invalidEnumValue: return "INVALID_ENUM_VALUE"
             case .invalidStringFormat: return "INVALID_STRING_FORMAT"
             case .invalidValue: return "INVALID_VALUE"
@@ -955,6 +1040,46 @@ public struct AssociateAwsTrainingCertificationEmailDomainOutput: Swift.Sendable
     public init() { }
 }
 
+public struct AssociateBusinessPlanInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the opportunity or campaign to link to the item. Its catalog must match Catalog.
+    /// This member is required.
+    public var associationResourceIdentifier: Swift.String?
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the business plan item to link.
+    /// This member is required.
+    public var planItemId: Swift.String?
+
+    public init(
+        associationResourceIdentifier: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.associationResourceIdentifier = associationResourceIdentifier
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct AssociateBusinessPlanOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 extension PartnerCentralAccountClientTypes {
 
     /// Identifies a partner in a qualifications association group. Contains the partner's profile identifier and AWS account identifier. In requests, provide at least one of ProfileId or AccountId. In responses, both fields are populated.
@@ -971,6 +1096,3848 @@ extension PartnerCentralAccountClientTypes {
             self.accountId = accountId
             self.profileId = profileId
         }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about an association between a business plan item and an opportunity or a campaign.
+    public struct AssociationSummary: Swift.Sendable {
+        /// The date and time of the first association between the item and the resource, in ISO 8601 format (UTC). Associating them again doesn't change this value.
+        /// This member is required.
+        public var associatedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the associated opportunity or campaign.
+        /// This member is required.
+        public var associationResourceArn: Swift.String?
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The ID of the business plan that contains the item.
+        /// This member is required.
+        public var planId: Swift.String?
+        /// The ID of the business plan item that the association links.
+        /// This member is required.
+        public var planItemId: Swift.String?
+
+        public init(
+            associatedAt: Foundation.Date? = nil,
+            associationResourceArn: Swift.String? = nil,
+            catalog: Swift.String? = nil,
+            planId: Swift.String? = nil,
+            planItemId: Swift.String? = nil
+        ) {
+            self.associatedAt = associatedAt
+            self.associationResourceArn = associationResourceArn
+            self.catalog = catalog
+            self.planId = planId
+            self.planItemId = planItemId
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum AttachmentSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case partner
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AttachmentSource] {
+            return [
+                .aws,
+                .partner
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .partner: return "PARTNER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about an attachment in a business plan.
+    public struct AttachmentDetail: Swift.Sendable {
+        /// The media type of the file, detected when the file was scanned.
+        public var contentType: Swift.String?
+        /// The date and time when the attachment was added or last replaced, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The file name of the attachment, which identifies it in the plan.
+        /// This member is required.
+        public var fileName: Swift.String?
+        /// The ID of the business plan item that the attachment relates to. The response doesn't include this field if the attachment relates to the whole plan.
+        public var planItemId: Swift.String?
+        /// The size of the file, in bytes.
+        public var sizeBytes: Swift.Int?
+        /// Indicates who added the attachment: you (PARTNER) or AWS (AWS).
+        /// This member is required.
+        public var source: PartnerCentralAccountClientTypes.AttachmentSource?
+
+        public init(
+            contentType: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            fileName: Swift.String? = nil,
+            planItemId: Swift.String? = nil,
+            sizeBytes: Swift.Int? = nil,
+            source: PartnerCentralAccountClientTypes.AttachmentSource? = nil
+        ) {
+            self.contentType = contentType
+            self.createdAt = createdAt
+            self.fileName = fileName
+            self.planItemId = planItemId
+            self.sizeBytes = sizeBytes
+            self.source = source
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains summary information about an attachment in a business plan. When you list attachments, each summary includes the ID, ARN, and catalog of the business plan. When you delete an attachment, the summary omits them.
+    public struct AttachmentSummary: Swift.Sendable {
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        public var catalog: Swift.String?
+        /// The media type of the file, detected when the file was scanned.
+        public var contentType: Swift.String?
+        /// The date and time when the attachment was added or last replaced, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The file name of the attachment, which identifies it in the plan.
+        /// This member is required.
+        public var fileName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the business plan that contains the attachment.
+        public var planArn: Swift.String?
+        /// The ID of the business plan that contains the attachment.
+        public var planId: Swift.String?
+        /// The ID of the business plan item that the attachment relates to. The response doesn't include this field if the attachment relates to the whole plan.
+        public var planItemId: Swift.String?
+        /// The size of the file, in bytes.
+        public var sizeBytes: Swift.Int?
+        /// Indicates who added the attachment: you (PARTNER) or AWS (AWS).
+        /// This member is required.
+        public var source: PartnerCentralAccountClientTypes.AttachmentSource?
+
+        public init(
+            catalog: Swift.String? = nil,
+            contentType: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            fileName: Swift.String? = nil,
+            planArn: Swift.String? = nil,
+            planId: Swift.String? = nil,
+            planItemId: Swift.String? = nil,
+            sizeBytes: Swift.Int? = nil,
+            source: PartnerCentralAccountClientTypes.AttachmentSource? = nil
+        ) {
+            self.catalog = catalog
+            self.contentType = contentType
+            self.createdAt = createdAt
+            self.fileName = fileName
+            self.planArn = planArn
+            self.planId = planId
+            self.planItemId = planItemId
+            self.sizeBytes = sizeBytes
+            self.source = source
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum AwsEngagement: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsEngagement] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelBusinessPlanInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        identifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.identifier = identifier
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanLocation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ad
+        case ae
+        case af
+        case ag
+        case ai
+        case al
+        case am
+        case ao
+        case aq
+        case ar
+        case `as`
+        case asiaPacificAndJapan
+        case at
+        case au
+        case australiaAndNewZealand
+        case aw
+        case ax
+        case az
+        case ba
+        case bb
+        case bd
+        case be
+        case bf
+        case bg
+        case bh
+        case bi
+        case bj
+        case bl
+        case bm
+        case bn
+        case bo
+        case bq
+        case br
+        case brazilSubRegion
+        case bs
+        case bt
+        case bv
+        case bw
+        case by
+        case bz
+        case ca
+        case canadaSubRegion
+        case cd
+        case cf
+        case cg
+        case ch
+        case chinaMainlandAndHongKong
+        case ci
+        case cl
+        case cm
+        case cn
+        case co
+        case cr
+        case cu
+        case cv
+        case cw
+        case cy
+        case cz
+        case de
+        case dj
+        case dk
+        case dm
+        case `do`
+        case dz
+        case ec
+        case ee
+        case eg
+        case eh
+        case er
+        case es
+        case et
+        case europeCentral
+        case europeMiddleEastAndAfrica
+        case europeNorth
+        case europeSouth
+        case fi
+        case fj
+        case fk
+        case fm
+        case fo
+        case fr
+        case franceSubRegion
+        case ga
+        case gb
+        case gd
+        case ge
+        case germanySubRegion
+        case gf
+        case gg
+        case gh
+        case gi
+        case gl
+        case global
+        case gm
+        case gn
+        case gp
+        case gq
+        case gr
+        case greaterChina
+        case gs
+        case gt
+        case gu
+        case gw
+        case gy
+        case hk
+        case hn
+        case hr
+        case ht
+        case hu
+        case id
+        case ie
+        case il
+        case im
+        case `in`
+        case indiaSubRegion
+        case io
+        case iq
+        case ir
+        case `is`
+        case israelSubRegion
+        case it
+        case japanSubRegion
+        case je
+        case jm
+        case jo
+        case jp
+        case ke
+        case kg
+        case kh
+        case ki
+        case km
+        case kn
+        case koreaSubRegion
+        case kr
+        case kw
+        case ky
+        case kz
+        case la
+        case latinAmerica
+        case lb
+        case lc
+        case li
+        case lk
+        case lr
+        case ls
+        case lt
+        case lu
+        case lv
+        case ly
+        case ma
+        case mc
+        case md
+        case me
+        case mexicoSubRegion
+        case mf
+        case mg
+        case mh
+        case middleEastNorthAfricaAndTurkey
+        case mk
+        case ml
+        case mm
+        case mn
+        case mo
+        case mp
+        case mq
+        case mr
+        case ms
+        case mt
+        case mu
+        case mv
+        case mw
+        case mx
+        case my
+        case mz
+        case na
+        case nc
+        case ne
+        case nf
+        case ng
+        case ni
+        case nl
+        case no
+        case northernLatinAmerica
+        case northAmerica
+        case np
+        case nr
+        case nu
+        case nz
+        case om
+        case pa
+        case pe
+        case pf
+        case pg
+        case ph
+        case pk
+        case pl
+        case pm
+        case pn
+        case pr
+        case ps
+        case pt
+        case pw
+        case py
+        case qa
+        case re
+        case ro
+        case rs
+        case ru
+        case rw
+        case sa
+        case sb
+        case sc
+        case sd
+        case se
+        case sg
+        case sh
+        case si
+        case sk
+        case sl
+        case sm
+        case sn
+        case so
+        case southeastAsia
+        case southernLatinAmerica
+        case sr
+        case ss
+        case st
+        case subSaharanAfrica
+        case sv
+        case sx
+        case sy
+        case sz
+        case taiwanSubRegion
+        case tc
+        case td
+        case tf
+        case tg
+        case th
+        case tj
+        case tk
+        case tl
+        case tm
+        case tn
+        case to
+        case tr
+        case tt
+        case tv
+        case tw
+        case tz
+        case ua
+        case ug
+        case um
+        case unitedKingdomAndIreland
+        case unitedStatesSubRegion
+        case us
+        case uy
+        case uz
+        case va
+        case vc
+        case ve
+        case vg
+        case vi
+        case vn
+        case vu
+        case wf
+        case xk
+        case ye
+        case yt
+        case za
+        case zm
+        case zw
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanLocation] {
+            return [
+                .ad,
+                .ae,
+                .af,
+                .ag,
+                .ai,
+                .al,
+                .am,
+                .ao,
+                .aq,
+                .ar,
+                .as,
+                .asiaPacificAndJapan,
+                .at,
+                .au,
+                .australiaAndNewZealand,
+                .aw,
+                .ax,
+                .az,
+                .ba,
+                .bb,
+                .bd,
+                .be,
+                .bf,
+                .bg,
+                .bh,
+                .bi,
+                .bj,
+                .bl,
+                .bm,
+                .bn,
+                .bo,
+                .bq,
+                .br,
+                .brazilSubRegion,
+                .bs,
+                .bt,
+                .bv,
+                .bw,
+                .by,
+                .bz,
+                .ca,
+                .canadaSubRegion,
+                .cd,
+                .cf,
+                .cg,
+                .ch,
+                .chinaMainlandAndHongKong,
+                .ci,
+                .cl,
+                .cm,
+                .cn,
+                .co,
+                .cr,
+                .cu,
+                .cv,
+                .cw,
+                .cy,
+                .cz,
+                .de,
+                .dj,
+                .dk,
+                .dm,
+                .do,
+                .dz,
+                .ec,
+                .ee,
+                .eg,
+                .eh,
+                .er,
+                .es,
+                .et,
+                .europeCentral,
+                .europeMiddleEastAndAfrica,
+                .europeNorth,
+                .europeSouth,
+                .fi,
+                .fj,
+                .fk,
+                .fm,
+                .fo,
+                .fr,
+                .franceSubRegion,
+                .ga,
+                .gb,
+                .gd,
+                .ge,
+                .germanySubRegion,
+                .gf,
+                .gg,
+                .gh,
+                .gi,
+                .gl,
+                .global,
+                .gm,
+                .gn,
+                .gp,
+                .gq,
+                .gr,
+                .greaterChina,
+                .gs,
+                .gt,
+                .gu,
+                .gw,
+                .gy,
+                .hk,
+                .hn,
+                .hr,
+                .ht,
+                .hu,
+                .id,
+                .ie,
+                .il,
+                .im,
+                .in,
+                .indiaSubRegion,
+                .io,
+                .iq,
+                .ir,
+                .is,
+                .israelSubRegion,
+                .it,
+                .japanSubRegion,
+                .je,
+                .jm,
+                .jo,
+                .jp,
+                .ke,
+                .kg,
+                .kh,
+                .ki,
+                .km,
+                .kn,
+                .koreaSubRegion,
+                .kr,
+                .kw,
+                .ky,
+                .kz,
+                .la,
+                .latinAmerica,
+                .lb,
+                .lc,
+                .li,
+                .lk,
+                .lr,
+                .ls,
+                .lt,
+                .lu,
+                .lv,
+                .ly,
+                .ma,
+                .mc,
+                .md,
+                .me,
+                .mexicoSubRegion,
+                .mf,
+                .mg,
+                .mh,
+                .middleEastNorthAfricaAndTurkey,
+                .mk,
+                .ml,
+                .mm,
+                .mn,
+                .mo,
+                .mp,
+                .mq,
+                .mr,
+                .ms,
+                .mt,
+                .mu,
+                .mv,
+                .mw,
+                .mx,
+                .my,
+                .mz,
+                .na,
+                .nc,
+                .ne,
+                .nf,
+                .ng,
+                .ni,
+                .nl,
+                .no,
+                .northernLatinAmerica,
+                .northAmerica,
+                .np,
+                .nr,
+                .nu,
+                .nz,
+                .om,
+                .pa,
+                .pe,
+                .pf,
+                .pg,
+                .ph,
+                .pk,
+                .pl,
+                .pm,
+                .pn,
+                .pr,
+                .ps,
+                .pt,
+                .pw,
+                .py,
+                .qa,
+                .re,
+                .ro,
+                .rs,
+                .ru,
+                .rw,
+                .sa,
+                .sb,
+                .sc,
+                .sd,
+                .se,
+                .sg,
+                .sh,
+                .si,
+                .sk,
+                .sl,
+                .sm,
+                .sn,
+                .so,
+                .southeastAsia,
+                .southernLatinAmerica,
+                .sr,
+                .ss,
+                .st,
+                .subSaharanAfrica,
+                .sv,
+                .sx,
+                .sy,
+                .sz,
+                .taiwanSubRegion,
+                .tc,
+                .td,
+                .tf,
+                .tg,
+                .th,
+                .tj,
+                .tk,
+                .tl,
+                .tm,
+                .tn,
+                .to,
+                .tr,
+                .tt,
+                .tv,
+                .tw,
+                .tz,
+                .ua,
+                .ug,
+                .um,
+                .unitedKingdomAndIreland,
+                .unitedStatesSubRegion,
+                .us,
+                .uy,
+                .uz,
+                .va,
+                .vc,
+                .ve,
+                .vg,
+                .vi,
+                .vn,
+                .vu,
+                .wf,
+                .xk,
+                .ye,
+                .yt,
+                .za,
+                .zm,
+                .zw
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ad: return "AD"
+            case .ae: return "AE"
+            case .af: return "AF"
+            case .ag: return "AG"
+            case .ai: return "AI"
+            case .al: return "AL"
+            case .am: return "AM"
+            case .ao: return "AO"
+            case .aq: return "AQ"
+            case .ar: return "AR"
+            case .as: return "AS"
+            case .asiaPacificAndJapan: return "ASIA_PACIFIC_AND_JAPAN"
+            case .at: return "AT"
+            case .au: return "AU"
+            case .australiaAndNewZealand: return "AUSTRALIA_AND_NEW_ZEALAND"
+            case .aw: return "AW"
+            case .ax: return "AX"
+            case .az: return "AZ"
+            case .ba: return "BA"
+            case .bb: return "BB"
+            case .bd: return "BD"
+            case .be: return "BE"
+            case .bf: return "BF"
+            case .bg: return "BG"
+            case .bh: return "BH"
+            case .bi: return "BI"
+            case .bj: return "BJ"
+            case .bl: return "BL"
+            case .bm: return "BM"
+            case .bn: return "BN"
+            case .bo: return "BO"
+            case .bq: return "BQ"
+            case .br: return "BR"
+            case .brazilSubRegion: return "BRAZIL_SUB_REGION"
+            case .bs: return "BS"
+            case .bt: return "BT"
+            case .bv: return "BV"
+            case .bw: return "BW"
+            case .by: return "BY"
+            case .bz: return "BZ"
+            case .ca: return "CA"
+            case .canadaSubRegion: return "CANADA_SUB_REGION"
+            case .cd: return "CD"
+            case .cf: return "CF"
+            case .cg: return "CG"
+            case .ch: return "CH"
+            case .chinaMainlandAndHongKong: return "CHINA_MAINLAND_AND_HONG_KONG"
+            case .ci: return "CI"
+            case .cl: return "CL"
+            case .cm: return "CM"
+            case .cn: return "CN"
+            case .co: return "CO"
+            case .cr: return "CR"
+            case .cu: return "CU"
+            case .cv: return "CV"
+            case .cw: return "CW"
+            case .cy: return "CY"
+            case .cz: return "CZ"
+            case .de: return "DE"
+            case .dj: return "DJ"
+            case .dk: return "DK"
+            case .dm: return "DM"
+            case .do: return "DO"
+            case .dz: return "DZ"
+            case .ec: return "EC"
+            case .ee: return "EE"
+            case .eg: return "EG"
+            case .eh: return "EH"
+            case .er: return "ER"
+            case .es: return "ES"
+            case .et: return "ET"
+            case .europeCentral: return "EUROPE_CENTRAL"
+            case .europeMiddleEastAndAfrica: return "EUROPE_MIDDLE_EAST_AND_AFRICA"
+            case .europeNorth: return "EUROPE_NORTH"
+            case .europeSouth: return "EUROPE_SOUTH"
+            case .fi: return "FI"
+            case .fj: return "FJ"
+            case .fk: return "FK"
+            case .fm: return "FM"
+            case .fo: return "FO"
+            case .fr: return "FR"
+            case .franceSubRegion: return "FRANCE_SUB_REGION"
+            case .ga: return "GA"
+            case .gb: return "GB"
+            case .gd: return "GD"
+            case .ge: return "GE"
+            case .germanySubRegion: return "GERMANY_SUB_REGION"
+            case .gf: return "GF"
+            case .gg: return "GG"
+            case .gh: return "GH"
+            case .gi: return "GI"
+            case .gl: return "GL"
+            case .global: return "GLOBAL"
+            case .gm: return "GM"
+            case .gn: return "GN"
+            case .gp: return "GP"
+            case .gq: return "GQ"
+            case .gr: return "GR"
+            case .greaterChina: return "GREATER_CHINA"
+            case .gs: return "GS"
+            case .gt: return "GT"
+            case .gu: return "GU"
+            case .gw: return "GW"
+            case .gy: return "GY"
+            case .hk: return "HK"
+            case .hn: return "HN"
+            case .hr: return "HR"
+            case .ht: return "HT"
+            case .hu: return "HU"
+            case .id: return "ID"
+            case .ie: return "IE"
+            case .il: return "IL"
+            case .im: return "IM"
+            case .in: return "IN"
+            case .indiaSubRegion: return "INDIA_SUB_REGION"
+            case .io: return "IO"
+            case .iq: return "IQ"
+            case .ir: return "IR"
+            case .is: return "IS"
+            case .israelSubRegion: return "ISRAEL_SUB_REGION"
+            case .it: return "IT"
+            case .japanSubRegion: return "JAPAN_SUB_REGION"
+            case .je: return "JE"
+            case .jm: return "JM"
+            case .jo: return "JO"
+            case .jp: return "JP"
+            case .ke: return "KE"
+            case .kg: return "KG"
+            case .kh: return "KH"
+            case .ki: return "KI"
+            case .km: return "KM"
+            case .kn: return "KN"
+            case .koreaSubRegion: return "KOREA_SUB_REGION"
+            case .kr: return "KR"
+            case .kw: return "KW"
+            case .ky: return "KY"
+            case .kz: return "KZ"
+            case .la: return "LA"
+            case .latinAmerica: return "LATIN_AMERICA"
+            case .lb: return "LB"
+            case .lc: return "LC"
+            case .li: return "LI"
+            case .lk: return "LK"
+            case .lr: return "LR"
+            case .ls: return "LS"
+            case .lt: return "LT"
+            case .lu: return "LU"
+            case .lv: return "LV"
+            case .ly: return "LY"
+            case .ma: return "MA"
+            case .mc: return "MC"
+            case .md: return "MD"
+            case .me: return "ME"
+            case .mexicoSubRegion: return "MEXICO_SUB_REGION"
+            case .mf: return "MF"
+            case .mg: return "MG"
+            case .mh: return "MH"
+            case .middleEastNorthAfricaAndTurkey: return "MIDDLE_EAST_NORTH_AFRICA_AND_TURKEY"
+            case .mk: return "MK"
+            case .ml: return "ML"
+            case .mm: return "MM"
+            case .mn: return "MN"
+            case .mo: return "MO"
+            case .mp: return "MP"
+            case .mq: return "MQ"
+            case .mr: return "MR"
+            case .ms: return "MS"
+            case .mt: return "MT"
+            case .mu: return "MU"
+            case .mv: return "MV"
+            case .mw: return "MW"
+            case .mx: return "MX"
+            case .my: return "MY"
+            case .mz: return "MZ"
+            case .na: return "NA"
+            case .nc: return "NC"
+            case .ne: return "NE"
+            case .nf: return "NF"
+            case .ng: return "NG"
+            case .ni: return "NI"
+            case .nl: return "NL"
+            case .no: return "NO"
+            case .northernLatinAmerica: return "NORTHERN_LATIN_AMERICA"
+            case .northAmerica: return "NORTH_AMERICA"
+            case .np: return "NP"
+            case .nr: return "NR"
+            case .nu: return "NU"
+            case .nz: return "NZ"
+            case .om: return "OM"
+            case .pa: return "PA"
+            case .pe: return "PE"
+            case .pf: return "PF"
+            case .pg: return "PG"
+            case .ph: return "PH"
+            case .pk: return "PK"
+            case .pl: return "PL"
+            case .pm: return "PM"
+            case .pn: return "PN"
+            case .pr: return "PR"
+            case .ps: return "PS"
+            case .pt: return "PT"
+            case .pw: return "PW"
+            case .py: return "PY"
+            case .qa: return "QA"
+            case .re: return "RE"
+            case .ro: return "RO"
+            case .rs: return "RS"
+            case .ru: return "RU"
+            case .rw: return "RW"
+            case .sa: return "SA"
+            case .sb: return "SB"
+            case .sc: return "SC"
+            case .sd: return "SD"
+            case .se: return "SE"
+            case .sg: return "SG"
+            case .sh: return "SH"
+            case .si: return "SI"
+            case .sk: return "SK"
+            case .sl: return "SL"
+            case .sm: return "SM"
+            case .sn: return "SN"
+            case .so: return "SO"
+            case .southeastAsia: return "SOUTHEAST_ASIA"
+            case .southernLatinAmerica: return "SOUTHERN_LATIN_AMERICA"
+            case .sr: return "SR"
+            case .ss: return "SS"
+            case .st: return "ST"
+            case .subSaharanAfrica: return "SUB_SAHARAN_AFRICA"
+            case .sv: return "SV"
+            case .sx: return "SX"
+            case .sy: return "SY"
+            case .sz: return "SZ"
+            case .taiwanSubRegion: return "TAIWAN_SUB_REGION"
+            case .tc: return "TC"
+            case .td: return "TD"
+            case .tf: return "TF"
+            case .tg: return "TG"
+            case .th: return "TH"
+            case .tj: return "TJ"
+            case .tk: return "TK"
+            case .tl: return "TL"
+            case .tm: return "TM"
+            case .tn: return "TN"
+            case .to: return "TO"
+            case .tr: return "TR"
+            case .tt: return "TT"
+            case .tv: return "TV"
+            case .tw: return "TW"
+            case .tz: return "TZ"
+            case .ua: return "UA"
+            case .ug: return "UG"
+            case .um: return "UM"
+            case .unitedKingdomAndIreland: return "UNITED_KINGDOM_AND_IRELAND"
+            case .unitedStatesSubRegion: return "UNITED_STATES_SUB_REGION"
+            case .us: return "US"
+            case .uy: return "UY"
+            case .uz: return "UZ"
+            case .va: return "VA"
+            case .vc: return "VC"
+            case .ve: return "VE"
+            case .vg: return "VG"
+            case .vi: return "VI"
+            case .vn: return "VN"
+            case .vu: return "VU"
+            case .wf: return "WF"
+            case .xk: return "XK"
+            case .ye: return "YE"
+            case .yt: return "YT"
+            case .za: return "ZA"
+            case .zm: return "ZM"
+            case .zw: return "ZW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case canceled
+        case completed
+        case draft
+        case inReview
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanStatus] {
+            return [
+                .active,
+                .canceled,
+                .completed,
+                .draft,
+                .inReview
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .canceled: return "CANCELED"
+            case .completed: return "COMPLETED"
+            case .draft: return "DRAFT"
+            case .inReview: return "IN_REVIEW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelBusinessPlanOutput: Swift.Sendable {
+    /// The narrative of the business plan, as Markdown text.
+    /// This member is required.
+    public var analysisDocument: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the business plan was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The end date of the business plan. Its UTC calendar year is the plan year.
+    /// This member is required.
+    public var endedAt: Foundation.Date?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+    /// This member is required.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name of the business plan.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the business plan. A plan has one of the following statuses:
+    ///
+    /// * DRAFT - A new plan, or a plan that AWS asked you to change.
+    ///
+    /// * IN_REVIEW - You submitted the plan, and AWS is reviewing it.
+    ///
+    /// * ACTIVE - AWS approved the plan.
+    ///
+    /// * CANCELED - You or AWS canceled the plan. This status is final.
+    ///
+    /// * COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+    /// The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        endedAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.arn = arn
+        self.catalog = catalog
+        self.createdAt = createdAt
+        self.endedAt = endedAt
+        self.id = id
+        self.location = location
+        self.name = name
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct CancelBusinessPlanSubmissionTaskInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the submission task to cancel. It must be the plan's most recent submission task, and its status must be IN_PROGRESS.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.planIdentifier = planIdentifier
+        self.taskId = taskId
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about why a task failed.
+    public struct BusinessPlanErrorDetail: Swift.Sendable {
+        /// A description of the failure.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The name of the request field that caused the failure, such as FileUrl. The response doesn't include this field if the failure isn't about one field.
+        public var name: Swift.String?
+        /// The reason code for the failure.
+        /// This member is required.
+        public var reason: PartnerCentralAccountClientTypes.BusinessValidationCode?
+
+        public init(
+            message: Swift.String? = nil,
+            name: Swift.String? = nil,
+            reason: PartnerCentralAccountClientTypes.BusinessValidationCode? = nil
+        ) {
+            self.message = message
+            self.name = name
+            self.reason = reason
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanSubmissionTaskStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case canceled
+        case failed
+        case inProgress
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanSubmissionTaskStatus] {
+            return [
+                .canceled,
+                .failed,
+                .inProgress,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .canceled: return "CANCELED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelBusinessPlanSubmissionTaskOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+    public var endedAt: Foundation.Date?
+    /// The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+    public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+    /// The ID of the business plan that the task submitted. The task's own ID is TaskId.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The date and time when the plan was submitted, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses:
+    ///
+    /// * IN_PROGRESS - AWS is reviewing the plan.
+    ///
+    /// * SUCCEEDED - AWS approved the plan, and the plan is ACTIVE.
+    ///
+    /// * FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status.
+    ///
+    /// * CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus?
+    /// The ID of the submission task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+        id: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.errorDetailList = errorDetailList
+        self.id = id
+        self.startedAt = startedAt
+        self.status = status
+        self.taskId = taskId
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// A key-value pair used to associate metadata with AWS Partner Central Account resources.
+    public struct Tag: Swift.Sendable {
+        /// The key name of the tag. Tag keys are case-sensitive.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value associated with the tag key. Tag values are case-sensitive.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+public struct CreateBusinessPlanInput: Swift.Sendable {
+    /// The narrative of the business plan, as Markdown text. If you don't provide it, the plan starts with a narrative template.
+    public var analysisDocument: Swift.String?
+    /// The catalog to create the business plan in. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The end date of the business plan. You must provide this value. Its UTC calendar year is the plan year, which must be the current year or the next year.
+    public var endedAt: Foundation.Date?
+    /// The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+    /// This member is required.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name of the business plan. It must be unique among your business plans in the catalog, including canceled and completed plans.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to add to the business plan. Business plan responses don't include tags. To get a plan's tags, call ListTagsForResource.
+    public var tags: [PartnerCentralAccountClientTypes.Tag]?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        tags: [PartnerCentralAccountClientTypes.Tag]? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.endedAt = endedAt
+        self.location = location
+        self.name = name
+        self.tags = tags
+    }
+}
+
+public struct CreateBusinessPlanOutput: Swift.Sendable {
+    /// The narrative of the business plan, as Markdown text.
+    /// This member is required.
+    public var analysisDocument: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the business plan was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The end date of the business plan. Its UTC calendar year is the plan year.
+    /// This member is required.
+    public var endedAt: Foundation.Date?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+    /// This member is required.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name of the business plan.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the business plan. A plan has one of the following statuses:
+    ///
+    /// * DRAFT - A new plan, or a plan that AWS asked you to change.
+    ///
+    /// * IN_REVIEW - You submitted the plan, and AWS is reviewing it.
+    ///
+    /// * ACTIVE - AWS approved the plan.
+    ///
+    /// * CANCELED - You or AWS canceled the plan. This status is final.
+    ///
+    /// * COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+    /// The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        endedAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.arn = arn
+        self.catalog = catalog
+        self.createdAt = createdAt
+        self.endedAt = endedAt
+        self.id = id
+        self.location = location
+        self.name = name
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanItemStage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case build
+        case market
+        case onboard
+        case sell
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanItemStage] {
+            return [
+                .build,
+                .market,
+                .onboard,
+                .sell
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .build: return "BUILD"
+            case .market: return "MARKET"
+            case .onboard: return "ONBOARD"
+            case .sell: return "SELL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanItemStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case atRisk
+        case completed
+        case dropped
+        case missed
+        case notComplete
+        case notStarted
+        case onTrack
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanItemStatus] {
+            return [
+                .atRisk,
+                .completed,
+                .dropped,
+                .missed,
+                .notComplete,
+                .notStarted,
+                .onTrack
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .atRisk: return "AT_RISK"
+            case .completed: return "COMPLETED"
+            case .dropped: return "DROPPED"
+            case .missed: return "MISSED"
+            case .notComplete: return "NOT_COMPLETE"
+            case .notStarted: return "NOT_STARTED"
+            case .onTrack: return "ON_TRACK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanItemType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activity
+        case goal
+        case initiative
+        case kpi
+        case partnershipGoal
+        case strategicGoal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanItemType] {
+            return [
+                .activity,
+                .goal,
+                .initiative,
+                .kpi,
+                .partnershipGoal,
+                .strategicGoal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activity: return "ACTIVITY"
+            case .goal: return "GOAL"
+            case .initiative: return "INITIATIVE"
+            case .kpi: return "KPI"
+            case .partnershipGoal: return "PARTNERSHIP_GOAL"
+            case .strategicGoal: return "STRATEGIC_GOAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateBusinessPlanItemInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The IDs of the goals and key performance indicators (KPIs) in the same plan that the item contributes to. Applies only to initiatives and activities. You can list up to 10 goals and 10 KPIs. When you update an item, the list that you provide replaces the current list, and an empty list removes all contribution links. If you send two updates to the same item at the same time, the update that AWS Partner Central processes last takes effect.
+    public var contributesToItemIds: [Swift.String]?
+    /// The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage. To get the schema, call GetBusinessPlanItemSchema.
+    /// This member is required.
+    public var detail: Smithy.Document?
+    /// The date and time when the item is due, in ISO 8601 format (UTC). Applies only to initiatives and activities. After you set a due date, you can change it but not remove it.
+    public var dueAt: Foundation.Date?
+    /// Keywords for the item, up to 20. When you update an item, the list that you provide replaces the current list, and an empty list removes all keywords.
+    public var keywords: [Swift.String]?
+    /// The location of the item. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it. The item's location must be the same as, or within, the location of the plan and of the item's parent initiative. For example, in a plan whose location is NORTH_AMERICA, an item can use NORTH_AMERICA, CANADA_SUB_REGION, or CA, but not GLOBAL or EUROPE_NORTH. If you don't provide a location when you create an item, the item has the plan's location.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name that you give the item. Required when you create or update an item of any type. When you update an item, the name that you provide replaces the current name.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The person in your organization who owns the item. If you don't provide an owner when you create an item, the item has no owner. When you update an item, the owner doesn't change if you don't provide one.
+    public var owner: Swift.String?
+    /// The ID of the initiative that contains the activity. The initiative must be in the same plan. Required for activities and not allowed for other item types.
+    public var parentItemId: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD. If an activity's stage is MARKET, its Detail must follow the MARKETING_ACTIVITY entry of the plan's item schema.
+    public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+    /// The progress status of the item. If you don't provide a status when you create an item, the status is NOT_STARTED. You can use the following statuses:
+    ///
+    /// * NOT_STARTED - Work on the item hasn't started.
+    ///
+    /// * ON_TRACK - The item is on track.
+    ///
+    /// * AT_RISK - The item is at risk.
+    ///
+    /// * DROPPED - You stopped working on the item. You can change the status again later.
+    ///
+    /// * COMPLETED - The item is complete.
+    ///
+    /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+    ///
+    /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// The type of the item. You can create items of the following types:
+    ///
+    /// * GOAL - A revenue objective for the plan year, with a target.
+    ///
+    /// * KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics.
+    ///
+    /// * INITIATIVE - A program that you run during the plan year.
+    ///
+    /// * ACTIVITY - A task in an initiative.
+    ///
+    ///
+    /// You can't create PARTNERSHIP_GOAL or STRATEGIC_GOAL items.
+    /// This member is required.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        contributesToItemIds: [Swift.String]? = nil,
+        detail: Smithy.Document? = nil,
+        dueAt: Foundation.Date? = nil,
+        keywords: [Swift.String]? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        owner: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.contributesToItemIds = contributesToItemIds
+        self.detail = detail
+        self.dueAt = dueAt
+        self.keywords = keywords
+        self.location = location
+        self.name = name
+        self.owner = owner
+        self.parentItemId = parentItemId
+        self.planIdentifier = planIdentifier
+        self.stage = stage
+        self.status = status
+        self.type = type
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum CompletionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case didNotMeet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CompletionStatus] {
+            return [
+                .completed,
+                .didNotMeet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .didNotMeet: return "DID_NOT_MEET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateBusinessPlanItemOutput: Swift.Sendable {
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+    public var completionStatus: PartnerCentralAccountClientTypes.CompletionStatus?
+    /// For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+    public var contributesToItemIds: [Swift.String]?
+    /// The date and time when the item was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+    /// This member is required.
+    public var detail: Smithy.Document?
+    /// The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+    public var dueAt: Foundation.Date?
+    /// The keywords of the item.
+    public var keywords: [Swift.String]?
+    /// The location of the item. If the response doesn't include this field, the item has the plan's location.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name that you give a business plan item.
+    public var name: Swift.String?
+    /// The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+    public var owner: Swift.String?
+    /// For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+    public var parentItemId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+    /// This member is required.
+    public var planArn: Swift.String?
+    /// The ID of the business plan that contains the item.
+    /// This member is required.
+    public var planId: Swift.String?
+    /// The ID of the item.
+    /// This member is required.
+    public var planItemId: Swift.String?
+    /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+    public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+    /// The progress status of the item. An item has one of the following statuses:
+    ///
+    /// * NOT_STARTED - Work on the item hasn't started.
+    ///
+    /// * ON_TRACK - The item is on track.
+    ///
+    /// * AT_RISK - The item is at risk.
+    ///
+    /// * DROPPED - You stopped working on the item. You can change the status again later.
+    ///
+    /// * COMPLETED - The item is complete.
+    ///
+    /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+    ///
+    /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+    ///
+    ///
+    /// You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// The type of the item. An item has one of the following types:
+    ///
+    /// * GOAL - A revenue objective for the plan year, with a target.
+    ///
+    /// * KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics.
+    ///
+    /// * INITIATIVE - A program that you run during the plan year.
+    ///
+    /// * ACTIVITY - A task in an initiative.
+    ///
+    /// * PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    ///
+    /// * STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    /// This member is required.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+    /// The date and time when the item was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        catalog: Swift.String? = nil,
+        completionStatus: PartnerCentralAccountClientTypes.CompletionStatus? = nil,
+        contributesToItemIds: [Swift.String]? = nil,
+        createdAt: Foundation.Date? = nil,
+        detail: Smithy.Document? = nil,
+        dueAt: Foundation.Date? = nil,
+        keywords: [Swift.String]? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        owner: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planArn: Swift.String? = nil,
+        planId: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.catalog = catalog
+        self.completionStatus = completionStatus
+        self.contributesToItemIds = contributesToItemIds
+        self.createdAt = createdAt
+        self.detail = detail
+        self.dueAt = dueAt
+        self.keywords = keywords
+        self.location = location
+        self.name = name
+        self.owner = owner
+        self.parentItemId = parentItemId
+        self.planArn = planArn
+        self.planId = planId
+        self.planItemId = planItemId
+        self.stage = stage
+        self.status = status
+        self.type = type
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct DeleteBusinessPlanAttachmentInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The file name of the attachment to delete. To find it, call ListBusinessPlanAttachments or GetBusinessPlanAttachmentImportTask.
+    /// This member is required.
+    public var fileName: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        fileName: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.fileName = fileName
+        self.planIdentifier = planIdentifier
+    }
+}
+
+public struct DeleteBusinessPlanAttachmentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The details of the deleted attachment.
+    /// This member is required.
+    public var attachment: PartnerCentralAccountClientTypes.AttachmentSummary?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        attachment: PartnerCentralAccountClientTypes.AttachmentSummary? = nil,
+        catalog: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.attachment = attachment
+        self.catalog = catalog
+        self.id = id
+    }
+}
+
+public struct DeleteBusinessPlanItemInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the item to delete.
+    /// This member is required.
+    public var planItemId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct DeleteBusinessPlanItemOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociateBusinessPlanInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the opportunity or campaign to unlink from the item.
+    /// This member is required.
+    public var associationResourceIdentifier: Swift.String?
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the business plan item to unlink.
+    /// This member is required.
+    public var planItemId: Swift.String?
+
+    public init(
+        associationResourceIdentifier: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.associationResourceIdentifier = associationResourceIdentifier
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct DisassociateBusinessPlanOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetBusinessPlanInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var identifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        identifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.identifier = identifier
+    }
+}
+
+public struct GetBusinessPlanOutput: Swift.Sendable {
+    /// The narrative of the business plan, as Markdown text.
+    /// This member is required.
+    public var analysisDocument: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the business plan was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The end date of the business plan. Its UTC calendar year is the plan year.
+    /// This member is required.
+    public var endedAt: Foundation.Date?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+    /// This member is required.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name of the business plan.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the business plan. A plan has one of the following statuses:
+    ///
+    /// * DRAFT - A new plan, or a plan that AWS asked you to change.
+    ///
+    /// * IN_REVIEW - You submitted the plan, and AWS is reviewing it.
+    ///
+    /// * ACTIVE - AWS approved the plan.
+    ///
+    /// * CANCELED - You or AWS canceled the plan. This status is final.
+    ///
+    /// * COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+    /// The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        endedAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.arn = arn
+        self.catalog = catalog
+        self.createdAt = createdAt
+        self.endedAt = endedAt
+        self.id = id
+        self.location = location
+        self.name = name
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetBusinessPlanAttachmentInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The file name of the attachment. To find it, call ListBusinessPlanAttachments or GetBusinessPlanAttachmentImportTask.
+    /// This member is required.
+    public var fileName: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        fileName: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.fileName = fileName
+        self.planIdentifier = planIdentifier
+    }
+}
+
+public struct GetBusinessPlanAttachmentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The details of the attachment.
+    /// This member is required.
+    public var attachment: PartnerCentralAccountClientTypes.AttachmentDetail?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A presigned URL that you can use to download the file. The URL expires after 15 minutes. To get a new URL, call GetBusinessPlanAttachment again.
+    /// This member is required.
+    public var downloadUrl: Swift.String?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        attachment: PartnerCentralAccountClientTypes.AttachmentDetail? = nil,
+        catalog: Swift.String? = nil,
+        downloadUrl: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.attachment = attachment
+        self.catalog = catalog
+        self.downloadUrl = downloadUrl
+        self.id = id
+    }
+}
+
+public struct GetBusinessPlanAttachmentImportTaskInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the attachment import task. The task must belong to the plan in PlanIdentifier.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.taskId = taskId
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanAttachmentImportTaskStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case canceled
+        case failed
+        case inProgress
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanAttachmentImportTaskStatus] {
+            return [
+                .canceled,
+                .failed,
+                .inProgress,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .canceled: return "CANCELED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetBusinessPlanAttachmentImportTaskOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+    public var endedAt: Foundation.Date?
+    /// The reasons that the task failed. The response includes this field only when Status is FAILED.
+    public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+    /// The file name of the attachment, taken from the last segment of the FileUrl path.
+    /// This member is required.
+    public var fileName: Swift.String?
+    /// The ID of the business plan to attach the file to. The task's own ID is TaskId.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+    public var planItemId: Swift.String?
+    /// The date and time when the task started, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The status of the attachment import task. An import task has one of the following statuses:
+    ///
+    /// * IN_PROGRESS - The file isn't attached yet.
+    ///
+    /// * SUCCEEDED - The file passed the malware and file type checks and is attached.
+    ///
+    /// * FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task.
+    ///
+    /// * CANCELED - Attachment import tasks don't use this status.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus?
+    /// The ID of the attachment import task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+        fileName: Swift.String? = nil,
+        id: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.errorDetailList = errorDetailList
+        self.fileName = fileName
+        self.id = id
+        self.planItemId = planItemId
+        self.startedAt = startedAt
+        self.status = status
+        self.taskId = taskId
+    }
+}
+
+public struct GetBusinessPlanItemInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the item.
+    /// This member is required.
+    public var planItemId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct GetBusinessPlanItemOutput: Swift.Sendable {
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+    public var completionStatus: PartnerCentralAccountClientTypes.CompletionStatus?
+    /// For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+    public var contributesToItemIds: [Swift.String]?
+    /// The date and time when the item was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+    /// This member is required.
+    public var detail: Smithy.Document?
+    /// The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+    public var dueAt: Foundation.Date?
+    /// The keywords of the item.
+    public var keywords: [Swift.String]?
+    /// The location of the item. If the response doesn't include this field, the item has the plan's location.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name that you give a business plan item.
+    public var name: Swift.String?
+    /// The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+    public var owner: Swift.String?
+    /// For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+    public var parentItemId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+    /// This member is required.
+    public var planArn: Swift.String?
+    /// The ID of the business plan that contains the item.
+    /// This member is required.
+    public var planId: Swift.String?
+    /// The ID of the item.
+    /// This member is required.
+    public var planItemId: Swift.String?
+    /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+    public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+    /// The progress status of the item. An item has one of the following statuses:
+    ///
+    /// * NOT_STARTED - Work on the item hasn't started.
+    ///
+    /// * ON_TRACK - The item is on track.
+    ///
+    /// * AT_RISK - The item is at risk.
+    ///
+    /// * DROPPED - You stopped working on the item. You can change the status again later.
+    ///
+    /// * COMPLETED - The item is complete.
+    ///
+    /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+    ///
+    /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+    ///
+    ///
+    /// You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// The type of the item. An item has one of the following types:
+    ///
+    /// * GOAL - A revenue objective for the plan year, with a target.
+    ///
+    /// * KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics.
+    ///
+    /// * INITIATIVE - A program that you run during the plan year.
+    ///
+    /// * ACTIVITY - A task in an initiative.
+    ///
+    /// * PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    ///
+    /// * STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    /// This member is required.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+    /// The date and time when the item was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        catalog: Swift.String? = nil,
+        completionStatus: PartnerCentralAccountClientTypes.CompletionStatus? = nil,
+        contributesToItemIds: [Swift.String]? = nil,
+        createdAt: Foundation.Date? = nil,
+        detail: Smithy.Document? = nil,
+        dueAt: Foundation.Date? = nil,
+        keywords: [Swift.String]? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        owner: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planArn: Swift.String? = nil,
+        planId: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.catalog = catalog
+        self.completionStatus = completionStatus
+        self.contributesToItemIds = contributesToItemIds
+        self.createdAt = createdAt
+        self.detail = detail
+        self.dueAt = dueAt
+        self.keywords = keywords
+        self.location = location
+        self.name = name
+        self.owner = owner
+        self.parentItemId = parentItemId
+        self.planArn = planArn
+        self.planId = planId
+        self.planItemId = planItemId
+        self.stage = stage
+        self.status = status
+        self.type = type
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetBusinessPlanItemSchemaInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+    }
+}
+
+public struct GetBusinessPlanItemSchemaOutput: Swift.Sendable {
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var planArn: Swift.String?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var planId: Swift.String?
+    /// The JSON Schema (draft-07) document that describes the Detail of each item type in the plan.
+    /// This member is required.
+    public var schema: Smithy.Document?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planArn: Swift.String? = nil,
+        planId: Swift.String? = nil,
+        schema: Smithy.Document? = nil
+    ) {
+        self.catalog = catalog
+        self.planArn = planArn
+        self.planId = planId
+        self.schema = schema
+    }
+}
+
+public struct GetBusinessPlanSubmissionTaskInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the submission task. The task must belong to the plan in PlanIdentifier.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.planIdentifier = planIdentifier
+        self.taskId = taskId
+    }
+}
+
+public struct GetBusinessPlanSubmissionTaskOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+    public var endedAt: Foundation.Date?
+    /// The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+    public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+    /// The ID of the business plan that the task submitted. The task's own ID is TaskId.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The date and time when the plan was submitted, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses:
+    ///
+    /// * IN_PROGRESS - AWS is reviewing the plan.
+    ///
+    /// * SUCCEEDED - AWS approved the plan, and the plan is ACTIVE.
+    ///
+    /// * FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status.
+    ///
+    /// * CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus?
+    /// The ID of the submission task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+        id: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.errorDetailList = errorDetailList
+        self.id = id
+        self.startedAt = startedAt
+        self.status = status
+        self.taskId = taskId
+    }
+}
+
+public struct ListBusinessPlanAssociationsInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of an opportunity or campaign, to list only its associations.
+    public var associationResourceIdentifier: Swift.String?
+    /// The catalog to list associations in. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The business plan, to list only that plan's associations. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        associationResourceIdentifier: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.associationResourceIdentifier = associationResourceIdentifier
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.planIdentifier = planIdentifier
+    }
+}
+
+public struct ListBusinessPlanAssociationsOutput: Swift.Sendable {
+    /// The associations on this page. A page can be empty while more results remain.
+    /// This member is required.
+    public var associations: [PartnerCentralAccountClientTypes.AssociationSummary]?
+    /// The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        associations: [PartnerCentralAccountClientTypes.AssociationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.associations = associations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBusinessPlanAttachmentImportTasksInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.planIdentifier = planIdentifier
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about an attachment import task.
+    public struct BusinessPlanAttachmentImportTask: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        public var endedAt: Foundation.Date?
+        /// The reasons that the task failed. The response includes this field only when Status is FAILED.
+        public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+        /// The file name of the attachment, taken from the last segment of the FileUrl path.
+        /// This member is required.
+        public var fileName: Swift.String?
+        /// The ID of the business plan to attach the file to. The task's own ID is TaskId.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+        public var planItemId: Swift.String?
+        /// The date and time when the task started, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var startedAt: Foundation.Date?
+        /// The status of the attachment import task. An import task has one of the following statuses:
+        ///
+        /// * IN_PROGRESS - The file isn't attached yet.
+        ///
+        /// * SUCCEEDED - The file passed the malware and file type checks and is attached.
+        ///
+        /// * FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task.
+        ///
+        /// * CANCELED - Attachment import tasks don't use this status.
+        /// This member is required.
+        public var status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus?
+        /// The ID of the attachment import task.
+        /// This member is required.
+        public var taskId: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            catalog: Swift.String? = nil,
+            endedAt: Foundation.Date? = nil,
+            errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+            fileName: Swift.String? = nil,
+            id: Swift.String? = nil,
+            planItemId: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus? = nil,
+            taskId: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.catalog = catalog
+            self.endedAt = endedAt
+            self.errorDetailList = errorDetailList
+            self.fileName = fileName
+            self.id = id
+            self.planItemId = planItemId
+            self.startedAt = startedAt
+            self.status = status
+            self.taskId = taskId
+        }
+    }
+}
+
+public struct ListBusinessPlanAttachmentImportTasksOutput: Swift.Sendable {
+    /// The token for the next page of results. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+    /// The attachment import tasks of the plan, newest first. The list is empty if the plan has no import tasks.
+    /// This member is required.
+    public var tasks: [PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTask]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        tasks: [PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTask]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.tasks = tasks
+    }
+}
+
+public struct ListBusinessPlanAttachmentsInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The maximum number of results to return in one page. The default is 25. If you specify a value greater than 50, a page contains at most 50 attachments.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of a business plan item, to list only the attachments that relate to it.
+    public var planItemId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct ListBusinessPlanAttachmentsOutput: Swift.Sendable {
+    /// The attachments on this page, in file name order. A page can contain fewer results than MaxResults, or none, while more results remain.
+    /// This member is required.
+    public var attachmentSummaryList: [PartnerCentralAccountClientTypes.AttachmentSummary]?
+    /// The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        attachmentSummaryList: [PartnerCentralAccountClientTypes.AttachmentSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.attachmentSummaryList = attachmentSummaryList
+        self.nextToken = nextToken
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanHistoryScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case item
+        case plan
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanHistoryScope] {
+            return [
+                .item,
+                .plan
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .item: return "ITEM"
+            case .plan: return "PLAN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListBusinessPlanHistoryInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of an item, to list only the changes to that item. The history of a deleted item remains available.
+    public var planItemId: Swift.String?
+    /// Lists only changes to the plan (PLAN) or only changes to its items (ITEM). You can't use PLAN with PlanItemId or Type.
+    public var scope: PartnerCentralAccountClientTypes.BusinessPlanHistoryScope?
+    /// An item type, to list only the changes to items of that type.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+
+    public init(
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        scope: PartnerCentralAccountClientTypes.BusinessPlanHistoryScope? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil
+    ) {
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+        self.scope = scope
+        self.type = type
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanHistoryAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case create
+        case delete
+        case update
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanHistoryAction] {
+            return [
+                .create,
+                .delete,
+                .update
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .create: return "CREATE"
+            case .delete: return "DELETE"
+            case .update: return "UPDATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    public enum BusinessPlanHistoryChangeActor: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case partner
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BusinessPlanHistoryChangeActor] {
+            return [
+                .aws,
+                .partner
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .partner: return "PARTNER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about a change to one attribute, recorded in the change history of a business plan.
+    public struct BusinessPlanHistoryAttributeChange: Swift.Sendable {
+        /// The name of the attribute that changed. Fields in an item's Detail start with Detail., for example Detail.Priority.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// The value after the change. The response doesn't include this field if the change removed the value.
+        public var newValue: Smithy.Document?
+        /// The value before the change. The response doesn't include this field if the entry records a creation, or if the attribute had no value.
+        public var oldValue: Smithy.Document?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            newValue: Smithy.Document? = nil,
+            oldValue: Smithy.Document? = nil
+        ) {
+            self.attributeName = attributeName
+            self.newValue = newValue
+            self.oldValue = oldValue
+        }
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about one change to a business plan or to one of its items. The entry lists the attributes that the change modified.
+    public struct BusinessPlanHistoryEntry: Swift.Sendable {
+        /// The kind of change: CREATE, UPDATE, or DELETE.
+        /// This member is required.
+        public var action: PartnerCentralAccountClientTypes.BusinessPlanHistoryAction?
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The date and time when the change was made, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var changedAt: Foundation.Date?
+        /// Indicates who made the change: you (PARTNER) or AWS (AWS).
+        /// This member is required.
+        public var changedBy: PartnerCentralAccountClientTypes.BusinessPlanHistoryChangeActor?
+        /// The attributes that the change modified. An UPDATE entry lists only the attributes whose values changed.
+        /// This member is required.
+        public var changes: [PartnerCentralAccountClientTypes.BusinessPlanHistoryAttributeChange]?
+        /// The ID of the history entry.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The Amazon Resource Name (ARN) of the business plan.
+        /// This member is required.
+        public var planArn: Swift.String?
+        /// The ID of the business plan.
+        /// This member is required.
+        public var planId: Swift.String?
+        /// The ID of the item that changed. The response includes this field only when Scope is ITEM.
+        public var planItemId: Swift.String?
+        /// Indicates whether the entry records a change to the plan (PLAN) or to one of its items (ITEM).
+        /// This member is required.
+        public var scope: PartnerCentralAccountClientTypes.BusinessPlanHistoryScope?
+        /// The type of the item that changed. The response includes this field only when Scope is ITEM.
+        public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+
+        public init(
+            action: PartnerCentralAccountClientTypes.BusinessPlanHistoryAction? = nil,
+            catalog: Swift.String? = nil,
+            changedAt: Foundation.Date? = nil,
+            changedBy: PartnerCentralAccountClientTypes.BusinessPlanHistoryChangeActor? = nil,
+            changes: [PartnerCentralAccountClientTypes.BusinessPlanHistoryAttributeChange]? = nil,
+            id: Swift.String? = nil,
+            planArn: Swift.String? = nil,
+            planId: Swift.String? = nil,
+            planItemId: Swift.String? = nil,
+            scope: PartnerCentralAccountClientTypes.BusinessPlanHistoryScope? = nil,
+            type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil
+        ) {
+            self.action = action
+            self.catalog = catalog
+            self.changedAt = changedAt
+            self.changedBy = changedBy
+            self.changes = changes
+            self.id = id
+            self.planArn = planArn
+            self.planId = planId
+            self.planItemId = planItemId
+            self.scope = scope
+            self.type = type
+        }
+    }
+}
+
+public struct ListBusinessPlanHistoryOutput: Swift.Sendable {
+    /// The history entries on this page, newest first. The list is empty if no entry matches the request.
+    /// This member is required.
+    public var entries: [PartnerCentralAccountClientTypes.BusinessPlanHistoryEntry]?
+    /// The token for the next page of results. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        entries: [PartnerCentralAccountClientTypes.BusinessPlanHistoryEntry]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.entries = entries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBusinessPlanItemsInput: Swift.Sendable {
+    /// The catalog to list items in. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The ID of an initiative or activity, to list the goals and key performance indicators (KPIs) that it contributes to. The results list the most recent contribution link first. Requires PlanIdentifier. You can't use it with ContributionToItemId.
+    public var contributionByItemId: Swift.String?
+    /// The ID of a goal or key performance indicator (KPI), to list the initiatives and activities that contribute to it. The results list the most recent contribution link first. Requires PlanIdentifier. You can't use it with ContributionByItemId.
+    public var contributionToItemId: Swift.String?
+    /// Lists only items with exactly this location. A geographic region such as NORTH_AMERICA doesn't match items whose location is a sub-region or country in that region.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The ID of an initiative, to list its activities.
+    public var parentItemId: Swift.String?
+    /// The business plan, to list only that plan's items. If you don't provide it, the operation lists the items of all your plans in the catalog. Required when you use ContributionByItemId or ContributionToItemId. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    public var planIdentifier: Swift.String?
+    /// Lists only items with this status.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// Lists only items of this type.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+
+    public init(
+        catalog: Swift.String? = nil,
+        contributionByItemId: Swift.String? = nil,
+        contributionToItemId: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil
+    ) {
+        self.catalog = catalog
+        self.contributionByItemId = contributionByItemId
+        self.contributionToItemId = contributionToItemId
+        self.location = location
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.parentItemId = parentItemId
+        self.planIdentifier = planIdentifier
+        self.status = status
+        self.type = type
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains summary information about a business plan item.
+    public struct BusinessPlanItemSummary: Swift.Sendable {
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The name of the item, taken from its Detail: the metric name of a goal or key performance indicator (KPI), or the name of an initiative or activity. The response doesn't include this field if the Detail doesn't include one.
+        public var displayName: Swift.String?
+        /// The location of the item. The response doesn't include this field if the item has the plan's location.
+        public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+        /// The name that you give a business plan item.
+        public var name: Swift.String?
+        /// The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+        public var owner: Swift.String?
+        /// For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+        public var parentItemId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the business plan that contains the item.
+        /// This member is required.
+        public var planArn: Swift.String?
+        /// The ID of the business plan that contains the item.
+        /// This member is required.
+        public var planId: Swift.String?
+        /// The ID of the item.
+        /// This member is required.
+        public var planItemId: Swift.String?
+        /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+        public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+        /// The progress status of the item. An item has one of the following statuses:
+        ///
+        /// * NOT_STARTED - Work on the item hasn't started.
+        ///
+        /// * ON_TRACK - The item is on track.
+        ///
+        /// * AT_RISK - The item is at risk.
+        ///
+        /// * DROPPED - You stopped working on the item. You can change the status again later.
+        ///
+        /// * COMPLETED - The item is complete.
+        ///
+        /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+        ///
+        /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+        ///
+        ///
+        /// You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+        /// This member is required.
+        public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+        /// The type of the item. An item has one of the following types:
+        ///
+        /// * GOAL - A revenue objective for the plan year, with a target.
+        ///
+        /// * KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics.
+        ///
+        /// * INITIATIVE - A program that you run during the plan year.
+        ///
+        /// * ACTIVITY - A task in an initiative.
+        ///
+        /// * PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        ///
+        /// * STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+        /// This member is required.
+        public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+        /// The date and time when the item was last updated, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            catalog: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+            name: Swift.String? = nil,
+            owner: Swift.String? = nil,
+            parentItemId: Swift.String? = nil,
+            planArn: Swift.String? = nil,
+            planId: Swift.String? = nil,
+            planItemId: Swift.String? = nil,
+            stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+            status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+            type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.catalog = catalog
+            self.displayName = displayName
+            self.location = location
+            self.name = name
+            self.owner = owner
+            self.parentItemId = parentItemId
+            self.planArn = planArn
+            self.planId = planId
+            self.planItemId = planItemId
+            self.stage = stage
+            self.status = status
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListBusinessPlanItemsOutput: Swift.Sendable {
+    /// The items on this page.
+    /// This member is required.
+    public var businessPlanItemSummaryList: [PartnerCentralAccountClientTypes.BusinessPlanItemSummary]?
+    /// The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        businessPlanItemSummaryList: [PartnerCentralAccountClientTypes.BusinessPlanItemSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.businessPlanItemSummaryList = businessPlanItemSummaryList
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBusinessPlansInput: Swift.Sendable {
+    /// The catalog to list business plans in. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Lists only plans whose end date is on or after this date and time.
+    public var endedAfter: Foundation.Date?
+    /// Lists only plans whose end date is before this date and time.
+    public var endedBefore: Foundation.Date?
+    /// Lists only plans with exactly this location. A geographic region such as NORTH_AMERICA doesn't match plans whose location is a sub-region or country in that region.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// Lists only plans whose name contains this text. The match isn't case sensitive.
+    public var name: Swift.String?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// Lists only plans with this status.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+
+    public init(
+        catalog: Swift.String? = nil,
+        endedAfter: Foundation.Date? = nil,
+        endedBefore: Foundation.Date? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        maxResults: Swift.Int? = nil,
+        name: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil
+    ) {
+        self.catalog = catalog
+        self.endedAfter = endedAfter
+        self.endedBefore = endedBefore
+        self.location = location
+        self.maxResults = maxResults
+        self.name = name
+        self.nextToken = nextToken
+        self.status = status
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains summary information about a business plan.
+    public struct BusinessPlanSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the business plan.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The date and time when the business plan was created, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The end date of the business plan. Its UTC calendar year is the plan year.
+        public var endedAt: Foundation.Date?
+        /// The ID of the business plan.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The location that the business plan covers.
+        /// This member is required.
+        public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+        /// The name of the business plan.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The status of the business plan.
+        /// This member is required.
+        public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+        /// The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            catalog: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            endedAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+            name: Swift.String? = nil,
+            status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.catalog = catalog
+            self.createdAt = createdAt
+            self.endedAt = endedAt
+            self.id = id
+            self.location = location
+            self.name = name
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListBusinessPlansOutput: Swift.Sendable {
+    /// The business plans on this page, most recently updated first.
+    /// This member is required.
+    public var businessPlanSummaryList: [PartnerCentralAccountClientTypes.BusinessPlanSummary]?
+    /// The token for the next page of results. A page can contain fewer results than MaxResults, or none, while more results remain. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        businessPlanSummaryList: [PartnerCentralAccountClientTypes.BusinessPlanSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.businessPlanSummaryList = businessPlanSummaryList
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBusinessPlanSubmissionTasksInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The maximum number of results to return in one page. The default is 25.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results, from a previous response.
+    public var nextToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.planIdentifier = planIdentifier
+    }
+}
+
+extension PartnerCentralAccountClientTypes {
+
+    /// Contains information about a submission task.
+    public struct BusinessPlanSubmissionTask: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The catalog of the business plan: AWS for production or Sandbox for testing.
+        /// This member is required.
+        public var catalog: Swift.String?
+        /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+        public var endedAt: Foundation.Date?
+        /// The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+        public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+        /// The ID of the business plan that the task submitted. The task's own ID is TaskId.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The date and time when the plan was submitted, in ISO 8601 format (UTC).
+        /// This member is required.
+        public var startedAt: Foundation.Date?
+        /// The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses:
+        ///
+        /// * IN_PROGRESS - AWS is reviewing the plan.
+        ///
+        /// * SUCCEEDED - AWS approved the plan, and the plan is ACTIVE.
+        ///
+        /// * FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status.
+        ///
+        /// * CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+        /// This member is required.
+        public var status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus?
+        /// The ID of the submission task.
+        /// This member is required.
+        public var taskId: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            catalog: Swift.String? = nil,
+            endedAt: Foundation.Date? = nil,
+            errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+            id: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus? = nil,
+            taskId: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.catalog = catalog
+            self.endedAt = endedAt
+            self.errorDetailList = errorDetailList
+            self.id = id
+            self.startedAt = startedAt
+            self.status = status
+            self.taskId = taskId
+        }
+    }
+}
+
+public struct ListBusinessPlanSubmissionTasksOutput: Swift.Sendable {
+    /// The token for the next page of results. The response doesn't include this field when there are no more results.
+    public var nextToken: Swift.String?
+    /// The submission tasks of the plan, newest first. The list is empty if the plan has never been submitted.
+    /// This member is required.
+    public var tasks: [PartnerCentralAccountClientTypes.BusinessPlanSubmissionTask]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        tasks: [PartnerCentralAccountClientTypes.BusinessPlanSubmissionTask]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.tasks = tasks
+    }
+}
+
+public struct StartBusinessPlanAttachmentImportTaskInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The HTTPS URL of the file to attach. AWS Partner Central must be able to download the file from this URL without credentials, for example from a presigned Amazon S3 URL. Responses don't include this value. The file must be a PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), PNG, JPEG, or CSV file, and it can be up to 25 MB. The file's content, not its extension, determines its type. The file name of the attachment is the last segment of the URL path.
+    /// This member is required.
+    public var fileUrl: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the business plan item that the attachment relates to. If you don't provide it, the attachment relates to the whole plan.
+    public var planItemId: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        fileUrl: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.fileUrl = fileUrl
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+    }
+}
+
+public struct StartBusinessPlanAttachmentImportTaskOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+    public var endedAt: Foundation.Date?
+    /// The reasons that the task failed. The response includes this field only when Status is FAILED.
+    public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+    /// The file name of the attachment, taken from the last segment of the FileUrl path.
+    /// This member is required.
+    public var fileName: Swift.String?
+    /// The ID of the business plan to attach the file to. The task's own ID is TaskId.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The ID of the business plan item that the attachment relates to. The response includes this field only if you provided one when you started the task.
+    public var planItemId: Swift.String?
+    /// The date and time when the task started, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The status of the attachment import task. An import task has one of the following statuses:
+    ///
+    /// * IN_PROGRESS - The file isn't attached yet.
+    ///
+    /// * SUCCEEDED - The file passed the malware and file type checks and is attached.
+    ///
+    /// * FAILED - AWS Partner Central rejected the file, couldn't read it, or couldn't finish checking it in time. ErrorDetailList gives each reason. To try again, start a new attachment import task.
+    ///
+    /// * CANCELED - Attachment import tasks don't use this status.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus?
+    /// The ID of the attachment import task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+        fileName: Swift.String? = nil,
+        id: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanAttachmentImportTaskStatus? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.errorDetailList = errorDetailList
+        self.fileName = fileName
+        self.id = id
+        self.planItemId = planItemId
+        self.startedAt = startedAt
+        self.status = status
+        self.taskId = taskId
+    }
+}
+
+public struct StartBusinessPlanSubmissionTaskInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+        self.clientToken = clientToken
+        self.planIdentifier = planIdentifier
+    }
+}
+
+public struct StartBusinessPlanSubmissionTaskOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the business plan. Tasks don't have ARNs.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the task finished, in ISO 8601 format (UTC). The response doesn't include this field while the task is IN_PROGRESS.
+    public var endedAt: Foundation.Date?
+    /// The reason that the task failed. The response includes this field only when Status is FAILED. If the reason is REWORK_NEEDED, AWS asked for changes: update the plan and submit it again. If the reason is INTERNAL_PROCESSING_ERROR, AWS Partner Central couldn't process the submission: submit the plan again.
+    public var errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]?
+    /// The ID of the business plan that the task submitted. The task's own ID is TaskId.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The date and time when the plan was submitted, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The status of the submission task, which is separate from the plan's status. A submission task has one of the following statuses:
+    ///
+    /// * IN_PROGRESS - AWS is reviewing the plan.
+    ///
+    /// * SUCCEEDED - AWS approved the plan, and the plan is ACTIVE.
+    ///
+    /// * FAILED - AWS asked for changes, or AWS Partner Central couldn't process the submission. The plan is back in DRAFT status.
+    ///
+    /// * CANCELED - CancelBusinessPlanSubmissionTask or CancelBusinessPlan canceled the submission.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus?
+    /// The ID of the submission task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetailList: [PartnerCentralAccountClientTypes.BusinessPlanErrorDetail]? = nil,
+        id: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanSubmissionTaskStatus? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.errorDetailList = errorDetailList
+        self.id = id
+        self.startedAt = startedAt
+        self.status = status
+        self.taskId = taskId
+    }
+}
+
+public struct UpdateBusinessPlanInput: Swift.Sendable {
+    /// The new narrative of the business plan, as Markdown text. It replaces the current narrative.
+    public var analysisDocument: Swift.String?
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The new end date of the business plan. It must be in the same UTC calendar year as the current end date.
+    public var endedAt: Foundation.Date?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var identifier: Swift.String?
+    /// The new location of the business plan. It must be the same as, or contain, the location of every item in the plan. For example, if an item's location is CANADA_SUB_REGION, the plan's location must be CANADA_SUB_REGION, NORTH_AMERICA, or GLOBAL.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The new name of the business plan. It must be unique among your business plans in the catalog.
+    public var name: Swift.String?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        identifier: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.catalog = catalog
+        self.endedAt = endedAt
+        self.identifier = identifier
+        self.location = location
+        self.name = name
+    }
+}
+
+public struct UpdateBusinessPlanOutput: Swift.Sendable {
+    /// The narrative of the business plan, as Markdown text.
+    /// This member is required.
+    public var analysisDocument: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The date and time when the business plan was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The end date of the business plan. Its UTC calendar year is the plan year.
+    /// This member is required.
+    public var endedAt: Foundation.Date?
+    /// The ID of the business plan.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The location that the business plan covers. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it.
+    /// This member is required.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name of the business plan.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the business plan. A plan has one of the following statuses:
+    ///
+    /// * DRAFT - A new plan, or a plan that AWS asked you to change.
+    ///
+    /// * IN_REVIEW - You submitted the plan, and AWS is reviewing it.
+    ///
+    /// * ACTIVE - AWS approved the plan.
+    ///
+    /// * CANCELED - You or AWS canceled the plan. This status is final.
+    ///
+    /// * COMPLETED - The plan's end date passed while the plan was ACTIVE. This status is final.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanStatus?
+    /// The date and time when the business plan was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        analysisDocument: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        endedAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.analysisDocument = analysisDocument
+        self.arn = arn
+        self.catalog = catalog
+        self.createdAt = createdAt
+        self.endedAt = endedAt
+        self.id = id
+        self.location = location
+        self.name = name
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct UpdateBusinessPlanItemInput: Swift.Sendable {
+    /// The catalog of the business plan. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// The IDs of the goals and key performance indicators (KPIs) in the same plan that the item contributes to. Applies only to initiatives and activities. You can list up to 10 goals and 10 KPIs. When you update an item, the list that you provide replaces the current list, and an empty list removes all contribution links. If you send two updates to the same item at the same time, the update that AWS Partner Central processes last takes effect.
+    public var contributesToItemIds: [Swift.String]?
+    /// The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage. To get the schema, call GetBusinessPlanItemSchema. Required when you create an item.
+    public var detail: Smithy.Document?
+    /// The date and time when the item is due, in ISO 8601 format (UTC). Applies only to initiatives and activities. After you set a due date, you can change it but not remove it.
+    public var dueAt: Foundation.Date?
+    /// Keywords for the item, up to 20. When you update an item, the list that you provide replaces the current list, and an empty list removes all keywords.
+    public var keywords: [Swift.String]?
+    /// The location of the item. Locations have four levels: GLOBAL, a geographic region such as NORTH_AMERICA, a sub-region such as CANADA_SUB_REGION, and a country, as an ISO 3166-1 alpha-2 code such as CA. Each level contains the levels below it. The item's location must be the same as, or within, the location of the plan and of the item's parent initiative. For example, in a plan whose location is NORTH_AMERICA, an item can use NORTH_AMERICA, CANADA_SUB_REGION, or CA, but not GLOBAL or EUROPE_NORTH. If you don't provide a location when you create an item, the item has the plan's location.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name that you give the item. Required when you create or update an item of any type. When you update an item, the name that you provide replaces the current name.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The person in your organization who owns the item. If you don't provide an owner when you create an item, the item has no owner. When you update an item, the owner doesn't change if you don't provide one.
+    public var owner: Swift.String?
+    /// The ID of the initiative that contains the activity. The initiative must be in the same plan. Required for activities and not allowed for other item types.
+    public var parentItemId: Swift.String?
+    /// The business plan. Specify one of the following:
+    ///
+    /// * The plan ID, for example bp-a1b2c3d4e5f6g.
+    ///
+    /// * The plan's Amazon Resource Name (ARN). Its catalog must match Catalog.
+    /// This member is required.
+    public var planIdentifier: Swift.String?
+    /// The ID of the item to update.
+    /// This member is required.
+    public var planItemId: Swift.String?
+    /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD. If an activity's stage is MARKET, its Detail must follow the MARKETING_ACTIVITY entry of the plan's item schema.
+    public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+    /// The progress status of the item. If you don't provide a status when you create an item, the status is NOT_STARTED. You can use the following statuses:
+    ///
+    /// * NOT_STARTED - Work on the item hasn't started.
+    ///
+    /// * ON_TRACK - The item is on track.
+    ///
+    /// * AT_RISK - The item is at risk.
+    ///
+    /// * DROPPED - You stopped working on the item. You can change the status again later.
+    ///
+    /// * COMPLETED - The item is complete.
+    ///
+    /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+    ///
+    /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// The type of the item. You can create items of type GOAL, KPI, INITIATIVE, and ACTIVITY. PARTNERSHIP_GOAL and STRATEGIC_GOAL items come from business plans that AWS migrated to AWS Partner Central. You can't create items of these types. Required when you create an item. When you update an item, the value must match the item's current type.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+
+    public init(
+        catalog: Swift.String? = nil,
+        contributesToItemIds: [Swift.String]? = nil,
+        detail: Smithy.Document? = nil,
+        dueAt: Foundation.Date? = nil,
+        keywords: [Swift.String]? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        owner: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planIdentifier: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil
+    ) {
+        self.catalog = catalog
+        self.contributesToItemIds = contributesToItemIds
+        self.detail = detail
+        self.dueAt = dueAt
+        self.keywords = keywords
+        self.location = location
+        self.name = name
+        self.owner = owner
+        self.parentItemId = parentItemId
+        self.planIdentifier = planIdentifier
+        self.planItemId = planItemId
+        self.stage = stage
+        self.status = status
+        self.type = type
+    }
+}
+
+public struct UpdateBusinessPlanItemOutput: Swift.Sendable {
+    /// The catalog of the business plan: AWS for production or Sandbox for testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Indicates whether a goal or key performance indicator (KPI) met its target: COMPLETED or DID_NOT_MEET. AWS Partner Central sets this value from the item's results, and you can't change it. The response doesn't include this field for other item types, or until the outcome is known.
+    public var completionStatus: PartnerCentralAccountClientTypes.CompletionStatus?
+    /// For an initiative or activity, the IDs of the goals and key performance indicators (KPIs) that it contributes to. The response doesn't include this field for other item types, or if the item has no contribution links. To get the types and names of these items, call ListBusinessPlanItems with ContributionByItemId set to this item's ID.
+    public var contributesToItemIds: [Swift.String]?
+    /// The date and time when the item was created, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The content of the item, as a JSON document that follows the plan's item schema. Its structure depends on the item's Type and, for an activity, its Stage.
+    /// This member is required.
+    public var detail: Smithy.Document?
+    /// The date and time when the initiative or activity is due, in ISO 8601 format (UTC). The response doesn't include this field for other item types, or if no due date is set.
+    public var dueAt: Foundation.Date?
+    /// The keywords of the item.
+    public var keywords: [Swift.String]?
+    /// The location of the item. If the response doesn't include this field, the item has the plan's location.
+    public var location: PartnerCentralAccountClientTypes.BusinessPlanLocation?
+    /// The name that you give a business plan item.
+    public var name: Swift.String?
+    /// The person in your organization who owns the item. The response doesn't include this field if the item has no owner.
+    public var owner: Swift.String?
+    /// For an activity, the ID of the initiative that contains it. The response doesn't include this field for other item types.
+    public var parentItemId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the business plan that contains the item. Items don't have ARNs.
+    /// This member is required.
+    public var planArn: Swift.String?
+    /// The ID of the business plan that contains the item.
+    /// This member is required.
+    public var planId: Swift.String?
+    /// The ID of the item.
+    /// This member is required.
+    public var planItemId: Swift.String?
+    /// The stage that the item belongs to: BUILD, MARKET, SELL, or ONBOARD.
+    public var stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage?
+    /// The progress status of the item. An item has one of the following statuses:
+    ///
+    /// * NOT_STARTED - Work on the item hasn't started.
+    ///
+    /// * ON_TRACK - The item is on track.
+    ///
+    /// * AT_RISK - The item is at risk.
+    ///
+    /// * DROPPED - You stopped working on the item. You can change the status again later.
+    ///
+    /// * COMPLETED - The item is complete.
+    ///
+    /// * MISSED - The item didn't meet its target. Applies only to GOAL, KPI, PARTNERSHIP_GOAL, and STRATEGIC_GOAL items.
+    ///
+    /// * NOT_COMPLETE - The item wasn't completed. Applies only to INITIATIVE and ACTIVITY items.
+    ///
+    ///
+    /// You set Status. For goals and key performance indicators (KPIs), AWS Partner Central also reports whether the item met its target in CompletionStatus.
+    /// This member is required.
+    public var status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus?
+    /// The type of the item. An item has one of the following types:
+    ///
+    /// * GOAL - A revenue objective for the plan year, with a target.
+    ///
+    /// * KPI - A key performance indicator (KPI) that measures one of the predefined business plan metrics.
+    ///
+    /// * INITIATIVE - A program that you run during the plan year.
+    ///
+    /// * ACTIVITY - A task in an initiative.
+    ///
+    /// * PARTNERSHIP_GOAL - A partnership goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    ///
+    /// * STRATEGIC_GOAL - A strategic goal from a business plan that AWS migrated to AWS Partner Central. You can't create items of this type.
+    /// This member is required.
+    public var type: PartnerCentralAccountClientTypes.BusinessPlanItemType?
+    /// The date and time when the item was last updated, in ISO 8601 format (UTC).
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        catalog: Swift.String? = nil,
+        completionStatus: PartnerCentralAccountClientTypes.CompletionStatus? = nil,
+        contributesToItemIds: [Swift.String]? = nil,
+        createdAt: Foundation.Date? = nil,
+        detail: Smithy.Document? = nil,
+        dueAt: Foundation.Date? = nil,
+        keywords: [Swift.String]? = nil,
+        location: PartnerCentralAccountClientTypes.BusinessPlanLocation? = nil,
+        name: Swift.String? = nil,
+        owner: Swift.String? = nil,
+        parentItemId: Swift.String? = nil,
+        planArn: Swift.String? = nil,
+        planId: Swift.String? = nil,
+        planItemId: Swift.String? = nil,
+        stage: PartnerCentralAccountClientTypes.BusinessPlanItemStage? = nil,
+        status: PartnerCentralAccountClientTypes.BusinessPlanItemStatus? = nil,
+        type: PartnerCentralAccountClientTypes.BusinessPlanItemType? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.catalog = catalog
+        self.completionStatus = completionStatus
+        self.contributesToItemIds = contributesToItemIds
+        self.createdAt = createdAt
+        self.detail = detail
+        self.dueAt = dueAt
+        self.keywords = keywords
+        self.location = location
+        self.name = name
+        self.owner = owner
+        self.parentItemId = parentItemId
+        self.planArn = planArn
+        self.planId = planId
+        self.planItemId = planItemId
+        self.stage = stage
+        self.status = status
+        self.type = type
+        self.updatedAt = updatedAt
     }
 }
 
@@ -2430,27 +6397,6 @@ public struct ListConnectionsOutput: Swift.Sendable {
     }
 }
 
-extension PartnerCentralAccountClientTypes {
-
-    /// A key-value pair used to associate metadata with AWS Partner Central Account resources.
-    public struct Tag: Swift.Sendable {
-        /// The key name of the tag. Tag keys are case-sensitive.
-        /// This member is required.
-        public var key: Swift.String?
-        /// The value associated with the tag key. Tag values are case-sensitive.
-        /// This member is required.
-        public var value: Swift.String?
-
-        public init(
-            key: Swift.String? = nil,
-            value: Swift.String? = nil
-        ) {
-            self.key = key
-            self.value = value
-        }
-    }
-}
-
 public struct CreatePartnerInput: Swift.Sendable {
     /// The primary contact person for alliance and partnership matters.
     /// This member is required.
@@ -2688,6 +6634,38 @@ public struct GetAllianceLeadContactOutput: Swift.Sendable {
         self.arn = arn
         self.catalog = catalog
         self.id = id
+    }
+}
+
+public struct GetBusinessPlanSettingsInput: Swift.Sendable {
+    /// The catalog to get the settings for. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+
+    public init(
+        catalog: Swift.String? = nil
+    ) {
+        self.catalog = catalog
+    }
+}
+
+public struct GetBusinessPlanSettingsOutput: Swift.Sendable {
+    /// Indicates whether you allow AWS to make changes to your business plans in the catalog. The value is DISABLED if you have never turned on AWS engagement in the catalog.
+    /// This member is required.
+    public var allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement?
+    /// The date and time when the setting last changed, in ISO 8601 format (UTC). The response doesn't include this field if you have never turned on AWS engagement in the catalog.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.allowAwsEngagement = allowAwsEngagement
+        self.updatedAt = updatedAt
     }
 }
 
@@ -3725,6 +7703,46 @@ public struct StartQualificationsDisassociationTaskOutput: Swift.Sendable {
         self.startedAt = startedAt
         self.status = status
         self.taskId = taskId
+    }
+}
+
+public struct PutBusinessPlanSettingsInput: Swift.Sendable {
+    /// Specifies whether you allow AWS to make changes to your business plans in the catalog. If you don't provide a value, the current value doesn't change.
+    public var allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement?
+    /// The catalog to update the settings for. The setting applies only to this catalog. Use one of the following values:
+    ///
+    /// * AWS - For production.
+    ///
+    /// * Sandbox - For testing.
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If you retry a request with the same token and the same parameters, the operation doesn't make the change again and returns the result of the first request. If you use the same token with different parameters, the operation returns a ConflictException. If you use an AWS SDK and don't provide a token, the SDK generates one.
+    public var clientToken: Swift.String?
+
+    public init(
+        allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement? = nil,
+        catalog: Swift.String? = nil,
+        clientToken: Swift.String? = nil
+    ) {
+        self.allowAwsEngagement = allowAwsEngagement
+        self.catalog = catalog
+        self.clientToken = clientToken
+    }
+}
+
+public struct PutBusinessPlanSettingsOutput: Swift.Sendable {
+    /// Indicates whether you allow AWS to make changes to your business plans in the catalog.
+    /// This member is required.
+    public var allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement?
+    /// The date and time when the setting last changed, in ISO 8601 format (UTC). If the request didn't change the setting, this is the time of the earlier change. The response doesn't include this field if the setting has never been set in the catalog.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        allowAwsEngagement: PartnerCentralAccountClientTypes.AwsEngagement? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.allowAwsEngagement = allowAwsEngagement
+        self.updatedAt = updatedAt
     }
 }
 

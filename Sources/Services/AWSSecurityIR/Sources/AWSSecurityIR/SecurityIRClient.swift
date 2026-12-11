@@ -13,6 +13,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -23,7 +24,7 @@ import class Smithy.ContextBuilder
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -76,6 +77,7 @@ public final class SecurityIRClient: AWSClientRuntime.AWSServiceClient {
     public let config: SecurityIRClient.SecurityIRClientConfig
     let serviceName = "Security IR"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use SecurityIRClient.SecurityIRClientConfig instead")
     public typealias Config = SecurityIRClient.SecurityIRClientConfiguration
@@ -86,6 +88,7 @@ public final class SecurityIRClient: AWSClientRuntime.AWSServiceClient {
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: SecurityIRClient.SecurityIRClientConfig) instead")
@@ -130,6 +133,7 @@ extension SecurityIRClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -176,6 +180,7 @@ extension SecurityIRClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -202,6 +207,7 @@ extension SecurityIRClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Security IR")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -231,6 +237,7 @@ extension SecurityIRClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -257,6 +264,7 @@ extension SecurityIRClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Security IR")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -287,6 +295,7 @@ extension SecurityIRClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -317,6 +326,7 @@ extension SecurityIRClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Security IR"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -361,6 +371,7 @@ extension SecurityIRClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -407,6 +418,7 @@ extension SecurityIRClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -433,6 +445,7 @@ extension SecurityIRClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Security IR")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -462,6 +475,7 @@ extension SecurityIRClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -488,6 +502,7 @@ extension SecurityIRClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "Security IR")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -518,6 +533,7 @@ extension SecurityIRClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -548,6 +564,7 @@ extension SecurityIRClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "Security IR"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -582,6 +599,7 @@ extension SecurityIRClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -627,14 +645,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func batchGetMemberAccountDetails(input: BatchGetMemberAccountDetailsInput) async throws -> BatchGetMemberAccountDetailsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -663,7 +681,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<BatchGetMemberAccountDetailsOutput>(BatchGetMemberAccountDetailsOutput.httpOutput(from:), BatchGetMemberAccountDetailsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<BatchGetMemberAccountDetailsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -672,7 +691,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<BatchGetMemberAccountDetailsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<BatchGetMemberAccountDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<BatchGetMemberAccountDetailsInput, BatchGetMemberAccountDetailsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -693,7 +712,7 @@ extension SecurityIRClient {
 
     /// Performs the `CancelMembership` operation on the `SecurityIR` service.
     ///
-    /// Cancels an existing membership.
+    /// Cancels an existing membership. When you cancel a membership, it will be closed immediately. You will lose access to all membership features and services right away.
     ///
     /// - Parameter input: [no documentation found] (Type: `CancelMembershipInput`)
     ///
@@ -703,14 +722,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func cancelMembership(input: CancelMembershipInput) async throws -> CancelMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -736,7 +755,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelMembershipInput, CancelMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CancelMembershipOutput>(CancelMembershipOutput.httpOutput(from:), CancelMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelMembershipInput, CancelMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -745,7 +765,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CancelMembershipOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelMembershipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelMembershipInput, CancelMembershipOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelMembershipInput, CancelMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelMembershipInput, CancelMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelMembershipInput, CancelMembershipOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -776,14 +796,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func closeCase(input: CloseCaseInput) async throws -> CloseCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -809,7 +829,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CloseCaseInput, CloseCaseOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CloseCaseOutput>(CloseCaseOutput.httpOutput(from:), CloseCaseOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CloseCaseInput, CloseCaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CloseCaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -818,7 +839,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CloseCaseOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CloseCaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CloseCaseInput, CloseCaseOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CloseCaseInput, CloseCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CloseCaseInput, CloseCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CloseCaseInput, CloseCaseOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -849,14 +870,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createCase(input: CreateCaseInput) async throws -> CreateCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -886,7 +907,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCaseInput, CreateCaseOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateCaseOutput>(CreateCaseOutput.httpOutput(from:), CreateCaseOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCaseInput, CreateCaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -895,7 +917,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateCaseOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCaseInput, CreateCaseOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCaseInput, CreateCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCaseInput, CreateCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCaseInput, CreateCaseOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -926,14 +948,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createCaseComment(input: CreateCaseCommentInput) async throws -> CreateCaseCommentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -963,7 +985,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateCaseCommentOutput>(CreateCaseCommentOutput.httpOutput(from:), CreateCaseCommentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateCaseCommentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -972,7 +995,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateCaseCommentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateCaseCommentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateCaseCommentInput, CreateCaseCommentOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1003,14 +1026,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func createMembership(input: CreateMembershipInput) async throws -> CreateMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1040,7 +1063,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateMembershipInput, CreateMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<CreateMembershipOutput>(CreateMembershipOutput.httpOutput(from:), CreateMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateMembershipInput, CreateMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1049,7 +1073,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateMembershipOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateMembershipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateMembershipInput, CreateMembershipOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMembershipInput, CreateMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateMembershipInput, CreateMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateMembershipInput, CreateMembershipOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1080,14 +1104,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCase(input: GetCaseInput) async throws -> GetCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1113,7 +1137,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCaseInput, GetCaseOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCaseOutput>(GetCaseOutput.httpOutput(from:), GetCaseOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCaseInput, GetCaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1122,7 +1147,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCaseOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCaseInput, GetCaseOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseInput, GetCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseInput, GetCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCaseInput, GetCaseOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1153,14 +1178,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCaseAttachmentDownloadUrl(input: GetCaseAttachmentDownloadUrlInput) async throws -> GetCaseAttachmentDownloadUrlOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1186,7 +1211,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCaseAttachmentDownloadUrlOutput>(GetCaseAttachmentDownloadUrlOutput.httpOutput(from:), GetCaseAttachmentDownloadUrlOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCaseAttachmentDownloadUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1195,7 +1221,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCaseAttachmentDownloadUrlOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCaseAttachmentDownloadUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCaseAttachmentDownloadUrlInput, GetCaseAttachmentDownloadUrlOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1226,14 +1252,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getCaseAttachmentUploadUrl(input: GetCaseAttachmentUploadUrlInput) async throws -> GetCaseAttachmentUploadUrlOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1263,7 +1289,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetCaseAttachmentUploadUrlOutput>(GetCaseAttachmentUploadUrlOutput.httpOutput(from:), GetCaseAttachmentUploadUrlOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetCaseAttachmentUploadUrlOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1272,7 +1299,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetCaseAttachmentUploadUrlOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetCaseAttachmentUploadUrlOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetCaseAttachmentUploadUrlInput, GetCaseAttachmentUploadUrlOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1293,7 +1320,7 @@ extension SecurityIRClient {
 
     /// Performs the `GetFindingMetrics` operation on the `SecurityIR` service.
     ///
-    /// Returns finding-lifecycle metrics for a membership over a date range.
+    /// Returns finding-lifecycle metrics for a membership over a specified date range. This read-only operation provides aggregate counts that describe how security findings progressed through the finding lifecycle, from ingestion through triage, investigation, and escalation, including false-positive, true-positive, and in-progress counts. The metrics are scoped to a single membership and to a day-aligned UTC date range.
     ///
     /// - Parameter input: [no documentation found] (Type: `GetFindingMetricsInput`)
     ///
@@ -1303,14 +1330,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getFindingMetrics(input: GetFindingMetricsInput) async throws -> GetFindingMetricsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1337,7 +1364,8 @@ extension SecurityIRClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>(GetFindingMetricsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetFindingMetricsOutput>(GetFindingMetricsOutput.httpOutput(from:), GetFindingMetricsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetFindingMetricsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1346,7 +1374,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetFindingMetricsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetFindingMetricsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetFindingMetricsInput, GetFindingMetricsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1377,14 +1405,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func getMembership(input: GetMembershipInput) async throws -> GetMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1410,7 +1438,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetMembershipInput, GetMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<GetMembershipOutput>(GetMembershipOutput.httpOutput(from:), GetMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetMembershipInput, GetMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1419,7 +1448,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetMembershipOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetMembershipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetMembershipInput, GetMembershipOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMembershipInput, GetMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetMembershipInput, GetMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetMembershipInput, GetMembershipOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1450,14 +1479,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listCaseEdits(input: ListCaseEditsInput) async throws -> ListCaseEditsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1486,7 +1515,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCaseEditsInput, ListCaseEditsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListCaseEditsOutput>(ListCaseEditsOutput.httpOutput(from:), ListCaseEditsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCaseEditsInput, ListCaseEditsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCaseEditsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1495,7 +1525,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListCaseEditsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCaseEditsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCaseEditsInput, ListCaseEditsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCaseEditsInput, ListCaseEditsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCaseEditsInput, ListCaseEditsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCaseEditsInput, ListCaseEditsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1526,14 +1556,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listCases(input: ListCasesInput) async throws -> ListCasesOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1562,7 +1592,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCasesInput, ListCasesOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListCasesOutput>(ListCasesOutput.httpOutput(from:), ListCasesOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCasesInput, ListCasesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCasesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1571,7 +1602,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListCasesOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCasesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCasesInput, ListCasesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCasesInput, ListCasesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCasesInput, ListCasesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCasesInput, ListCasesOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1602,14 +1633,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listComments(input: ListCommentsInput) async throws -> ListCommentsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1638,7 +1669,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListCommentsInput, ListCommentsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListCommentsOutput>(ListCommentsOutput.httpOutput(from:), ListCommentsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListCommentsInput, ListCommentsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListCommentsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1647,7 +1679,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListCommentsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListCommentsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListCommentsInput, ListCommentsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCommentsInput, ListCommentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListCommentsInput, ListCommentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListCommentsInput, ListCommentsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1668,7 +1700,7 @@ extension SecurityIRClient {
 
     /// Performs the `ListInvestigations` operation on the `SecurityIR` service.
     ///
-    /// Investigation performed by an agent for a security incident...
+    /// Lists all investigations associated with cases that the requester has access to. Investigations are performed by agents to analyze and respond to security incidents.
     ///
     /// - Parameter input: [no documentation found] (Type: `ListInvestigationsInput`)
     ///
@@ -1678,14 +1710,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listInvestigations(input: ListInvestigationsInput) async throws -> ListInvestigationsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1712,7 +1744,8 @@ extension SecurityIRClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<ListInvestigationsInput, ListInvestigationsOutput>(ListInvestigationsInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListInvestigationsOutput>(ListInvestigationsOutput.httpOutput(from:), ListInvestigationsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListInvestigationsInput, ListInvestigationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListInvestigationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1721,7 +1754,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListInvestigationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListInvestigationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListInvestigationsInput, ListInvestigationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInvestigationsInput, ListInvestigationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListInvestigationsInput, ListInvestigationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListInvestigationsInput, ListInvestigationsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1752,14 +1785,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listMemberships(input: ListMembershipsInput) async throws -> ListMembershipsOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1788,7 +1821,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListMembershipsInput, ListMembershipsOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListMembershipsOutput>(ListMembershipsOutput.httpOutput(from:), ListMembershipsOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListMembershipsInput, ListMembershipsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListMembershipsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1797,7 +1831,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListMembershipsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListMembershipsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListMembershipsInput, ListMembershipsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMembershipsInput, ListMembershipsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListMembershipsInput, ListMembershipsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListMembershipsInput, ListMembershipsOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1828,14 +1862,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .get)
@@ -1861,7 +1895,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<ListTagsForResourceOutput>(ListTagsForResourceOutput.httpOutput(from:), ListTagsForResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1870,7 +1905,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListTagsForResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1891,24 +1926,24 @@ extension SecurityIRClient {
 
     /// Performs the `SendFeedback` operation on the `SecurityIR` service.
     ///
-    /// Send feedback based on response investigation action
+    /// Submits feedback about an investigation action or result. This operation allows users to provide usefulness ratings and comments to help improve the quality of investigation recommendations and actions.
     ///
     /// - Parameter input: [no documentation found] (Type: `SendFeedbackInput`)
     ///
-    /// - Returns: [no documentation found] (Type: `SendFeedbackOutput`)
+    /// - Returns: The response from the SendFeedback operation. (Type: `SendFeedbackOutput`)
     ///
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func sendFeedback(input: SendFeedbackInput) async throws -> SendFeedbackOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -1937,7 +1972,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendFeedbackInput, SendFeedbackOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SendFeedbackOutput>(SendFeedbackOutput.httpOutput(from:), SendFeedbackOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendFeedbackInput, SendFeedbackOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendFeedbackOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1946,7 +1982,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SendFeedbackOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendFeedbackOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendFeedbackInput, SendFeedbackOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendFeedbackInput, SendFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendFeedbackInput, SendFeedbackOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendFeedbackInput, SendFeedbackOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -1977,14 +2013,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2013,7 +2049,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<TagResourceOutput>(TagResourceOutput.httpOutput(from:), TagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2022,7 +2059,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<TagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2053,14 +2090,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .delete)
@@ -2087,7 +2124,8 @@ extension SecurityIRClient {
         builder.serialize(ClientRuntime.QueryItemMiddleware<UntagResourceInput, UntagResourceOutput>(UntagResourceInput.queryItemProvider(_:)))
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UntagResourceOutput>(UntagResourceOutput.httpOutput(from:), UntagResourceOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2096,7 +2134,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UntagResourceOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2127,14 +2165,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCase(input: UpdateCaseInput) async throws -> UpdateCaseOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2163,7 +2201,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCaseInput, UpdateCaseOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateCaseOutput>(UpdateCaseOutput.httpOutput(from:), UpdateCaseOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCaseInput, UpdateCaseOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCaseOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2172,7 +2211,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateCaseOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCaseOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCaseInput, UpdateCaseOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseInput, UpdateCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseInput, UpdateCaseOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCaseInput, UpdateCaseOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2203,14 +2242,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCaseComment(input: UpdateCaseCommentInput) async throws -> UpdateCaseCommentOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2239,7 +2278,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateCaseCommentOutput>(UpdateCaseCommentOutput.httpOutput(from:), UpdateCaseCommentOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCaseCommentOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2248,7 +2288,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateCaseCommentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCaseCommentOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCaseCommentInput, UpdateCaseCommentOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2272,6 +2312,10 @@ extension SecurityIRClient {
     /// Updates the state transitions for a designated cases. Self-managed: the following states are available for self-managed cases.
     ///
     /// * Submitted → Detection and Analysis
+    ///
+    /// * Submitted → Post-incident Activities
+    ///
+    /// * Submitted → Containment, Eradication, and Recovery
     ///
     /// * Detection and Analysis → Containment, Eradication, and Recovery
     ///
@@ -2298,14 +2342,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateCaseStatus(input: UpdateCaseStatusInput) async throws -> UpdateCaseStatusOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2334,7 +2378,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateCaseStatusOutput>(UpdateCaseStatusOutput.httpOutput(from:), UpdateCaseStatusOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateCaseStatusOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2343,7 +2388,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateCaseStatusOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateCaseStatusOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateCaseStatusInput, UpdateCaseStatusOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2374,14 +2419,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateMembership(input: UpdateMembershipInput) async throws -> UpdateMembershipOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .put)
@@ -2410,7 +2455,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateMembershipInput, UpdateMembershipOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateMembershipOutput>(UpdateMembershipOutput.httpOutput(from:), UpdateMembershipOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateMembershipInput, UpdateMembershipOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateMembershipOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2419,7 +2465,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateMembershipOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateMembershipOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateMembershipInput, UpdateMembershipOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMembershipInput, UpdateMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateMembershipInput, UpdateMembershipOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateMembershipInput, UpdateMembershipOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))
@@ -2440,7 +2486,7 @@ extension SecurityIRClient {
 
     /// Performs the `UpdateResolverType` operation on the `SecurityIR` service.
     ///
-    /// Updates the resolver type for a case. This is a one-way action and cannot be reversed.
+    /// Updates the resolver type for a case. This operation only supports changing a case from Self-managed to AWS-supported resolution. Once a case is changed to AWS-supported, it cannot be changed back to Self-managed.
     ///
     /// - Parameter input: [no documentation found] (Type: `UpdateResolverTypeInput`)
     ///
@@ -2450,14 +2496,14 @@ extension SecurityIRClient {
     ///
     /// __Possible Exceptions:__
     /// - `AccessDeniedException` :
-    /// - `ConflictException` :
+    /// - `ConflictException` : Returned when there is a conflict with the current state of the resource. For UpdateResolverType, this error may occur when attempting to change an AWS-supported case to Self-managed, which is not supported.
     /// - `InternalServerException` :
     /// - `InvalidTokenException` :
     /// - `ResourceNotFoundException` :
     /// - `SecurityIncidentResponseNotActiveException` :
     /// - `ServiceQuotaExceededException` :
     /// - `ThrottlingException` :
-    /// - `ValidationException` :
+    /// - `ValidationException` : Returned when the request contains invalid parameters. For UpdateResolverType, this error may occur when attempting an unsupported resolver type transition.
     public func updateResolverType(input: UpdateResolverTypeInput) async throws -> UpdateResolverTypeOutput {
         let context = Smithy.ContextBuilder()
                       .withMethod(value: .post)
@@ -2486,7 +2532,8 @@ extension SecurityIRClient {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<UpdateResolverTypeOutput>(UpdateResolverTypeOutput.httpOutput(from:), UpdateResolverTypeOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateResolverTypeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Security IR", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2495,7 +2542,7 @@ extension SecurityIRClient {
         builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateResolverTypeOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateResolverTypeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "Security IR"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateResolverTypeInput, UpdateResolverTypeOutput>(serviceID: serviceName, version: SecurityIRClient.version, config: config))

@@ -11178,6 +11178,25 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacementResponse: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a volume.
     public struct Volume: Swift.Sendable {
         /// This parameter is not returned by CreateVolume. Information about the volume attachments.
@@ -11232,6 +11251,8 @@ extension EC2ClientTypes {
         public var volumeId: Swift.String?
         /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
         /// The volume type.
         public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -11260,6 +11281,7 @@ extension EC2ClientTypes {
             volumeArn: Swift.String? = nil,
             volumeId: Swift.String? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
             self.attachments = attachments
@@ -11286,6 +11308,7 @@ extension EC2ClientTypes {
             self.volumeArn = volumeArn
             self.volumeId = volumeId
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeType = volumeType
         }
     }
@@ -20030,9 +20053,9 @@ extension EC2ClientTypes {
         ///
         /// * active: The firewall inspects traffic for the VPC.
         ///
-        /// * disabling: AWS is removing the firewall from the VPC.
+        /// * disabling: Amazon Web Services is removing the firewall from the VPC.
         ///
-        /// * pending: AWS is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
+        /// * pending: Amazon Web Services is setting up the firewall for the VPC. The firewall might not inspect traffic yet.
         public var firewallOnboardingStatus: EC2ClientTypes.FirewallOnboardingStatus?
 
         public init(
@@ -22883,6 +22906,25 @@ public struct CreateFpgaImageOutput: Swift.Sendable {
 
 extension EC2ClientTypes {
 
+    /// Reserved for future use.
+    public struct VolumePlacement: Swift.Sendable {
+        /// Reserved for future use.
+        public var groupId: Swift.String?
+        /// Reserved for future use.
+        public var partitionNumber: Swift.Int?
+
+        public init(
+            groupId: Swift.String? = nil,
+            partitionNumber: Swift.Int? = nil
+        ) {
+            self.groupId = groupId
+            self.partitionNumber = partitionNumber
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     /// Describes a block device for an EBS volume.
     public struct EbsBlockDevice: Swift.Sendable {
         /// The Availability Zone where the EBS volume will be created (for example, us-east-1a). Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. If neither is specified, Amazon EC2 automatically selects an Availability Zone within the Region. This parameter is not supported when using [CreateFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateFleet.html), [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html), [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html), [RequestSpotFleet](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotFleet.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), and [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
@@ -22937,6 +22979,8 @@ extension EC2ClientTypes {
         ///
         /// This parameter is not supported when using [CreateImage](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateImage.html) and [DescribeImages](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeImages.html). Valid range: 100 - 300 MiB/s
         public var volumeInitializationRate: Swift.Int?
+        /// Reserved for future use.
+        public var volumePlacement: EC2ClientTypes.VolumePlacement?
         /// The size of the volume, in GiBs. You must specify either a snapshot ID or a volume size. If you specify a snapshot, the default is the snapshot size. You can specify a volume size that is equal to or larger than the snapshot size. The following are the supported sizes for each volume type:
         ///
         /// * gp2: 1 - 16,384 GiB
@@ -22971,6 +23015,7 @@ extension EC2ClientTypes {
             snapshotId: Swift.String? = nil,
             throughput: Swift.Int? = nil,
             volumeInitializationRate: Swift.Int? = nil,
+            volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: EC2ClientTypes.VolumeType? = nil
         ) {
@@ -22986,6 +23031,7 @@ extension EC2ClientTypes {
             self.snapshotId = snapshotId
             self.throughput = throughput
             self.volumeInitializationRate = volumeInitializationRate
+            self.volumePlacement = volumePlacement
             self.volumeSize = volumeSize
             self.volumeType = volumeType
         }
@@ -41351,6 +41397,8 @@ public struct CreateVolumeInput: Swift.Sendable {
     ///
     /// For more information, see [ Initialize Amazon EBS volumes](https://docs.aws.amazon.com/ebs/latest/userguide/initalize-volume.html) in the Amazon EC2 User Guide. Valid range: 100 - 300 MiB/s
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacement?
     /// The volume type. This parameter can be one of the following values:
     ///
     /// * General Purpose SSD: gp2 | gp3
@@ -41389,6 +41437,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         throughput: Swift.Int? = nil,
         trimOnAttach: EC2ClientTypes.TrimOnAttach? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacement? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.availabilityZone = availabilityZone
@@ -41408,6 +41457,7 @@ public struct CreateVolumeInput: Swift.Sendable {
         self.throughput = throughput
         self.trimOnAttach = trimOnAttach
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -41466,6 +41516,8 @@ public struct CreateVolumeOutput: Swift.Sendable {
     public var volumeId: Swift.String?
     /// The Amazon EBS Provisioned Rate for Volume Initialization (volume initialization rate) specified for the volume during creation, in MiB/s. If no volume initialization rate was specified, the value is null.
     public var volumeInitializationRate: Swift.Int?
+    /// Reserved for future use.
+    public var volumePlacement: EC2ClientTypes.VolumePlacementResponse?
     /// The volume type.
     public var volumeType: EC2ClientTypes.VolumeType?
 
@@ -41494,6 +41546,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeId: Swift.String? = nil,
         volumeInitializationRate: Swift.Int? = nil,
+        volumePlacement: EC2ClientTypes.VolumePlacementResponse? = nil,
         volumeType: EC2ClientTypes.VolumeType? = nil
     ) {
         self.attachments = attachments
@@ -41520,6 +41573,7 @@ public struct CreateVolumeOutput: Swift.Sendable {
         self.volumeArn = volumeArn
         self.volumeId = volumeId
         self.volumeInitializationRate = volumeInitializationRate
+        self.volumePlacement = volumePlacement
         self.volumeType = volumeType
     }
 }
@@ -55769,6 +55823,8 @@ public struct DescribeImagesInput: Swift.Sendable {
     ///
     /// * owner-id - The Amazon Web Services account ID of the owner. We recommend that you use the Owner request parameter instead of this filter.
     ///
+    /// * owner-organization-path - The organization path of the owning account, in the format of the aws:PrincipalOrgPaths condition key (for example, o-123/r-xxx/ou-def/ou-abc/).
+    ///
     /// * platform - The platform. The only supported value is windows.
     ///
     /// * product-code - The product code.
@@ -56090,6 +56146,21 @@ extension EC2ClientTypes {
 
 extension EC2ClientTypes {
 
+    /// The organization path of the account that owns an AMI, as it was when the AMI was created.
+    public struct OwnerOrganizationPath: Swift.Sendable {
+        /// The organization path, in the format of the aws:PrincipalOrgPaths condition key. The path starts with the organization ID and the root ID, followed by the organizational units (OUs) from the root down to the account's parent, for example o-123/r-xxx/ou-def/ou-abc/.
+        public var path: Swift.String?
+
+        public init(
+            path: Swift.String? = nil
+        ) {
+            self.path = path
+        }
+    }
+}
+
+extension EC2ClientTypes {
+
     public enum DeviceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ebs
         case instanceStore
@@ -56361,6 +56432,8 @@ extension EC2ClientTypes {
         public var name: Swift.String?
         /// The ID of the Amazon Web Services account that owns the image.
         public var ownerId: Swift.String?
+        /// The organization path of the account that owns the AMI, as it was when the AMI was created, in the format of the aws:PrincipalOrgPaths condition key. When present, the list contains one path. Amazon EC2 records the path when the owning account creates the AMI, if the account's organization has image organization path stamping enabled in that Amazon Web Services Region. The path doesn't change if the account later moves to another organizational unit or organization, and Amazon EC2 doesn't add it to AMIs that already exist. For more information, see [Organization path on AMIs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html) in the Amazon EC2 User Guide.
+        public var ownerOrganizationPaths: [EC2ClientTypes.OwnerOrganizationPath]?
         /// This value is set to windows for Windows AMIs; otherwise, it is blank.
         public var platform: EC2ClientTypes.PlatformValues?
         /// The platform details associated with the billing code of the AMI. For more information, see [Understand AMI billing information](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-billing-info.html) in the Amazon EC2 User Guide.
@@ -56423,6 +56496,7 @@ extension EC2ClientTypes {
             lastLaunchedTime: Swift.String? = nil,
             name: Swift.String? = nil,
             ownerId: Swift.String? = nil,
+            ownerOrganizationPaths: [EC2ClientTypes.OwnerOrganizationPath]? = nil,
             platform: EC2ClientTypes.PlatformValues? = nil,
             platformDetails: Swift.String? = nil,
             productCodes: [EC2ClientTypes.ProductCode]? = nil,
@@ -56465,6 +56539,7 @@ extension EC2ClientTypes {
             self.lastLaunchedTime = lastLaunchedTime
             self.name = name
             self.ownerId = ownerId
+            self.ownerOrganizationPaths = ownerOrganizationPaths
             self.platform = platform
             self.platformDetails = platformDetails
             self.productCodes = productCodes
@@ -57179,7 +57254,7 @@ extension EC2ClientTypes {
         public var deleteOnTermination: Swift.Bool?
         /// The index of the EBS card. Some instance types support multiple EBS cards. The default EBS card index is 0.
         public var ebsCardIndex: Swift.Int?
-        /// The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability Zone volumes.
+        /// Reserved for future use.
         public var multiAvailabilityZoneConfiguration: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration?
         /// The service provider that manages the EBS volume.
         public var `operator`: EC2ClientTypes.OperatorResponse?
@@ -59651,6 +59726,12 @@ public struct DescribeInstanceStatusInput: Swift.Sendable {
     /// * attached-ebs-status.status - The status of the attached EBS volume for the instance (ok | impaired | initializing | insufficient-data | not-applicable).
     ///
     /// * application-status.status - The application status of the instance (ok | impaired | initializing | insufficient-data | not-applicable).
+    ///
+    /// * performance-status.status - The performance status of the instance (ok | impaired | initializing | insufficient-data | not-applicable).
+    ///
+    /// * performance-status.impaired-since - The date and time when the performance status became impaired (for example, 2014-09-15T17:15:20.000Z).
+    ///
+    /// * performance-status.remediation - The recommended action to remediate the impaired instance, if one is available (for example, reboot).
     public var filters: [EC2ClientTypes.Filter]?
     /// When true, includes the health status for all instances. When false, includes the health status for running instances only. Default: false
     public var includeAllInstances: Swift.Bool?
@@ -74566,6 +74647,81 @@ public struct DisableAwsNetworkPerformanceMetricSubscriptionOutput: Swift.Sendab
     }
 }
 
+extension EC2ClientTypes {
+
+    public enum AwsOrganizationsFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case imageOrganizationPathStamping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsOrganizationsFeature] {
+            return [
+                .imageOrganizationPathStamping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .imageOrganizationPathStamping: return "image-organization-path-stamping"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DisableAwsOrganizationsFeatureInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to disable, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+public struct DisableAwsOrganizationsFeatureOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
+public struct DisableAwsOrganizationsManagementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+
+    public init(
+        dryRun: Swift.Bool? = nil
+    ) {
+        self.dryRun = dryRun
+    }
+}
+
+public struct DisableAwsOrganizationsManagementOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
 public struct DisableCapacityManagerInput: Swift.Sendable {
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
@@ -76236,6 +76392,59 @@ public struct EnableAwsNetworkPerformanceMetricSubscriptionOutput: Swift.Sendabl
     }
 }
 
+public struct EnableAwsOrganizationsFeatureInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to enable, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+public struct EnableAwsOrganizationsFeatureOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
+public struct EnableAwsOrganizationsManagementInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The features to enable in the specified Amazon Web Services Region when you turn on the integration. Features that you pass here need no further enablement in that Region. To enable a feature later in the same Region, use [EnableAwsOrganizationsFeature](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_EnableAwsOrganizationsFeature.html).
+    public var features: [EC2ClientTypes.AwsOrganizationsFeature]?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        features: [EC2ClientTypes.AwsOrganizationsFeature]? = nil
+    ) {
+        self.dryRun = dryRun
+        self.features = features
+    }
+}
+
+public struct EnableAwsOrganizationsManagementOutput: Swift.Sendable {
+    /// Returns true if the request succeeds; otherwise, it returns an error.
+    public var `return`: Swift.Bool?
+
+    public init(
+        `return`: Swift.Bool? = nil
+    ) {
+        self.`return` = `return`
+    }
+}
+
 public struct EnableCapacityManagerInput: Swift.Sendable {
     /// Unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
@@ -77774,6 +77983,8 @@ extension EC2ClientTypes {
         ///
         /// * 12-digit account ID: Allow AMIs created by this account. One or more account IDs can be specified.
         ///
+        /// * Organization path: Allow AMIs whose owning account is in the specified organization or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths condition key, for example o-123/* for an organization or o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an organization path. For more information, see [Allow AMIs by organization path](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html#ami-organization-path-allowed-amis) in the Amazon EC2 User Guide.
+        ///
         /// * none: Allow AMIs created by your own account only.
         ///
         ///
@@ -78090,6 +78301,66 @@ public struct GetAwsNetworkPerformanceDataOutput: Swift.Sendable {
     ) {
         self.dataResponses = dataResponses
         self.nextToken = nextToken
+    }
+}
+
+public struct GetAwsOrganizationsFeatureStateInput: Swift.Sendable {
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// The feature to check, for example image-organization-path-stamping.
+    /// This member is required.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+
+    public init(
+        dryRun: Swift.Bool? = nil,
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil
+    ) {
+        self.dryRun = dryRun
+        self.feature = feature
+    }
+}
+
+extension EC2ClientTypes {
+
+    public enum AwsOrganizationsFeatureStateValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsOrganizationsFeatureStateValue] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "disabled"
+            case .enabled: return "enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetAwsOrganizationsFeatureStateOutput: Swift.Sendable {
+    /// The feature whose state is returned.
+    public var feature: EC2ClientTypes.AwsOrganizationsFeature?
+    /// The state of the feature in the specified Amazon Web Services Region.
+    public var state: EC2ClientTypes.AwsOrganizationsFeatureStateValue?
+
+    public init(
+        feature: EC2ClientTypes.AwsOrganizationsFeature? = nil,
+        state: EC2ClientTypes.AwsOrganizationsFeatureStateValue? = nil
+    ) {
+        self.feature = feature
+        self.state = state
     }
 }
 
@@ -93579,6 +93850,8 @@ extension EC2ClientTypes {
         ///
         /// * 12-digit account ID: Allow AMIs created by the specified accounts. One or more account IDs can be specified.
         ///
+        /// * Organization path: Allow AMIs whose owning account is in the specified organization or organizational unit (OU). Use the format of the aws:PrincipalOrgPaths condition key, for example o-123/* for an organization or o-123/r-xxx/ou-def/ for an OU. An AMI matches only if it has an organization path. For more information, see [Allow AMIs by organization path](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html#ami-organization-path-allowed-amis) in the Amazon EC2 User Guide.
+        ///
         /// * none: Allow AMIs created by your own account only. When none is specified, no other values can be specified.
         ///
         ///
@@ -100611,6 +100884,20 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension DisableAwsOrganizationsFeatureInput {
+
+    static func urlPathProvider(_ value: DisableAwsOrganizationsFeatureInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisableAwsOrganizationsManagementInput {
+
+    static func urlPathProvider(_ value: DisableAwsOrganizationsManagementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DisableCapacityManagerInput {
 
     static func urlPathProvider(_ value: DisableCapacityManagerInput) -> Swift.String? {
@@ -100912,6 +101199,20 @@ extension EnableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension EnableAwsOrganizationsFeatureInput {
+
+    static func urlPathProvider(_ value: EnableAwsOrganizationsFeatureInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableAwsOrganizationsManagementInput {
+
+    static func urlPathProvider(_ value: EnableAwsOrganizationsManagementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension EnableCapacityManagerInput {
 
     static func urlPathProvider(_ value: EnableCapacityManagerInput) -> Swift.String? {
@@ -101132,6 +101433,13 @@ extension GetAssociatedIpv6PoolCidrsInput {
 extension GetAwsNetworkPerformanceDataInput {
 
     static func urlPathProvider(_ value: GetAwsNetworkPerformanceDataInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetAwsOrganizationsFeatureStateInput {
+
+    static func urlPathProvider(_ value: GetAwsOrganizationsFeatureStateInput) -> Swift.String? {
         return "/"
     }
 }
@@ -105999,6 +106307,7 @@ extension CreateVolumeInput {
         try writer["Throughput"].write(value.throughput)
         try writer["TrimOnAttach"].write(value.trimOnAttach)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeType"].write(value.volumeType)
         try writer["Action"].write("CreateVolume")
         try writer["Version"].write("2016-11-15")
@@ -111349,6 +111658,27 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension DisableAwsOrganizationsFeatureInput {
+
+    static func write(value: DisableAwsOrganizationsFeatureInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("DisableAwsOrganizationsFeature")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension DisableAwsOrganizationsManagementInput {
+
+    static func write(value: DisableAwsOrganizationsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Action"].write("DisableAwsOrganizationsManagement")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension DisableCapacityManagerInput {
 
     static func write(value: DisableCapacityManagerInput?, to writer: SmithyFormURL.Writer) throws {
@@ -111867,6 +112197,30 @@ extension EnableAwsNetworkPerformanceMetricSubscriptionInput {
     }
 }
 
+extension EnableAwsOrganizationsFeatureInput {
+
+    static func write(value: EnableAwsOrganizationsFeatureInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("EnableAwsOrganizationsFeature")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension EnableAwsOrganizationsManagementInput {
+
+    static func write(value: EnableAwsOrganizationsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        if !(value.features?.isEmpty ?? true) {
+            try writer["Feature"].writeList(value.features, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EC2ClientTypes.AwsOrganizationsFeature>().write(value:to:), memberNodeInfo: "Item", isFlattened: true)
+        }
+        try writer["Action"].write("EnableAwsOrganizationsManagement")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
 extension EnableCapacityManagerInput {
 
     static func write(value: EnableCapacityManagerInput?, to writer: SmithyFormURL.Writer) throws {
@@ -112263,6 +112617,17 @@ extension GetAwsNetworkPerformanceDataInput {
         try writer["NextToken"].write(value.nextToken)
         try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
         try writer["Action"].write("GetAwsNetworkPerformanceData")
+        try writer["Version"].write("2016-11-15")
+    }
+}
+
+extension GetAwsOrganizationsFeatureStateInput {
+
+    static func write(value: GetAwsOrganizationsFeatureStateInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DryRun"].write(value.dryRun)
+        try writer["Feature"].write(value.feature)
+        try writer["Action"].write("GetAwsOrganizationsFeatureState")
         try writer["Version"].write("2016-11-15")
     }
 }
@@ -118551,6 +118916,7 @@ extension CreateVolumeOutput {
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.volumeId = try reader["volumeId"].readIfPresent()
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeType = try reader["volumeType"].readIfPresent()
         return value
     }
@@ -122885,6 +123251,30 @@ extension DisableAwsNetworkPerformanceMetricSubscriptionOutput {
     }
 }
 
+extension DisableAwsOrganizationsFeatureOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableAwsOrganizationsFeatureOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisableAwsOrganizationsFeatureOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
+extension DisableAwsOrganizationsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableAwsOrganizationsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisableAwsOrganizationsManagementOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
 extension DisableCapacityManagerOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableCapacityManagerOutput {
@@ -123405,6 +123795,30 @@ extension EnableAwsNetworkPerformanceMetricSubscriptionOutput {
     }
 }
 
+extension EnableAwsOrganizationsFeatureOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableAwsOrganizationsFeatureOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = EnableAwsOrganizationsFeatureOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
+extension EnableAwsOrganizationsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableAwsOrganizationsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = EnableAwsOrganizationsManagementOutput()
+        value.`return` = try reader["return"].readIfPresent()
+        return value
+    }
+}
+
 extension EnableCapacityManagerOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableCapacityManagerOutput {
@@ -123804,6 +124218,19 @@ extension GetAwsNetworkPerformanceDataOutput {
         var value = GetAwsNetworkPerformanceDataOutput()
         value.dataResponses = try reader["dataResponseSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.DataResponse.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetAwsOrganizationsFeatureStateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAwsOrganizationsFeatureStateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAwsOrganizationsFeatureStateOutput()
+        value.feature = try reader["feature"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
         return value
     }
 }
@@ -133900,6 +134327,32 @@ enum DisableAwsNetworkPerformanceMetricSubscriptionOutputError {
     }
 }
 
+enum DisableAwsOrganizationsFeatureOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisableAwsOrganizationsManagementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DisableCapacityManagerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -134459,6 +134912,32 @@ enum EnableAwsNetworkPerformanceMetricSubscriptionOutputError {
     }
 }
 
+enum EnableAwsOrganizationsFeatureOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableAwsOrganizationsManagementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum EnableCapacityManagerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -134863,6 +135342,19 @@ enum GetAssociatedIpv6PoolCidrsOutputError {
 }
 
 enum GetAwsNetworkPerformanceDataOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAwsOrganizationsFeatureStateOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -141257,6 +141749,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         try writer["SnapshotId"].write(value.snapshotId)
         try writer["Throughput"].write(value.throughput)
         try writer["VolumeInitializationRate"].write(value.volumeInitializationRate)
+        try writer["VolumePlacement"].write(value.volumePlacement, with: EC2ClientTypes.VolumePlacement.write(value:to:))
         try writer["VolumeSize"].write(value.volumeSize)
         try writer["VolumeType"].write(value.volumeType)
     }
@@ -141278,6 +141771,7 @@ extension EC2ClientTypes.EbsBlockDevice {
         value.volumeInitializationRate = try reader["VolumeInitializationRate"].readIfPresent()
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.ebsCardIndex = try reader["EbsCardIndex"].readIfPresent()
+        value.volumePlacement = try reader["VolumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacement.read(from:))
         return value
     }
 }
@@ -142832,6 +143326,7 @@ extension EC2ClientTypes.Image {
         value.imageWatermarks = try reader["imageWatermarkSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.ImageWatermark.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.scanResults = try reader["scanResults"].readIfPresent(with: EC2ClientTypes.ScanResults.read(from:))
         value.instanceTypeSpecification = try reader["instanceTypeSpecification"].readIfPresent(with: EC2ClientTypes.InstanceTypeSpecification.read(from:))
+        value.ownerOrganizationPaths = try reader["ownerOrganizationPathSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.OwnerOrganizationPath.read(from:), memberNodeInfo: "item", isFlattened: false)
         value.imageId = try reader["imageId"].readIfPresent()
         value.imageLocation = try reader["imageLocation"].readIfPresent()
         value.state = try reader["imageState"].readIfPresent()
@@ -147548,6 +148043,16 @@ extension EC2ClientTypes.OutpostLag {
         value.localGatewayVirtualInterfaceIds = try reader["localGatewayVirtualInterfaceIdSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         value.serviceLinkVirtualInterfaceIds = try reader["serviceLinkVirtualInterfaceIdSet"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "item", isFlattened: false)
         value.tags = try reader["tagSet"].readListIfPresent(memberReadingClosure: EC2ClientTypes.Tag.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension EC2ClientTypes.OwnerOrganizationPath {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.OwnerOrganizationPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.OwnerOrganizationPath()
+        value.path = try reader["path"].readIfPresent()
         return value
     }
 }
@@ -152777,6 +153282,7 @@ extension EC2ClientTypes.Volume {
         value.sseType = try reader["sseType"].readIfPresent()
         value.`operator` = try reader["operator"].readIfPresent(with: EC2ClientTypes.OperatorResponse.read(from:))
         value.volumeInitializationRate = try reader["volumeInitializationRate"].readIfPresent()
+        value.volumePlacement = try reader["volumePlacement"].readIfPresent(with: EC2ClientTypes.VolumePlacementResponse.read(from:))
         value.volumeArn = try reader["volumeArn"].readIfPresent()
         value.ownerId = try reader["ownerId"].readIfPresent()
         value.multiAvailabilityZoneConfiguration = try reader["multiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
@@ -152865,6 +153371,34 @@ extension EC2ClientTypes.VolumeModification {
         value.targetMultiAvailabilityZoneConfiguration = try reader["targetMultiAvailabilityZoneConfiguration"].readIfPresent(with: EC2ClientTypes.MultiAvailabilityZoneVolumeConfiguration.read(from:))
         value.targetTrimOnAttach = try reader["targetTrimOnAttach"].readIfPresent()
         value.originalTrimOnAttach = try reader["originalTrimOnAttach"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacement {
+
+    static func write(value: EC2ClientTypes.VolumePlacement?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["GroupId"].write(value.groupId)
+        try writer["PartitionNumber"].write(value.partitionNumber)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacement()
+        value.groupId = try reader["GroupId"].readIfPresent()
+        value.partitionNumber = try reader["PartitionNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension EC2ClientTypes.VolumePlacementResponse {
+
+    static func read(from reader: SmithyXML.Reader) throws -> EC2ClientTypes.VolumePlacementResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EC2ClientTypes.VolumePlacementResponse()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.partitionNumber = try reader["partitionNumber"].readIfPresent()
         return value
     }
 }

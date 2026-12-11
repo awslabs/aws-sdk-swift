@@ -14,6 +14,7 @@ import class AWSClientRuntime.AmzSdkRequestMiddleware
 import class AWSClientRuntime.DefaultAWSClientPlugin
 import class AWSSDKIdentity.DefaultAWSCredentialIdentityResolverChain
 import class ClientRuntime.ClientBuilder
+import class ClientRuntime.ClientSkew
 import class ClientRuntime.DefaultClientPlugin
 import class ClientRuntime.HttpClientConfiguration
 @_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
@@ -21,7 +22,7 @@ import class ClientRuntime.OrchestratorTelemetry
 import class ClientRuntime.SdkHttpClient
 import class Smithy.Context
 import class Smithy.ContextBuilder
-import enum AWSClientRuntime.AWSClockSkewProvider
+import enum AWSClientRuntime.AWSClockSkewErrorClassifier
 import enum AWSClientRuntime.AWSRetryErrorInfoProvider
 import enum AWSClientRuntime.AWSRetryMode
 import enum AWSSDKChecksums.AWSChecksumCalculationMode
@@ -60,8 +61,8 @@ import struct ClientRuntime.SendableInterceptorProviderBox
 import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
+import struct Smithy.Document
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -74,6 +75,7 @@ public final class PartnerCentralAccountClient: AWSClientRuntime.AWSServiceClien
     public let config: PartnerCentralAccountClient.PartnerCentralAccountClientConfig
     let serviceName = "PartnerCentral Account"
     let retryStrategy: SmithyRetries.DefaultRetryStrategy
+    let clientSkew: ClientRuntime.ClientSkew?
 
     @available(*, deprecated, message: "Use PartnerCentralAccountClient.PartnerCentralAccountClientConfig instead")
     public typealias Config = PartnerCentralAccountClient.PartnerCentralAccountClientConfiguration
@@ -84,6 +86,7 @@ public final class PartnerCentralAccountClient: AWSClientRuntime.AWSServiceClien
         client = ClientRuntime.SdkHttpClient(engine: config.httpClientEngine, config: config.httpClientConfiguration)
         self.config = config
         self.retryStrategy = SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions)
+        self.clientSkew = config.disableClockSkewCorrection ? nil : ClientRuntime.ClientSkew()
     }
 
     @available(*, deprecated, message: "Use init(config: PartnerCentralAccountClient.PartnerCentralAccountClientConfig) instead")
@@ -128,6 +131,7 @@ extension PartnerCentralAccountClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -174,6 +178,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -200,6 +205,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -229,6 +235,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -255,6 +262,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -285,6 +293,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -315,6 +324,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Account"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -359,6 +369,7 @@ extension PartnerCentralAccountClient {
         public var telemetryProvider: ClientRuntime.TelemetryProvider
         public var retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions
         public var clientLogMode: ClientRuntime.ClientLogMode
+        public var disableClockSkewCorrection: Swift.Bool
         public var endpoint: Swift.String?
         public var idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator
         public var httpClientEngine: SmithyHTTPAPI.HTTPClient
@@ -405,6 +416,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -431,6 +443,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -460,6 +473,7 @@ extension PartnerCentralAccountClient {
             telemetryProvider: ClientRuntime.TelemetryProvider? = nil,
             retryStrategyOptions: SmithyRetriesAPI.RetryStrategyOptions? = nil,
             clientLogMode: ClientRuntime.ClientLogMode? = nil,
+            disableClockSkewCorrection: Swift.Bool? = nil,
             endpoint: Swift.String? = nil,
             idempotencyTokenGenerator: ClientRuntime.IdempotencyTokenGenerator? = nil,
             httpClientEngine: SmithyHTTPAPI.HTTPClient? = nil,
@@ -486,6 +500,7 @@ extension PartnerCentralAccountClient {
             self.telemetryProvider = telemetryProvider ?? ClientRuntime.DefaultTelemetry.provider
             self.retryStrategyOptions = try retryStrategyOptions ?? AWSClientConfigDefaultsProvider.retryStrategyOptions(awsRetryMode, maxAttempts, sdkID: "PartnerCentral Account")
             self.clientLogMode = clientLogMode ?? AWSClientConfigDefaultsProvider.clientLogMode()
+            self.disableClockSkewCorrection = try disableClockSkewCorrection ?? AWSClientConfigDefaultsProvider.disableClockSkewCorrection()
             self.endpoint = endpoint
             self.idempotencyTokenGenerator = idempotencyTokenGenerator ?? AWSClientConfigDefaultsProvider.idempotencyTokenGenerator()
             self.httpClientEngine = httpClientEngine ?? AWSClientConfigDefaultsProvider.httpClientEngine(httpClientConfiguration)
@@ -516,6 +531,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: nil,
                 retryStrategyOptions: nil,
                 clientLogMode: nil,
+                disableClockSkewCorrection: nil,
                 endpoint: nil,
                 idempotencyTokenGenerator: nil,
                 httpClientEngine: nil,
@@ -546,6 +562,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: ClientRuntime.DefaultTelemetry.provider,
                 retryStrategyOptions: try AWSClientConfigDefaultsProvider.retryStrategyOptions(sdkID: "PartnerCentral Account"),
                 clientLogMode: AWSClientConfigDefaultsProvider.clientLogMode(),
+                disableClockSkewCorrection: try AWSClientConfigDefaultsProvider.disableClockSkewCorrection(),
                 endpoint: nil,
                 idempotencyTokenGenerator: AWSClientConfigDefaultsProvider.idempotencyTokenGenerator(),
                 httpClientEngine: AWSClientConfigDefaultsProvider.httpClientEngine(),
@@ -580,6 +597,7 @@ extension PartnerCentralAccountClient {
                 telemetryProvider: self.telemetryProvider,
                 retryStrategyOptions: self.retryStrategyOptions,
                 clientLogMode: self.clientLogMode,
+                disableClockSkewCorrection: self.disableClockSkewCorrection,
                 endpoint: self.endpoint,
                 idempotencyTokenGenerator: self.idempotencyTokenGenerator,
                 httpClientEngine: self.httpClientEngine,
@@ -633,7 +651,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func acceptConnectionInvitation(input: AcceptConnectionInvitationInput) async throws -> AcceptConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -664,7 +682,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AcceptConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -675,7 +694,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AcceptConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AcceptConnectionInvitationInput, AcceptConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -713,7 +732,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func associateAwsTrainingCertificationEmailDomain(input: AssociateAwsTrainingCertificationEmailDomainInput) async throws -> AssociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -744,7 +763,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<AssociateAwsTrainingCertificationEmailDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -755,13 +775,254 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateAwsTrainingCertificationEmailDomainInput, AssociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "AssociateAwsTrainingCertificationEmailDomain")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `AssociateBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Links an item in a business plan to an opportunity or a campaign in AWS Partner Central. If the link already exists, the request succeeds without changing anything. You can link items in a plan of any status, and each item can have up to 20 associations.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `AssociateBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `AssociateBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func associateBusinessPlan(input: AssociateBusinessPlanInput) async throws -> AssociateBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.associateBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "associateBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<AssociateBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<AssociateBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.AssociateBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<AssociateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<AssociateBusinessPlanInput, AssociateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "AssociateBusinessPlan")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CancelBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Cancels a business plan in DRAFT, IN_REVIEW, or ACTIVE status and returns the canceled plan. You can't undo this action. Canceling an IN_REVIEW plan also cancels its open submission task.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CancelBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CancelBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func cancelBusinessPlan(input: CancelBusinessPlanInput) async throws -> CancelBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.cancelBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "cancelBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CancelBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CancelBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.CancelBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBusinessPlanInput, CancelBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CancelBusinessPlan")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CancelBusinessPlanSubmissionTask` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Cancels the open submission task of a business plan, which withdraws the plan from review. The task status changes to CANCELED, and the plan returns from IN_REVIEW to DRAFT status. You can cancel only the plan's most recent submission task, and only while its status is IN_PROGRESS.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CancelBusinessPlanSubmissionTaskInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CancelBusinessPlanSubmissionTaskOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func cancelBusinessPlanSubmissionTask(input: CancelBusinessPlanSubmissionTaskInput) async throws -> CancelBusinessPlanSubmissionTaskOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.cancelBusinessPlanSubmissionTaskOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "cancelBusinessPlanSubmissionTask")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CancelBusinessPlanSubmissionTaskOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CancelBusinessPlanSubmissionTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.CancelBusinessPlanSubmissionTask"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelBusinessPlanSubmissionTaskInput, CancelBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CancelBusinessPlanSubmissionTask")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -793,7 +1054,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnection(input: CancelConnectionInput) async throws -> CancelConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -824,7 +1085,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelConnectionInput, CancelConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelConnectionInput, CancelConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelConnectionInput, CancelConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -835,7 +1097,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelConnectionInput, CancelConnectionOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInput, CancelConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInput, CancelConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInput, CancelConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInput, CancelConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -873,7 +1135,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelConnectionInvitation(input: CancelConnectionInvitationInput) async throws -> CancelConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -904,7 +1166,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -915,7 +1178,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelConnectionInvitationInput, CancelConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -953,7 +1216,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func cancelProfileUpdateTask(input: CancelProfileUpdateTaskInput) async throws -> CancelProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -984,7 +1247,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CancelProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -995,13 +1259,176 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CancelProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CancelProfileUpdateTaskInput, CancelProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CancelProfileUpdateTask")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Creates a business plan in DRAFT status. The UTC calendar year of EndedAt is the plan year, and it must be the current year or the next year. Plan names must be unique in your account for each catalog. If you don't provide an AnalysisDocument, the plan starts with a narrative template. The Rate of business plans per account per year quota limits how many business plans you can create each year. For more information, see [Quotas for the AWS Partner Central Account API](https://docs.aws.amazon.com/partner-central/latest/developer-guide/account-quotas.html). For more information about business plans, see [Working with business plans](https://docs.aws.amazon.com/partner-central/latest/developer-guide/working-with-business-plans-api.html) in the AWS Partner Central Developer Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ServiceQuotaExceededException` : The request was rejected because it would exceed a service quota or limit. This may occur when trying to create more resources than allowed by the service limits.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func createBusinessPlan(input: CreateBusinessPlanInput) async throws -> CreateBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.createBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.CreateBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBusinessPlanInput, CreateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateBusinessPlan")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `CreateBusinessPlanItem` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Creates an item in a business plan. An item is a goal, key performance indicator (KPI), initiative, or activity. The plan must be in DRAFT or ACTIVE status. The item's Detail must follow the plan's item schema. To get the schema, call GetBusinessPlanItemSchema. The Items per business plan quota limits how many items a plan can contain. For more information, see [Quotas for the AWS Partner Central Account API](https://docs.aws.amazon.com/partner-central/latest/developer-guide/account-quotas.html).
+    ///
+    /// - Parameter input: [no documentation found] (Type: `CreateBusinessPlanItemInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `CreateBusinessPlanItemOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ServiceQuotaExceededException` : The request was rejected because it would exceed a service quota or limit. This may occur when trying to create more resources than allowed by the service limits.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func createBusinessPlanItem(input: CreateBusinessPlanItemInput) async throws -> CreateBusinessPlanItemOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.createBusinessPlanItemOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "createBusinessPlanItem")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<CreateBusinessPlanItemOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<CreateBusinessPlanItemOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.CreateBusinessPlanItem"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateBusinessPlanItemInput, CreateBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreateBusinessPlanItem")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1034,7 +1461,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createConnectionInvitation(input: CreateConnectionInvitationInput) async throws -> CreateConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1065,7 +1492,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreateConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1076,7 +1504,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreateConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreateConnectionInvitationInput, CreateConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1113,7 +1541,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func createPartner(input: CreatePartnerInput) async throws -> CreatePartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1144,7 +1572,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<CreatePartnerInput, CreatePartnerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<CreatePartnerInput, CreatePartnerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<CreatePartnerInput, CreatePartnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<CreatePartnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1155,13 +1584,174 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<CreatePartnerInput, CreatePartnerOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<CreatePartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<CreatePartnerInput, CreatePartnerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerInput, CreatePartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<CreatePartnerInput, CreatePartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<CreatePartnerInput, CreatePartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "CreatePartner")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteBusinessPlanAttachment` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Deletes an attachment from a business plan and returns the details of the deleted attachment. The plan must be in DRAFT or ACTIVE status. You can't delete an attachment while an attachment import task for it is in progress.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteBusinessPlanAttachmentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteBusinessPlanAttachmentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func deleteBusinessPlanAttachment(input: DeleteBusinessPlanAttachmentInput) async throws -> DeleteBusinessPlanAttachmentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.deleteBusinessPlanAttachmentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteBusinessPlanAttachment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteBusinessPlanAttachmentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteBusinessPlanAttachmentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.DeleteBusinessPlanAttachment"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBusinessPlanAttachmentInput, DeleteBusinessPlanAttachmentOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteBusinessPlanAttachment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DeleteBusinessPlanItem` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Permanently deletes an item from a business plan. The plan must be in DRAFT status. Before you delete an item, remove its child activities, contribution links, and associations. To stop working on an item without deleting it, call UpdateBusinessPlanItem and set its Status to DROPPED.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DeleteBusinessPlanItemInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DeleteBusinessPlanItemOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func deleteBusinessPlanItem(input: DeleteBusinessPlanItemInput) async throws -> DeleteBusinessPlanItemOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.deleteBusinessPlanItemOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "deleteBusinessPlanItem")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DeleteBusinessPlanItemOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DeleteBusinessPlanItemOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.DeleteBusinessPlanItem"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DeleteBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DeleteBusinessPlanItemInput, DeleteBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DeleteBusinessPlanItem")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1192,7 +1782,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func disassociateAwsTrainingCertificationEmailDomain(input: DisassociateAwsTrainingCertificationEmailDomainInput) async throws -> DisassociateAwsTrainingCertificationEmailDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1223,7 +1813,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateAwsTrainingCertificationEmailDomainOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1234,13 +1825,92 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateAwsTrainingCertificationEmailDomainOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateAwsTrainingCertificationEmailDomainInput, DisassociateAwsTrainingCertificationEmailDomainOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisassociateAwsTrainingCertificationEmailDomain")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DisassociateBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Removes the link between an item in a business plan and an opportunity or a campaign. If the link doesn't exist, the request succeeds without changing anything.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DisassociateBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DisassociateBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func disassociateBusinessPlan(input: DisassociateBusinessPlanInput) async throws -> DisassociateBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.disassociateBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "disassociateBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DisassociateBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DisassociateBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.DisassociateBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisassociateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisassociateBusinessPlanInput, DisassociateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisassociateBusinessPlan")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1271,7 +1941,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getAllianceLeadContact(input: GetAllianceLeadContactInput) async throws -> GetAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1301,7 +1971,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetAllianceLeadContactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1312,13 +1983,565 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAllianceLeadContactInput, GetAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetAllianceLeadContact")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the details of a business plan. To get the plan's items, attachments, and change history, call ListBusinessPlanItems, ListBusinessPlanAttachments, and ListBusinessPlanHistory.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlan(input: GetBusinessPlanInput) async throws -> GetBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanInput, GetBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlan")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanAttachment` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the details of an attachment in a business plan and a presigned URL that you can use to download the file. You can get an attachment only after its attachment import task succeeds.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanAttachmentInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanAttachmentOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanAttachment(input: GetBusinessPlanAttachmentInput) async throws -> GetBusinessPlanAttachmentOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanAttachmentOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanAttachment")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanAttachmentOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanAttachmentOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanAttachment"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanAttachmentInput, GetBusinessPlanAttachmentOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanAttachment")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanAttachmentImportTask` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the details of an attachment import task. If the task status is FAILED, ErrorDetailList describes why the file wasn't attached.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanAttachmentImportTaskInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanAttachmentImportTaskOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanAttachmentImportTask(input: GetBusinessPlanAttachmentImportTaskInput) async throws -> GetBusinessPlanAttachmentImportTaskOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanAttachmentImportTaskOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanAttachmentImportTask")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanAttachmentImportTaskOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanAttachmentImportTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanAttachmentImportTask"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanAttachmentImportTaskInput, GetBusinessPlanAttachmentImportTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanAttachmentImportTask")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanItem` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the details of an item in a business plan, including its Detail. You can get the items of a plan in any status.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanItemInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanItemOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanItem(input: GetBusinessPlanItemInput) async throws -> GetBusinessPlanItemOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanItemOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanItem")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanItemOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanItemOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanItem"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanItemInput, GetBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanItem")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanItemSchema` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the JSON Schema (draft-07) that the items of a business plan must follow. Use the schema to build the Detail of each item. A plan keeps the schema that it was created with.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanItemSchemaInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanItemSchemaOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanItemSchema(input: GetBusinessPlanItemSchemaInput) async throws -> GetBusinessPlanItemSchemaOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanItemSchemaOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanItemSchema")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanItemSchemaOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanItemSchemaOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanItemSchema"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanItemSchemaOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanItemSchemaInput, GetBusinessPlanItemSchemaOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanItemSchema")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanSettings` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns your business plan settings for a catalog, including whether you allow AWS to make changes to your business plans. If you have never turned on AWS engagement in the catalog, AllowAwsEngagement is DISABLED.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanSettingsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanSettingsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanSettings(input: GetBusinessPlanSettingsInput) async throws -> GetBusinessPlanSettingsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanSettingsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanSettings")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanSettingsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanSettingsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanSettings"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanSettingsInput, GetBusinessPlanSettingsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanSettings")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetBusinessPlanSubmissionTask` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Returns the details of a submission task. When AWS approves the plan, the task status is SUCCEEDED and the plan status is ACTIVE. When AWS asks for changes, the task status is FAILED, ErrorDetailList contains the reason REWORK_NEEDED, and the plan returns to DRAFT status.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetBusinessPlanSubmissionTaskInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetBusinessPlanSubmissionTaskOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func getBusinessPlanSubmissionTask(input: GetBusinessPlanSubmissionTaskInput) async throws -> GetBusinessPlanSubmissionTaskOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.getBusinessPlanSubmissionTaskOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getBusinessPlanSubmissionTask")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetBusinessPlanSubmissionTaskOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetBusinessPlanSubmissionTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.GetBusinessPlanSubmissionTask"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetBusinessPlanSubmissionTaskInput, GetBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetBusinessPlanSubmissionTask")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -1349,7 +2572,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnection(input: GetConnectionInput) async throws -> GetConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1379,7 +2602,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInput, GetConnectionOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInput, GetConnectionOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1390,7 +2614,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionInput, GetConnectionOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInput, GetConnectionOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInput, GetConnectionOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInput, GetConnectionOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1427,7 +2651,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionInvitation(input: GetConnectionInvitationInput) async throws -> GetConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1457,7 +2681,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1468,7 +2693,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionInvitationInput, GetConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1504,7 +2729,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getConnectionPreferences(input: GetConnectionPreferencesInput) async throws -> GetConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1534,7 +2759,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetConnectionPreferencesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1545,7 +2771,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetConnectionPreferencesInput, GetConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1582,7 +2808,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getPartner(input: GetPartnerInput) async throws -> GetPartnerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1612,7 +2838,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetPartnerInput, GetPartnerOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetPartnerInput, GetPartnerOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetPartnerInput, GetPartnerOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetPartnerOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1623,7 +2850,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetPartnerInput, GetPartnerOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetPartnerOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetPartnerInput, GetPartnerOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerInput, GetPartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetPartnerInput, GetPartnerOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetPartnerInput, GetPartnerOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1660,7 +2887,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileUpdateTask(input: GetProfileUpdateTaskInput) async throws -> GetProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1690,7 +2917,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1701,7 +2929,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileUpdateTaskInput, GetProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1738,7 +2966,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getProfileVisibility(input: GetProfileVisibilityInput) async throws -> GetProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1768,7 +2996,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetProfileVisibilityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1779,7 +3008,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetProfileVisibilityInput, GetProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1816,7 +3045,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationDetails(input: GetQualificationsAssociationDetailsInput) async throws -> GetQualificationsAssociationDetailsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1846,7 +3075,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsAssociationDetailsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1857,7 +3087,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationDetailsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationDetailsInput, GetQualificationsAssociationDetailsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1894,7 +3124,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsAssociationTask(input: GetQualificationsAssociationTaskInput) async throws -> GetQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1924,7 +3154,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsAssociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -1935,7 +3166,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsAssociationTaskInput, GetQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -1972,7 +3203,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getQualificationsDisassociationTask(input: GetQualificationsDisassociationTaskInput) async throws -> GetQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2002,7 +3233,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetQualificationsDisassociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2013,7 +3245,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetQualificationsDisassociationTaskInput, GetQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2050,7 +3282,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func getVerification(input: GetVerificationInput) async throws -> GetVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2080,7 +3312,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVerificationInput, GetVerificationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetVerificationInput, GetVerificationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVerificationInput, GetVerificationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<GetVerificationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2091,13 +3324,563 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetVerificationInput, GetVerificationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVerificationInput, GetVerificationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVerificationInput, GetVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVerificationInput, GetVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVerificationInput, GetVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetVerification")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanAssociations` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists the associations between your business plan items and opportunities or campaigns, newest first. To narrow the results, filter by plan, by associated resource, or by both. Without filters, the operation lists the associations of all your plans in the catalog. If the response includes NextToken, call the operation again with that token to get the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanAssociationsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanAssociationsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanAssociations(input: ListBusinessPlanAssociationsInput) async throws -> ListBusinessPlanAssociationsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanAssociationsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanAssociations")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanAssociationsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanAssociationsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanAssociations"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAssociationsInput, ListBusinessPlanAssociationsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanAssociations")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanAttachmentImportTasks` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists the attachment import tasks of a business plan, newest first. If the response includes NextToken, call the operation again with that token to get the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanAttachmentImportTasksInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanAttachmentImportTasksOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanAttachmentImportTasks(input: ListBusinessPlanAttachmentImportTasksInput) async throws -> ListBusinessPlanAttachmentImportTasksOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanAttachmentImportTasksOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanAttachmentImportTasks")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanAttachmentImportTasksOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanAttachmentImportTasksOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanAttachmentImportTasks"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAttachmentImportTasksOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAttachmentImportTasksInput, ListBusinessPlanAttachmentImportTasksOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanAttachmentImportTasks")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanAttachments` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists the attachments of a business plan in file name order. The list includes only attachments whose import task succeeded. A page can contain fewer results than MaxResults, or none, while more results remain. If the response includes NextToken, call the operation again with that token to get the next page. To download a file, call GetBusinessPlanAttachment.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanAttachmentsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanAttachmentsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanAttachments(input: ListBusinessPlanAttachmentsInput) async throws -> ListBusinessPlanAttachmentsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanAttachmentsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanAttachments")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanAttachmentsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanAttachmentsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanAttachments"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanAttachmentsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanAttachmentsInput, ListBusinessPlanAttachmentsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanAttachments")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanHistory` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists the change history of a business plan and its items, newest first. Each entry lists the attributes that one change modified, and whether you or AWS made the change. If the response includes NextToken, call the operation again with that token to get the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanHistoryInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanHistoryOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanHistory(input: ListBusinessPlanHistoryInput) async throws -> ListBusinessPlanHistoryOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanHistoryOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanHistory")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanHistoryOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanHistoryOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanHistory"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanHistoryOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanHistoryInput, ListBusinessPlanHistoryOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanHistory")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanItems` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists business plan items, most recently updated first. To list the items of one plan, provide PlanIdentifier. If you don't, the operation lists the items of all your plans in the catalog. If the response includes NextToken, call the operation again with that token to get the next page. The filters match item fields such as Type and Status, not the fields in an item's Detail. Use ParentItemId to list an initiative's activities, ContributionByItemId to list the goals and key performance indicators (KPIs) that an item contributes to, and ContributionToItemId to list the items that contribute to a goal or KPI.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanItemsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanItemsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanItems(input: ListBusinessPlanItemsInput) async throws -> ListBusinessPlanItemsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanItemsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanItems")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanItemsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanItemsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanItems"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanItemsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanItemsInput, ListBusinessPlanItemsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanItems")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlanSubmissionTasks` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists the submission tasks of a business plan, newest first. The list includes every time that the plan was submitted for review. If the response includes NextToken, call the operation again with that token to get the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlanSubmissionTasksInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlanSubmissionTasksOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlanSubmissionTasks(input: ListBusinessPlanSubmissionTasksInput) async throws -> ListBusinessPlanSubmissionTasksOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlanSubmissionTasksOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlanSubmissionTasks")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlanSubmissionTasksOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlanSubmissionTasksOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlanSubmissionTasks"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlanSubmissionTasksOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlanSubmissionTasksInput, ListBusinessPlanSubmissionTasksOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlanSubmissionTasks")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `ListBusinessPlans` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Lists your business plans in a catalog, most recently updated first. You can filter the results by status, name, location, and end date. If the response includes NextToken, call the operation again with that token to get the next page.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `ListBusinessPlansInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `ListBusinessPlansOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func listBusinessPlans(input: ListBusinessPlansInput) async throws -> ListBusinessPlansOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.listBusinessPlansOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "listBusinessPlans")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<ListBusinessPlansOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<ListBusinessPlansOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.ListBusinessPlans"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListBusinessPlansOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListBusinessPlansInput, ListBusinessPlansOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "ListBusinessPlans")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2127,7 +3910,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnectionInvitations(input: ListConnectionInvitationsInput) async throws -> ListConnectionInvitationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2157,7 +3940,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionInvitationsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2168,7 +3952,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionInvitationsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionInvitationsInput, ListConnectionInvitationsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2204,7 +3988,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listConnections(input: ListConnectionsInput) async throws -> ListConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2234,7 +4018,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListConnectionsInput, ListConnectionsOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListConnectionsInput, ListConnectionsOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListConnectionsOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2245,7 +4030,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListConnectionsInput, ListConnectionsOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListConnectionsOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListConnectionsInput, ListConnectionsOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListConnectionsInput, ListConnectionsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListConnectionsInput, ListConnectionsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2281,7 +4066,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listPartners(input: ListPartnersInput) async throws -> ListPartnersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2311,7 +4096,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListPartnersInput, ListPartnersOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListPartnersInput, ListPartnersOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListPartnersInput, ListPartnersOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListPartnersOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2322,7 +4108,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListPartnersInput, ListPartnersOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListPartnersOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListPartnersInput, ListPartnersOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnersInput, ListPartnersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListPartnersInput, ListPartnersOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListPartnersInput, ListPartnersOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2359,7 +4145,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2389,7 +4175,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<ListTagsForResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2400,7 +4187,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<ListTagsForResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<ListTagsForResourceInput, ListTagsForResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2437,7 +4224,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putAllianceLeadContact(input: PutAllianceLeadContactInput) async throws -> PutAllianceLeadContactOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2467,7 +4254,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutAllianceLeadContactOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2478,13 +4266,93 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutAllianceLeadContactOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutAllianceLeadContactInput, PutAllianceLeadContactOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutAllianceLeadContact")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutBusinessPlanSettings` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Updates your business plan settings for a catalog. To allow AWS to make changes to your business plans in the catalog, set AllowAwsEngagement to ENABLED. To stop allowing changes, set it to DISABLED. The setting doesn't affect AWS access to view your plans. AWS can make changes only when your account also has the AWSServiceRoleForPartnerCentralAccount service-linked role. This operation doesn't create the role. For more information, see [Managing service-linked roles for business plans](https://docs.aws.amazon.com/partner-central/latest/getting-started/using-roles-for-partner-central-account.html) in the AWS Partner Central Getting Started Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutBusinessPlanSettingsInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutBusinessPlanSettingsOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func putBusinessPlanSettings(input: PutBusinessPlanSettingsInput) async throws -> PutBusinessPlanSettingsOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.putBusinessPlanSettingsOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putBusinessPlanSettings")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutBusinessPlanSettingsOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutBusinessPlanSettingsOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.PutBusinessPlanSettings"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutBusinessPlanSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutBusinessPlanSettingsInput, PutBusinessPlanSettingsOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutBusinessPlanSettings")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2516,7 +4384,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func putProfileVisibility(input: PutProfileVisibilityInput) async throws -> PutProfileVisibilityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2546,7 +4414,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<PutProfileVisibilityOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2557,7 +4426,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutProfileVisibilityOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutProfileVisibilityInput, PutProfileVisibilityOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2595,7 +4464,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func rejectConnectionInvitation(input: RejectConnectionInvitationInput) async throws -> RejectConnectionInvitationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2626,7 +4495,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<RejectConnectionInvitationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2637,7 +4507,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<RejectConnectionInvitationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<RejectConnectionInvitationInput, RejectConnectionInvitationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2674,7 +4544,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func sendEmailVerificationCode(input: SendEmailVerificationCodeInput) async throws -> SendEmailVerificationCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2704,7 +4574,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<SendEmailVerificationCodeOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2715,13 +4586,176 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SendEmailVerificationCodeOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SendEmailVerificationCodeInput, SendEmailVerificationCodeOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "SendEmailVerificationCode")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `StartBusinessPlanAttachmentImportTask` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Starts a task that attaches a file to a business plan. In FileUrl, provide an HTTPS URL for the file. The plan must be in DRAFT or ACTIVE status. The attachment's file name is the last segment of the URL path. If the plan already has an attachment with that name, the new file replaces it. To check whether the file was attached, call GetBusinessPlanAttachmentImportTask. The Attachments per business plan quota limits how many attachments a plan can contain, including imports in progress. For more information, see [Quotas for the AWS Partner Central Account API](https://docs.aws.amazon.com/partner-central/latest/developer-guide/account-quotas.html).
+    ///
+    /// - Parameter input: [no documentation found] (Type: `StartBusinessPlanAttachmentImportTaskInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `StartBusinessPlanAttachmentImportTaskOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ServiceQuotaExceededException` : The request was rejected because it would exceed a service quota or limit. This may occur when trying to create more resources than allowed by the service limits.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func startBusinessPlanAttachmentImportTask(input: StartBusinessPlanAttachmentImportTaskInput) async throws -> StartBusinessPlanAttachmentImportTaskOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.startBusinessPlanAttachmentImportTaskOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "startBusinessPlanAttachmentImportTask")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<StartBusinessPlanAttachmentImportTaskOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartBusinessPlanAttachmentImportTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.StartBusinessPlanAttachmentImportTask"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBusinessPlanAttachmentImportTaskInput, StartBusinessPlanAttachmentImportTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StartBusinessPlanAttachmentImportTask")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `StartBusinessPlanSubmissionTask` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Submits a business plan in DRAFT status for AWS review. The plan status changes to IN_REVIEW, and the task status is IN_PROGRESS. To get the result of the review, call GetBusinessPlanSubmissionTask. The plan must contain the content that its item schema requires. A plan can have only one open submission task. For more information, see [Working with business plans](https://docs.aws.amazon.com/partner-central/latest/developer-guide/working-with-business-plans-api.html) in the AWS Partner Central Developer Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `StartBusinessPlanSubmissionTaskInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `StartBusinessPlanSubmissionTaskOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func startBusinessPlanSubmissionTask(input: StartBusinessPlanSubmissionTaskInput) async throws -> StartBusinessPlanSubmissionTaskOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.startBusinessPlanSubmissionTaskOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "startBusinessPlanSubmissionTask")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.IdempotencyTokenMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(keyPath: \.clientToken))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<StartBusinessPlanSubmissionTaskOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<StartBusinessPlanSubmissionTaskOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.StartBusinessPlanSubmissionTask"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartBusinessPlanSubmissionTaskInput, StartBusinessPlanSubmissionTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "StartBusinessPlanSubmissionTask")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -2754,7 +4788,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startProfileUpdateTask(input: StartProfileUpdateTaskInput) async throws -> StartProfileUpdateTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2785,7 +4819,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartProfileUpdateTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2796,7 +4831,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartProfileUpdateTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartProfileUpdateTaskInput, StartProfileUpdateTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2834,7 +4869,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsAssociationTask(input: StartQualificationsAssociationTaskInput) async throws -> StartQualificationsAssociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2865,7 +4900,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartQualificationsAssociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2876,7 +4912,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsAssociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsAssociationTaskInput, StartQualificationsAssociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2914,7 +4950,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startQualificationsDisassociationTask(input: StartQualificationsDisassociationTaskInput) async throws -> StartQualificationsDisassociationTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2945,7 +4981,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartQualificationsDisassociationTaskOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -2956,7 +4993,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartQualificationsDisassociationTaskOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartQualificationsDisassociationTaskInput, StartQualificationsDisassociationTaskOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -2994,7 +5031,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func startVerification(input: StartVerificationInput) async throws -> StartVerificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3025,7 +5062,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<StartVerificationInput, StartVerificationOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<StartVerificationInput, StartVerificationOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<StartVerificationInput, StartVerificationOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<StartVerificationOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3036,7 +5074,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<StartVerificationInput, StartVerificationOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<StartVerificationOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<StartVerificationInput, StartVerificationOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVerificationInput, StartVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<StartVerificationInput, StartVerificationOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<StartVerificationInput, StartVerificationOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3074,7 +5112,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3104,7 +5142,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<TagResourceInput, TagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<TagResourceInput, TagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<TagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3115,7 +5154,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<TagResourceInput, TagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<TagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<TagResourceInput, TagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<TagResourceInput, TagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<TagResourceInput, TagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
@@ -3153,7 +5192,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3183,7 +5222,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UntagResourceInput, UntagResourceOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UntagResourceInput, UntagResourceOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UntagResourceOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3194,13 +5234,173 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UntagResourceInput, UntagResourceOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UntagResourceOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UntagResourceInput, UntagResourceOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UntagResourceInput, UntagResourceOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UntagResourceInput, UntagResourceOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UntagResource")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateBusinessPlan` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Updates a business plan and returns the updated plan. Only the fields that you provide change. The plan must be in DRAFT or ACTIVE status. If you change EndedAt, the new end date must be in the same UTC calendar year as the current one.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateBusinessPlanInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateBusinessPlanOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func updateBusinessPlan(input: UpdateBusinessPlanInput) async throws -> UpdateBusinessPlanOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.updateBusinessPlanOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateBusinessPlan")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateBusinessPlanOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateBusinessPlanOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.UpdateBusinessPlan"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBusinessPlanInput, UpdateBusinessPlanOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateBusinessPlan")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `UpdateBusinessPlanItem` operation on the `PartnerCentralAccount` service.
+    ///
+    /// Updates an item in a business plan and returns the updated item. Only the fields that you provide change. ContributesToItemIds and Keywords are exceptions: a list that you provide replaces the current list. The plan must be in DRAFT or ACTIVE status, and you can't change the item's Type. You must provide Name in every update, even one that changes only the Status. To stop working on an item without deleting it, set its Status to DROPPED.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `UpdateBusinessPlanItemInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `UpdateBusinessPlanItemOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : The request was denied due to insufficient permissions. The caller does not have the required permissions to perform this operation.
+    /// - `ConflictException` : The request could not be completed due to a conflict with the current state of the resource. This typically occurs when trying to create a resource that already exists or modify a resource that has been changed by another process.
+    /// - `InternalServerException` : An internal server error occurred while processing the request. This is typically a temporary condition and the request may be retried.
+    /// - `ResourceNotFoundException` : The specified resource could not be found. This may occur when referencing a resource that does not exist or has been deleted.
+    /// - `ThrottlingException` : The request was throttled due to too many requests being sent in a short period of time. The client should implement exponential backoff and retry the request.
+    /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
+    public func updateBusinessPlanItem(input: UpdateBusinessPlanItemInput) async throws -> UpdateBusinessPlanItemOutput {
+        var config = config
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        for plugin in plugins {
+            try await plugin.configureClient(clientConfiguration: &config)
+        }
+        let operation = PartnerCentralAccountClient.updateBusinessPlanItemOperation
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "updateBusinessPlanItem")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "partnercentral-account")
+                      .withSigningRegion(value: config.signingRegion)
+                      .withOperationProperties(value: operation)
+                      .build()
+        let clientProtocol = SmithyAWSJSON.HTTPClientProtocol(version: .v1_0)
+        let builder = ClientRuntime.OrchestratorBuilder(operation, clientProtocol)
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>())
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<UpdateBusinessPlanItemOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<UpdateBusinessPlanItemOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.interceptors.add(ClientRuntime.MutateHeadersMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(overrides: ["X-Amz-Target": "PartnerCentralAccount.UpdateBusinessPlanItem"]))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(contentType: "application/x-amz-json-1.0"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateBusinessPlanItemInput, UpdateBusinessPlanItemOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "PartnerCentralAccount")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "UpdateBusinessPlanItem")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -3231,7 +5431,7 @@ extension PartnerCentralAccountClient {
     /// - `ValidationException` : The request failed validation. One or more input parameters are invalid, missing, or do not meet the required format or constraints.
     public func updateConnectionPreferences(input: UpdateConnectionPreferencesInput) async throws -> UpdateConnectionPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3261,7 +5461,8 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(clientLogMode: config.clientLogMode))
-        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
         builder.applySigner(ClientRuntime.SignerMiddleware<UpdateConnectionPreferencesOutput>())
         let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("PartnerCentral Account", config.ignoreConfiguredEndpointURLs)
         let endpointParamsBlock = { [config] (context: Smithy.Context) in
@@ -3272,7 +5473,7 @@ extension PartnerCentralAccountClient {
         builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(contentType: "application/x-amz-json-1.0"))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<UpdateConnectionPreferencesOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>())
-        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
         builder.retryStrategy(self.retryStrategy)
         builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "PartnerCentral Account"))
         builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<UpdateConnectionPreferencesInput, UpdateConnectionPreferencesOutput>(serviceID: serviceName, version: PartnerCentralAccountClient.version, config: config))

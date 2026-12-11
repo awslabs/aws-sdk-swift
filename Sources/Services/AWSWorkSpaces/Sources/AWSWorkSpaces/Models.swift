@@ -1644,6 +1644,35 @@ extension WorkSpacesClientTypes {
 
 extension WorkSpacesClientTypes {
 
+    public enum AgenticManagementMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonManaged
+        case selfManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticManagementMode] {
+            return [
+                .amazonManaged,
+                .selfManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazonManaged: return "AMAZON_MANAGED"
+            case .selfManaged: return "SELF_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesClientTypes {
+
     /// Describes an agentic persona configuration, which is a template of models, connectors, contexts, and enforced policies. When you create a WorkSpace with a persona configuration, the WorkSpace receives a copy of its settings.
     public struct AgenticPersonaConfiguration: Swift.Sendable {
         /// The identifier of the agent-enforced policy.
@@ -1655,6 +1684,8 @@ extension WorkSpacesClientTypes {
         public var agenticConnectorIds: [Swift.String]?
         /// The identifiers of the contexts.
         public var agenticContextIds: [Swift.String]?
+        /// The management mode of the persona configuration: AMAZON_MANAGED or SELF_MANAGED. For what each value means, see CreateAgenticPersonaConfiguration.
+        public var agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode?
         /// The time when the persona configuration was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
@@ -1677,6 +1708,7 @@ extension WorkSpacesClientTypes {
             agentRuntimeId: Swift.String? = nil,
             agenticConnectorIds: [Swift.String]? = nil,
             agenticContextIds: [Swift.String]? = nil,
+            agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode? = nil,
             createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil,
@@ -1688,6 +1720,7 @@ extension WorkSpacesClientTypes {
             self.agentRuntimeId = agentRuntimeId
             self.agenticConnectorIds = agenticConnectorIds
             self.agenticContextIds = agenticContextIds
+            self.agenticManagementMode = agenticManagementMode
             self.createdAt = createdAt
             self.description = description
             self.id = id
@@ -1754,6 +1787,8 @@ extension WorkSpacesClientTypes {
 
     /// Summary information about an agentic persona configuration.
     public struct AgenticPersonaConfigurationSummary: Swift.Sendable {
+        /// The management mode of the persona configuration.
+        public var agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode?
         /// The description of the persona configuration.
         public var description: Swift.String?
         /// The identifier of the persona configuration.
@@ -1764,10 +1799,12 @@ extension WorkSpacesClientTypes {
         public var name: Swift.String?
 
         public init(
+            agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
         ) {
+            self.agenticManagementMode = agenticManagementMode
             self.description = description
             self.id = id
             self.name = name
@@ -2060,6 +2097,8 @@ extension WorkSpacesClientTypes {
         /// The agent runtime of the WorkSpace.
         /// This member is required.
         public var agentRuntime: WorkSpacesClientTypes.WorkspaceAgentRuntime?
+        /// The management mode of the persona configuration that the WorkSpace was created from.
+        public var agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode?
         /// The health of the agent on the WorkSpace. This field isn't returned if the service can't get the agent's health.
         public var agenticRuntimeState: WorkSpacesClientTypes.AgenticRuntimeState?
         /// The connectors associated with the WorkSpace.
@@ -2075,6 +2114,7 @@ extension WorkSpacesClientTypes {
         public init(
             agentEnforcedPolicy: WorkSpacesClientTypes.AgentEnforcedPolicyAssociation? = nil,
             agentRuntime: WorkSpacesClientTypes.WorkspaceAgentRuntime? = nil,
+            agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode? = nil,
             agenticRuntimeState: WorkSpacesClientTypes.AgenticRuntimeState? = nil,
             connectors: [WorkSpacesClientTypes.WorkspaceAgenticConnector]? = nil,
             contexts: [WorkSpacesClientTypes.WorkspaceAgenticContext]? = nil,
@@ -2083,6 +2123,7 @@ extension WorkSpacesClientTypes {
         ) {
             self.agentEnforcedPolicy = agentEnforcedPolicy
             self.agentRuntime = agentRuntime
+            self.agenticManagementMode = agenticManagementMode
             self.agenticRuntimeState = agenticRuntimeState
             self.connectors = connectors
             self.contexts = contexts
@@ -4462,6 +4503,15 @@ public struct CreateAgenticPersonaConfigurationInput: Swift.Sendable {
     public var agenticConnectorIds: [Swift.String]?
     /// The identifiers of the contexts to add to WorkSpaces created with this configuration.
     public var agenticContextIds: [Swift.String]?
+    /// The management mode of WorkSpaces that you create with this persona configuration. The management mode specifies who manages the agent. Valid values:
+    ///
+    /// * AMAZON_MANAGED – WorkSpaces applies the configuration's models, connectors, contexts, and policies to the WorkSpace, and routes the agent's model requests through the WorkSpaces gateway.
+    ///
+    /// * SELF_MANAGED – You manage how the agent is configured and used, and users sign in with the methods that you allow. WorkSpaces stores the configuration but doesn't apply any of it or use the WorkSpaces gateway. WorkSpaces that you create with this configuration don't enforce its WorkSpace-enforced or agent-enforced policies.
+    ///
+    ///
+    /// If you don't specify a management mode, the persona configuration is AMAZON_MANAGED. You can't change the management mode after you create the configuration.
+    public var agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode?
     /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request with the same parameters, the service returns the result of that request and doesn't create another persona configuration. If you reuse the token with different parameters, the operation returns ValidationException. If you deleted the persona configuration created with this token, the operation returns ResourceNotFoundException.
     public var clientToken: Swift.String?
     /// The description of the persona configuration.
@@ -4481,6 +4531,7 @@ public struct CreateAgenticPersonaConfigurationInput: Swift.Sendable {
         agentEnforcedPolicyId: Swift.String? = nil,
         agenticConnectorIds: [Swift.String]? = nil,
         agenticContextIds: [Swift.String]? = nil,
+        agenticManagementMode: WorkSpacesClientTypes.AgenticManagementMode? = nil,
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
         modelIds: [Swift.String]? = nil,
@@ -4491,6 +4542,7 @@ public struct CreateAgenticPersonaConfigurationInput: Swift.Sendable {
         self.agentEnforcedPolicyId = agentEnforcedPolicyId
         self.agenticConnectorIds = agenticConnectorIds
         self.agenticContextIds = agenticContextIds
+        self.agenticManagementMode = agenticManagementMode
         self.clientToken = clientToken
         self.description = description
         self.modelIds = modelIds

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.appconfig#AmazonAppConfig",
+    "modelPath": "codegen/sdk-codegen/aws-models/appconfig.json"
+}

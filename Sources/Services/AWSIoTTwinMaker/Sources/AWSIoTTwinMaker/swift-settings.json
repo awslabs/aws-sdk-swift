@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iottwinmaker#AWSIoTTwinMaker",
+    "modelPath": "codegen/sdk-codegen/aws-models/iottwinmaker.json"
+}
