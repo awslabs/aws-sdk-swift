@@ -658,7 +658,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -732,7 +732,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -806,7 +806,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -880,7 +880,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -954,7 +954,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -1028,7 +1028,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -1093,7 +1093,7 @@ extension MarketplaceDiscoveryClient {
 
     /// Performs the `ListListingAttributes` operation on the `MarketplaceDiscovery` service.
     ///
-    /// Retrieves the requested attributes for a listing, including case studies and trust center information. The operation returns results in pages. Use nextToken to retrieve the next page.
+    /// Retrieves the requested attributes for a listing, including case studies and trust center information. The operation returns results in pages. Use nextToken to retrieve the next page. Do not depend on the order of attribute types in the response. The order does not follow the order of the values in attributeTypes. The service does not guarantee any order between attribute types, and the order can change without notice. You should identify each entry by the attribute type it contains instead of relying on its position in the list.
     ///
     /// - Parameter input: Contains the listing and attribute types to retrieve. (Type: `ListListingAttributesInput`)
     ///
@@ -1102,7 +1102,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ResourceNotFoundException` : The specified resource doesn't exist. Verify that the identifier is correct.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
@@ -1176,7 +1176,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
@@ -1249,7 +1249,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.
@@ -1322,7 +1322,7 @@ extension MarketplaceDiscoveryClient {
     /// - Throws: One of the exceptions listed below __Possible Exceptions__.
     ///
     /// __Possible Exceptions:__
-    /// - `AccessDeniedException` : You don't have sufficient access to perform this action. Verify that you have the required permissions.
+    /// - `AccessDeniedException` : You don't have sufficient access to perform this operation. For the permissions that each operation requires, see [Access control for the AWS Marketplace Discovery API](https://docs.aws.amazon.com/marketplace/latest/developerguide/discovery-api-access-control.html) in the AWS Marketplace Developer Guide.
     /// - `InternalServerException` : Unexpected error during processing of the request.
     /// - `ThrottlingException` : The request was denied due to request throttling. Reduce the frequency of your requests and retry.
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service. Check the reason field for the constraint that failed.

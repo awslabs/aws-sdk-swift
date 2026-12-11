@@ -58,6 +58,7 @@ private var integrationTestTargets: [Target] {
         "AWSECS",
         "AWSKinesis",
         "AWSMediaConvert",
+        "AWSPolly",
         "AWSRoute53",
         "AWSS3",
         "AWSSQS",

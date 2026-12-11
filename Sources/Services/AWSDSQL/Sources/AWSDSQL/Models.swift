@@ -149,6 +149,40 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     }
 }
 
+/// The resource could not be found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The resource ID could not be found.
+        /// This member is required.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The resource type could not be found.
+        /// This member is required.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
 /// The service limit was exceeded.
 public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -289,7 +323,7 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
 
 extension DSQLClientTypes {
 
-    /// The name of an advanced monitoring metric group. Advanced monitoring collects detailed, query-level database metrics to help you analyze and resolve performance issues. You choose which metric groups to collect for each cluster. The following metric groups are available: STATEMENT_STATISTICS Shows which SQL statements run most often or take the most time. Collects execution count, execution time, and rows for each statement.
+    /// The name of an advanced monitoring metric group. Advanced monitoring collects detailed database metrics and logs to help you analyze and resolve performance issues. You choose which metric groups to collect for each cluster. The following metric groups are available: STATEMENT_STATISTICS Shows which SQL statements run most often or take the most time. Collects execution count, execution time, and rows for each statement.
     public enum MetricGroup: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// Shows which SQL statements run most often or take the most time. Collects execution count, execution time, and rows for each statement.
         case statementStatistics
@@ -335,9 +369,9 @@ extension DSQLClientTypes {
 
     /// Defines the structure for multi-Region cluster configurations, containing the witness region and linked cluster settings.
     public struct MultiRegionProperties: Swift.Sendable {
-        /// The set of peered clusters that form the multi-Region cluster configuration. Each peered cluster represents a database instance in a different Region.
+        /// The set of peered clusters that form the multi-Region cluster configuration. Each peered cluster represents a database instance in a different Amazon Web Services Region.
         public var clusters: [Swift.String]?
-        /// The Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum.
+        /// The Amazon Web Services Region that serves as the witness region for a multi-Region cluster. The witness Region helps maintain cluster consistency and quorum.
         public var witnessRegion: Swift.String?
 
         public init(
@@ -350,6 +384,76 @@ extension DSQLClientTypes {
     }
 }
 
+extension DSQLClientTypes {
+
+    /// Specifies a point in time to nanosecond precision, as a number of whole seconds since the Unix epoch (1970-01-01T00:00:00Z) plus a number of nanoseconds within that second. Use it when you need finer precision than a timestamp.
+    public struct Timespec: Swift.Sendable {
+        /// The number of nanoseconds after seconds. The default is 0.
+        public var nanoseconds: Swift.Int
+        /// The number of whole seconds since the Unix epoch (1970-01-01T00:00:00Z). The maximum value is 9999-12-31T23:59:59Z.
+        /// This member is required.
+        public var seconds: Swift.Int?
+
+        public init(
+            nanoseconds: Swift.Int = 0,
+            seconds: Swift.Int? = nil
+        ) {
+            self.nanoseconds = nanoseconds
+            self.seconds = seconds
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Specifies a point in a source cluster's history, either as a timestamp to millisecond precision or as a Timespec to nanosecond precision. Specify exactly one.
+    public enum PointInTimeTarget: Swift.Sendable {
+        /// The point in time, to millisecond precision.
+        case timestamp(Foundation.Date)
+        /// The point in time, to nanosecond precision.
+        case timespec(DSQLClientTypes.Timespec)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Specifies the source cluster and the point in its history to create a new cluster from. The point in time must be within the source cluster's recovery window. Creating a cluster from a source doesn't change the source cluster.
+    public struct PointInTimeSource: Swift.Sendable {
+        /// The source cluster's ID or ARN. You can specify the source cluster as either of the following:
+        ///
+        /// * The source cluster ID.
+        ///
+        /// * The source cluster ARN.
+        ///
+        ///
+        /// The source cluster must be in the same partition, Amazon Web Services Region, and account as the new cluster. You can specify a deleted cluster whose recovery window hasn't closed.
+        /// This member is required.
+        public var sourceClusterIdentifier: Swift.String?
+        /// The point in the source cluster's history to create the cluster from.
+        /// This member is required.
+        public var target: DSQLClientTypes.PointInTimeTarget?
+
+        public init(
+            sourceClusterIdentifier: Swift.String? = nil,
+            target: DSQLClientTypes.PointInTimeTarget? = nil
+        ) {
+            self.sourceClusterIdentifier = sourceClusterIdentifier
+            self.target = target
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Specifies where a new cluster's data comes from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you don't specify a source, the cluster is created empty.
+    public enum ClusterSource: Swift.Sendable {
+        /// Creates the cluster from a source cluster's data at a point in time.
+        case pointintime(DSQLClientTypes.PointInTimeSource)
+        case sdkUnknown(Swift.String)
+    }
+}
+
 public struct CreateClusterInput: Swift.Sendable {
     /// An optional field that controls whether to bypass the lockout prevention check. When set to true, this parameter allows you to apply a policy that might lock you out of the cluster. Use with caution.
     public var bypassPolicyLockoutSafetyCheck: Swift.Bool?
@@ -359,12 +463,16 @@ public struct CreateClusterInput: Swift.Sendable {
     public var deletionProtectionEnabled: Swift.Bool?
     /// The KMS key that encrypts and protects the data on your cluster. You can specify the ARN, ID, or alias of an existing key or have Amazon Web Services create a default key for you.
     public var kmsEncryptionKey: Swift.String?
-    /// The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed, query-level database metrics to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
+    /// The metric groups to enable for advanced monitoring on the cluster. Advanced monitoring collects detailed database metrics and logs to help you analyze and resolve performance issues. If you omit this parameter, no metric groups are enabled.
     public var metricGroups: [DSQLClientTypes.MetricGroupRequest]?
     /// The configuration settings when creating a multi-Region cluster, including the witness region and linked cluster properties.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
     /// An optional resource-based policy document in JSON format that defines access permissions for the cluster.
     public var policy: Swift.String?
+    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you don't specify recoveryPeriodInDays and you create a new cluster, it defaults to 0. If you create a cluster from a source and don't specify it, the new cluster copies the source cluster's recovery period.
+    public var recoveryPeriodInDays: Swift.Int?
+    /// The data to create the cluster from. To create a cluster from a source cluster's data at a point in time, specify pointInTime. If you omit this parameter, the cluster is created empty. Creating a cluster from a source doesn't change the source cluster. The new cluster is CREATING until its data is restored. While it is, GetCluster returns its progress in creationProgressPercent. To create a multi-Region cluster from a multi-Region source, call CreateCluster in each Region with that Region's source cluster and the same point in time, then peer the new clusters. If the Regions don't agree on the source, the clusters fail when they peer, and GetCluster returns the reason in statusReason.
+    public var source: DSQLClientTypes.ClusterSource?
     /// A map of key and value pairs to use to tag your cluster.
     public var tags: [Swift.String: Swift.String]?
 
@@ -376,6 +484,8 @@ public struct CreateClusterInput: Swift.Sendable {
         metricGroups: [DSQLClientTypes.MetricGroupRequest]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
         policy: Swift.String? = nil,
+        recoveryPeriodInDays: Swift.Int? = nil,
+        source: DSQLClientTypes.ClusterSource? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
         self.bypassPolicyLockoutSafetyCheck = bypassPolicyLockoutSafetyCheck
@@ -385,6 +495,8 @@ public struct CreateClusterInput: Swift.Sendable {
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
         self.policy = policy
+        self.recoveryPeriodInDays = recoveryPeriodInDays
+        self.source = source
         self.tags = tags
     }
 }
@@ -494,12 +606,62 @@ extension DSQLClientTypes {
     }
 }
 
+extension DSQLClientTypes {
+
+    /// Contains a cluster's point-in-time recovery settings and recovery window. You can recover a cluster to any point from earliestRecoverableTime to the current time. After you delete a cluster, you can recover it until recoverableUntil.
+    public struct RecoveryDetails: Swift.Sendable {
+        /// The earliest point in time that you can recover the cluster to. Absent when recoveryPeriodInDays is 0.
+        public var earliestRecoverableTime: Foundation.Date?
+        /// The time when the recovery window of a deleted cluster closes: its deletion time plus its recovery period. After this time, you can no longer recover the cluster. Present only when the status is DELETED.
+        public var recoverableUntil: Foundation.Date?
+        /// The number of days that you can recover the cluster to an earlier point in time. A value of 0 means that the cluster is opted out of point-in-time recovery.
+        /// This member is required.
+        public var recoveryPeriodInDays: Swift.Int?
+
+        public init(
+            earliestRecoverableTime: Foundation.Date? = nil,
+            recoverableUntil: Foundation.Date? = nil,
+            recoveryPeriodInDays: Swift.Int? = nil
+        ) {
+            self.earliestRecoverableTime = earliestRecoverableTime
+            self.recoverableUntil = recoverableUntil
+            self.recoveryPeriodInDays = recoveryPeriodInDays
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Contains information about the source cluster that you created a cluster from.
+    public struct PointInTimeSourceDetails: Swift.Sendable {
+        /// The ARN of the source cluster.
+        /// This member is required.
+        public var sourceClusterArn: Swift.String?
+
+        public init(
+            sourceClusterArn: Swift.String? = nil
+        ) {
+            self.sourceClusterArn = sourceClusterArn
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Contains information about the source that you created a cluster from, including the source cluster's ARN.
+    public enum ClusterSourceDetails: Swift.Sendable {
+        /// The source cluster that the cluster was created from.
+        case pointintime(DSQLClientTypes.PointInTimeSourceDetails)
+        case sdkUnknown(Swift.String)
+    }
+}
+
 /// The output of a created cluster.
 public struct CreateClusterOutput: Swift.Sendable {
     /// The ARN of the created cluster.
     /// This member is required.
     public var arn: Swift.String?
-    /// The time of when created the cluster.
+    /// The time when Aurora DSQL created the cluster.
     /// This member is required.
     public var creationTime: Foundation.Date?
     /// Whether deletion protection is enabled on this cluster.
@@ -516,6 +678,10 @@ public struct CreateClusterOutput: Swift.Sendable {
     public var metricGroups: [DSQLClientTypes.MetricGroupResponse]?
     /// The multi-Region cluster configuration details that were set during cluster creation
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
+    /// The point-in-time recovery settings of the created cluster.
+    public var recoveryDetails: DSQLClientTypes.RecoveryDetails?
+    /// The source cluster that you created the cluster from. Absent if you created an empty cluster.
+    public var source: DSQLClientTypes.ClusterSourceDetails?
     /// The status of the created cluster.
     /// This member is required.
     public var status: DSQLClientTypes.ClusterStatus?
@@ -529,6 +695,8 @@ public struct CreateClusterOutput: Swift.Sendable {
         identifier: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupResponse]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
+        recoveryDetails: DSQLClientTypes.RecoveryDetails? = nil,
+        source: DSQLClientTypes.ClusterSourceDetails? = nil,
         status: DSQLClientTypes.ClusterStatus? = nil
     ) {
         self.arn = arn
@@ -539,41 +707,9 @@ public struct CreateClusterOutput: Swift.Sendable {
         self.identifier = identifier
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
+        self.recoveryDetails = recoveryDetails
+        self.source = source
         self.status = status
-    }
-}
-
-/// The resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The resource ID could not be found.
-        /// This member is required.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The resource type could not be found.
-        /// This member is required.
-        public internal(set) var resourceType: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    ) {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
     }
 }
 
@@ -657,11 +793,95 @@ public struct GetClusterInput: Swift.Sendable {
     /// The ID of the cluster to retrieve.
     /// This member is required.
     public var identifier: Swift.String?
+    /// Specifies whether to return a deleted cluster that you can still recover. If true, a deleted cluster is returned with the status DELETED until its recovery window closes. If you omit this parameter or specify false, a deleted cluster isn't found.
+    public var includeDeleted: Swift.Bool?
 
     public init(
-        identifier: Swift.String? = nil
+        identifier: Swift.String? = nil,
+        includeDeleted: Swift.Bool? = nil
     ) {
         self.identifier = identifier
+        self.includeDeleted = includeDeleted
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// The reason that a cluster is in its current status. New codes might be added. The following codes are available: SOURCE_CMK_INACCESSIBLE Aurora DSQL can't access the AWS Key Management Service (AWS KMS) key that encrypts the source cluster. CLUSTER_CMK_INACCESSIBLE Aurora DSQL can't access the AWS KMS key that you specified for the new cluster. REMOTE_CLUSTER_SOURCE_CMK_INACCESSIBLE In a multi-Region cluster, Aurora DSQL can't access the AWS KMS key that encrypts a peer cluster's source cluster. REMOTE_CLUSTER_CMK_INACCESSIBLE In a multi-Region cluster, Aurora DSQL can't access the AWS KMS key that encrypts a peer cluster. SOURCE_TIME_OUT_OF_RANGE The point in time is outside the source cluster's recovery window. REMOTE_CLUSTER_SOURCE_TIME_OUT_OF_RANGE In a multi-Region cluster, the point in time is outside the recovery window of a peer cluster's source cluster. REMOTE_SOURCE_CLUSTER_ID_MISMATCH In a multi-Region cluster, the peer clusters were created from source clusters that aren't peers of each other. REMOTE_SOURCE_TIME_MISMATCH In a multi-Region cluster, the peer clusters were created from different points in time. REMOTE_SOURCE_PRESENCE_MISMATCH In a multi-Region cluster, some peer clusters were created from a source and others weren't. INTERNAL_ERROR An internal error occurred.
+    public enum ClusterStatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Aurora DSQL can't access the AWS KMS key that you specified for the new cluster.
+        case clusterCmkInaccessible
+        /// An internal error occurred.
+        case internalError
+        /// In a multi-Region cluster, Aurora DSQL can't access the AWS KMS key that encrypts a peer cluster.
+        case remoteClusterCmkInaccessible
+        /// In a multi-Region cluster, Aurora DSQL can't access the AWS KMS key that encrypts a peer cluster's source cluster.
+        case remoteClusterSourceCmkInaccessible
+        /// In a multi-Region cluster, the point in time is outside the recovery window of a peer cluster's source cluster.
+        case remoteClusterSourceTimeOutOfRange
+        /// In a multi-Region cluster, the peer clusters were created from source clusters that aren't peers of each other.
+        case remoteSourceClusterIdMismatch
+        /// In a multi-Region cluster, some peer clusters were created from a source and others weren't.
+        case remoteSourcePresenceMismatch
+        /// In a multi-Region cluster, the peer clusters were created from different points in time.
+        case remoteSourceTimeMismatch
+        /// Aurora DSQL can't access the AWS KMS key that encrypts the source cluster.
+        case sourceCmkInaccessible
+        /// The point in time is outside the source cluster's recovery window.
+        case sourceTimeOutOfRange
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ClusterStatusReasonCode] {
+            return [
+                .clusterCmkInaccessible,
+                .internalError,
+                .remoteClusterCmkInaccessible,
+                .remoteClusterSourceCmkInaccessible,
+                .remoteClusterSourceTimeOutOfRange,
+                .remoteSourceClusterIdMismatch,
+                .remoteSourcePresenceMismatch,
+                .remoteSourceTimeMismatch,
+                .sourceCmkInaccessible,
+                .sourceTimeOutOfRange
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .clusterCmkInaccessible: return "CLUSTER_CMK_INACCESSIBLE"
+            case .internalError: return "INTERNAL_ERROR"
+            case .remoteClusterCmkInaccessible: return "REMOTE_CLUSTER_CMK_INACCESSIBLE"
+            case .remoteClusterSourceCmkInaccessible: return "REMOTE_CLUSTER_SOURCE_CMK_INACCESSIBLE"
+            case .remoteClusterSourceTimeOutOfRange: return "REMOTE_CLUSTER_SOURCE_TIME_OUT_OF_RANGE"
+            case .remoteSourceClusterIdMismatch: return "REMOTE_SOURCE_CLUSTER_ID_MISMATCH"
+            case .remoteSourcePresenceMismatch: return "REMOTE_SOURCE_PRESENCE_MISMATCH"
+            case .remoteSourceTimeMismatch: return "REMOTE_SOURCE_TIME_MISMATCH"
+            case .sourceCmkInaccessible: return "SOURCE_CMK_INACCESSIBLE"
+            case .sourceTimeOutOfRange: return "SOURCE_TIME_OUT_OF_RANGE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DSQLClientTypes {
+
+    /// Contains the reason that a cluster is in its current status. GetCluster returns it when the status is FAILED, for example when a cluster that you create from a source can't be restored.
+    public struct ClusterStatusReason: Swift.Sendable {
+        /// The reason code.
+        /// This member is required.
+        public var error: DSQLClientTypes.ClusterStatusReasonCode?
+
+        public init(
+            error: DSQLClientTypes.ClusterStatusReasonCode? = nil
+        ) {
+            self.error = error
+        }
     }
 }
 
@@ -670,12 +890,16 @@ public struct GetClusterOutput: Swift.Sendable {
     /// The ARN of the retrieved cluster.
     /// This member is required.
     public var arn: Swift.String?
+    /// The percentage of the cluster's data restored so far when you create the cluster from a source. Present only while a cluster that you create from a source is CREATING.
+    public var creationProgressPercent: Swift.Int?
     /// The time of when the cluster was created.
     /// This member is required.
     public var creationTime: Foundation.Date?
     /// Whether deletion protection is enabled in this cluster.
     /// This member is required.
     public var deletionProtectionEnabled: Swift.Bool?
+    /// The time when you deleted the cluster. Present only when the status is DELETED.
+    public var deletionTime: Foundation.Date?
     /// The current encryption configuration details for the cluster.
     public var encryptionDetails: DSQLClientTypes.EncryptionDetails?
     /// The connection endpoint for the cluster.
@@ -687,33 +911,49 @@ public struct GetClusterOutput: Swift.Sendable {
     public var metricGroups: [DSQLClientTypes.MetricGroupResponse]?
     /// Returns the current multi-Region cluster configuration, including witness region and linked cluster information.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
+    /// The point-in-time recovery settings and recovery window of the cluster.
+    public var recoveryDetails: DSQLClientTypes.RecoveryDetails?
+    /// The source cluster that you created the cluster from. Absent if you created an empty cluster.
+    public var source: DSQLClientTypes.ClusterSourceDetails?
     /// The status of the retrieved cluster.
     /// This member is required.
     public var status: DSQLClientTypes.ClusterStatus?
+    /// The reason that the cluster is in its current status. Present only when the status is FAILED.
+    public var statusReason: DSQLClientTypes.ClusterStatusReason?
     /// Map of tags.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         arn: Swift.String? = nil,
+        creationProgressPercent: Swift.Int? = nil,
         creationTime: Foundation.Date? = nil,
         deletionProtectionEnabled: Swift.Bool? = nil,
+        deletionTime: Foundation.Date? = nil,
         encryptionDetails: DSQLClientTypes.EncryptionDetails? = nil,
         endpoint: Swift.String? = nil,
         identifier: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupResponse]? = nil,
         multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
+        recoveryDetails: DSQLClientTypes.RecoveryDetails? = nil,
+        source: DSQLClientTypes.ClusterSourceDetails? = nil,
         status: DSQLClientTypes.ClusterStatus? = nil,
+        statusReason: DSQLClientTypes.ClusterStatusReason? = nil,
         tags: [Swift.String: Swift.String]? = nil
     ) {
         self.arn = arn
+        self.creationProgressPercent = creationProgressPercent
         self.creationTime = creationTime
         self.deletionProtectionEnabled = deletionProtectionEnabled
+        self.deletionTime = deletionTime
         self.encryptionDetails = encryptionDetails
         self.endpoint = endpoint
         self.identifier = identifier
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
+        self.recoveryDetails = recoveryDetails
+        self.source = source
         self.status = status
+        self.statusReason = statusReason
         self.tags = tags
     }
 }
@@ -841,15 +1081,19 @@ public struct GetVpcEndpointServiceNameOutput: Swift.Sendable {
 }
 
 public struct ListClustersInput: Swift.Sendable {
+    /// Specifies whether to include deleted clusters that you can still recover. If true, the list includes deleted clusters whose recovery window hasn't closed. If you omit this parameter or specify false, deleted clusters aren't listed.
+    public var includeDeleted: Swift.Bool?
     /// An optional parameter that specifies the maximum number of results to return. You can use nextToken to display the next page of results.
     public var maxResults: Swift.Int?
     /// If your initial ListClusters operation returns a nextToken, you can include the returned nextToken in following ListClusters operations, which returns results in the next page.
     public var nextToken: Swift.String?
 
     public init(
+        includeDeleted: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
     ) {
+        self.includeDeleted = includeDeleted
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -947,6 +1191,8 @@ public struct UpdateClusterInput: Swift.Sendable {
     public var metricGroups: [DSQLClientTypes.MetricGroupRequest]?
     /// The new multi-Region cluster configuration settings to be applied during an update operation.
     public var multiRegionProperties: DSQLClientTypes.MultiRegionProperties?
+    /// The number of days that you can recover the cluster to an earlier point in time. To opt the cluster out of point-in-time recovery, specify 0. If you omit this parameter, the recovery period doesn't change.
+    public var recoveryPeriodInDays: Swift.Int?
 
     public init(
         clientToken: Swift.String? = nil,
@@ -954,7 +1200,8 @@ public struct UpdateClusterInput: Swift.Sendable {
         identifier: Swift.String? = nil,
         kmsEncryptionKey: Swift.String? = nil,
         metricGroups: [DSQLClientTypes.MetricGroupRequest]? = nil,
-        multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil
+        multiRegionProperties: DSQLClientTypes.MultiRegionProperties? = nil,
+        recoveryPeriodInDays: Swift.Int? = nil
     ) {
         self.clientToken = clientToken
         self.deletionProtectionEnabled = deletionProtectionEnabled
@@ -962,6 +1209,7 @@ public struct UpdateClusterInput: Swift.Sendable {
         self.kmsEncryptionKey = kmsEncryptionKey
         self.metricGroups = metricGroups
         self.multiRegionProperties = multiRegionProperties
+        self.recoveryPeriodInDays = recoveryPeriodInDays
     }
 }
 
@@ -1163,7 +1411,7 @@ public struct CreateStreamOutput: Swift.Sendable {
     /// The ID of the cluster for the created stream.
     /// This member is required.
     public var clusterIdentifier: Swift.String?
-    /// The time when created the stream.
+    /// The time when Aurora DSQL created the stream.
     /// This member is required.
     public var creationTime: Foundation.Date?
     /// The format of the created stream records.
@@ -1622,6 +1870,18 @@ extension GetClusterInput {
     }
 }
 
+extension GetClusterInput {
+
+    static func queryItemProvider(_ value: GetClusterInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let includeDeleted = value.includeDeleted {
+            let includeDeletedQueryItem = Smithy.URIQueryItem(name: "include-deleted".urlPercentEncoding(), value: Swift.String(includeDeleted).urlPercentEncoding())
+            items.append(includeDeletedQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetClusterPolicyInput {
 
     static func urlPathProvider(_ value: GetClusterPolicyInput) -> Swift.String? {
@@ -1673,6 +1933,10 @@ extension ListClustersInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        if let includeDeleted = value.includeDeleted {
+            let includeDeletedQueryItem = Smithy.URIQueryItem(name: "include-deleted".urlPercentEncoding(), value: Swift.String(includeDeleted).urlPercentEncoding())
+            items.append(includeDeletedQueryItem)
         }
         return items
     }
@@ -1781,6 +2045,8 @@ extension CreateClusterInput {
         try writer["metricGroups"].writeList(value.metricGroups, memberWritingClosure: DSQLClientTypes.MetricGroupRequest.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["multiRegionProperties"].write(value.multiRegionProperties, with: DSQLClientTypes.MultiRegionProperties.write(value:to:))
         try writer["policy"].write(value.policy)
+        try writer["recoveryPeriodInDays"].write(value.recoveryPeriodInDays)
+        try writer["source"].write(value.source, with: DSQLClientTypes.ClusterSource.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -1825,6 +2091,7 @@ extension UpdateClusterInput {
         try writer["kmsEncryptionKey"].write(value.kmsEncryptionKey)
         try writer["metricGroups"].writeList(value.metricGroups, memberWritingClosure: DSQLClientTypes.MetricGroupRequest.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["multiRegionProperties"].write(value.multiRegionProperties, with: DSQLClientTypes.MultiRegionProperties.write(value:to:))
+        try writer["recoveryPeriodInDays"].write(value.recoveryPeriodInDays)
     }
 }
 
@@ -1843,6 +2110,8 @@ extension CreateClusterOutput {
         value.identifier = try reader["identifier"].readIfPresent() ?? ""
         value.metricGroups = try reader["metricGroups"].readListIfPresent(memberReadingClosure: DSQLClientTypes.MetricGroupResponse.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.multiRegionProperties = try reader["multiRegionProperties"].readIfPresent(with: DSQLClientTypes.MultiRegionProperties.read(from:))
+        value.recoveryDetails = try reader["recoveryDetails"].readIfPresent(with: DSQLClientTypes.RecoveryDetails.read(from:))
+        value.source = try reader["source"].readIfPresent(with: DSQLClientTypes.ClusterSourceDetails.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
@@ -1917,14 +2186,19 @@ extension GetClusterOutput {
         let reader = responseReader
         var value = GetClusterOutput()
         value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.creationProgressPercent = try reader["creationProgressPercent"].readIfPresent()
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.deletionProtectionEnabled = try reader["deletionProtectionEnabled"].readIfPresent() ?? false
+        value.deletionTime = try reader["deletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.encryptionDetails = try reader["encryptionDetails"].readIfPresent(with: DSQLClientTypes.EncryptionDetails.read(from:))
         value.endpoint = try reader["endpoint"].readIfPresent()
         value.identifier = try reader["identifier"].readIfPresent() ?? ""
         value.metricGroups = try reader["metricGroups"].readListIfPresent(memberReadingClosure: DSQLClientTypes.MetricGroupResponse.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.multiRegionProperties = try reader["multiRegionProperties"].readIfPresent(with: DSQLClientTypes.MultiRegionProperties.read(from:))
+        value.recoveryDetails = try reader["recoveryDetails"].readIfPresent(with: DSQLClientTypes.RecoveryDetails.read(from:))
+        value.source = try reader["source"].readIfPresent(with: DSQLClientTypes.ClusterSourceDetails.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent(with: DSQLClientTypes.ClusterStatusReason.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -2076,6 +2350,7 @@ enum CreateClusterOutputError {
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -2339,6 +2614,21 @@ extension ConflictException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceQuotaExceededException {
 
     static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
@@ -2364,21 +2654,6 @@ extension ValidationException {
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: DSQLClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -2431,6 +2706,43 @@ extension AccessDeniedException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension DSQLClientTypes.ClusterSource {
+
+    static func write(value: DSQLClientTypes.ClusterSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .pointintime(pointintime):
+                try writer["pointInTime"].write(pointintime, with: DSQLClientTypes.PointInTimeSource.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension DSQLClientTypes.ClusterSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DSQLClientTypes.ClusterSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "pointInTime":
+                return .pointintime(try reader["pointInTime"].read(with: DSQLClientTypes.PointInTimeSourceDetails.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension DSQLClientTypes.ClusterStatusReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DSQLClientTypes.ClusterStatusReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DSQLClientTypes.ClusterStatusReason()
+        value.error = try reader["error"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -2510,6 +2822,52 @@ extension DSQLClientTypes.MultiRegionProperties {
     }
 }
 
+extension DSQLClientTypes.PointInTimeSource {
+
+    static func write(value: DSQLClientTypes.PointInTimeSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceClusterIdentifier"].write(value.sourceClusterIdentifier)
+        try writer["target"].write(value.target, with: DSQLClientTypes.PointInTimeTarget.write(value:to:))
+    }
+}
+
+extension DSQLClientTypes.PointInTimeSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DSQLClientTypes.PointInTimeSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DSQLClientTypes.PointInTimeSourceDetails()
+        value.sourceClusterArn = try reader["sourceClusterArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DSQLClientTypes.PointInTimeTarget {
+
+    static func write(value: DSQLClientTypes.PointInTimeTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .timespec(timespec):
+                try writer["timespec"].write(timespec, with: DSQLClientTypes.Timespec.write(value:to:))
+            case let .timestamp(timestamp):
+                try writer["timestamp"].writeTimestamp(timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension DSQLClientTypes.RecoveryDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DSQLClientTypes.RecoveryDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DSQLClientTypes.RecoveryDetails()
+        value.earliestRecoverableTime = try reader["earliestRecoverableTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.recoveryPeriodInDays = try reader["recoveryPeriodInDays"].readIfPresent() ?? 0
+        value.recoverableUntil = try reader["recoverableUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension DSQLClientTypes.StatusReason {
 
     static func read(from reader: SmithyJSON.Reader) throws -> DSQLClientTypes.StatusReason {
@@ -2556,6 +2914,15 @@ extension DSQLClientTypes.TargetDefinition {
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension DSQLClientTypes.Timespec {
+
+    static func write(value: DSQLClientTypes.Timespec?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["nanoseconds"].write(value.nanoseconds)
+        try writer["seconds"].write(value.seconds)
     }
 }
 

@@ -3691,6 +3691,7 @@ extension Inspector2ClientTypes {
         case nodejs20X
         case nodejs22X
         case nodejs24X
+        case nodejs26X
         case python310
         case python311
         case python312
@@ -3727,6 +3728,7 @@ extension Inspector2ClientTypes {
                 .nodejs20X,
                 .nodejs22X,
                 .nodejs24X,
+                .nodejs26X,
                 .python310,
                 .python311,
                 .python312,
@@ -3769,6 +3771,7 @@ extension Inspector2ClientTypes {
             case .nodejs20X: return "NODEJS_20_X"
             case .nodejs22X: return "NODEJS_22_X"
             case .nodejs24X: return "NODEJS_24_X"
+            case .nodejs26X: return "NODEJS_26_X"
             case .python310: return "PYTHON_3_10"
             case .python311: return "PYTHON_3_11"
             case .python312: return "PYTHON_3_12"

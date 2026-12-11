@@ -61,7 +61,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -645,7 +644,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func acceptQualificationRequest(input: AcceptQualificationRequestInput) async throws -> AcceptQualificationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -728,7 +727,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func approveAssignment(input: ApproveAssignmentInput) async throws -> ApproveAssignmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -804,7 +803,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func associateQualificationWithWorker(input: AssociateQualificationWithWorkerInput) async throws -> AssociateQualificationWithWorkerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -884,7 +883,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createAdditionalAssignmentsForHIT(input: CreateAdditionalAssignmentsForHITInput) async throws -> CreateAdditionalAssignmentsForHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -960,7 +959,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createHIT(input: CreateHITInput) async throws -> CreateHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1036,7 +1035,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createHITType(input: CreateHITTypeInput) async throws -> CreateHITTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1112,7 +1111,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createHITWithHITType(input: CreateHITWithHITTypeInput) async throws -> CreateHITWithHITTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1188,7 +1187,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createQualificationType(input: CreateQualificationTypeInput) async throws -> CreateQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1264,7 +1263,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func createWorkerBlock(input: CreateWorkerBlockInput) async throws -> CreateWorkerBlockOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1348,7 +1347,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func deleteHIT(input: DeleteHITInput) async throws -> DeleteHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1424,7 +1423,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func deleteQualificationType(input: DeleteQualificationTypeInput) async throws -> DeleteQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1500,7 +1499,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func deleteWorkerBlock(input: DeleteWorkerBlockInput) async throws -> DeleteWorkerBlockOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1576,7 +1575,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func disassociateQualificationFromWorker(input: DisassociateQualificationFromWorkerInput) async throws -> DisassociateQualificationFromWorkerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1652,7 +1651,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getAccountBalance(input: GetAccountBalanceInput) async throws -> GetAccountBalanceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1728,7 +1727,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getAssignment(input: GetAssignmentInput) async throws -> GetAssignmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1807,7 +1806,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getFileUploadURL(input: GetFileUploadURLInput) async throws -> GetFileUploadURLOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1883,7 +1882,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getHIT(input: GetHITInput) async throws -> GetHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1959,7 +1958,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getQualificationScore(input: GetQualificationScoreInput) async throws -> GetQualificationScoreOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2035,7 +2034,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func getQualificationType(input: GetQualificationTypeInput) async throws -> GetQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2111,7 +2110,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listAssignmentsForHIT(input: ListAssignmentsForHITInput) async throws -> ListAssignmentsForHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2187,7 +2186,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listBonusPayments(input: ListBonusPaymentsInput) async throws -> ListBonusPaymentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2263,7 +2262,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listHITs(input: ListHITsInput) async throws -> ListHITsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2339,7 +2338,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listHITsForQualificationType(input: ListHITsForQualificationTypeInput) async throws -> ListHITsForQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2415,7 +2414,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listQualificationRequests(input: ListQualificationRequestsInput) async throws -> ListQualificationRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2491,7 +2490,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listQualificationTypes(input: ListQualificationTypesInput) async throws -> ListQualificationTypesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2567,7 +2566,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listReviewPolicyResultsForHIT(input: ListReviewPolicyResultsForHITInput) async throws -> ListReviewPolicyResultsForHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2643,7 +2642,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listReviewableHITs(input: ListReviewableHITsInput) async throws -> ListReviewableHITsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2719,7 +2718,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listWorkerBlocks(input: ListWorkerBlocksInput) async throws -> ListWorkerBlocksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2795,7 +2794,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func listWorkersWithQualificationType(input: ListWorkersWithQualificationTypeInput) async throws -> ListWorkersWithQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2871,7 +2870,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func notifyWorkers(input: NotifyWorkersInput) async throws -> NotifyWorkersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2947,7 +2946,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func rejectAssignment(input: RejectAssignmentInput) async throws -> RejectAssignmentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3023,7 +3022,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func rejectQualificationRequest(input: RejectQualificationRequestInput) async throws -> RejectQualificationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3099,7 +3098,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func sendBonus(input: SendBonusInput) async throws -> SendBonusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3175,7 +3174,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func sendTestEventNotification(input: SendTestEventNotificationInput) async throws -> SendTestEventNotificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3251,7 +3250,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func updateExpirationForHIT(input: UpdateExpirationForHITInput) async throws -> UpdateExpirationForHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3327,7 +3326,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func updateHITReviewStatus(input: UpdateHITReviewStatusInput) async throws -> UpdateHITReviewStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3403,7 +3402,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func updateHITTypeOfHIT(input: UpdateHITTypeOfHITInput) async throws -> UpdateHITTypeOfHITOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3479,7 +3478,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func updateNotificationSettings(input: UpdateNotificationSettingsInput) async throws -> UpdateNotificationSettingsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3555,7 +3554,7 @@ extension MTurkClient {
     /// - `ServiceFault` : Amazon Mechanical Turk is temporarily unable to process your request. Try your call again.
     public func updateQualificationType(input: UpdateQualificationTypeInput) async throws -> UpdateQualificationTypeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
