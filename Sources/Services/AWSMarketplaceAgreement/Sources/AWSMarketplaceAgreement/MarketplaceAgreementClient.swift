@@ -65,7 +65,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -651,7 +650,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementApproval(input: AcceptAgreementApprovalInput) async throws -> AcceptAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -734,7 +733,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementCancellationRequest(input: AcceptAgreementCancellationRequestInput) async throws -> AcceptAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -817,7 +816,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementPaymentRequest(input: AcceptAgreementPaymentRequestInput) async throws -> AcceptAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -901,7 +900,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func acceptAgreementRequest(input: AcceptAgreementRequestInput) async throws -> AcceptAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -983,7 +982,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func batchCreateBillingAdjustmentRequest(input: BatchCreateBillingAdjustmentRequestInput) async throws -> BatchCreateBillingAdjustmentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1066,7 +1065,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreement(input: CancelAgreementInput) async throws -> CancelAgreementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1149,7 +1148,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementCancellationRequest(input: CancelAgreementCancellationRequestInput) async throws -> CancelAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1232,7 +1231,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementPaymentRequest(input: CancelAgreementPaymentRequestInput) async throws -> CancelAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1315,7 +1314,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func cancelAgreementRequest(input: CancelAgreementRequestInput) async throws -> CancelAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1399,7 +1398,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func createAgreementRequest(input: CreateAgreementRequestInput) async throws -> CreateAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1482,7 +1481,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func describeAgreement(input: DescribeAgreementInput) async throws -> DescribeAgreementOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1564,7 +1563,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementApproval(input: GetAgreementApprovalInput) async throws -> GetAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1646,7 +1645,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementCancellationRequest(input: GetAgreementCancellationRequestInput) async throws -> GetAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1728,7 +1727,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementContacts(input: GetAgreementContactsInput) async throws -> GetAgreementContactsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1810,7 +1809,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementEntitlements(input: GetAgreementEntitlementsInput) async throws -> GetAgreementEntitlementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1892,7 +1891,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementPaymentRequest(input: GetAgreementPaymentRequestInput) async throws -> GetAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1974,7 +1973,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequest(input: GetAgreementRequestInput) async throws -> GetAgreementRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2056,7 +2055,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequestApprovalPlans(input: GetAgreementRequestApprovalPlansInput) async throws -> GetAgreementRequestApprovalPlansOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2138,7 +2137,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementRequestTerms(input: GetAgreementRequestTermsInput) async throws -> GetAgreementRequestTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2231,7 +2230,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getAgreementTerms(input: GetAgreementTermsInput) async throws -> GetAgreementTermsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2313,7 +2312,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func getBillingAdjustmentRequest(input: GetBillingAdjustmentRequestInput) async throws -> GetBillingAdjustmentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2394,7 +2393,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementApprovals(input: ListAgreementApprovalsInput) async throws -> ListAgreementApprovalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2475,7 +2474,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementCancellationRequests(input: ListAgreementCancellationRequestsInput) async throws -> ListAgreementCancellationRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2556,7 +2555,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementCharges(input: ListAgreementChargesInput) async throws -> ListAgreementChargesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2638,7 +2637,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementInvoiceLineItems(input: ListAgreementInvoiceLineItemsInput) async throws -> ListAgreementInvoiceLineItemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2719,7 +2718,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementPaymentRequests(input: ListAgreementPaymentRequestsInput) async throws -> ListAgreementPaymentRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2800,7 +2799,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listAgreementRequests(input: ListAgreementRequestsInput) async throws -> ListAgreementRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2881,7 +2880,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func listBillingAdjustmentRequests(input: ListBillingAdjustmentRequestsInput) async throws -> ListBillingAdjustmentRequestsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2964,7 +2963,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementApproval(input: RejectAgreementApprovalInput) async throws -> RejectAgreementApprovalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3047,7 +3046,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementCancellationRequest(input: RejectAgreementCancellationRequestInput) async throws -> RejectAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3130,7 +3129,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func rejectAgreementPaymentRequest(input: RejectAgreementPaymentRequestInput) async throws -> RejectAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3211,7 +3210,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func searchAgreements(input: SearchAgreementsInput) async throws -> SearchAgreementsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3294,7 +3293,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func sendAgreementCancellationRequest(input: SendAgreementCancellationRequestInput) async throws -> SendAgreementCancellationRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3378,7 +3377,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func sendAgreementPaymentRequest(input: SendAgreementPaymentRequestInput) async throws -> SendAgreementPaymentRequestOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3462,7 +3461,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func startAgreementApprovals(input: StartAgreementApprovalsInput) async throws -> StartAgreementApprovalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3545,7 +3544,7 @@ extension MarketplaceAgreementClient {
     /// - `ValidationException` : The input fails to satisfy the constraints specified by the service.
     public func updatePurchaseOrders(input: UpdatePurchaseOrdersInput) async throws -> UpdatePurchaseOrdersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

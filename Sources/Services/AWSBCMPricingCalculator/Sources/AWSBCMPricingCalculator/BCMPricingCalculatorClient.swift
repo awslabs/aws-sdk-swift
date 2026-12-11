@@ -62,7 +62,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -651,7 +650,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchCreateBillScenarioCommitmentModification(input: BatchCreateBillScenarioCommitmentModificationInput) async throws -> BatchCreateBillScenarioCommitmentModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -734,7 +733,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchCreateBillScenarioUsageModification(input: BatchCreateBillScenarioUsageModificationInput) async throws -> BatchCreateBillScenarioUsageModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -817,7 +816,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchCreateWorkloadEstimateUsage(input: BatchCreateWorkloadEstimateUsageInput) async throws -> BatchCreateWorkloadEstimateUsageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -899,7 +898,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchDeleteBillScenarioCommitmentModification(input: BatchDeleteBillScenarioCommitmentModificationInput) async throws -> BatchDeleteBillScenarioCommitmentModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -981,7 +980,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchDeleteBillScenarioUsageModification(input: BatchDeleteBillScenarioUsageModificationInput) async throws -> BatchDeleteBillScenarioUsageModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1062,7 +1061,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchDeleteWorkloadEstimateUsage(input: BatchDeleteWorkloadEstimateUsageInput) async throws -> BatchDeleteWorkloadEstimateUsageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1143,7 +1142,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchUpdateBillScenarioCommitmentModification(input: BatchUpdateBillScenarioCommitmentModificationInput) async throws -> BatchUpdateBillScenarioCommitmentModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1225,7 +1224,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchUpdateBillScenarioUsageModification(input: BatchUpdateBillScenarioUsageModificationInput) async throws -> BatchUpdateBillScenarioUsageModificationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1306,7 +1305,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func batchUpdateWorkloadEstimateUsage(input: BatchUpdateWorkloadEstimateUsageInput) async throws -> BatchUpdateWorkloadEstimateUsageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1387,7 +1386,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func createBillEstimate(input: CreateBillEstimateInput) async throws -> CreateBillEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1469,7 +1468,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func createBillScenario(input: CreateBillScenarioInput) async throws -> CreateBillScenarioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1551,7 +1550,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func createWorkloadEstimate(input: CreateWorkloadEstimateInput) async throws -> CreateWorkloadEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1632,7 +1631,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func deleteBillEstimate(input: DeleteBillEstimateInput) async throws -> DeleteBillEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1712,7 +1711,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func deleteBillScenario(input: DeleteBillScenarioInput) async throws -> DeleteBillScenarioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1791,7 +1790,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func deleteWorkloadEstimate(input: DeleteWorkloadEstimateInput) async throws -> DeleteWorkloadEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1871,7 +1870,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func getBillEstimate(input: GetBillEstimateInput) async throws -> GetBillEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1951,7 +1950,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func getBillScenario(input: GetBillScenarioInput) async throws -> GetBillScenarioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2030,7 +2029,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func getPreferences(input: GetPreferencesInput) async throws -> GetPreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2109,7 +2108,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func getUsageLinesEstimatedCost(input: GetUsageLinesEstimatedCostInput) async throws -> GetUsageLinesEstimatedCostOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2189,7 +2188,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func getWorkloadEstimate(input: GetWorkloadEstimateInput) async throws -> GetWorkloadEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2269,7 +2268,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillEstimateCommitments(input: ListBillEstimateCommitmentsInput) async throws -> ListBillEstimateCommitmentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2349,7 +2348,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillEstimateInputCommitmentModifications(input: ListBillEstimateInputCommitmentModificationsInput) async throws -> ListBillEstimateInputCommitmentModificationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2429,7 +2428,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillEstimateInputUsageModifications(input: ListBillEstimateInputUsageModificationsInput) async throws -> ListBillEstimateInputUsageModificationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2509,7 +2508,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillEstimateLineItems(input: ListBillEstimateLineItemsInput) async throws -> ListBillEstimateLineItemsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2588,7 +2587,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillEstimates(input: ListBillEstimatesInput) async throws -> ListBillEstimatesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2668,7 +2667,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillScenarioCommitmentModifications(input: ListBillScenarioCommitmentModificationsInput) async throws -> ListBillScenarioCommitmentModificationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2748,7 +2747,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillScenarioUsageModifications(input: ListBillScenarioUsageModificationsInput) async throws -> ListBillScenarioUsageModificationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2827,7 +2826,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listBillScenarios(input: ListBillScenariosInput) async throws -> ListBillScenariosOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2906,7 +2905,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2986,7 +2985,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listWorkloadEstimateUsage(input: ListWorkloadEstimateUsageInput) async throws -> ListWorkloadEstimateUsageOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3065,7 +3064,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func listWorkloadEstimates(input: ListWorkloadEstimatesInput) async throws -> ListWorkloadEstimatesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3145,7 +3144,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3224,7 +3223,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3305,7 +3304,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func updateBillEstimate(input: UpdateBillEstimateInput) async throws -> UpdateBillEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3386,7 +3385,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func updateBillScenario(input: UpdateBillScenarioInput) async throws -> UpdateBillScenarioOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3466,7 +3465,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func updatePreferences(input: UpdatePreferencesInput) async throws -> UpdatePreferencesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3547,7 +3546,7 @@ extension BCMPricingCalculatorClient {
     /// - `ValidationException` : The input provided fails to satisfy the constraints specified by an Amazon Web Services service.
     public func updateWorkloadEstimate(input: UpdateWorkloadEstimateInput) async throws -> UpdateWorkloadEstimateOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

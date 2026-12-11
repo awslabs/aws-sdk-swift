@@ -65,7 +65,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -651,7 +650,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func acceptCurationProposal(input: AcceptCurationProposalInput) async throws -> AcceptCurationProposalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -735,7 +734,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func agenticRetrieve(input: AgenticRetrieveInput) async throws -> AgenticRetrieveOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -818,7 +817,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func agenticRetrieveStream(input: AgenticRetrieveStreamInput) async throws -> AgenticRetrieveStreamOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -901,7 +900,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func associateCurationPolicy(input: AssociateCurationPolicyInput) async throws -> AssociateCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -983,7 +982,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func cancelOntologyInduction(input: CancelOntologyInductionInput) async throws -> CancelOntologyInductionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1065,7 +1064,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func cancelTask(input: CancelTaskInput) async throws -> CancelTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1148,7 +1147,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createAgentContext(input: CreateAgentContextInput) async throws -> CreateAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1233,7 +1232,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createChangeSet(input: CreateChangeSetInput) async throws -> CreateChangeSetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1318,7 +1317,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createConnection(input: CreateConnectionInput) async throws -> CreateConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1402,7 +1401,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createCurationPolicy(input: CreateCurationPolicyInput) async throws -> CreateCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1487,7 +1486,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createCurationPolicyVersion(input: CreateCurationPolicyVersionInput) async throws -> CreateCurationPolicyVersionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1571,7 +1570,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func createOntology(input: CreateOntologyInput) async throws -> CreateOntologyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1655,7 +1654,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteAgentContext(input: DeleteAgentContextInput) async throws -> DeleteAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1736,7 +1735,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteConnection(input: DeleteConnectionInput) async throws -> DeleteConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1818,7 +1817,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteCurationPolicy(input: DeleteCurationPolicyInput) async throws -> DeleteCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1900,7 +1899,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteOntology(input: DeleteOntologyInput) async throws -> DeleteOntologyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1982,7 +1981,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteOntologyInduction(input: DeleteOntologyInductionInput) async throws -> DeleteOntologyInductionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2064,7 +2063,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func deleteResourcePolicy(input: DeleteResourcePolicyInput) async throws -> DeleteResourcePolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2145,7 +2144,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func disassociateCurationPolicy(input: DisassociateCurationPolicyInput) async throws -> DisassociateCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2227,7 +2226,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func executeSql(input: ExecuteSqlInput) async throws -> ExecuteSqlOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2309,7 +2308,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getAgentContext(input: GetAgentContextInput) async throws -> GetAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2390,7 +2389,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getChangeSet(input: GetChangeSetInput) async throws -> GetChangeSetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2471,7 +2470,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getConnection(input: GetConnectionInput) async throws -> GetConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2552,7 +2551,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getCurationPolicy(input: GetCurationPolicyInput) async throws -> GetCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2633,7 +2632,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getCurationProposal(input: GetCurationProposalInput) async throws -> GetCurationProposalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2714,7 +2713,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getOntology(input: GetOntologyInput) async throws -> GetOntologyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2795,7 +2794,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getOntologyInduction(input: GetOntologyInductionInput) async throws -> GetOntologyInductionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2876,7 +2875,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getResourcePolicy(input: GetResourcePolicyInput) async throws -> GetResourcePolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2957,7 +2956,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func getTask(input: GetTaskInput) async throws -> GetTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3037,7 +3036,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listAgentContexts(input: ListAgentContextsInput) async throws -> ListAgentContextsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3118,7 +3117,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listChangeSetOperations(input: ListChangeSetOperationsInput) async throws -> ListChangeSetOperationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3199,7 +3198,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listChangeSets(input: ListChangeSetsInput) async throws -> ListChangeSetsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3279,7 +3278,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listConnections(input: ListConnectionsInput) async throws -> ListConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3359,7 +3358,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listCurationPolicies(input: ListCurationPoliciesInput) async throws -> ListCurationPoliciesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3440,7 +3439,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listCurationProposals(input: ListCurationProposalsInput) async throws -> ListCurationProposalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3520,7 +3519,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listOntologies(input: ListOntologiesInput) async throws -> ListOntologiesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3600,7 +3599,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listOntologyInductions(input: ListOntologyInductionsInput) async throws -> ListOntologyInductionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3681,7 +3680,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3762,7 +3761,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func listTasks(input: ListTasksInput) async throws -> ListTasksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3844,7 +3843,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func putResourcePolicy(input: PutResourcePolicyInput) async throws -> PutResourcePolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3928,7 +3927,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func putTrace(input: PutTraceInput) async throws -> PutTraceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4012,7 +4011,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func rejectCurationProposal(input: RejectCurationProposalInput) async throws -> RejectCurationProposalOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4096,7 +4095,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func searchAgentContext(input: SearchAgentContextInput) async throws -> SearchAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4180,7 +4179,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func startOntologyInduction(input: StartOntologyInductionInput) async throws -> StartOntologyInductionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4265,7 +4264,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func startTask(input: StartTaskInput) async throws -> StartTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4350,7 +4349,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4433,7 +4432,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func traverseAgentContext(input: TraverseAgentContextInput) async throws -> TraverseAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4516,7 +4515,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4598,7 +4597,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func updateAgentContext(input: UpdateAgentContextInput) async throws -> UpdateAgentContextOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4681,7 +4680,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func updateChangeSet(input: UpdateChangeSetInput) async throws -> UpdateChangeSetOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4766,7 +4765,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func updateConnection(input: UpdateConnectionInput) async throws -> UpdateConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4849,7 +4848,7 @@ extension ContextClient {
     /// - `ValidationException` : The input fails to satisfy the constraints of the operation. Correct the input before you retry the request.
     public func updateCurationPolicy(input: UpdateCurationPolicyInput) async throws -> UpdateCurationPolicyOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

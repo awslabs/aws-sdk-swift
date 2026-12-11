@@ -66,7 +66,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -668,7 +667,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createMarketplaceRevenueShare(input: CreateMarketplaceRevenueShareInput) async throws -> CreateMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -754,7 +753,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createMarketplaceRevenueShareAllocation(input: CreateMarketplaceRevenueShareAllocationInput) async throws -> CreateMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -840,7 +839,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func createRevenueAttribution(input: CreateRevenueAttributionInput) async throws -> CreateRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -925,7 +924,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getMarketplaceRevenueShare(input: GetMarketplaceRevenueShareInput) async throws -> GetMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1008,7 +1007,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getMarketplaceRevenueShareAllocation(input: GetMarketplaceRevenueShareAllocationInput) async throws -> GetMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1091,7 +1090,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttribution(input: GetRevenueAttributionInput) async throws -> GetRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1174,7 +1173,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttributionAllocation(input: GetRevenueAttributionAllocationInput) async throws -> GetRevenueAttributionAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1257,7 +1256,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func getRevenueAttributionAllocationsTask(input: GetRevenueAttributionAllocationsTaskInput) async throws -> GetRevenueAttributionAllocationsTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1340,7 +1339,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listMarketplaceRevenueShareAllocations(input: ListMarketplaceRevenueShareAllocationsInput) async throws -> ListMarketplaceRevenueShareAllocationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1423,7 +1422,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listMarketplaceRevenueShares(input: ListMarketplaceRevenueSharesInput) async throws -> ListMarketplaceRevenueSharesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1506,7 +1505,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listRevenueAttributionAllocations(input: ListRevenueAttributionAllocationsInput) async throws -> ListRevenueAttributionAllocationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1589,7 +1588,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listRevenueAttributions(input: ListRevenueAttributionsInput) async throws -> ListRevenueAttributionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1672,7 +1671,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1756,7 +1755,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func startRevenueAttributionAllocationsTask(input: StartRevenueAttributionAllocationsTaskInput) async throws -> StartRevenueAttributionAllocationsTaskOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1841,7 +1840,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1925,7 +1924,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2010,7 +2009,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateMarketplaceRevenueShare(input: UpdateMarketplaceRevenueShareInput) async throws -> UpdateMarketplaceRevenueShareOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2095,7 +2094,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateMarketplaceRevenueShareAllocation(input: UpdateMarketplaceRevenueShareAllocationInput) async throws -> UpdateMarketplaceRevenueShareAllocationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2180,7 +2179,7 @@ extension PartnerCentralRevenueMeasurementClient {
     /// - `ValidationException` : The request failed validation due to invalid input parameters.
     public func updateRevenueAttribution(input: UpdateRevenueAttributionInput) async throws -> UpdateRevenueAttributionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

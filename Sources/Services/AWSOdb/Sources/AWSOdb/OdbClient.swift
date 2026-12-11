@@ -62,7 +62,6 @@ import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct Smithy.Attributes
 @_spi(SchemaBasedSerde) import struct SmithyAWSJSON.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyAWSJSON.Plugin
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 import struct SmithyRetries.DefaultRetryStrategy
@@ -649,7 +648,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func acceptMarketplaceRegistration(input: AcceptMarketplaceRegistrationInput) async throws -> AcceptMarketplaceRegistrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -729,7 +728,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateIamRoleToResource(input: AssociateIamRoleToResourceInput) async throws -> AssociateIamRoleToResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -809,7 +808,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateVirtualMachinesToCloudVmCluster(input: AssociateVirtualMachinesToCloudVmClusterInput) async throws -> AssociateVirtualMachinesToCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -890,7 +889,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func associateVirtualMachinesToExadbVmCluster(input: AssociateVirtualMachinesToExadbVmClusterInput) async throws -> AssociateVirtualMachinesToExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -971,7 +970,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabase(input: CreateAutonomousDatabaseInput) async throws -> CreateAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1053,7 +1052,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabaseBackup(input: CreateAutonomousDatabaseBackupInput) async throws -> CreateAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1133,7 +1132,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createAutonomousDatabaseWallet(input: CreateAutonomousDatabaseWalletInput) async throws -> CreateAutonomousDatabaseWalletOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1215,7 +1214,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudAutonomousVmCluster(input: CreateCloudAutonomousVmClusterInput) async throws -> CreateCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1296,7 +1295,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudExadataInfrastructure(input: CreateCloudExadataInfrastructureInput) async throws -> CreateCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1378,7 +1377,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createCloudVmCluster(input: CreateCloudVmClusterInput) async throws -> CreateCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1460,7 +1459,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createExadbVmCluster(input: CreateExadbVmClusterInput) async throws -> CreateExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1542,7 +1541,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createExascaleDbStorageVault(input: CreateExascaleDbStorageVaultInput) async throws -> CreateExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1623,7 +1622,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createOdbNetwork(input: CreateOdbNetworkInput) async throws -> CreateOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1704,7 +1703,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func createOdbPeeringConnection(input: CreateOdbPeeringConnectionInput) async throws -> CreateOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1785,7 +1784,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteAutonomousDatabase(input: DeleteAutonomousDatabaseInput) async throws -> DeleteAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1865,7 +1864,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteAutonomousDatabaseBackup(input: DeleteAutonomousDatabaseBackupInput) async throws -> DeleteAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1944,7 +1943,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudAutonomousVmCluster(input: DeleteCloudAutonomousVmClusterInput) async throws -> DeleteCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2024,7 +2023,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudExadataInfrastructure(input: DeleteCloudExadataInfrastructureInput) async throws -> DeleteCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2103,7 +2102,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteCloudVmCluster(input: DeleteCloudVmClusterInput) async throws -> DeleteCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2183,7 +2182,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteExadbVmCluster(input: DeleteExadbVmClusterInput) async throws -> DeleteExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2263,7 +2262,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteExascaleDbStorageVault(input: DeleteExascaleDbStorageVaultInput) async throws -> DeleteExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2342,7 +2341,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteOdbNetwork(input: DeleteOdbNetworkInput) async throws -> DeleteOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2421,7 +2420,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func deleteOdbPeeringConnection(input: DeleteOdbPeeringConnectionInput) async throws -> DeleteOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2501,7 +2500,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateIamRoleFromResource(input: DisassociateIamRoleFromResourceInput) async throws -> DisassociateIamRoleFromResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2581,7 +2580,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateVirtualMachinesFromCloudVmCluster(input: DisassociateVirtualMachinesFromCloudVmClusterInput) async throws -> DisassociateVirtualMachinesFromCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2661,7 +2660,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func disassociateVirtualMachinesFromExadbVmCluster(input: DisassociateVirtualMachinesFromExadbVmClusterInput) async throws -> DisassociateVirtualMachinesFromExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2741,7 +2740,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func failoverAutonomousDatabase(input: FailoverAutonomousDatabaseInput) async throws -> FailoverAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2820,7 +2819,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabase(input: GetAutonomousDatabaseInput) async throws -> GetAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2899,7 +2898,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabaseBackup(input: GetAutonomousDatabaseBackupInput) async throws -> GetAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2978,7 +2977,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getAutonomousDatabaseWalletDetails(input: GetAutonomousDatabaseWalletDetailsInput) async throws -> GetAutonomousDatabaseWalletDetailsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3057,7 +3056,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudAutonomousVmCluster(input: GetCloudAutonomousVmClusterInput) async throws -> GetCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3136,7 +3135,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudExadataInfrastructure(input: GetCloudExadataInfrastructureInput) async throws -> GetCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3215,7 +3214,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudExadataInfrastructureUnallocatedResources(input: GetCloudExadataInfrastructureUnallocatedResourcesInput) async throws -> GetCloudExadataInfrastructureUnallocatedResourcesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3294,7 +3293,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getCloudVmCluster(input: GetCloudVmClusterInput) async throws -> GetCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3373,7 +3372,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getDbNode(input: GetDbNodeInput) async throws -> GetDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3452,7 +3451,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getDbServer(input: GetDbServerInput) async throws -> GetDbServerOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3531,7 +3530,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getExadbVmCluster(input: GetExadbVmClusterInput) async throws -> GetExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3610,7 +3609,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getExascaleDbStorageVault(input: GetExascaleDbStorageVaultInput) async throws -> GetExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3688,7 +3687,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOciOnboardingStatus(input: GetOciOnboardingStatusInput) async throws -> GetOciOnboardingStatusOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3767,7 +3766,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOdbNetwork(input: GetOdbNetworkInput) async throws -> GetOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3846,7 +3845,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func getOdbPeeringConnection(input: GetOdbPeeringConnectionInput) async throws -> GetOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3924,7 +3923,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func initializeService(input: InitializeServiceInput) async throws -> InitializeServiceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4003,7 +4002,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseBackups(input: ListAutonomousDatabaseBackupsInput) async throws -> ListAutonomousDatabaseBackupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4081,7 +4080,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseCharacterSets(input: ListAutonomousDatabaseCharacterSetsInput) async throws -> ListAutonomousDatabaseCharacterSetsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4160,7 +4159,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseClones(input: ListAutonomousDatabaseClonesInput) async throws -> ListAutonomousDatabaseClonesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4239,7 +4238,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabasePeers(input: ListAutonomousDatabasePeersInput) async throws -> ListAutonomousDatabasePeersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4318,7 +4317,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseRefreshableClones(input: ListAutonomousDatabaseRefreshableClonesInput) async throws -> ListAutonomousDatabaseRefreshableClonesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4396,7 +4395,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabaseVersions(input: ListAutonomousDatabaseVersionsInput) async throws -> ListAutonomousDatabaseVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4474,7 +4473,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousDatabases(input: ListAutonomousDatabasesInput) async throws -> ListAutonomousDatabasesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4553,7 +4552,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listAutonomousVirtualMachines(input: ListAutonomousVirtualMachinesInput) async throws -> ListAutonomousVirtualMachinesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4632,7 +4631,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudAutonomousVmClusters(input: ListCloudAutonomousVmClustersInput) async throws -> ListCloudAutonomousVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4710,7 +4709,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudExadataInfrastructures(input: ListCloudExadataInfrastructuresInput) async throws -> ListCloudExadataInfrastructuresOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4789,7 +4788,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listCloudVmClusters(input: ListCloudVmClustersInput) async throws -> ListCloudVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4868,7 +4867,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbNodes(input: ListDbNodesInput) async throws -> ListDbNodesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4947,7 +4946,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbServers(input: ListDbServersInput) async throws -> ListDbServersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5025,7 +5024,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listDbSystemShapes(input: ListDbSystemShapesInput) async throws -> ListDbSystemShapesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5104,7 +5103,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listExadbVmClusters(input: ListExadbVmClustersInput) async throws -> ListExadbVmClustersOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5183,7 +5182,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listExascaleDbStorageVaults(input: ListExascaleDbStorageVaultsInput) async throws -> ListExascaleDbStorageVaultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5261,7 +5260,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listFlexComponents(input: ListFlexComponentsInput) async throws -> ListFlexComponentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5339,7 +5338,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listGiMinorVersions(input: ListGiMinorVersionsInput) async throws -> ListGiMinorVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5417,7 +5416,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listGiVersions(input: ListGiVersionsInput) async throws -> ListGiVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5495,7 +5494,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listOdbNetworks(input: ListOdbNetworksInput) async throws -> ListOdbNetworksOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5574,7 +5573,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listOdbPeeringConnections(input: ListOdbPeeringConnectionsInput) async throws -> ListOdbPeeringConnectionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5653,7 +5652,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func listSystemVersions(input: ListSystemVersionsInput) async throws -> ListSystemVersionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5728,7 +5727,7 @@ extension OdbClient {
     /// - `ResourceNotFoundException` : The operation tried to access a resource that doesn't exist. Make sure you provided the correct resource and try again.
     public func listTagsForResource(input: ListTagsForResourceInput) async throws -> ListTagsForResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5808,7 +5807,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func rebootAutonomousDatabase(input: RebootAutonomousDatabaseInput) async throws -> RebootAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5887,7 +5886,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func rebootDbNode(input: RebootDbNodeInput) async throws -> RebootDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5967,7 +5966,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func restoreAutonomousDatabase(input: RestoreAutonomousDatabaseInput) async throws -> RestoreAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6047,7 +6046,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func shrinkAutonomousDatabase(input: ShrinkAutonomousDatabaseInput) async throws -> ShrinkAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6127,7 +6126,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startAutonomousDatabase(input: StartAutonomousDatabaseInput) async throws -> StartAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6207,7 +6206,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startAutonomousDatabaseRefresh(input: StartAutonomousDatabaseRefreshInput) async throws -> StartAutonomousDatabaseRefreshOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6286,7 +6285,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func startDbNode(input: StartDbNodeInput) async throws -> StartDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6366,7 +6365,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func stopAutonomousDatabase(input: StopAutonomousDatabaseInput) async throws -> StopAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6445,7 +6444,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func stopDbNode(input: StopDbNodeInput) async throws -> StopDbNodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6525,7 +6524,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func switchoverAutonomousDatabase(input: SwitchoverAutonomousDatabaseInput) async throws -> SwitchoverAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6601,7 +6600,7 @@ extension OdbClient {
     /// - `ServiceQuotaExceededException` : You have exceeded the service quota.
     public func tagResource(input: TagResourceInput) async throws -> TagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6676,7 +6675,7 @@ extension OdbClient {
     /// - `ResourceNotFoundException` : The operation tried to access a resource that doesn't exist. Make sure you provided the correct resource and try again.
     public func untagResource(input: UntagResourceInput) async throws -> UntagResourceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6756,7 +6755,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateAutonomousDatabase(input: UpdateAutonomousDatabaseInput) async throws -> UpdateAutonomousDatabaseOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6836,7 +6835,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateAutonomousDatabaseBackup(input: UpdateAutonomousDatabaseBackupInput) async throws -> UpdateAutonomousDatabaseBackupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6916,7 +6915,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudAutonomousVmCluster(input: UpdateCloudAutonomousVmClusterInput) async throws -> UpdateCloudAutonomousVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6996,7 +6995,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudExadataInfrastructure(input: UpdateCloudExadataInfrastructureInput) async throws -> UpdateCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7076,7 +7075,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudExadataInfrastructureStorageCapacity(input: UpdateCloudExadataInfrastructureStorageCapacityInput) async throws -> UpdateCloudExadataInfrastructureStorageCapacityOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7156,7 +7155,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateCloudVmCluster(input: UpdateCloudVmClusterInput) async throws -> UpdateCloudVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7236,7 +7235,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExadbVmCluster(input: UpdateExadbVmClusterInput) async throws -> UpdateExadbVmClusterOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7316,7 +7315,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExascaleCloudExadataInfrastructure(input: UpdateExascaleCloudExadataInfrastructureInput) async throws -> UpdateExascaleCloudExadataInfrastructureOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7396,7 +7395,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateExascaleDbStorageVault(input: UpdateExascaleDbStorageVaultInput) async throws -> UpdateExascaleDbStorageVaultOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7476,7 +7475,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateOdbNetwork(input: UpdateOdbNetworkInput) async throws -> UpdateOdbNetworkOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7556,7 +7555,7 @@ extension OdbClient {
     /// - `ValidationException` : The request has failed validation because it is missing required fields or has invalid inputs.
     public func updateOdbPeeringConnection(input: UpdateOdbPeeringConnectionInput) async throws -> UpdateOdbPeeringConnectionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyAWSJSON.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
