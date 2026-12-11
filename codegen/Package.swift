@@ -42,6 +42,7 @@ extension Target.Dependency {
     static var smithyAWSQuery: Self { .product(name: "SmithyAWSQuery", package: "smithy-swift") }
     static var smithyRPCv2CBOR: Self { .product(name: "SmithyRPCv2CBOR", package: "smithy-swift") }
     static var smithyRestJSON1: Self { .product(name: "SmithyRestJSON1", package: "smithy-swift") }
+    static var smithyRestXML: Self { .product(name: "SmithyRestXML", package: "smithy-swift") }
 }
 
 // MARK: - Base Package
@@ -94,7 +95,9 @@ private var protocolTestTargets: [Target] {
         .init(name: "AWSJson10TestSDK", basePath: baseDir),
         .init(name: "AWSJson11TestSDK", basePath: baseDir),
         .init(name: "RestXmlTestSDK", basePath: baseDir),
+        .init(name: "RestXmlTestSDKSchemaBased", basePath: baseDir),
         .init(name: "RestXmlWithNamespaceTestSDK", basePath: baseDir),
+        .init(name: "RestXmlWithNamespaceTestSDKSchemaBased", basePath: baseDir),
         .init(name: "Ec2QueryTestSDK", basePath: baseDir),
         .init(name: "AWSQueryTestSDK", basePath: baseDir),
         .init(name: "AWSQueryTestSDKSchemaBased", basePath: baseDir),
@@ -127,6 +130,7 @@ private var protocolTestTargets: [Target] {
                 .smithyAWSQuery,
                 .smithyRPCv2CBOR,
                 .smithyRestJSON1,
+                .smithyRestXML,
                 .smithyRetriesAPI,
                 .smithyRetries,
                 .smithy,
