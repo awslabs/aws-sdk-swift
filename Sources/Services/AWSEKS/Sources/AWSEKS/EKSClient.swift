@@ -4342,6 +4342,8 @@ extension EKSClient {
     ///
     /// * MISCONFIGURATION: Amazon EKS identifies misconfiguration in your EKS Hybrid Nodes setup that could impair functionality of your cluster or workloads. These are called configuration insights.
     ///
+    /// * CA_ROTATION: Amazon EKS identifies issues that could impact your ability to complete a cluster certificate authority (CA) rotation. These are called CA rotation insights.
+    ///
     /// - Parameter input: [no documentation found] (Type: `ListInsightsInput`)
     ///
     /// - Returns: [no documentation found] (Type: `ListInsightsOutput`)

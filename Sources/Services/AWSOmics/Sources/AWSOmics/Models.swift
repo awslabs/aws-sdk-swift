@@ -6283,18 +6283,22 @@ public struct GetRunInput: Swift.Sendable {
 
 extension OmicsClientTypes {
 
-    /// The URI for the run log.
+    /// The log stream Amazon Resource Names (ARNs) for the run.
     public struct RunLogLocation: Swift.Sendable {
         /// The log stream ARN for the engine log.
         public var engineLogStream: Swift.String?
+        /// The log stream ARN for the run manifest. This value is usually available within seconds after GetRun returns COMPLETED, FAILED, or CANCELLED, and almost always within 2 minutes. If you need the value, call GetRun again with backoff and a time limit, such as 5 minutes. A run might end without a value, for example, when its log level is OFF. Runs that ended before this field was available have no value.
+        public var manifestLogStream: Swift.String?
         /// The log stream ARN for the run log.
         public var runLogStream: Swift.String?
 
         public init(
             engineLogStream: Swift.String? = nil,
+            manifestLogStream: Swift.String? = nil,
             runLogStream: Swift.String? = nil
         ) {
             self.engineLogStream = engineLogStream
+            self.manifestLogStream = manifestLogStream
             self.runLogStream = runLogStream
         }
     }
@@ -17607,6 +17611,7 @@ extension OmicsClientTypes.RunLogLocation {
         var value = OmicsClientTypes.RunLogLocation()
         value.engineLogStream = try reader["engineLogStream"].readIfPresent()
         value.runLogStream = try reader["runLogStream"].readIfPresent()
+        value.manifestLogStream = try reader["manifestLogStream"].readIfPresent()
         return value
     }
 }

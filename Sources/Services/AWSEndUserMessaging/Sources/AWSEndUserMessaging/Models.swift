@@ -28,6 +28,38 @@ import protocol ClientRuntime.ModeledError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
+extension EndUserMessagingClientTypes {
+
+    public enum AcceptanceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accepted
+        case revoked
+        case withdrawn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcceptanceStatus] {
+            return [
+                .accepted,
+                .revoked,
+                .withdrawn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accepted: return "ACCEPTED"
+            case .revoked: return "REVOKED"
+            case .withdrawn: return "WITHDRAWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// You do not have sufficient access to perform this action.
 public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
@@ -54,7 +86,528 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
 
 extension EndUserMessagingClientTypes {
 
-    /// Type of brand profile attribute. Drives whether a value is inline (TEXT) or referenced via a presigned media upload URL.
+    public enum AgreementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case archived
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgreementStatus] {
+            return [
+                .active,
+                .archived,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .archived: return "ARCHIVED"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Describes an agreement, such as the terms for a feature.
+    public struct Agreement: Swift.Sendable {
+        /// The name of the agreement.
+        /// This member is required.
+        public var agreementName: Swift.String?
+        /// The status of the agreement: ACTIVE, INACTIVE, or ARCHIVED.
+        /// This member is required.
+        public var agreementStatus: EndUserMessagingClientTypes.AgreementStatus?
+        /// A presigned URL for the agreement document. The URL expires after 1 hour. The response includes it only when you request the document, for example with GetAgreement.
+        public var agreementUrl: Swift.String?
+        /// The version of the agreement.
+        /// This member is required.
+        public var agreementVersion: Swift.String?
+        /// The date and time that the agreement was archived.
+        public var archivedAt: Foundation.Date?
+        /// The date and time that the agreement takes effect.
+        public var effectiveAt: Foundation.Date?
+        /// The date and time that the agreement expires.
+        public var expiresAt: Foundation.Date?
+
+        public init(
+            agreementName: Swift.String? = nil,
+            agreementStatus: EndUserMessagingClientTypes.AgreementStatus? = nil,
+            agreementUrl: Swift.String? = nil,
+            agreementVersion: Swift.String? = nil,
+            archivedAt: Foundation.Date? = nil,
+            effectiveAt: Foundation.Date? = nil,
+            expiresAt: Foundation.Date? = nil
+        ) {
+            self.agreementName = agreementName
+            self.agreementStatus = agreementStatus
+            self.agreementUrl = agreementUrl
+            self.agreementVersion = agreementVersion
+            self.archivedAt = archivedAt
+            self.effectiveAt = effectiveAt
+            self.expiresAt = expiresAt
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes.Agreement: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Agreement(agreementName: \(Swift.String(describing: agreementName)), agreementStatus: \(Swift.String(describing: agreementStatus)), agreementVersion: \(Swift.String(describing: agreementVersion)), archivedAt: \(Swift.String(describing: archivedAt)), effectiveAt: \(Swift.String(describing: effectiveAt)), expiresAt: \(Swift.String(describing: expiresAt)), agreementUrl: \"CONTENT_REDACTED\")"}
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Describes a tag as a key and value pair that you can associate with a resource.
+    public struct Tag: Swift.Sendable {
+        /// The key of the tag.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value of the tag.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Describes an agreement that your account accepted, and the version that you accepted.
+    public struct AgreementAcceptance: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the agreement acceptance.
+        /// This member is required.
+        public var acceptanceArn: Swift.String?
+        /// The unique identifier of the agreement acceptance.
+        /// This member is required.
+        public var acceptanceId: Swift.String?
+        /// The status of the agreement acceptance: ACCEPTED, WITHDRAWN, or REVOKED. Only AWS sets the REVOKED status.
+        /// This member is required.
+        public var acceptanceStatus: EndUserMessagingClientTypes.AcceptanceStatus?
+        /// The version of the agreement that was accepted.
+        /// This member is required.
+        public var acceptedAgreementVersion: Swift.String?
+        /// The ID of the AWS account that accepted the agreement.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The agreement that was accepted. The response includes it only when you request it.
+        public var agreement: EndUserMessagingClientTypes.Agreement?
+        /// The name of the agreement that was accepted.
+        /// This member is required.
+        public var agreementName: Swift.String?
+        /// The date and time that the agreement acceptance was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The AWS Region where you created the agreement acceptance. Call GetAgreementAcceptance, UpdateAgreementAcceptance, and DeleteAgreementAcceptance for it in this Region.
+        public var homeRegion: Swift.String?
+        /// An array of key and value pair tags that you associate with the agreement acceptance.
+        public var tags: [EndUserMessagingClientTypes.Tag]?
+        /// The date and time that the agreement acceptance was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            acceptanceArn: Swift.String? = nil,
+            acceptanceId: Swift.String? = nil,
+            acceptanceStatus: EndUserMessagingClientTypes.AcceptanceStatus? = nil,
+            acceptedAgreementVersion: Swift.String? = nil,
+            accountId: Swift.String? = nil,
+            agreement: EndUserMessagingClientTypes.Agreement? = nil,
+            agreementName: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            homeRegion: Swift.String? = nil,
+            tags: [EndUserMessagingClientTypes.Tag]? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.acceptanceArn = acceptanceArn
+            self.acceptanceId = acceptanceId
+            self.acceptanceStatus = acceptanceStatus
+            self.acceptedAgreementVersion = acceptedAgreementVersion
+            self.accountId = accountId
+            self.agreement = agreement
+            self.agreementName = agreementName
+            self.createdAt = createdAt
+            self.homeRegion = homeRegion
+            self.tags = tags
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+/// The request conflicts with the current state of the resource.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource that the request conflicts with.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that the request conflicts with.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+/// An unexpected error occurred during the processing of the request.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InternalServerException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { true }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request would exceed a service quota for your account.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was denied because it exceeded the allowed request rate.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { true }
+    public static var isThrottling: Swift.Bool { true }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Describes a field in the request that failed to satisfy the modeled constraints of the service.
+    public struct ValidationExceptionField: Swift.Sendable {
+        /// A detailed description of the validation failure.
+        /// This member is required.
+        public var message: Swift.String?
+        /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
+        /// This member is required.
+        public var path: Swift.String?
+
+        public init(
+            message: Swift.String? = nil,
+            path: Swift.String? = nil
+        ) {
+            self.message = message
+            self.path = path
+        }
+    }
+}
+
+/// The input fails to satisfy the constraints specified by the service. Check your request parameters and retry the request.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A list of the specific failures that were found while validating the input. A member can appear in the list more than once if it failed to satisfy multiple constraints.
+        public internal(set) var fieldList: [EndUserMessagingClientTypes.ValidationExceptionField]? = nil
+        /// A summary of the validation failure.
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        fieldList: [EndUserMessagingClientTypes.ValidationExceptionField]? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.fieldList = fieldList
+        self.properties.message = message
+    }
+}
+
+public struct CreateAgreementAcceptanceInput: Swift.Sendable {
+    /// The name of the agreement to accept.
+    /// This member is required.
+    public var agreementName: Swift.String?
+    /// An array of key and value pair tags that you associate with the agreement acceptance.
+    public var tags: [EndUserMessagingClientTypes.Tag]?
+
+    public init(
+        agreementName: Swift.String? = nil,
+        tags: [EndUserMessagingClientTypes.Tag]? = nil
+    ) {
+        self.agreementName = agreementName
+        self.tags = tags
+    }
+}
+
+public struct CreateAgreementAcceptanceOutput: Swift.Sendable {
+    /// The agreement acceptance that you created. The acceptance includes the agreement, so you can see the terms that you accepted.
+    /// This member is required.
+    public var agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance?
+
+    public init(
+        agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance? = nil
+    ) {
+        self.agreementAcceptance = agreementAcceptance
+    }
+}
+
+/// The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The identifier of the resource that could not be found.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the resource that could not be found.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+public struct DeleteAgreementAcceptanceInput: Swift.Sendable {
+    /// The unique identifier of the agreement acceptance. You can specify one of the following:
+    ///
+    /// * The bare ID
+    ///
+    /// * The full Amazon Resource Name (ARN)
+    /// This member is required.
+    public var acceptanceId: Swift.String?
+
+    public init(
+        acceptanceId: Swift.String? = nil
+    ) {
+        self.acceptanceId = acceptanceId
+    }
+}
+
+public struct DeleteAgreementAcceptanceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetAgreementAcceptanceInput: Swift.Sendable {
+    /// The unique identifier of the agreement acceptance. You can specify one of the following:
+    ///
+    /// * The bare ID
+    ///
+    /// * The full Amazon Resource Name (ARN)
+    /// This member is required.
+    public var acceptanceId: Swift.String?
+    /// Specifies whether to include the agreement, with a presigned URL for its document, in the response. The default is false.
+    public var includeAgreement: Swift.Bool?
+
+    public init(
+        acceptanceId: Swift.String? = nil,
+        includeAgreement: Swift.Bool? = nil
+    ) {
+        self.acceptanceId = acceptanceId
+        self.includeAgreement = includeAgreement
+    }
+}
+
+public struct GetAgreementAcceptanceOutput: Swift.Sendable {
+    /// The agreement acceptance.
+    /// This member is required.
+    public var agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance?
+
+    public init(
+        agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance? = nil
+    ) {
+        self.agreementAcceptance = agreementAcceptance
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// A filter to apply to a list operation.
+    public struct Filter: Swift.Sendable {
+        /// The name of the filter. Each list operation documents the names that it supports.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The values to filter on.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+public struct ListAgreementAcceptancesInput: Swift.Sendable {
+    /// The filters to apply to the list. The supported filter names are agreementName and acceptanceStatus.
+    public var filters: [EndUserMessagingClientTypes.Filter]?
+    /// The maximum number of results to return for each page. The default and the maximum are 100.
+    public var maxResults: Swift.Int?
+    /// The token to retrieve the next page of results. Specify the nextToken value that a previous response returned.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [EndUserMessagingClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgreementAcceptancesOutput: Swift.Sendable {
+    /// The agreement acceptances in your account.
+    /// This member is required.
+    public var agreementAcceptances: [EndUserMessagingClientTypes.AgreementAcceptance]?
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        agreementAcceptances: [EndUserMessagingClientTypes.AgreementAcceptance]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agreementAcceptances = agreementAcceptances
+        self.nextToken = nextToken
+    }
+}
+
+public struct UpdateAgreementAcceptanceInput: Swift.Sendable {
+    /// The unique identifier of the agreement acceptance. You can specify one of the following:
+    ///
+    /// * The bare ID
+    ///
+    /// * The full Amazon Resource Name (ARN)
+    /// This member is required.
+    public var acceptanceId: Swift.String?
+    /// The new status of the agreement acceptance: WITHDRAWN or ACCEPTED. You can't specify REVOKED, because only AWS revokes agreement acceptances. To change the status from WITHDRAWN to ACCEPTED, you must also specify acceptedAgreementVersion.
+    public var acceptanceStatus: EndUserMessagingClientTypes.AcceptanceStatus?
+    /// The version of the agreement to accept. It must be the latest version of the agreement. Don't specify it together with an acceptanceStatus of WITHDRAWN.
+    public var acceptedAgreementVersion: Swift.String?
+
+    public init(
+        acceptanceId: Swift.String? = nil,
+        acceptanceStatus: EndUserMessagingClientTypes.AcceptanceStatus? = nil,
+        acceptedAgreementVersion: Swift.String? = nil
+    ) {
+        self.acceptanceId = acceptanceId
+        self.acceptanceStatus = acceptanceStatus
+        self.acceptedAgreementVersion = acceptedAgreementVersion
+    }
+}
+
+public struct UpdateAgreementAcceptanceOutput: Swift.Sendable {
+    /// The agreement acceptance after the update.
+    /// This member is required.
+    public var agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance?
+
+    public init(
+        agreementAcceptance: EndUserMessagingClientTypes.AgreementAcceptance? = nil
+    ) {
+        self.agreementAcceptance = agreementAcceptance
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The type of the attribute. A TEXT attribute holds its value directly. Other types, such as images and documents, reference media that you upload, and the response returns a presigned URL for the media.
     public enum BrandProfileAttributeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case document
         case image
@@ -203,7 +756,7 @@ extension EndUserMessagingClientTypes.BrandProfileAttributeSummary: Swift.Custom
 
 extension EndUserMessagingClientTypes {
 
-    /// Brand profile lifecycle status. Exposed on brand profile API responses (Get, List, Create, Update).
+    /// The lifecycle status of a brand profile.
     public enum Status: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
         case blocked
@@ -286,395 +839,6 @@ extension EndUserMessagingClientTypes {
     }
 }
 
-extension EndUserMessagingClientTypes {
-
-    /// The delivery parameters for the preapproved notify-template route over the SMS or voice channels.
-    public struct NotifyParameters: Swift.Sendable {
-        /// The identifier of a preapproved notify template for the SMS or voice channels.
-        public var notifyTemplateId: Swift.String?
-        /// The Amazon Polly voice ID used when the notify template is delivered over the voice channel.
-        public var voiceId: Swift.String?
-
-        public init(
-            notifyTemplateId: Swift.String? = nil,
-            voiceId: Swift.String? = nil
-        ) {
-            self.notifyTemplateId = notifyTemplateId
-            self.voiceId = voiceId
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The delivery parameters for the text channel, which delivers over SMS or RCS.
-    public struct TextParameters: Swift.Sendable {
-        /// A map of country-specific parameters that control one-time passcode delivery.
-        public var destinationCountryParameters: [Swift.String: Swift.String]?
-        /// The freeform message template used to render the one-time passcode for the SMS or RCS channels. The template must contain the code placeholder.
-        public var inlineTemplateBody: Swift.String?
-
-        public init(
-            destinationCountryParameters: [Swift.String: Swift.String]? = nil,
-            inlineTemplateBody: Swift.String? = nil
-        ) {
-            self.destinationCountryParameters = destinationCountryParameters
-            self.inlineTemplateBody = inlineTemplateBody
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes.TextParameters: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "TextParameters(destinationCountryParameters: [keys: \(Swift.String(describing: destinationCountryParameters?.keys)), values: \"CONTENT_REDACTED\"], inlineTemplateBody: \"CONTENT_REDACTED\")"}
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The format of the voice message body text.
-    public enum VoiceMessageBodyTextType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case ssml
-        case text
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [VoiceMessageBodyTextType] {
-            return [
-                .ssml,
-                .text
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .ssml: return "SSML"
-            case .text: return "TEXT"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The delivery parameters for the voice channel.
-    public struct VoiceParameters: Swift.Sendable {
-        /// The freeform message template used to render the one-time passcode for the voice channel. The template must contain the code placeholder.
-        public var inlineTemplateBody: Swift.String?
-        /// The BCP 47 language code used to render the voice message.
-        public var languageCode: Swift.String?
-        /// The Amazon Polly voice ID used for the voice channel.
-        public var voiceId: Swift.String?
-        /// The format of the voice message body. Valid values are TEXT and SSML.
-        public var voiceMessageBodyTextType: EndUserMessagingClientTypes.VoiceMessageBodyTextType?
-
-        public init(
-            inlineTemplateBody: Swift.String? = nil,
-            languageCode: Swift.String? = nil,
-            voiceId: Swift.String? = nil,
-            voiceMessageBodyTextType: EndUserMessagingClientTypes.VoiceMessageBodyTextType? = nil
-        ) {
-            self.inlineTemplateBody = inlineTemplateBody
-            self.languageCode = languageCode
-            self.voiceId = voiceId
-            self.voiceMessageBodyTextType = voiceMessageBodyTextType
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes.VoiceParameters: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "VoiceParameters(languageCode: \(Swift.String(describing: languageCode)), voiceId: \(Swift.String(describing: voiceId)), voiceMessageBodyTextType: \(Swift.String(describing: voiceMessageBodyTextType)), inlineTemplateBody: \"CONTENT_REDACTED\")"}
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The delivery parameters for the WhatsApp channel.
-    public struct WhatsAppParameters: Swift.Sendable {
-        /// The BCP 47 language code used to render the template. This value is required for the WhatsApp channel.
-        public var languageCode: Swift.String?
-        /// The name of the Meta-approved WhatsApp authentication template.
-        public var whatsAppTemplateName: Swift.String?
-
-        public init(
-            languageCode: Swift.String? = nil,
-            whatsAppTemplateName: Swift.String? = nil
-        ) {
-            self.languageCode = languageCode
-            self.whatsAppTemplateName = whatsAppTemplateName
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The channel-specific parameters used to render and deliver a one-time passcode. Each member configures the parameters for one delivery route. Populate only the channels that a configuration or send request supports. A notify code configuration can carry every channel at once, and a send request resolves to a single route that selects the matching channel at send time.
-    public struct ChannelParameters: Swift.Sendable {
-        /// The parameters for the preapproved notify-template route over the SMS or voice channels.
-        public var notify: EndUserMessagingClientTypes.NotifyParameters?
-        /// The parameters for the text channel, which delivers over SMS or RCS.
-        public var text: EndUserMessagingClientTypes.TextParameters?
-        /// The parameters for the voice channel.
-        public var voice: EndUserMessagingClientTypes.VoiceParameters?
-        /// The parameters for the WhatsApp channel.
-        public var whatsApp: EndUserMessagingClientTypes.WhatsAppParameters?
-
-        public init(
-            notify: EndUserMessagingClientTypes.NotifyParameters? = nil,
-            text: EndUserMessagingClientTypes.TextParameters? = nil,
-            voice: EndUserMessagingClientTypes.VoiceParameters? = nil,
-            whatsApp: EndUserMessagingClientTypes.WhatsAppParameters? = nil
-        ) {
-            self.notify = notify
-            self.text = text
-            self.voice = voice
-            self.whatsApp = whatsApp
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// OTP character alphabet used by a NotifyCodeConfiguration.
-    public enum CodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// Letters A–Z (uppercase).
-        case alpha
-        /// Letters A–Z and digits 0–9.
-        case alphanumeric
-        /// Digits 0–9.
-        case numeric
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [CodeType] {
-            return [
-                .alpha,
-                .alphanumeric,
-                .numeric
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .alpha: return "ALPHA"
-            case .alphanumeric: return "ALPHANUMERIC"
-            case .numeric: return "NUMERIC"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// The passcode policy parameters that are grouped for reuse across a notify code configuration and its create request. Each member is optional. When you omit a member on a create request, no value is applied at create time and the default is applied when a passcode is sent.
-    public struct CodeConfigurationParameters: Swift.Sendable {
-        /// The number of characters in the one-time passcode. Valid values range from 4 through 8. When you do not specify a value, the default is applied when a passcode is sent.
-        public var codeLength: Swift.Int?
-        /// The character set used to generate the one-time passcode. Valid values are NUMERIC (digits only), ALPHA (uppercase letters only), and ALPHANUMERIC (uppercase letters and digits). When you do not specify a value, the default is applied when a passcode is sent.
-        public var codeType: EndUserMessagingClientTypes.CodeType?
-        /// The maximum number of validation attempts that are allowed before the verification is locked. Valid values range from 1 through 5. When you do not specify a value, the default is applied when a passcode is sent.
-        public var maxAttempts: Swift.Int?
-        /// The length of time, in minutes, that the one-time passcode remains valid. Valid values range from 1 through 60. When you do not specify a value, the default is applied when a passcode is sent.
-        public var validityPeriodMinutes: Swift.Int?
-
-        public init(
-            codeLength: Swift.Int? = nil,
-            codeType: EndUserMessagingClientTypes.CodeType? = nil,
-            maxAttempts: Swift.Int? = nil,
-            validityPeriodMinutes: Swift.Int? = nil
-        ) {
-            self.codeLength = codeLength
-            self.codeType = codeType
-            self.maxAttempts = maxAttempts
-            self.validityPeriodMinutes = validityPeriodMinutes
-        }
-    }
-}
-
-/// The request conflicts with the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The identifier of the resource that the request conflicts with.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The type of the resource that the request conflicts with.
-        public internal(set) var resourceType: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    ) {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
-    }
-}
-
-/// An unexpected error occurred during the processing of the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InternalServerException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { true }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The request would exceed a service quota for your account.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-/// The request was denied because it exceeded the allowed request rate.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ThrottlingException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { true }
-    public static var isThrottling: Swift.Bool { true }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    ) {
-        self.properties.message = message
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Describes one specific validation failure for an input member.
-    public struct ValidationExceptionField: Swift.Sendable {
-        /// A detailed description of the validation failure.
-        /// This member is required.
-        public var message: Swift.String?
-        /// A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.
-        /// This member is required.
-        public var path: Swift.String?
-
-        public init(
-            message: Swift.String? = nil,
-            path: Swift.String? = nil
-        ) {
-            self.message = message
-            self.path = path
-        }
-    }
-}
-
-/// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// A list of specific failures encountered while validating the input. A member can appear in this list more than once if it failed to satisfy multiple constraints.
-        public internal(set) var fieldList: [EndUserMessagingClientTypes.ValidationExceptionField]? = nil
-        /// A summary of the validation failure.
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ValidationException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        fieldList: [EndUserMessagingClientTypes.ValidationExceptionField]? = nil,
-        message: Swift.String? = nil
-    ) {
-        self.properties.fieldList = fieldList
-        self.properties.message = message
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Describes a tag as a key and value pair that you can associate with a resource.
-    public struct Tag: Swift.Sendable {
-        /// The key of the tag.
-        /// This member is required.
-        public var key: Swift.String?
-        /// The value of the tag.
-        /// This member is required.
-        public var value: Swift.String?
-
-        public init(
-            key: Swift.String? = nil,
-            value: Swift.String? = nil
-        ) {
-            self.key = key
-            self.value = value
-        }
-    }
-}
-
 public struct CreateBrandProfileInput: Swift.Sendable {
     /// The name of the brand profile. The name can contain alphanumeric characters, underscores, hyphens, and spaces.
     /// This member is required.
@@ -748,38 +912,6 @@ public struct CreateBrandProfileOutput: Swift.Sendable {
         self.deletionProtectionEnabled = deletionProtectionEnabled
         self.status = status
         self.updatedAt = updatedAt
-    }
-}
-
-/// The request references a resource that does not exist. Verify that the resource identifier is correct and try your request again.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
-
-    public struct Properties: Swift.Sendable {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The identifier of the resource that could not be found.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The type of the resource that could not be found.
-        public internal(set) var resourceType: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public var message: Swift.String?
-    public var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    ) {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
     }
 }
 
@@ -885,104 +1017,6 @@ public struct CreateBrandProfileFromRegistrationOutput: Swift.Sendable {
         results: [EndUserMessagingClientTypes.JobResult]? = nil
     ) {
         self.results = results
-    }
-}
-
-public struct CreateNotifyCodeConfigurationInput: Swift.Sendable {
-    /// The channel-specific parameters used to render and deliver the one-time passcode. Provide parameters for any subset of channels. Each member configures one delivery route, and the route that is selected at send time uses the matching channel.
-    public var channelParameters: EndUserMessagingClientTypes.ChannelParameters?
-    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
-    public var clientToken: Swift.String?
-    /// The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. Each member is optional. When you omit a member, no value is applied at create time and the default is applied when a passcode is sent.
-    public var codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
-    /// Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
-    public var deletionProtectionEnabled: Swift.Bool?
-    /// The name of the notify code configuration.
-    /// This member is required.
-    public var notifyCodeConfigurationName: Swift.String?
-    /// An array of key and value pair tags that are associated with the resource.
-    public var tags: [EndUserMessagingClientTypes.Tag]?
-
-    public init(
-        channelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
-        clientToken: Swift.String? = nil,
-        codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
-        deletionProtectionEnabled: Swift.Bool? = nil,
-        notifyCodeConfigurationName: Swift.String? = nil,
-        tags: [EndUserMessagingClientTypes.Tag]? = nil
-    ) {
-        self.channelParameters = channelParameters
-        self.clientToken = clientToken
-        self.codeConfigurationParameters = codeConfigurationParameters
-        self.deletionProtectionEnabled = deletionProtectionEnabled
-        self.notifyCodeConfigurationName = notifyCodeConfigurationName
-        self.tags = tags
-    }
-}
-
-extension CreateNotifyCodeConfigurationInput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CreateNotifyCodeConfigurationInput(channelParameters: \(Swift.String(describing: channelParameters)), codeConfigurationParameters: \(Swift.String(describing: codeConfigurationParameters)), deletionProtectionEnabled: \(Swift.String(describing: deletionProtectionEnabled)), notifyCodeConfigurationName: \(Swift.String(describing: notifyCodeConfigurationName)), tags: \(Swift.String(describing: tags)), clientToken: \"CONTENT_REDACTED\")"}
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Contains the settings of a notify code configuration, which is a reusable one-time passcode policy.
-    public struct NotifyCodeConfiguration: Swift.Sendable {
-        /// The channel-specific parameters used to render and deliver the one-time passcode. A configuration can carry parameters for every channel at once, and the send route selects the matching channel at send time.
-        public var channelParameters: EndUserMessagingClientTypes.ChannelParameters?
-        /// The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts.
-        public var codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
-        /// The time when the resource was created, in Unix epoch time.
-        /// This member is required.
-        public var createdAt: Foundation.Date?
-        /// Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
-        /// This member is required.
-        public var deletionProtectionEnabled: Swift.Bool?
-        /// The Amazon Resource Name (ARN) of the notify code configuration.
-        /// This member is required.
-        public var notifyCodeConfigurationArn: Swift.String?
-        /// The unique identifier of the notify code configuration.
-        /// This member is required.
-        public var notifyCodeConfigurationId: Swift.String?
-        /// The name of the notify code configuration.
-        /// This member is required.
-        public var notifyCodeConfigurationName: Swift.String?
-        /// The time when the resource was last updated, in Unix epoch time.
-        /// This member is required.
-        public var updatedAt: Foundation.Date?
-
-        public init(
-            channelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
-            codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
-            createdAt: Foundation.Date? = nil,
-            deletionProtectionEnabled: Swift.Bool? = nil,
-            notifyCodeConfigurationArn: Swift.String? = nil,
-            notifyCodeConfigurationId: Swift.String? = nil,
-            notifyCodeConfigurationName: Swift.String? = nil,
-            updatedAt: Foundation.Date? = nil
-        ) {
-            self.channelParameters = channelParameters
-            self.codeConfigurationParameters = codeConfigurationParameters
-            self.createdAt = createdAt
-            self.deletionProtectionEnabled = deletionProtectionEnabled
-            self.notifyCodeConfigurationArn = notifyCodeConfigurationArn
-            self.notifyCodeConfigurationId = notifyCodeConfigurationId
-            self.notifyCodeConfigurationName = notifyCodeConfigurationName
-            self.updatedAt = updatedAt
-        }
-    }
-}
-
-public struct CreateNotifyCodeConfigurationOutput: Swift.Sendable {
-    /// The notify code configuration resource.
-    /// This member is required.
-    public var notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration?
-
-    public init(
-        notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration? = nil
-    ) {
-        self.notifyCodeConfiguration = notifyCodeConfiguration
     }
 }
 
@@ -1099,23 +1133,6 @@ public struct DeleteBrandProfileAttributeOutput: Swift.Sendable {
 extension DeleteBrandProfileAttributeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "DeleteBrandProfileAttributeOutput(brandProfileId: \(Swift.String(describing: brandProfileId)), attributeName: \"CONTENT_REDACTED\")"}
-}
-
-public struct DeleteNotifyCodeConfigurationInput: Swift.Sendable {
-    /// The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-    /// This member is required.
-    public var notifyCodeConfigurationId: Swift.String?
-
-    public init(
-        notifyCodeConfigurationId: Swift.String? = nil
-    ) {
-        self.notifyCodeConfigurationId = notifyCodeConfigurationId
-    }
-}
-
-public struct DeleteNotifyCodeConfigurationOutput: Swift.Sendable {
-
-    public init() { }
 }
 
 public struct GetBrandProfileInput: Swift.Sendable {
@@ -1250,180 +1267,6 @@ extension GetBrandProfileAttributeOutput: Swift.CustomDebugStringConvertible {
         "GetBrandProfileAttributeOutput(attributeType: \(Swift.String(describing: attributeType)), category: \(Swift.String(describing: category)), createdAt: \(Swift.String(describing: createdAt)), mediaContentType: \(Swift.String(describing: mediaContentType)), mediaSizeBytes: \(Swift.String(describing: mediaSizeBytes)), updatedAt: \(Swift.String(describing: updatedAt)), attributeName: \"CONTENT_REDACTED\", attributeValue: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", mediaDownloadUrl: \"CONTENT_REDACTED\")"}
 }
 
-public struct GetJobInput: Swift.Sendable {
-    /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-    /// This member is required.
-    public var jobId: Swift.String?
-
-    public init(
-        jobId: Swift.String? = nil
-    ) {
-        self.jobId = jobId
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Type of resource associated with a job.
-    public enum JobResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case brandProfile
-        case registration
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [JobResourceType] {
-            return [
-                .brandProfile,
-                .registration
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .brandProfile: return "BRAND_PROFILE"
-            case .registration: return "REGISTRATION"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Contains information about a resource that was created or updated by an asynchronous job.
-    public struct JobResource: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the resource.
-        /// This member is required.
-        public var resourceArn: Swift.String?
-        /// The identifier of the resource that the job created or updated.
-        /// This member is required.
-        public var resourceId: Swift.String?
-        /// The type of the resource that the job created or updated.
-        /// This member is required.
-        public var resourceType: EndUserMessagingClientTypes.JobResourceType?
-
-        public init(
-            resourceArn: Swift.String? = nil,
-            resourceId: Swift.String? = nil,
-            resourceType: EndUserMessagingClientTypes.JobResourceType? = nil
-        ) {
-            self.resourceArn = resourceArn
-            self.resourceId = resourceId
-            self.resourceType = resourceType
-        }
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Processing status of an async job.
-    public enum JobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case failed
-        case processing
-        case success
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [JobStatus] {
-            return [
-                .failed,
-                .processing,
-                .success
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .failed: return "FAILED"
-            case .processing: return "PROCESSING"
-            case .success: return "SUCCESS"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-/// Information about an async job tracked by the service. GetJob returns the full Job, which may grow detail-only fields that are not part of the JobSummary list view.
-public struct GetJobOutput: Swift.Sendable {
-    /// The brand profile that the job operates on. This value is absent for operations that create a brand profile.
-    public var brandProfileId: Swift.String?
-    /// The time when the resource was created, in Unix epoch time.
-    /// This member is required.
-    public var createdAt: Foundation.Date?
-    /// A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
-    public var errorCode: Swift.String?
-    /// A human-readable description of why the job failed. This value is present only when the job status is FAILED.
-    public var errorMessage: Swift.String?
-    /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-    /// This member is required.
-    public var jobId: Swift.String?
-    /// The type of mutating operation that created the job.
-    /// This member is required.
-    public var operationType: Swift.String?
-    /// The resources that were created or updated by the job.
-    public var resources: [EndUserMessagingClientTypes.JobResource]?
-    /// The current lifecycle status of the job.
-    /// This member is required.
-    public var status: EndUserMessagingClientTypes.JobStatus?
-    /// The time when the resource was last updated, in Unix epoch time.
-    /// This member is required.
-    public var updatedAt: Foundation.Date?
-
-    public init(
-        brandProfileId: Swift.String? = nil,
-        createdAt: Foundation.Date? = nil,
-        errorCode: Swift.String? = nil,
-        errorMessage: Swift.String? = nil,
-        jobId: Swift.String? = nil,
-        operationType: Swift.String? = nil,
-        resources: [EndUserMessagingClientTypes.JobResource]? = nil,
-        status: EndUserMessagingClientTypes.JobStatus? = nil,
-        updatedAt: Foundation.Date? = nil
-    ) {
-        self.brandProfileId = brandProfileId
-        self.createdAt = createdAt
-        self.errorCode = errorCode
-        self.errorMessage = errorMessage
-        self.jobId = jobId
-        self.operationType = operationType
-        self.resources = resources
-        self.status = status
-        self.updatedAt = updatedAt
-    }
-}
-
-public struct GetNotifyCodeConfigurationInput: Swift.Sendable {
-    /// The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-    /// This member is required.
-    public var notifyCodeConfigurationId: Swift.String?
-
-    public init(
-        notifyCodeConfigurationId: Swift.String? = nil
-    ) {
-        self.notifyCodeConfigurationId = notifyCodeConfigurationId
-    }
-}
-
-public struct GetNotifyCodeConfigurationOutput: Swift.Sendable {
-    /// The notify code configuration resource.
-    /// This member is required.
-    public var notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration?
-
-    public init(
-        notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration? = nil
-    ) {
-        self.notifyCodeConfiguration = notifyCodeConfiguration
-    }
-}
-
 public struct ListBrandProfileAttributesInput: Swift.Sendable {
     /// The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
     /// This member is required.
@@ -1488,132 +1331,6 @@ public struct ListBrandProfilesOutput: Swift.Sendable {
     ) {
         self.brandProfiles = brandProfiles
         self.nextToken = nextToken
-    }
-}
-
-public struct ListJobsInput: Swift.Sendable {
-    /// Filters the results to jobs for the specified brand profile.
-    public var brandProfileId: Swift.String?
-    /// The maximum number of results to return per page.
-    public var maxResults: Swift.Int?
-    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-    public var nextToken: Swift.String?
-    /// Filters the results to jobs of the specified operation type.
-    public var operationType: Swift.String?
-    /// Filters the results to jobs that have the specified status.
-    public var status: EndUserMessagingClientTypes.JobStatus?
-
-    public init(
-        brandProfileId: Swift.String? = nil,
-        maxResults: Swift.Int? = nil,
-        nextToken: Swift.String? = nil,
-        operationType: Swift.String? = nil,
-        status: EndUserMessagingClientTypes.JobStatus? = nil
-    ) {
-        self.brandProfileId = brandProfileId
-        self.maxResults = maxResults
-        self.nextToken = nextToken
-        self.operationType = operationType
-        self.status = status
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Contains summary information about an asynchronous job in a list response.
-    public struct JobSummary: Swift.Sendable {
-        /// The brand profile that the job operates on. This value is absent for operations that create a brand profile.
-        public var brandProfileId: Swift.String?
-        /// The time when the resource was created, in Unix epoch time.
-        /// This member is required.
-        public var createdAt: Foundation.Date?
-        /// A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
-        public var errorCode: Swift.String?
-        /// A human-readable description of why the job failed. This value is present only when the job status is FAILED.
-        public var errorMessage: Swift.String?
-        /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
-        /// This member is required.
-        public var jobId: Swift.String?
-        /// The type of mutating operation that created the job.
-        /// This member is required.
-        public var operationType: Swift.String?
-        /// The resources that were created or updated by the job.
-        public var resources: [EndUserMessagingClientTypes.JobResource]?
-        /// The current lifecycle status of the job.
-        /// This member is required.
-        public var status: EndUserMessagingClientTypes.JobStatus?
-        /// The time when the resource was last updated, in Unix epoch time.
-        /// This member is required.
-        public var updatedAt: Foundation.Date?
-
-        public init(
-            brandProfileId: Swift.String? = nil,
-            createdAt: Foundation.Date? = nil,
-            errorCode: Swift.String? = nil,
-            errorMessage: Swift.String? = nil,
-            jobId: Swift.String? = nil,
-            operationType: Swift.String? = nil,
-            resources: [EndUserMessagingClientTypes.JobResource]? = nil,
-            status: EndUserMessagingClientTypes.JobStatus? = nil,
-            updatedAt: Foundation.Date? = nil
-        ) {
-            self.brandProfileId = brandProfileId
-            self.createdAt = createdAt
-            self.errorCode = errorCode
-            self.errorMessage = errorMessage
-            self.jobId = jobId
-            self.operationType = operationType
-            self.resources = resources
-            self.status = status
-            self.updatedAt = updatedAt
-        }
-    }
-}
-
-public struct ListJobsOutput: Swift.Sendable {
-    /// The list of asynchronous jobs.
-    /// This member is required.
-    public var jobs: [EndUserMessagingClientTypes.JobSummary]?
-    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-    public var nextToken: Swift.String?
-
-    public init(
-        jobs: [EndUserMessagingClientTypes.JobSummary]? = nil,
-        nextToken: Swift.String? = nil
-    ) {
-        self.jobs = jobs
-        self.nextToken = nextToken
-    }
-}
-
-public struct ListNotifyCodeConfigurationsInput: Swift.Sendable {
-    /// The maximum number of results to return per page.
-    public var maxResults: Swift.Int?
-    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-    public var nextToken: Swift.String?
-
-    public init(
-        maxResults: Swift.Int? = nil,
-        nextToken: Swift.String? = nil
-    ) {
-        self.maxResults = maxResults
-        self.nextToken = nextToken
-    }
-}
-
-public struct ListNotifyCodeConfigurationsOutput: Swift.Sendable {
-    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
-    public var nextToken: Swift.String?
-    /// The list of notify code configurations.
-    /// This member is required.
-    public var notifyCodeConfigurations: [EndUserMessagingClientTypes.NotifyCodeConfiguration]?
-
-    public init(
-        nextToken: Swift.String? = nil,
-        notifyCodeConfigurations: [EndUserMessagingClientTypes.NotifyCodeConfiguration]? = nil
-    ) {
-        self.nextToken = nextToken
-        self.notifyCodeConfigurations = notifyCodeConfigurations
     }
 }
 
@@ -1682,177 +1399,6 @@ public struct ListRegistrationsFromBrandProfileOutput: Swift.Sendable {
         self.nextToken = nextToken
         self.registrationAssociations = registrationAssociations
     }
-}
-
-public struct ListTagsForResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the resource.
-    /// This member is required.
-    public var resourceArn: Swift.String?
-
-    public init(
-        resourceArn: Swift.String? = nil
-    ) {
-        self.resourceArn = resourceArn
-    }
-}
-
-public struct ListTagsForResourceOutput: Swift.Sendable {
-    /// An array of key and value pair tags that are associated with the resource.
-    public var tags: [EndUserMessagingClientTypes.Tag]?
-
-    public init(
-        tags: [EndUserMessagingClientTypes.Tag]? = nil
-    ) {
-        self.tags = tags
-    }
-}
-
-extension EndUserMessagingClientTypes {
-
-    /// Channel used to deliver an OTP to the end user.
-    public enum NotifyChannel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// SMS / text message.
-        case text
-        /// Voice call.
-        case voice
-        /// WhatsApp authentication template.
-        case whatsapp
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [NotifyChannel] {
-            return [
-                .text,
-                .voice,
-                .whatsapp
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .text: return "TEXT"
-            case .voice: return "VOICE"
-            case .whatsapp: return "WHATSAPP"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-public struct SendNotifyCodeVerificationInput: Swift.Sendable {
-    /// The channel used to deliver the one-time passcode to the recipient.
-    /// This member is required.
-    public var channel: EndUserMessagingClientTypes.NotifyChannel?
-    /// The name of the configuration set used to control how delivery events for the message are handled.
-    public var configurationSetName: Swift.String?
-    /// A map of custom key and value pairs that are propagated to the delivery events for this verification.
-    public var context: [Swift.String: Swift.String]?
-    /// The recipient identifier. For the TEXT and VOICE channels, specify an E.164 phone number. For the WhatsApp channel, specify a WhatsApp address.
-    /// This member is required.
-    public var destinationIdentity: Swift.String?
-    /// The identifier or Amazon Resource Name (ARN) of the notify code configuration that supplies the passcode policy and template defaults. When you do not specify a configuration, you must supply the template in the request.
-    public var notifyCodeConfiguration: Swift.String?
-    /// The identity used to send the message, such as a phone number, sender ID, or pool that is owned by your account.
-    /// This member is required.
-    public var originationIdentity: Swift.String?
-    /// The channel-specific parameters used to render and deliver the one-time passcode for this request. The route that is derived from the channel and the origination identity selects the matching channel. When you do not specify channel parameters, the service uses the parameters from the referenced notify code configuration.
-    public var overrideChannelParameters: EndUserMessagingClientTypes.ChannelParameters?
-    /// The per-send overrides for the passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. These values override the values from the referenced notify code configuration. When you do not specify a value, the value from the configuration is used, and if neither is set, the service default applies.
-    public var overrideCodeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
-    /// A caller-supplied reference identifier that binds a send request to a later validate request. Specify the same value in both requests.
-    public var referenceId: Swift.String?
-
-    public init(
-        channel: EndUserMessagingClientTypes.NotifyChannel? = nil,
-        configurationSetName: Swift.String? = nil,
-        context: [Swift.String: Swift.String]? = nil,
-        destinationIdentity: Swift.String? = nil,
-        notifyCodeConfiguration: Swift.String? = nil,
-        originationIdentity: Swift.String? = nil,
-        overrideChannelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
-        overrideCodeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
-        referenceId: Swift.String? = nil
-    ) {
-        self.channel = channel
-        self.configurationSetName = configurationSetName
-        self.context = context
-        self.destinationIdentity = destinationIdentity
-        self.notifyCodeConfiguration = notifyCodeConfiguration
-        self.originationIdentity = originationIdentity
-        self.overrideChannelParameters = overrideChannelParameters
-        self.overrideCodeConfigurationParameters = overrideCodeConfigurationParameters
-        self.referenceId = referenceId
-    }
-}
-
-extension SendNotifyCodeVerificationInput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SendNotifyCodeVerificationInput(channel: \(Swift.String(describing: channel)), configurationSetName: \(Swift.String(describing: configurationSetName)), notifyCodeConfiguration: \(Swift.String(describing: notifyCodeConfiguration)), originationIdentity: \(Swift.String(describing: originationIdentity)), overrideChannelParameters: \(Swift.String(describing: overrideChannelParameters)), overrideCodeConfigurationParameters: \(Swift.String(describing: overrideCodeConfigurationParameters)), referenceId: \(Swift.String(describing: referenceId)), context: \"CONTENT_REDACTED\", destinationIdentity: \"CONTENT_REDACTED\")"}
-}
-
-public struct SendNotifyCodeVerificationOutput: Swift.Sendable {
-    /// The service-generated identifier for the message that delivers the one-time passcode.
-    /// This member is required.
-    public var messageId: Swift.String?
-    /// The service-generated identifier for the verification.
-    /// This member is required.
-    public var verificationId: Swift.String?
-
-    public init(
-        messageId: Swift.String? = nil,
-        verificationId: Swift.String? = nil
-    ) {
-        self.messageId = messageId
-        self.verificationId = verificationId
-    }
-}
-
-public struct TagResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the resource.
-    /// This member is required.
-    public var resourceArn: Swift.String?
-    /// An array of key and value pair tags that are associated with the resource.
-    /// This member is required.
-    public var tags: [EndUserMessagingClientTypes.Tag]?
-
-    public init(
-        resourceArn: Swift.String? = nil,
-        tags: [EndUserMessagingClientTypes.Tag]? = nil
-    ) {
-        self.resourceArn = resourceArn
-        self.tags = tags
-    }
-}
-
-public struct TagResourceOutput: Swift.Sendable {
-
-    public init() { }
-}
-
-public struct UntagResourceInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the resource.
-    /// This member is required.
-    public var resourceArn: Swift.String?
-    /// The list of tag keys to remove from the resource.
-    /// This member is required.
-    public var tagKeys: [Swift.String]?
-
-    public init(
-        resourceArn: Swift.String? = nil,
-        tagKeys: [Swift.String]? = nil
-    ) {
-        self.resourceArn = resourceArn
-        self.tagKeys = tagKeys
-    }
-}
-
-public struct UntagResourceOutput: Swift.Sendable {
-
-    public init() { }
 }
 
 public struct UpdateBrandProfileInput: Swift.Sendable {
@@ -2009,11 +1555,11 @@ extension UpdateBrandProfileAttributeOutput: Swift.CustomDebugStringConvertible 
 
 extension EndUserMessagingClientTypes {
 
-    /// Strategy for merging registration data into brand profile attributes.
+    /// Specifies how to resolve a conflict between a value in a registration and an existing value in a brand profile attribute.
     public enum OnAttributeConflict: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// Existing attribute value is kept; the registration value is ignored.
+        /// Keeps the existing attribute value and ignores the registration value.
         case preserve
-        /// New registration value replaces the existing attribute value (default).
+        /// Replaces the existing attribute value with the registration value. This is the default.
         case replace
         case sdkUnknown(Swift.String)
 
@@ -2082,6 +1628,767 @@ public struct UpdateBrandProfileFromRegistrationOutput: Swift.Sendable {
         results: [EndUserMessagingClientTypes.JobResult]? = nil
     ) {
         self.results = results
+    }
+}
+
+public struct UpdateRegistrationsFromBrandProfileInput: Swift.Sendable {
+    /// The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+    /// This member is required.
+    public var brandProfileId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
+    public var clientToken: Swift.String?
+    /// Specifies how the service resolves an attribute that already exists. REPLACE overwrites the existing value with the incoming value. PRESERVE keeps the existing value.
+    public var onAttributeConflict: EndUserMessagingClientTypes.OnAttributeConflict?
+    /// The identifiers of the registrations.
+    /// This member is required.
+    public var registrationIds: [Swift.String]?
+    /// Specifies whether to use semantic field mapping between brand profile attributes and registration fields. The default is true. When false, the service maps fields using a fixed set of standard field types.
+    public var smartMatch: Swift.Bool?
+
+    public init(
+        brandProfileId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        onAttributeConflict: EndUserMessagingClientTypes.OnAttributeConflict? = nil,
+        registrationIds: [Swift.String]? = nil,
+        smartMatch: Swift.Bool? = nil
+    ) {
+        self.brandProfileId = brandProfileId
+        self.clientToken = clientToken
+        self.onAttributeConflict = onAttributeConflict
+        self.registrationIds = registrationIds
+        self.smartMatch = smartMatch
+    }
+}
+
+extension UpdateRegistrationsFromBrandProfileInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateRegistrationsFromBrandProfileInput(brandProfileId: \(Swift.String(describing: brandProfileId)), onAttributeConflict: \(Swift.String(describing: onAttributeConflict)), registrationIds: \(Swift.String(describing: registrationIds)), smartMatch: \(Swift.String(describing: smartMatch)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateRegistrationsFromBrandProfileOutput: Swift.Sendable {
+    /// The results of the operation. Each result pairs a requested item with the asynchronous job that processes it.
+    /// This member is required.
+    public var results: [EndUserMessagingClientTypes.JobResult]?
+
+    public init(
+        results: [EndUserMessagingClientTypes.JobResult]? = nil
+    ) {
+        self.results = results
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The delivery parameters for the preapproved notify-template route over the SMS or voice channels.
+    public struct NotifyParameters: Swift.Sendable {
+        /// The identifier of a preapproved notify template for the SMS or voice channels.
+        public var notifyTemplateId: Swift.String?
+        /// The Amazon Polly voice ID used when the notify template is delivered over the voice channel.
+        public var voiceId: Swift.String?
+
+        public init(
+            notifyTemplateId: Swift.String? = nil,
+            voiceId: Swift.String? = nil
+        ) {
+            self.notifyTemplateId = notifyTemplateId
+            self.voiceId = voiceId
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The delivery parameters for the text channel, which delivers over SMS or RCS.
+    public struct TextParameters: Swift.Sendable {
+        /// A map of country-specific parameters that control one-time passcode delivery.
+        public var destinationCountryParameters: [Swift.String: Swift.String]?
+        /// The freeform message template used to render the one-time passcode for the SMS or RCS channels. The template must contain the code placeholder.
+        public var inlineTemplateBody: Swift.String?
+
+        public init(
+            destinationCountryParameters: [Swift.String: Swift.String]? = nil,
+            inlineTemplateBody: Swift.String? = nil
+        ) {
+            self.destinationCountryParameters = destinationCountryParameters
+            self.inlineTemplateBody = inlineTemplateBody
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes.TextParameters: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TextParameters(destinationCountryParameters: [keys: \(Swift.String(describing: destinationCountryParameters?.keys)), values: \"CONTENT_REDACTED\"], inlineTemplateBody: \"CONTENT_REDACTED\")"}
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The format of the text of a voice message: plain text or Speech Synthesis Markup Language (SSML).
+    public enum VoiceMessageBodyTextType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ssml
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VoiceMessageBodyTextType] {
+            return [
+                .ssml,
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ssml: return "SSML"
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The delivery parameters for the voice channel.
+    public struct VoiceParameters: Swift.Sendable {
+        /// The freeform message template used to render the one-time passcode for the voice channel. The template must contain the code placeholder.
+        public var inlineTemplateBody: Swift.String?
+        /// The BCP 47 language code used to render the voice message.
+        public var languageCode: Swift.String?
+        /// The Amazon Polly voice ID used for the voice channel.
+        public var voiceId: Swift.String?
+        /// The format of the voice message body. Valid values are TEXT and SSML.
+        public var voiceMessageBodyTextType: EndUserMessagingClientTypes.VoiceMessageBodyTextType?
+
+        public init(
+            inlineTemplateBody: Swift.String? = nil,
+            languageCode: Swift.String? = nil,
+            voiceId: Swift.String? = nil,
+            voiceMessageBodyTextType: EndUserMessagingClientTypes.VoiceMessageBodyTextType? = nil
+        ) {
+            self.inlineTemplateBody = inlineTemplateBody
+            self.languageCode = languageCode
+            self.voiceId = voiceId
+            self.voiceMessageBodyTextType = voiceMessageBodyTextType
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes.VoiceParameters: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "VoiceParameters(languageCode: \(Swift.String(describing: languageCode)), voiceId: \(Swift.String(describing: voiceId)), voiceMessageBodyTextType: \(Swift.String(describing: voiceMessageBodyTextType)), inlineTemplateBody: \"CONTENT_REDACTED\")"}
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The delivery parameters for the WhatsApp channel.
+    public struct WhatsAppParameters: Swift.Sendable {
+        /// The BCP 47 language code used to render the template. This value is required for the WhatsApp channel.
+        public var languageCode: Swift.String?
+        /// The name of the Meta-approved WhatsApp authentication template.
+        public var whatsAppTemplateName: Swift.String?
+
+        public init(
+            languageCode: Swift.String? = nil,
+            whatsAppTemplateName: Swift.String? = nil
+        ) {
+            self.languageCode = languageCode
+            self.whatsAppTemplateName = whatsAppTemplateName
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The channel-specific parameters used to render and deliver a one-time passcode. Each member configures the parameters for one delivery route. Populate only the channels that a configuration or send request supports. A notify code configuration can carry every channel at once, and a send request resolves to a single route that selects the matching channel at send time.
+    public struct ChannelParameters: Swift.Sendable {
+        /// The parameters for the preapproved notify-template route over the SMS or voice channels.
+        public var notify: EndUserMessagingClientTypes.NotifyParameters?
+        /// The parameters for the text channel, which delivers over SMS or RCS.
+        public var text: EndUserMessagingClientTypes.TextParameters?
+        /// The parameters for the voice channel.
+        public var voice: EndUserMessagingClientTypes.VoiceParameters?
+        /// The parameters for the WhatsApp channel.
+        public var whatsApp: EndUserMessagingClientTypes.WhatsAppParameters?
+
+        public init(
+            notify: EndUserMessagingClientTypes.NotifyParameters? = nil,
+            text: EndUserMessagingClientTypes.TextParameters? = nil,
+            voice: EndUserMessagingClientTypes.VoiceParameters? = nil,
+            whatsApp: EndUserMessagingClientTypes.WhatsAppParameters? = nil
+        ) {
+            self.notify = notify
+            self.text = text
+            self.voice = voice
+            self.whatsApp = whatsApp
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The characters that a verification code can contain.
+    public enum CodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Uppercase letters A to Z.
+        case alpha
+        /// Uppercase letters A to Z and digits 0 to 9.
+        case alphanumeric
+        /// Digits 0 to 9.
+        case numeric
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeType] {
+            return [
+                .alpha,
+                .alphanumeric,
+                .numeric
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alpha: return "ALPHA"
+            case .alphanumeric: return "ALPHANUMERIC"
+            case .numeric: return "NUMERIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The passcode policy parameters that are grouped for reuse across a notify code configuration and its create request. Each member is optional. When you omit a member on a create request, no value is applied at create time and the default is applied when a passcode is sent.
+    public struct CodeConfigurationParameters: Swift.Sendable {
+        /// The number of characters in the one-time passcode. Valid values range from 4 through 8. When you do not specify a value, the default is applied when a passcode is sent.
+        public var codeLength: Swift.Int?
+        /// The character set used to generate the one-time passcode. Valid values are NUMERIC (digits only), ALPHA (uppercase letters only), and ALPHANUMERIC (uppercase letters and digits). When you do not specify a value, the default is applied when a passcode is sent.
+        public var codeType: EndUserMessagingClientTypes.CodeType?
+        /// The maximum number of validation attempts that are allowed before the verification is locked. Valid values range from 1 through 5. When you do not specify a value, the default is applied when a passcode is sent.
+        public var maxAttempts: Swift.Int?
+        /// The length of time, in minutes, that the one-time passcode remains valid. Valid values range from 1 through 60. When you do not specify a value, the default is applied when a passcode is sent.
+        public var validityPeriodMinutes: Swift.Int?
+
+        public init(
+            codeLength: Swift.Int? = nil,
+            codeType: EndUserMessagingClientTypes.CodeType? = nil,
+            maxAttempts: Swift.Int? = nil,
+            validityPeriodMinutes: Swift.Int? = nil
+        ) {
+            self.codeLength = codeLength
+            self.codeType = codeType
+            self.maxAttempts = maxAttempts
+            self.validityPeriodMinutes = validityPeriodMinutes
+        }
+    }
+}
+
+public struct CreateNotifyCodeConfigurationInput: Swift.Sendable {
+    /// The channel-specific parameters used to render and deliver the one-time passcode. Provide parameters for any subset of channels. Each member configures one delivery route, and the route that is selected at send time uses the matching channel.
+    public var channelParameters: EndUserMessagingClientTypes.ChannelParameters?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
+    public var clientToken: Swift.String?
+    /// The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. Each member is optional. When you omit a member, no value is applied at create time and the default is applied when a passcode is sent.
+    public var codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
+    /// Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
+    public var deletionProtectionEnabled: Swift.Bool?
+    /// The name of the notify code configuration.
+    /// This member is required.
+    public var notifyCodeConfigurationName: Swift.String?
+    /// An array of key and value pair tags that are associated with the resource.
+    public var tags: [EndUserMessagingClientTypes.Tag]?
+
+    public init(
+        channelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
+        clientToken: Swift.String? = nil,
+        codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
+        deletionProtectionEnabled: Swift.Bool? = nil,
+        notifyCodeConfigurationName: Swift.String? = nil,
+        tags: [EndUserMessagingClientTypes.Tag]? = nil
+    ) {
+        self.channelParameters = channelParameters
+        self.clientToken = clientToken
+        self.codeConfigurationParameters = codeConfigurationParameters
+        self.deletionProtectionEnabled = deletionProtectionEnabled
+        self.notifyCodeConfigurationName = notifyCodeConfigurationName
+        self.tags = tags
+    }
+}
+
+extension CreateNotifyCodeConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateNotifyCodeConfigurationInput(channelParameters: \(Swift.String(describing: channelParameters)), codeConfigurationParameters: \(Swift.String(describing: codeConfigurationParameters)), deletionProtectionEnabled: \(Swift.String(describing: deletionProtectionEnabled)), notifyCodeConfigurationName: \(Swift.String(describing: notifyCodeConfigurationName)), tags: \(Swift.String(describing: tags)), clientToken: \"CONTENT_REDACTED\")"}
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Contains the settings of a notify code configuration, which is a reusable one-time passcode policy.
+    public struct NotifyCodeConfiguration: Swift.Sendable {
+        /// The channel-specific parameters used to render and deliver the one-time passcode. A configuration can carry parameters for every channel at once, and the send route selects the matching channel at send time.
+        public var channelParameters: EndUserMessagingClientTypes.ChannelParameters?
+        /// The passcode policy parameters, including the code type, length, validity period, and maximum number of attempts.
+        public var codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
+        /// The time when the resource was created, in Unix epoch time.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// Specifies whether deletion protection is enabled. When enabled, the resource cannot be deleted until deletion protection is turned off.
+        /// This member is required.
+        public var deletionProtectionEnabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the notify code configuration.
+        /// This member is required.
+        public var notifyCodeConfigurationArn: Swift.String?
+        /// The unique identifier of the notify code configuration.
+        /// This member is required.
+        public var notifyCodeConfigurationId: Swift.String?
+        /// The name of the notify code configuration.
+        /// This member is required.
+        public var notifyCodeConfigurationName: Swift.String?
+        /// The time when the resource was last updated, in Unix epoch time.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            channelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
+            codeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
+            createdAt: Foundation.Date? = nil,
+            deletionProtectionEnabled: Swift.Bool? = nil,
+            notifyCodeConfigurationArn: Swift.String? = nil,
+            notifyCodeConfigurationId: Swift.String? = nil,
+            notifyCodeConfigurationName: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.channelParameters = channelParameters
+            self.codeConfigurationParameters = codeConfigurationParameters
+            self.createdAt = createdAt
+            self.deletionProtectionEnabled = deletionProtectionEnabled
+            self.notifyCodeConfigurationArn = notifyCodeConfigurationArn
+            self.notifyCodeConfigurationId = notifyCodeConfigurationId
+            self.notifyCodeConfigurationName = notifyCodeConfigurationName
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateNotifyCodeConfigurationOutput: Swift.Sendable {
+    /// The notify code configuration resource.
+    /// This member is required.
+    public var notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration?
+
+    public init(
+        notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration? = nil
+    ) {
+        self.notifyCodeConfiguration = notifyCodeConfiguration
+    }
+}
+
+public struct DeleteNotifyCodeConfigurationInput: Swift.Sendable {
+    /// The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+    /// This member is required.
+    public var notifyCodeConfigurationId: Swift.String?
+
+    public init(
+        notifyCodeConfigurationId: Swift.String? = nil
+    ) {
+        self.notifyCodeConfigurationId = notifyCodeConfigurationId
+    }
+}
+
+public struct DeleteNotifyCodeConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetAgreementInput: Swift.Sendable {
+    /// The name of the agreement.
+    /// This member is required.
+    public var agreementName: Swift.String?
+    /// The version of the agreement. The default is the latest version.
+    public var agreementVersion: Swift.String?
+
+    public init(
+        agreementName: Swift.String? = nil,
+        agreementVersion: Swift.String? = nil
+    ) {
+        self.agreementName = agreementName
+        self.agreementVersion = agreementVersion
+    }
+}
+
+public struct GetAgreementOutput: Swift.Sendable {
+    /// The agreement.
+    /// This member is required.
+    public var agreement: EndUserMessagingClientTypes.Agreement?
+
+    public init(
+        agreement: EndUserMessagingClientTypes.Agreement? = nil
+    ) {
+        self.agreement = agreement
+    }
+}
+
+public struct GetJobInput: Swift.Sendable {
+    /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The type of a resource that the job created or updated.
+    public enum JobResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case brandProfile
+        case registration
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobResourceType] {
+            return [
+                .brandProfile,
+                .registration
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .brandProfile: return "BRAND_PROFILE"
+            case .registration: return "REGISTRATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Contains information about a resource that was created or updated by an asynchronous job.
+    public struct JobResource: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the resource.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+        /// The identifier of the resource that the job created or updated.
+        /// This member is required.
+        public var resourceId: Swift.String?
+        /// The type of the resource that the job created or updated.
+        /// This member is required.
+        public var resourceType: EndUserMessagingClientTypes.JobResourceType?
+
+        public init(
+            resourceArn: Swift.String? = nil,
+            resourceId: Swift.String? = nil,
+            resourceType: EndUserMessagingClientTypes.JobResourceType? = nil
+        ) {
+            self.resourceArn = resourceArn
+            self.resourceId = resourceId
+            self.resourceType = resourceType
+        }
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// The processing status of an asynchronous job.
+    public enum JobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case processing
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobStatus] {
+            return [
+                .failed,
+                .processing,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .processing: return "PROCESSING"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Describes an asynchronous job that the service tracks. GetJob returns all of the details of a job.
+public struct GetJobOutput: Swift.Sendable {
+    /// The brand profile that the job operates on. This value is absent for operations that create a brand profile.
+    public var brandProfileId: Swift.String?
+    /// The time when the resource was created, in Unix epoch time.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
+    public var errorCode: Swift.String?
+    /// A human-readable description of why the job failed. This value is present only when the job status is FAILED.
+    public var errorMessage: Swift.String?
+    /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The type of mutating operation that created the job.
+    /// This member is required.
+    public var operationType: Swift.String?
+    /// The resources that were created or updated by the job.
+    public var resources: [EndUserMessagingClientTypes.JobResource]?
+    /// The current lifecycle status of the job.
+    /// This member is required.
+    public var status: EndUserMessagingClientTypes.JobStatus?
+    /// The time when the resource was last updated, in Unix epoch time.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        brandProfileId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        errorCode: Swift.String? = nil,
+        errorMessage: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        operationType: Swift.String? = nil,
+        resources: [EndUserMessagingClientTypes.JobResource]? = nil,
+        status: EndUserMessagingClientTypes.JobStatus? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.brandProfileId = brandProfileId
+        self.createdAt = createdAt
+        self.errorCode = errorCode
+        self.errorMessage = errorMessage
+        self.jobId = jobId
+        self.operationType = operationType
+        self.resources = resources
+        self.status = status
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct ListAgreementsInput: Swift.Sendable {
+    /// The filters to apply to the list. The supported filter names are agreementName and agreementStatus.
+    public var filters: [EndUserMessagingClientTypes.Filter]?
+    /// The maximum number of results to return for each page. The default and the maximum are 100.
+    public var maxResults: Swift.Int?
+    /// The token to retrieve the next page of results. Specify the nextToken value that a previous response returned.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [EndUserMessagingClientTypes.Filter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgreementsOutput: Swift.Sendable {
+    /// The agreements.
+    /// This member is required.
+    public var agreements: [EndUserMessagingClientTypes.Agreement]?
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        agreements: [EndUserMessagingClientTypes.Agreement]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.agreements = agreements
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListJobsInput: Swift.Sendable {
+    /// Filters the results to jobs for the specified brand profile.
+    public var brandProfileId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Filters the results to jobs of the specified operation type.
+    public var operationType: Swift.String?
+    /// Filters the results to jobs that have the specified status.
+    public var status: EndUserMessagingClientTypes.JobStatus?
+
+    public init(
+        brandProfileId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        operationType: Swift.String? = nil,
+        status: EndUserMessagingClientTypes.JobStatus? = nil
+    ) {
+        self.brandProfileId = brandProfileId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.operationType = operationType
+        self.status = status
+    }
+}
+
+extension EndUserMessagingClientTypes {
+
+    /// Contains summary information about an asynchronous job in a list response.
+    public struct JobSummary: Swift.Sendable {
+        /// The brand profile that the job operates on. This value is absent for operations that create a brand profile.
+        public var brandProfileId: Swift.String?
+        /// The time when the resource was created, in Unix epoch time.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A machine-readable code that identifies why the job failed. This value is present only when the job status is FAILED.
+        public var errorCode: Swift.String?
+        /// A human-readable description of why the job failed. This value is present only when the job status is FAILED.
+        public var errorMessage: Swift.String?
+        /// The unique identifier of the asynchronous job. Use the GetJob operation to check the status of the job and to retrieve its results.
+        /// This member is required.
+        public var jobId: Swift.String?
+        /// The type of mutating operation that created the job.
+        /// This member is required.
+        public var operationType: Swift.String?
+        /// The resources that were created or updated by the job.
+        public var resources: [EndUserMessagingClientTypes.JobResource]?
+        /// The current lifecycle status of the job.
+        /// This member is required.
+        public var status: EndUserMessagingClientTypes.JobStatus?
+        /// The time when the resource was last updated, in Unix epoch time.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            brandProfileId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil,
+            jobId: Swift.String? = nil,
+            operationType: Swift.String? = nil,
+            resources: [EndUserMessagingClientTypes.JobResource]? = nil,
+            status: EndUserMessagingClientTypes.JobStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.brandProfileId = brandProfileId
+            self.createdAt = createdAt
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.jobId = jobId
+            self.operationType = operationType
+            self.resources = resources
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListJobsOutput: Swift.Sendable {
+    /// The list of asynchronous jobs.
+    /// This member is required.
+    public var jobs: [EndUserMessagingClientTypes.JobSummary]?
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        jobs: [EndUserMessagingClientTypes.JobSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListTagsForResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct ListTagsForResourceOutput: Swift.Sendable {
+    /// An array of key and value pair tags that are associated with the resource.
+    public var tags: [EndUserMessagingClientTypes.Tag]?
+
+    public init(
+        tags: [EndUserMessagingClientTypes.Tag]? = nil
+    ) {
+        self.tags = tags
+    }
+}
+
+public struct GetNotifyCodeConfigurationInput: Swift.Sendable {
+    /// The unique identifier of the notify code configuration. You can specify either the bare ID or the full Amazon Resource Name (ARN).
+    /// This member is required.
+    public var notifyCodeConfigurationId: Swift.String?
+
+    public init(
+        notifyCodeConfigurationId: Swift.String? = nil
+    ) {
+        self.notifyCodeConfigurationId = notifyCodeConfigurationId
+    }
+}
+
+public struct GetNotifyCodeConfigurationOutput: Swift.Sendable {
+    /// The notify code configuration resource.
+    /// This member is required.
+    public var notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration?
+
+    public init(
+        notifyCodeConfiguration: EndUserMessagingClientTypes.NotifyCodeConfiguration? = nil
+    ) {
+        self.notifyCodeConfiguration = notifyCodeConfiguration
+    }
+}
+
+public struct ListNotifyCodeConfigurationsInput: Swift.Sendable {
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListNotifyCodeConfigurationsOutput: Swift.Sendable {
+    /// The token to retrieve the next page of results. This value is returned when more results are available, and is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// The list of notify code configurations.
+    /// This member is required.
+    public var notifyCodeConfigurations: [EndUserMessagingClientTypes.NotifyCodeConfiguration]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        notifyCodeConfigurations: [EndUserMessagingClientTypes.NotifyCodeConfiguration]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.notifyCodeConfigurations = notifyCodeConfigurations
     }
 }
 
@@ -2273,50 +2580,152 @@ public struct UpdateNotifyCodeConfigurationOutput: Swift.Sendable {
     }
 }
 
-public struct UpdateRegistrationsFromBrandProfileInput: Swift.Sendable {
-    /// The unique identifier of the brand profile. You can specify either the bare ID or the full Amazon Resource Name (ARN).
-    /// This member is required.
-    public var brandProfileId: Swift.String?
-    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you do not specify a client token, the AWS SDK automatically generates one.
-    public var clientToken: Swift.String?
-    /// Specifies how the service resolves an attribute that already exists. REPLACE overwrites the existing value with the incoming value. PRESERVE keeps the existing value.
-    public var onAttributeConflict: EndUserMessagingClientTypes.OnAttributeConflict?
-    /// The identifiers of the registrations.
-    /// This member is required.
-    public var registrationIds: [Swift.String]?
-    /// Specifies whether to use semantic field mapping between brand profile attributes and registration fields. The default is true. When false, the service maps fields using a fixed set of standard field types.
-    public var smartMatch: Swift.Bool?
+extension EndUserMessagingClientTypes {
 
-    public init(
-        brandProfileId: Swift.String? = nil,
-        clientToken: Swift.String? = nil,
-        onAttributeConflict: EndUserMessagingClientTypes.OnAttributeConflict? = nil,
-        registrationIds: [Swift.String]? = nil,
-        smartMatch: Swift.Bool? = nil
-    ) {
-        self.brandProfileId = brandProfileId
-        self.clientToken = clientToken
-        self.onAttributeConflict = onAttributeConflict
-        self.registrationIds = registrationIds
-        self.smartMatch = smartMatch
+    /// The channel that delivers a verification code to the recipient.
+    public enum NotifyChannel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Delivers the code in an SMS text message.
+        case text
+        /// Delivers the code in a voice call.
+        case voice
+        /// Delivers the code in a WhatsApp message that uses an authentication template.
+        case whatsapp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NotifyChannel] {
+            return [
+                .text,
+                .voice,
+                .whatsapp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .text: return "TEXT"
+            case .voice: return "VOICE"
+            case .whatsapp: return "WHATSAPP"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
-extension UpdateRegistrationsFromBrandProfileInput: Swift.CustomDebugStringConvertible {
+public struct SendNotifyCodeVerificationInput: Swift.Sendable {
+    /// The channel used to deliver the one-time passcode to the recipient.
+    /// This member is required.
+    public var channel: EndUserMessagingClientTypes.NotifyChannel?
+    /// The name of the configuration set used to control how delivery events for the message are handled.
+    public var configurationSetName: Swift.String?
+    /// A map of custom key and value pairs that are propagated to the delivery events for this verification.
+    public var context: [Swift.String: Swift.String]?
+    /// The recipient identifier. For the TEXT and VOICE channels, specify an E.164 phone number. For the WhatsApp channel, specify a WhatsApp address.
+    /// This member is required.
+    public var destinationIdentity: Swift.String?
+    /// The identifier or Amazon Resource Name (ARN) of the notify code configuration that supplies the passcode policy and template defaults. When you do not specify a configuration, you must supply the template in the request.
+    public var notifyCodeConfiguration: Swift.String?
+    /// The identity used to send the message, such as a phone number, sender ID, or pool that is owned by your account.
+    /// This member is required.
+    public var originationIdentity: Swift.String?
+    /// The channel-specific parameters used to render and deliver the one-time passcode for this request. The route that is derived from the channel and the origination identity selects the matching channel. When you do not specify channel parameters, the service uses the parameters from the referenced notify code configuration.
+    public var overrideChannelParameters: EndUserMessagingClientTypes.ChannelParameters?
+    /// The per-send overrides for the passcode policy parameters, including the code type, length, validity period, and maximum number of attempts. These values override the values from the referenced notify code configuration. When you do not specify a value, the value from the configuration is used, and if neither is set, the service default applies.
+    public var overrideCodeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters?
+    /// A caller-supplied reference identifier that binds a send request to a later validate request. Specify the same value in both requests.
+    public var referenceId: Swift.String?
+
+    public init(
+        channel: EndUserMessagingClientTypes.NotifyChannel? = nil,
+        configurationSetName: Swift.String? = nil,
+        context: [Swift.String: Swift.String]? = nil,
+        destinationIdentity: Swift.String? = nil,
+        notifyCodeConfiguration: Swift.String? = nil,
+        originationIdentity: Swift.String? = nil,
+        overrideChannelParameters: EndUserMessagingClientTypes.ChannelParameters? = nil,
+        overrideCodeConfigurationParameters: EndUserMessagingClientTypes.CodeConfigurationParameters? = nil,
+        referenceId: Swift.String? = nil
+    ) {
+        self.channel = channel
+        self.configurationSetName = configurationSetName
+        self.context = context
+        self.destinationIdentity = destinationIdentity
+        self.notifyCodeConfiguration = notifyCodeConfiguration
+        self.originationIdentity = originationIdentity
+        self.overrideChannelParameters = overrideChannelParameters
+        self.overrideCodeConfigurationParameters = overrideCodeConfigurationParameters
+        self.referenceId = referenceId
+    }
+}
+
+extension SendNotifyCodeVerificationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateRegistrationsFromBrandProfileInput(brandProfileId: \(Swift.String(describing: brandProfileId)), onAttributeConflict: \(Swift.String(describing: onAttributeConflict)), registrationIds: \(Swift.String(describing: registrationIds)), smartMatch: \(Swift.String(describing: smartMatch)), clientToken: \"CONTENT_REDACTED\")"}
+        "SendNotifyCodeVerificationInput(channel: \(Swift.String(describing: channel)), configurationSetName: \(Swift.String(describing: configurationSetName)), notifyCodeConfiguration: \(Swift.String(describing: notifyCodeConfiguration)), originationIdentity: \(Swift.String(describing: originationIdentity)), overrideChannelParameters: \(Swift.String(describing: overrideChannelParameters)), overrideCodeConfigurationParameters: \(Swift.String(describing: overrideCodeConfigurationParameters)), referenceId: \(Swift.String(describing: referenceId)), context: \"CONTENT_REDACTED\", destinationIdentity: \"CONTENT_REDACTED\")"}
 }
 
-public struct UpdateRegistrationsFromBrandProfileOutput: Swift.Sendable {
-    /// The results of the operation. Each result pairs a requested item with the asynchronous job that processes it.
+public struct SendNotifyCodeVerificationOutput: Swift.Sendable {
+    /// The service-generated identifier for the message that delivers the one-time passcode.
     /// This member is required.
-    public var results: [EndUserMessagingClientTypes.JobResult]?
+    public var messageId: Swift.String?
+    /// The service-generated identifier for the verification.
+    /// This member is required.
+    public var verificationId: Swift.String?
 
     public init(
-        results: [EndUserMessagingClientTypes.JobResult]? = nil
+        messageId: Swift.String? = nil,
+        verificationId: Swift.String? = nil
     ) {
-        self.results = results
+        self.messageId = messageId
+        self.verificationId = verificationId
     }
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// An array of key and value pair tags that are associated with the resource.
+    /// This member is required.
+    public var tags: [EndUserMessagingClientTypes.Tag]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tags: [EndUserMessagingClientTypes.Tag]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tags = tags
+    }
+}
+
+public struct TagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The list of tag keys to remove from the resource.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tagKeys = tagKeys
+    }
+}
+
+public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct ValidateNotifyCodeVerificationInput: Swift.Sendable {
@@ -2347,11 +2756,11 @@ extension ValidateNotifyCodeVerificationInput: Swift.CustomDebugStringConvertibl
 
 extension EndUserMessagingClientTypes {
 
-    /// Outcome of a ValidateNotifyCodeVerification request.
+    /// The result of a ValidateNotifyCodeVerification request.
     public enum VerificationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The submitted code does not match, has expired, or has exceeded its attempt limit.
+        /// The submitted code doesn't match, has expired, or has used all of its allowed attempts. If the code expired or has no attempts left, request a new verification code.
         case invalid
-        /// The submitted code matches an active verification within its validity window.
+        /// The submitted code matches an active verification within its validity period.
         case valid
         case sdkUnknown(Swift.String)
 
@@ -2386,6 +2795,13 @@ public struct ValidateNotifyCodeVerificationOutput: Swift.Sendable {
         status: EndUserMessagingClientTypes.VerificationStatus? = nil
     ) {
         self.status = status
+    }
+}
+
+extension CreateAgreementAcceptanceInput {
+
+    static func urlPathProvider(_ value: CreateAgreementAcceptanceInput) -> Swift.String? {
+        return "/v1/agreement-acceptances"
     }
 }
 
@@ -2430,6 +2846,16 @@ extension CreateRegistrationsFromBrandProfileInput {
     }
 }
 
+extension DeleteAgreementAcceptanceInput {
+
+    static func urlPathProvider(_ value: DeleteAgreementAcceptanceInput) -> Swift.String? {
+        guard let acceptanceId = value.acceptanceId else {
+            return nil
+        }
+        return "/v1/agreement-acceptances/\(acceptanceId.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
 extension DeleteBrandProfileInput {
 
     static func urlPathProvider(_ value: DeleteBrandProfileInput) -> Swift.String? {
@@ -2460,6 +2886,50 @@ extension DeleteNotifyCodeConfigurationInput {
             return nil
         }
         return "/v1/notify-code-configurations/\(notifyCodeConfigurationId.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension GetAgreementInput {
+
+    static func urlPathProvider(_ value: GetAgreementInput) -> Swift.String? {
+        guard let agreementName = value.agreementName else {
+            return nil
+        }
+        return "/v1/agreements/\(agreementName.urlPercentEncoding())"
+    }
+}
+
+extension GetAgreementInput {
+
+    static func queryItemProvider(_ value: GetAgreementInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let agreementVersion = value.agreementVersion {
+            let agreementVersionQueryItem = Smithy.URIQueryItem(name: "agreementVersion".urlPercentEncoding(), value: Swift.String(agreementVersion).urlPercentEncoding())
+            items.append(agreementVersionQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetAgreementAcceptanceInput {
+
+    static func urlPathProvider(_ value: GetAgreementAcceptanceInput) -> Swift.String? {
+        guard let acceptanceId = value.acceptanceId else {
+            return nil
+        }
+        return "/v1/agreement-acceptances/\(acceptanceId.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension GetAgreementAcceptanceInput {
+
+    static func queryItemProvider(_ value: GetAgreementAcceptanceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let includeAgreement = value.includeAgreement {
+            let includeAgreementQueryItem = Smithy.URIQueryItem(name: "includeAgreement".urlPercentEncoding(), value: Swift.String(includeAgreement).urlPercentEncoding())
+            items.append(includeAgreementQueryItem)
+        }
+        return items
     }
 }
 
@@ -2503,6 +2973,20 @@ extension GetNotifyCodeConfigurationInput {
             return nil
         }
         return "/v1/notify-code-configurations/\(notifyCodeConfigurationId.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension ListAgreementAcceptancesInput {
+
+    static func urlPathProvider(_ value: ListAgreementAcceptancesInput) -> Swift.String? {
+        return "/v1/agreement-acceptances/list"
+    }
+}
+
+extension ListAgreementsInput {
+
+    static func urlPathProvider(_ value: ListAgreementsInput) -> Swift.String? {
+        return "/v1/agreements/list"
     }
 }
 
@@ -2692,6 +3176,16 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateAgreementAcceptanceInput {
+
+    static func urlPathProvider(_ value: UpdateAgreementAcceptanceInput) -> Swift.String? {
+        guard let acceptanceId = value.acceptanceId else {
+            return nil
+        }
+        return "/v1/agreement-acceptances/\(acceptanceId.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
 extension UpdateBrandProfileInput {
 
     static func urlPathProvider(_ value: UpdateBrandProfileInput) -> Swift.String? {
@@ -2752,6 +3246,15 @@ extension ValidateNotifyCodeVerificationInput {
     }
 }
 
+extension CreateAgreementAcceptanceInput {
+
+    static func write(value: CreateAgreementAcceptanceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["agreementName"].write(value.agreementName)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: EndUserMessagingClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension CreateBrandProfileInput {
 
     static func write(value: CreateBrandProfileInput?, to writer: SmithyJSON.Writer) throws {
@@ -2807,6 +3310,26 @@ extension CreateRegistrationsFromBrandProfileInput {
     }
 }
 
+extension ListAgreementAcceptancesInput {
+
+    static func write(value: ListAgreementAcceptancesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: EndUserMessagingClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListAgreementsInput {
+
+    static func write(value: ListAgreementsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: EndUserMessagingClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension SendNotifyCodeVerificationInput {
 
     static func write(value: SendNotifyCodeVerificationInput?, to writer: SmithyJSON.Writer) throws {
@@ -2828,6 +3351,15 @@ extension TagResourceInput {
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["tags"].writeList(value.tags, memberWritingClosure: EndUserMessagingClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension UpdateAgreementAcceptanceInput {
+
+    static func write(value: UpdateAgreementAcceptanceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["acceptanceStatus"].write(value.acceptanceStatus)
+        try writer["acceptedAgreementVersion"].write(value.acceptedAgreementVersion)
     }
 }
 
@@ -2891,6 +3423,18 @@ extension ValidateNotifyCodeVerificationInput {
         try writer["code"].write(value.code)
         try writer["destinationIdentity"].write(value.destinationIdentity)
         try writer["referenceId"].write(value.referenceId)
+    }
+}
+
+extension CreateAgreementAcceptanceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAgreementAcceptanceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAgreementAcceptanceOutput()
+        value.agreementAcceptance = try reader["agreementAcceptance"].readIfPresent(with: EndUserMessagingClientTypes.AgreementAcceptance.read(from:))
+        return value
     }
 }
 
@@ -2961,6 +3505,13 @@ extension CreateRegistrationsFromBrandProfileOutput {
     }
 }
 
+extension DeleteAgreementAcceptanceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAgreementAcceptanceOutput {
+        return DeleteAgreementAcceptanceOutput()
+    }
+}
+
 extension DeleteBrandProfileOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteBrandProfileOutput {
@@ -2991,6 +3542,30 @@ extension DeleteNotifyCodeConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteNotifyCodeConfigurationOutput {
         return DeleteNotifyCodeConfigurationOutput()
+    }
+}
+
+extension GetAgreementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgreementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgreementOutput()
+        value.agreement = try reader["agreement"].readIfPresent(with: EndUserMessagingClientTypes.Agreement.read(from:))
+        return value
+    }
+}
+
+extension GetAgreementAcceptanceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgreementAcceptanceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgreementAcceptanceOutput()
+        value.agreementAcceptance = try reader["agreementAcceptance"].readIfPresent(with: EndUserMessagingClientTypes.AgreementAcceptance.read(from:))
+        return value
     }
 }
 
@@ -3061,6 +3636,32 @@ extension GetNotifyCodeConfigurationOutput {
         let reader = responseReader
         var value = GetNotifyCodeConfigurationOutput()
         value.notifyCodeConfiguration = try reader["notifyCodeConfiguration"].readIfPresent(with: EndUserMessagingClientTypes.NotifyCodeConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ListAgreementAcceptancesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgreementAcceptancesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgreementAcceptancesOutput()
+        value.agreementAcceptances = try reader["agreementAcceptances"].readListIfPresent(memberReadingClosure: EndUserMessagingClientTypes.AgreementAcceptance.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgreementsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgreementsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgreementsOutput()
+        value.agreements = try reader["agreements"].readListIfPresent(memberReadingClosure: EndUserMessagingClientTypes.Agreement.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -3169,6 +3770,18 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateAgreementAcceptanceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgreementAcceptanceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAgreementAcceptanceOutput()
+        value.agreementAcceptance = try reader["agreementAcceptance"].readIfPresent(with: EndUserMessagingClientTypes.AgreementAcceptance.read(from:))
+        return value
+    }
+}
+
 extension UpdateBrandProfileOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateBrandProfileOutput {
@@ -3252,6 +3865,25 @@ extension ValidateNotifyCodeVerificationOutput {
         var value = ValidateNotifyCodeVerificationOutput()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
+    }
+}
+
+enum CreateAgreementAcceptanceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
@@ -3352,6 +3984,24 @@ enum CreateRegistrationsFromBrandProfileOutputError {
     }
 }
 
+enum DeleteAgreementAcceptanceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteBrandProfileOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -3400,6 +4050,41 @@ enum DeleteNotifyCodeConfigurationOutputError {
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgreementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgreementAcceptanceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -3474,6 +4159,40 @@ enum GetNotifyCodeConfigurationOutputError {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgreementAcceptancesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgreementsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3634,6 +4353,25 @@ enum UntagResourceOutputError {
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAgreementAcceptanceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -3851,6 +4589,42 @@ extension ResourceNotFoundException {
     }
 }
 
+extension EndUserMessagingClientTypes.Agreement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EndUserMessagingClientTypes.Agreement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EndUserMessagingClientTypes.Agreement()
+        value.agreementName = try reader["agreementName"].readIfPresent() ?? ""
+        value.agreementVersion = try reader["agreementVersion"].readIfPresent() ?? ""
+        value.agreementUrl = try reader["agreementUrl"].readIfPresent()
+        value.agreementStatus = try reader["agreementStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.archivedAt = try reader["archivedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.effectiveAt = try reader["effectiveAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EndUserMessagingClientTypes.AgreementAcceptance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EndUserMessagingClientTypes.AgreementAcceptance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EndUserMessagingClientTypes.AgreementAcceptance()
+        value.acceptanceId = try reader["acceptanceId"].readIfPresent() ?? ""
+        value.acceptanceArn = try reader["acceptanceArn"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.homeRegion = try reader["homeRegion"].readIfPresent()
+        value.acceptanceStatus = try reader["acceptanceStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.agreementName = try reader["agreementName"].readIfPresent() ?? ""
+        value.acceptedAgreementVersion = try reader["acceptedAgreementVersion"].readIfPresent() ?? ""
+        value.agreement = try reader["agreement"].readIfPresent(with: EndUserMessagingClientTypes.Agreement.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: EndUserMessagingClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension EndUserMessagingClientTypes.BrandProfileAttributeInput {
 
     static func write(value: EndUserMessagingClientTypes.BrandProfileAttributeInput?, to writer: SmithyJSON.Writer) throws {
@@ -3946,6 +4720,15 @@ extension EndUserMessagingClientTypes.CodeConfigurationParameters {
         value.validityPeriodMinutes = try reader["validityPeriodMinutes"].readIfPresent()
         value.maxAttempts = try reader["maxAttempts"].readIfPresent()
         return value
+    }
+}
+
+extension EndUserMessagingClientTypes.Filter {
+
+    static func write(value: EndUserMessagingClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 

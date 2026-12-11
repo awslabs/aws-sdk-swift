@@ -1247,6 +1247,81 @@ extension S3VectorsClient {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `GetVectorBucketLogging` operation on the `S3Vectors` service.
+    ///
+    /// Gets the server access logging configuration for a vector bucket. To specify the bucket, use either the vector bucket name or the vector bucket Amazon Resource Name (ARN). For more information, see [Server access logging for vector buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-server-logs.html) in the Amazon Simple Storage Service User Guide. Permissions You must have the s3vectors:GetVectorBucketLogging permission to use this operation.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetVectorBucketLoggingInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetVectorBucketLoggingOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : Access denied.
+    /// - `InternalServerException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource can't be found.
+    /// - `RequestTimeoutException` : The request timed out. Retry your request.
+    /// - `ServiceUnavailableException` : The service is unavailable. Wait briefly and retry your request. If it continues to fail, increase your waiting time between retries.
+    /// - `TooManyRequestsException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The requested action isn't valid.
+    public func getVectorBucketLogging(input: GetVectorBucketLoggingInput) async throws -> GetVectorBucketLoggingOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getVectorBucketLogging")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3vectors")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>(GetVectorBucketLoggingInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: GetVectorBucketLoggingInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetVectorBucketLoggingOutput>(GetVectorBucketLoggingOutput.httpOutput(from:), GetVectorBucketLoggingOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetVectorBucketLoggingOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Vectors", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetVectorBucketLoggingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetVectorBucketLoggingOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Vectors"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetVectorBucketLoggingInput, GetVectorBucketLoggingOutput>(serviceID: serviceName, version: S3VectorsClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Vectors")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetVectorBucketLogging")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `GetVectorBucketPolicy` operation on the `S3Vectors` service.
     ///
     /// Gets details about a vector bucket policy. To specify the bucket, you must use either the vector bucket name or the vector bucket Amazon Resource Name (ARN). Permissions You must have the s3vectors:GetVectorBucketPolicy permission to use this operation.
@@ -1771,6 +1846,82 @@ extension S3VectorsClient {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Vectors")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutVectorBucketDefaultIndexMode")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `PutVectorBucketLogging` operation on the `S3Vectors` service.
+    ///
+    /// Sets, updates, or removes the server access logging configuration for a vector bucket. When logging is enabled, Amazon S3 delivers a record of the requests made to the vector bucket and its vector indexes to the target general purpose bucket that you specify. To disable logging, call this operation with an empty vectorBucketLoggingStatus. For more information, see [Server access logging for vector buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-server-logs.html) in the Amazon Simple Storage Service User Guide. To specify the vector bucket, use either the vector bucket name or the vector bucket Amazon Resource Name (ARN). When you enable or update logging, PutVectorBucketLogging checks that the target bucket is in the same Amazon Web Services Region and owned by the same Amazon Web Services account as the vector bucket, doesn't use SSE-KMS or DSSE-KMS default encryption, and doesn't have S3 Object Lock enabled. If a check fails, the request returns a ValidationException that identifies the failed requirement. Permissions You must have the s3vectors:PutVectorBucketLogging permission to use this operation. To enable or update logging, you also need the s3:ListBucket, s3:GetBucketLocation, s3:GetEncryptionConfiguration, and s3:GetBucketObjectLockConfiguration permissions on the target bucket. S3 Vectors uses your permissions to check the target bucket requirements. To deliver logs, the target bucket must have a bucket policy that grants s3:PutObject to the logging service principal (logging.s3.amazonaws.com). If you enable logging with the Amazon Web Services SDKs, the Amazon Web Services CLI, or the S3 Vectors API, you must add this bucket policy. For more information, see [Server access logging for vector buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-server-logs.html) in the Amazon Simple Storage Service User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `PutVectorBucketLoggingInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `PutVectorBucketLoggingOutput`)
+    ///
+    /// - Throws: One of the exceptions listed below __Possible Exceptions__.
+    ///
+    /// __Possible Exceptions:__
+    /// - `AccessDeniedException` : Access denied.
+    /// - `ConflictException` : The request failed because a vector bucket name or a vector index name already exists. Vector bucket names must be unique within your Amazon Web Services account for each Amazon Web Services Region. Vector index names must be unique within your vector bucket. Choose a different vector bucket name or vector index name, and try again.
+    /// - `InternalServerException` : The request failed due to an internal server error.
+    /// - `NotFoundException` : The request was rejected because the specified resource can't be found.
+    /// - `RequestTimeoutException` : The request timed out. Retry your request.
+    /// - `ServiceUnavailableException` : The service is unavailable. Wait briefly and retry your request. If it continues to fail, increase your waiting time between retries.
+    /// - `TooManyRequestsException` : The request was denied due to request throttling.
+    /// - `ValidationException` : The requested action isn't valid.
+    public func putVectorBucketLogging(input: PutVectorBucketLoggingInput) async throws -> PutVectorBucketLoggingOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "putVectorBucketLogging")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "s3vectors")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>(PutVectorBucketLoggingInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>())
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>(contentType: "application/json"))
+        builder.serialize(ClientRuntime.BodyMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput, SmithyJSON.Writer>(rootNodeInfo: "", inputWritingClosure: PutVectorBucketLoggingInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<PutVectorBucketLoggingOutput>(PutVectorBucketLoggingOutput.httpOutput(from:), PutVectorBucketLoggingOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<PutVectorBucketLoggingOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("S3Vectors", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<PutVectorBucketLoggingOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<PutVectorBucketLoggingOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "S3Vectors"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<PutVectorBucketLoggingInput, PutVectorBucketLoggingOutput>(serviceID: serviceName, version: S3VectorsClient.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "S3Vectors")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "PutVectorBucketLogging")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,

@@ -36,6 +36,7 @@ val codegenTests = listOf(
     ProtocolTest("RestJsonExtras", "aws.protocoltests.restjson#RestJsonExtras"),
     ProtocolTest("RestJsonExtrasSchemaBased", "aws.protocoltests.restjson#RestJsonExtras", forceSchemaBased = true),
     ProtocolTest("AwsQueryExtras", "aws.protocoltests.query#AwsQueryExtras"),
+    ProtocolTest("AwsQueryExtrasSchemaBased", "aws.protocoltests.query#AwsQueryExtras", forceSchemaBased = true),
     ProtocolTest("StringArrayEndpointParam", "aws.endpointtests.stringarray#EndpointStringArray"),
     ProtocolTest("StringArrayEndpointParamSchemaBased", "aws.endpointtests.stringarray#EndpointStringArray", forceSchemaBased = true),
     ProtocolTest("EndpointBDD", "aws.endpointtests.bdd#ServiceWithEndpointBdd"),

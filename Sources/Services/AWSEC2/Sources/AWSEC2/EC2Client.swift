@@ -25215,6 +25215,8 @@ extension EC2Client {
     ///
     /// * Application status checks - Amazon EC2 reports application-level health status for instances, indicating whether applications running on the instance are functioning properly.
     ///
+    /// * Performance status checks - Amazon EC2 monitors for hardware issues that affect the performance of accelerated computing instances without making the instance unreachable. Performance status checks run only on supported accelerated instance types. For more information, see [Status checks for your instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html) in the Amazon EC2 User Guide.
+    ///
     /// * Scheduled events - Amazon EC2 can schedule events (such as reboot, stop, or terminate) for your instances related to hardware issues, software updates, or system maintenance. For more information, see [Scheduled events for your instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-instances-status-check_sched.html) in the Amazon EC2 User Guide.
     ///
     /// * Instance state - You can manage your instances from the moment you launch them through their termination. For more information, see [Instance lifecycle](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) in the Amazon EC2 User Guide.
@@ -34783,6 +34785,134 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `DisableAwsOrganizationsFeature` operation on the `EC2` service.
+    ///
+    /// Disables the specified feature of the Amazon EC2 integration with Amazon Web Services Organizations for your organization in the specified Amazon Web Services Region. Call this operation from the management account or the delegated administrator for Amazon EC2. Disabling image organization path stamping stops Amazon EC2 from recording the organization path on new AMIs. AMIs that already have an organization path keep it. For more information, see [Manage image organization path stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features) in the Amazon EC2 User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DisableAwsOrganizationsFeatureInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DisableAwsOrganizationsFeatureOutput`)
+    public func disableAwsOrganizationsFeature(input: DisableAwsOrganizationsFeatureInput) async throws -> DisableAwsOrganizationsFeatureOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "disableAwsOrganizationsFeature")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>(DisableAwsOrganizationsFeatureInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DisableAwsOrganizationsFeatureOutput>(DisableAwsOrganizationsFeatureOutput.httpOutput(from:), DisableAwsOrganizationsFeatureOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DisableAwsOrganizationsFeatureOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DisableAwsOrganizationsFeatureOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DisableAwsOrganizationsFeatureInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableAwsOrganizationsFeatureInput, DisableAwsOrganizationsFeatureOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisableAwsOrganizationsFeature")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `DisableAwsOrganizationsManagement` operation on the `EC2` service.
+    ///
+    /// Disables the Amazon EC2 integration with Amazon Web Services Organizations for your organization in the specified Amazon Web Services Region. Call this operation from the management account. You must first disable every feature of the integration with [DisableAwsOrganizationsFeature](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DisableAwsOrganizationsFeature.html). While any feature is enabled, this operation returns OperationNotPermitted. After you turn off the integration, Amazon EC2 no longer reads your organization's structure in that Region. AMIs that already have an organization path keep it. For more information, see [Turn off the integration](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-disable) in the Amazon EC2 User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `DisableAwsOrganizationsManagementInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `DisableAwsOrganizationsManagementOutput`)
+    public func disableAwsOrganizationsManagement(input: DisableAwsOrganizationsManagementInput) async throws -> DisableAwsOrganizationsManagementOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "disableAwsOrganizationsManagement")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>(DisableAwsOrganizationsManagementInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<DisableAwsOrganizationsManagementOutput>(DisableAwsOrganizationsManagementOutput.httpOutput(from:), DisableAwsOrganizationsManagementOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<DisableAwsOrganizationsManagementOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<DisableAwsOrganizationsManagementOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: DisableAwsOrganizationsManagementInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<DisableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<DisableAwsOrganizationsManagementInput, DisableAwsOrganizationsManagementOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "DisableAwsOrganizationsManagement")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `DisableCapacityManager` operation on the `EC2` service.
     ///
     /// Disables EC2 Capacity Manager for your account. This stops data ingestion and removes access to capacity analytics and optimization recommendations. Previously collected data is retained but no new data will be processed.
@@ -37581,6 +37711,134 @@ extension EC2Client {
         return try await op.execute(input: input)
     }
 
+    /// Performs the `EnableAwsOrganizationsFeature` operation on the `EC2` service.
+    ///
+    /// Enables the specified feature of the Amazon EC2 integration with Amazon Web Services Organizations for your organization in the specified Amazon Web Services Region. Feature enablement is per Region, so enable the feature in each Region where you want it to apply. Call this operation from the management account or the delegated administrator for Amazon EC2. You must first turn on the integration with [EnableAwsOrganizationsManagement](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_EnableAwsOrganizationsManagement.html). After you enable image organization path stamping, you can see the organization path of the owning account on AMIs that accounts in your organization create in that Region. For more information, see [Manage image organization path stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features) in the Amazon EC2 User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `EnableAwsOrganizationsFeatureInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `EnableAwsOrganizationsFeatureOutput`)
+    public func enableAwsOrganizationsFeature(input: EnableAwsOrganizationsFeatureInput) async throws -> EnableAwsOrganizationsFeatureOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "enableAwsOrganizationsFeature")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>(EnableAwsOrganizationsFeatureInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<EnableAwsOrganizationsFeatureOutput>(EnableAwsOrganizationsFeatureOutput.httpOutput(from:), EnableAwsOrganizationsFeatureOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<EnableAwsOrganizationsFeatureOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<EnableAwsOrganizationsFeatureOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: EnableAwsOrganizationsFeatureInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableAwsOrganizationsFeatureInput, EnableAwsOrganizationsFeatureOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableAwsOrganizationsFeature")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `EnableAwsOrganizationsManagement` operation on the `EC2` service.
+    ///
+    /// Enables the Amazon EC2 integration with Amazon Web Services Organizations for your organization in the specified Amazon Web Services Region. Call this operation from the management account, after you enable trusted access for the service principal organizations.ec2.amazonaws.com in Amazon Web Services Organizations. This operation creates the service-linked role AWSServiceRoleForEC2Organizations in the management account if it doesn't exist yet. No feature is enabled by default. To enable image organization path stamping in the same call, pass image-organization-path-stamping in the Features parameter. For more information, see [Set up the Amazon EC2 integration with Amazon Web Services Organizations](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html) in the Amazon EC2 User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `EnableAwsOrganizationsManagementInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `EnableAwsOrganizationsManagementOutput`)
+    public func enableAwsOrganizationsManagement(input: EnableAwsOrganizationsManagementInput) async throws -> EnableAwsOrganizationsManagementOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "enableAwsOrganizationsManagement")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>(EnableAwsOrganizationsManagementInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<EnableAwsOrganizationsManagementOutput>(EnableAwsOrganizationsManagementOutput.httpOutput(from:), EnableAwsOrganizationsManagementOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<EnableAwsOrganizationsManagementOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<EnableAwsOrganizationsManagementOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: EnableAwsOrganizationsManagementInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<EnableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<EnableAwsOrganizationsManagementInput, EnableAwsOrganizationsManagementOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "EnableAwsOrganizationsManagement")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
     /// Performs the `EnableCapacityManager` operation on the `EC2` service.
     ///
     /// Enables EC2 Capacity Manager for your account. This starts data ingestion for your EC2 capacity usage across On-Demand, Spot, and Capacity Reservations. Initial data processing may take several hours to complete.
@@ -39631,6 +39889,70 @@ extension EC2Client {
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetAwsNetworkPerformanceData")
+        let op = builder.attributes(context)
+            .telemetry(ClientRuntime.OrchestratorTelemetry(
+                telemetryProvider: config.telemetryProvider,
+                metricsAttributes: metricsAttributes,
+                meterScope: serviceName,
+                tracerScope: serviceName
+            ))
+            .executeRequest(client)
+            .build()
+        return try await op.execute(input: input)
+    }
+
+    /// Performs the `GetAwsOrganizationsFeatureState` operation on the `EC2` service.
+    ///
+    /// Gets the state of the specified feature of the Amazon EC2 integration with Amazon Web Services Organizations for your organization in the specified Amazon Web Services Region. Call this operation from the management account or the delegated administrator for Amazon EC2. For more information, see [Manage image organization path stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features) in the Amazon EC2 User Guide.
+    ///
+    /// - Parameter input: [no documentation found] (Type: `GetAwsOrganizationsFeatureStateInput`)
+    ///
+    /// - Returns: [no documentation found] (Type: `GetAwsOrganizationsFeatureStateOutput`)
+    public func getAwsOrganizationsFeatureState(input: GetAwsOrganizationsFeatureStateInput) async throws -> GetAwsOrganizationsFeatureStateOutput {
+        let context = Smithy.ContextBuilder()
+                      .withMethod(value: .post)
+                      .withServiceName(value: serviceName)
+                      .withOperation(value: "getAwsOrganizationsFeatureState")
+                      .withUnsignedPayloadTrait(value: false)
+                      .withSmithyDefaultConfig(config)
+                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
+                      .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
+                      .withSigningName(value: "ec2")
+                      .withSigningRegion(value: config.signingRegion)
+                      .build()
+        let builder = ClientRuntime.OrchestratorBuilder<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput, SmithyHTTPAPI.HTTPRequest, SmithyHTTPAPI.HTTPResponse>()
+        config.interceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        config.httpInterceptorProviders.forEach { provider in
+            builder.interceptors.add(provider.create())
+        }
+        builder.interceptors.add(ClientRuntime.URLPathMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>(GetAwsOrganizationsFeatureStateInput.urlPathProvider(_:)))
+        builder.interceptors.add(ClientRuntime.URLHostMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>())
+        builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>())
+        builder.deserialize(ClientRuntime.DeserializeMiddleware<GetAwsOrganizationsFeatureStateOutput>(GetAwsOrganizationsFeatureStateOutput.httpOutput(from:), GetAwsOrganizationsFeatureStateOutputError.httpError(from:)))
+        builder.interceptors.add(ClientRuntime.LoggerMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>(clientLogMode: config.clientLogMode))
+        builder.clientSkew(self.clientSkew)
+        builder.clockSkewErrorClassifier(AWSClientRuntime.AWSClockSkewErrorClassifier.classifier())
+        builder.applySigner(ClientRuntime.SignerMiddleware<GetAwsOrganizationsFeatureStateOutput>())
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("EC2", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<GetAwsOrganizationsFeatureStateOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
+        builder.serialize(ClientRuntime.BodyMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput, SmithyFormURL.Writer>(rootNodeInfo: "", inputWritingClosure: GetAwsOrganizationsFeatureStateInput.write(value:to:)))
+        builder.interceptors.add(ClientRuntime.ContentTypeMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>(contentType: "application/x-www-form-urlencoded"))
+        builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<GetAwsOrganizationsFeatureStateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>())
+        builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase, socketTimeout: config.httpClientConfiguration.socketTimeout))
+        builder.retryStrategy(self.retryStrategy)
+        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfoProvider(sdkID: "EC2"))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<GetAwsOrganizationsFeatureStateInput, GetAwsOrganizationsFeatureStateOutput>(serviceID: serviceName, version: EC2Client.version, config: config))
+        var metricsAttributes = Smithy.Attributes()
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "EC2")
+        metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "GetAwsOrganizationsFeatureState")
         let op = builder.attributes(context)
             .telemetry(ClientRuntime.OrchestratorTelemetry(
                 telemetryProvider: config.telemetryProvider,
@@ -51370,7 +51692,7 @@ extension EC2Client {
 
     /// Performs the `ProvisionByoipCidr` operation on the `EC2` service.
     ///
-    /// Provisions an IPv4 or IPv6 address range for use with your Amazon Web Services resources through bring your own IP addresses (BYOIP) and creates a corresponding address pool. After the address range is provisioned, it is ready to be advertised. Amazon Web Services verifies that you own the address range and are authorized to advertise it. You must ensure that the address range is registered to you and that you created an RPKI ROA to authorize Amazon ASNs 16509 and 14618 to advertise the address range. For the Amazon Web Services GovCloud (US) Regions, authorize only ASN 8987. For the Amazon Web Services European Sovereign Cloud, authorize ASNs 16509 and 214101. For more information, see [Bring your own IP addresses (BYOIP)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-byoip.html) in the Amazon EC2 User Guide. Provisioning an address range is an asynchronous operation, so the call returns immediately, but the address range is not ready to use until its status changes from pending-provision to provisioned. For more information, see [Onboard your address range](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/byoip-onboard.html).
+    /// Provisions an IPv4 or IPv6 address range for use with your Amazon Web Services resources through bring your own IP addresses (BYOIP) and creates a corresponding address pool. After the address range is provisioned, it is ready to be advertised. Amazon Web Services verifies that you own the address range and are authorized to advertise it. You must ensure that the address range is registered to you and that you created an RPKI ROA to authorize Amazon ASNs 16509 and 14618 to advertise the address range. For the Amazon Web Services GovCloud (US) Regions, authorize only ASN 8987. For the Amazon Web Services European Sovereign Cloud, authorize only ASN 214101. For more information, see [Bring your own IP addresses (BYOIP)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-byoip.html) in the Amazon EC2 User Guide. Provisioning an address range is an asynchronous operation, so the call returns immediately, but the address range is not ready to use until its status changes from pending-provision to provisioned. For more information, see [Onboard your address range](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/byoip-onboard.html).
     ///
     /// - Parameter input: [no documentation found] (Type: `ProvisionByoipCidrInput`)
     ///

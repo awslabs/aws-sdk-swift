@@ -7428,6 +7428,7 @@ public struct DescribeInsightInput: Swift.Sendable {
 extension EKSClientTypes {
 
     public enum Category: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case caRotation
         case misconfiguration
         case rollbackReadiness
         case upgradeReadiness
@@ -7435,6 +7436,7 @@ extension EKSClientTypes {
 
         public static var allCases: [Category] {
             return [
+                .caRotation,
                 .misconfiguration,
                 .rollbackReadiness,
                 .upgradeReadiness
@@ -7448,6 +7450,7 @@ extension EKSClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .caRotation: return "CA_ROTATION"
             case .misconfiguration: return "MISCONFIGURATION"
             case .rollbackReadiness: return "ROLLBACK_READINESS"
             case .upgradeReadiness: return "UPGRADE_READINESS"
@@ -8349,6 +8352,8 @@ extension EKSClientTypes {
         /// * UPGRADE_READINESS: Amazon EKS identifies issues that could impact your ability to upgrade to new versions of Kubernetes. These are called upgrade insights.
         ///
         /// * MISCONFIGURATION: Amazon EKS identifies misconfiguration in your EKS Hybrid Nodes setup that could impair functionality of your cluster or workloads. These are called configuration insights.
+        ///
+        /// * CA_ROTATION: Amazon EKS identifies issues that could impact your ability to complete a cluster certificate authority (CA) rotation. These are called CA rotation insights.
         public var categories: [EKSClientTypes.Category]?
         /// The Kubernetes versions to use to filter the insights.
         public var kubernetesVersions: [Swift.String]?

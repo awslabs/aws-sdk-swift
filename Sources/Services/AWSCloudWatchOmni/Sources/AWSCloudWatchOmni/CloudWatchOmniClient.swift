@@ -65,7 +65,6 @@ import struct Smithy.Attributes
 import struct SmithyIdentity.BearerTokenIdentity
 @_spi(StaticBearerTokenIdentityResolver) import struct SmithyIdentity.StaticBearerTokenIdentityResolver
 @_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.HTTPClientProtocol
-@_spi(SchemaBasedSerde) import struct SmithyRPCv2CBOR.Plugin
 import struct SmithyRetries.DefaultRetryStrategy
 import struct SmithyRetriesAPI.RetryStrategyOptions
 import typealias SmithyHTTPAuthAPI.AuthSchemes
@@ -650,7 +649,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func batchGetOmniSloReport(input: BatchGetOmniSloReportInput) async throws -> BatchGetOmniSloReportOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -733,7 +732,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func completeExperimentRun(input: CompleteExperimentRunInput) async throws -> CompleteExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -817,7 +816,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAccessGrant(input: CreateAccessGrantInput) async throws -> CreateAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -902,7 +901,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAccessProfile(input: CreateAccessProfileInput) async throws -> CreateAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -987,7 +986,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createAlert(input: CreateAlertInput) async throws -> CreateAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1071,7 +1070,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomain(input: CreateDomainInput) async throws -> CreateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1156,7 +1155,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomainAccessGrantForOrganization(input: CreateDomainAccessGrantForOrganizationInput) async throws -> CreateDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1239,7 +1238,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createDomainForOrganization(input: CreateDomainForOrganizationInput) async throws -> CreateDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1323,7 +1322,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createExperiment(input: CreateExperimentInput) async throws -> CreateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1407,7 +1406,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createIntegration(input: CreateIntegrationInput) async throws -> CreateIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1491,7 +1490,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createLookup(input: CreateLookupInput) async throws -> CreateLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1576,7 +1575,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOmniDashboard(input: CreateOmniDashboardInput) async throws -> CreateOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1661,7 +1660,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOmniSlo(input: CreateOmniSloInput) async throws -> CreateOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1744,7 +1743,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createOneTimeDeepLinkCode(input: CreateOneTimeDeepLinkCodeInput) async throws -> CreateOneTimeDeepLinkCodeOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1828,7 +1827,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createProvisioningRolesForOrganization(input: CreateProvisioningRolesForOrganizationInput) async throws -> CreateProvisioningRolesForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1913,7 +1912,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createSpace(input: CreateSpaceInput) async throws -> CreateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -1996,7 +1995,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func createView(input: CreateViewInput) async throws -> CreateViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2079,7 +2078,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAccessGrant(input: DeleteAccessGrantInput) async throws -> DeleteAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2161,7 +2160,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAccessProfile(input: DeleteAccessProfileInput) async throws -> DeleteAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2242,7 +2241,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteAlert(input: DeleteAlertInput) async throws -> DeleteAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2324,7 +2323,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomain(input: DeleteDomainInput) async throws -> DeleteDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2406,7 +2405,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomainAccessGrantForOrganization(input: DeleteDomainAccessGrantForOrganizationInput) async throws -> DeleteDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2488,7 +2487,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteDomainForOrganization(input: DeleteDomainForOrganizationInput) async throws -> DeleteDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2570,7 +2569,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteExperiment(input: DeleteExperimentInput) async throws -> DeleteExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2653,7 +2652,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteExperimentRun(input: DeleteExperimentRunInput) async throws -> DeleteExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2734,7 +2733,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteIntegration(input: DeleteIntegrationInput) async throws -> DeleteIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2816,7 +2815,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteLookup(input: DeleteLookupInput) async throws -> DeleteLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2898,7 +2897,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteOmniDashboard(input: DeleteOmniDashboardInput) async throws -> DeleteOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -2980,7 +2979,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteOmniSlo(input: DeleteOmniSloInput) async throws -> DeleteOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3062,7 +3061,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteSpace(input: DeleteSpaceInput) async throws -> DeleteSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3144,7 +3143,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func deleteView(input: DeleteViewInput) async throws -> DeleteViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3226,7 +3225,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAccessGrant(input: GetAccessGrantInput) async throws -> GetAccessGrantOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3308,7 +3307,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAccessProfile(input: GetAccessProfileInput) async throws -> GetAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3390,7 +3389,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getAlert(input: GetAlertInput) async throws -> GetAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3471,7 +3470,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getContextGraph(input: GetContextGraphInput) async throws -> GetContextGraphOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3553,7 +3552,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomain(input: GetDomainInput) async throws -> GetDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3635,7 +3634,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomainAccessGrantForOrganization(input: GetDomainAccessGrantForOrganizationInput) async throws -> GetDomainAccessGrantForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3717,7 +3716,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getDomainForOrganization(input: GetDomainForOrganizationInput) async throws -> GetDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3799,7 +3798,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getExperiment(input: GetExperimentInput) async throws -> GetExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3881,7 +3880,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getExperimentRun(input: GetExperimentRunInput) async throws -> GetExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -3963,7 +3962,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getIntegration(input: GetIntegrationInput) async throws -> GetIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4044,7 +4043,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getIntelligenceConfiguration(input: GetIntelligenceConfigurationInput) async throws -> GetIntelligenceConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4125,7 +4124,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getLookup(input: GetLookupInput) async throws -> GetLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4207,7 +4206,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getLookupData(input: GetLookupDataInput) async throws -> GetLookupDataOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4289,7 +4288,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getOmniDashboard(input: GetOmniDashboardInput) async throws -> GetOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4371,7 +4370,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getOmniSlo(input: GetOmniSloInput) async throws -> GetOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4453,7 +4452,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpace(input: GetSpaceInput) async throws -> GetSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4535,7 +4534,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpaceCredentialsForOrganization(input: GetSpaceCredentialsForOrganizationInput) async throws -> GetSpaceCredentialsForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4618,7 +4617,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getSpaceDataAccess(input: GetSpaceDataAccessInput) async throws -> GetSpaceDataAccessOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4700,7 +4699,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getTelemetryQueryResults(input: GetTelemetryQueryResultsInput) async throws -> GetTelemetryQueryResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4781,7 +4780,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func getView(input: GetViewInput) async throws -> GetViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4863,7 +4862,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAccessGrants(input: ListAccessGrantsInput) async throws -> ListAccessGrantsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -4945,7 +4944,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAccessProfiles(input: ListAccessProfilesInput) async throws -> ListAccessProfilesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5027,7 +5026,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAlerts(input: ListAlertsInput) async throws -> ListAlertsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5108,7 +5107,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listAnomalies(input: ListAnomaliesInput) async throws -> ListAnomaliesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5190,7 +5189,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listDomainAccessGrantsForOrganization(input: ListDomainAccessGrantsForOrganizationInput) async throws -> ListDomainAccessGrantsForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5271,7 +5270,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listDomains(input: ListDomainsInput) async throws -> ListDomainsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5353,7 +5352,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listExperimentRuns(input: ListExperimentRunsInput) async throws -> ListExperimentRunsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5434,7 +5433,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listExperiments(input: ListExperimentsInput) async throws -> ListExperimentsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5515,7 +5514,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listIntegrations(input: ListIntegrationsInput) async throws -> ListIntegrationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5595,7 +5594,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listLookups(input: ListLookupsInput) async throws -> ListLookupsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5676,7 +5675,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listObservations(input: ListObservationsInput) async throws -> ListObservationsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5758,7 +5757,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listOmniDashboards(input: ListOmniDashboardsInput) async throws -> ListOmniDashboardsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5840,7 +5839,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listOmniSlos(input: ListOmniSlosInput) async throws -> ListOmniSlosOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -5922,7 +5921,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listSpaces(input: ListSpacesInput) async throws -> ListSpacesOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6004,7 +6003,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listSpacesForOrganization(input: ListSpacesForOrganizationInput) async throws -> ListSpacesForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6085,7 +6084,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listTelemetryFields(input: ListTelemetryFieldsInput) async throws -> ListTelemetryFieldsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6165,7 +6164,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listTelemetryQuerySessions(input: ListTelemetryQuerySessionsInput) async throws -> ListTelemetryQuerySessionsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6245,7 +6244,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func listViews(input: ListViewsInput) async throws -> ListViewsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6329,7 +6328,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func putExperimentRunResults(input: PutExperimentRunResultsInput) async throws -> PutExperimentRunResultsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6412,7 +6411,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func putIntelligenceConfiguration(input: PutIntelligenceConfigurationInput) async throws -> PutIntelligenceConfigurationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6495,7 +6494,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func searchPrincipals(input: SearchPrincipalsInput) async throws -> SearchPrincipalsOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6579,7 +6578,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startExperimentRun(input: StartExperimentRunInput) async throws -> StartExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6661,7 +6660,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startTelemetryQuery(input: StartTelemetryQueryInput) async throws -> StartTelemetryQueryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6743,7 +6742,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func startTelemetryQuerySession(input: StartTelemetryQuerySessionInput) async throws -> StartTelemetryQuerySessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6826,7 +6825,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopExperimentRun(input: StopExperimentRunInput) async throws -> StopExperimentRunOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6908,7 +6907,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopTelemetryQuery(input: StopTelemetryQueryInput) async throws -> StopTelemetryQueryOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -6989,7 +6988,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func stopTelemetryQuerySession(input: StopTelemetryQuerySessionInput) async throws -> StopTelemetryQuerySessionOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7070,7 +7069,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func submitFeedback(input: SubmitFeedbackInput) async throws -> SubmitFeedbackOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7154,7 +7153,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateAccessProfile(input: UpdateAccessProfileInput) async throws -> UpdateAccessProfileOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7237,7 +7236,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateAlert(input: UpdateAlertInput) async throws -> UpdateAlertOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7321,7 +7320,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateDomain(input: UpdateDomainInput) async throws -> UpdateDomainOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7404,7 +7403,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateDomainForOrganization(input: UpdateDomainForOrganizationInput) async throws -> UpdateDomainForOrganizationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7487,7 +7486,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateExperiment(input: UpdateExperimentInput) async throws -> UpdateExperimentOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7569,7 +7568,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateIntegration(input: UpdateIntegrationInput) async throws -> UpdateIntegrationOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7652,7 +7651,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateLookup(input: UpdateLookupInput) async throws -> UpdateLookupOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7736,7 +7735,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateOmniDashboard(input: UpdateOmniDashboardInput) async throws -> UpdateOmniDashboardOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7819,7 +7818,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateOmniSlo(input: UpdateOmniSloInput) async throws -> UpdateOmniSloOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7903,7 +7902,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateSpace(input: UpdateSpaceInput) async throws -> UpdateSpaceOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }
@@ -7986,7 +7985,7 @@ extension CloudWatchOmniClient {
     /// - `ValidationException` : A parameter is specified incorrectly.
     public func updateView(input: UpdateViewInput) async throws -> UpdateViewOutput {
         var config = config
-        let plugins: [any ClientRuntime.Plugin] = [SmithyRPCv2CBOR.Plugin(), AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
+        let plugins: [any ClientRuntime.Plugin] = [AWSClientRuntime.UnknownAWSHTTPServiceErrorPlugin()]
         for plugin in plugins {
             try await plugin.configureClient(clientConfiguration: &config)
         }

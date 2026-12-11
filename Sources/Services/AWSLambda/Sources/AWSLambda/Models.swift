@@ -455,7 +455,7 @@ public struct AddLayerVersionPermissionInput: Swift.Sendable {
     /// The API action that grants access to the layer. For example, lambda:GetLayerVersion.
     /// This member is required.
     public var action: Swift.String?
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// With the principal set to *, grant permission to all accounts in the specified organization.
@@ -11834,6 +11834,296 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
     }
 }
 
+public struct CreateLayerInput: Swift.Sendable {
+    /// A description of the layer.
+    public var description: Swift.String?
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// A list of tags to apply to the layer.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.layerName = layerName
+        self.tags = tags
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum LayerLastUpdateStatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalerror
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LayerLastUpdateStatusReasonCode] {
+            return [
+                .internalerror
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalerror: return "InternalError"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum LayerState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LayerState] {
+            return [
+                .active,
+                .deleting,
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .deleting: return "Deleting"
+            case .failed: return "Failed"
+            case .pending: return "Pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum LayerStateReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalerror
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LayerStateReasonCode] {
+            return [
+                .internalerror
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalerror: return "InternalError"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateLayerOutput: Swift.Sendable {
+    /// The description of the layer.
+    public var description: Swift.String?
+    /// The date and time that the layer was last modified.
+    public var lastModified: Swift.String?
+    /// The status of the last update to the layer. CreateLayer doesn't return this value.
+    public var lastUpdateStatus: LambdaClientTypes.LastUpdateStatus?
+    /// The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReason: Swift.String?
+    /// The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The name of the layer.
+    public var layerName: Swift.String?
+    /// The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+    public var state: LambdaClientTypes.LayerState?
+    /// The reason for the layer's current state. You get this value only when State is Failed.
+    public var stateReason: Swift.String?
+    /// The reason code for the layer's current state. You get this value only when State is Failed.
+    public var stateReasonCode: LambdaClientTypes.LayerStateReasonCode?
+
+    public init(
+        description: Swift.String? = nil,
+        lastModified: Swift.String? = nil,
+        lastUpdateStatus: LambdaClientTypes.LastUpdateStatus? = nil,
+        lastUpdateStatusReason: Swift.String? = nil,
+        lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode? = nil,
+        layerArn: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        state: LambdaClientTypes.LayerState? = nil,
+        stateReason: Swift.String? = nil,
+        stateReasonCode: LambdaClientTypes.LayerStateReasonCode? = nil
+    ) {
+        self.description = description
+        self.lastModified = lastModified
+        self.lastUpdateStatus = lastUpdateStatus
+        self.lastUpdateStatusReason = lastUpdateStatusReason
+        self.lastUpdateStatusReasonCode = lastUpdateStatusReasonCode
+        self.layerArn = layerArn
+        self.layerName = layerName
+        self.state = state
+        self.stateReason = stateReason
+        self.stateReasonCode = stateReasonCode
+    }
+}
+
+public struct DeleteLayerInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+    /// This member is required.
+    public var layerName: Swift.String?
+
+    public init(
+        layerName: Swift.String? = nil
+    ) {
+        self.layerName = layerName
+    }
+}
+
+public struct DeleteLayerOutput: Swift.Sendable {
+    /// The description of the layer.
+    public var description: Swift.String?
+    /// The date and time that the layer was last modified.
+    public var lastModified: Swift.String?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The name of the layer.
+    public var layerName: Swift.String?
+    /// The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+    public var state: LambdaClientTypes.LayerState?
+
+    public init(
+        description: Swift.String? = nil,
+        lastModified: Swift.String? = nil,
+        layerArn: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        state: LambdaClientTypes.LayerState? = nil
+    ) {
+        self.description = description
+        self.lastModified = lastModified
+        self.layerArn = layerArn
+        self.layerName = layerName
+        self.state = state
+    }
+}
+
+public struct GetLayerInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+    /// This member is required.
+    public var layerName: Swift.String?
+
+    public init(
+        layerName: Swift.String? = nil
+    ) {
+        self.layerName = layerName
+    }
+}
+
+public struct GetLayerOutput: Swift.Sendable {
+    /// The description of the layer.
+    public var description: Swift.String?
+    /// The date and time that the layer was last modified.
+    public var lastModified: Swift.String?
+    /// The status of the last update to the layer.
+    public var lastUpdateStatus: LambdaClientTypes.LastUpdateStatus?
+    /// The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReason: Swift.String?
+    /// The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The name of the layer.
+    public var layerName: Swift.String?
+    /// The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+    public var state: LambdaClientTypes.LayerState?
+    /// The reason for the layer's current state. You get this value only when State is Failed.
+    public var stateReason: Swift.String?
+    /// The reason code for the layer's current state. You get this value only when State is Failed.
+    public var stateReasonCode: LambdaClientTypes.LayerStateReasonCode?
+
+    public init(
+        description: Swift.String? = nil,
+        lastModified: Swift.String? = nil,
+        lastUpdateStatus: LambdaClientTypes.LastUpdateStatus? = nil,
+        lastUpdateStatusReason: Swift.String? = nil,
+        lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode? = nil,
+        layerArn: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        state: LambdaClientTypes.LayerState? = nil,
+        stateReason: Swift.String? = nil,
+        stateReasonCode: LambdaClientTypes.LayerStateReasonCode? = nil
+    ) {
+        self.description = description
+        self.lastModified = lastModified
+        self.lastUpdateStatus = lastUpdateStatus
+        self.lastUpdateStatusReason = lastUpdateStatusReason
+        self.lastUpdateStatusReasonCode = lastUpdateStatusReasonCode
+        self.layerArn = layerArn
+        self.layerName = layerName
+        self.state = state
+        self.stateReason = stateReason
+        self.stateReasonCode = stateReasonCode
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum LayerStateFilter: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case failed
+        case `none`
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LayerStateFilter] {
+            return [
+                .active,
+                .deleting,
+                .failed,
+                .none,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .deleting: return "Deleting"
+            case .failed: return "Failed"
+            case .none: return "None"
+            case .pending: return "Pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct ListLayersInput: Swift.Sendable {
     /// The compatible [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
     public var compatibleArchitecture: LambdaClientTypes.Architecture?
@@ -11843,17 +12133,21 @@ public struct ListLayersInput: Swift.Sendable {
     public var marker: Swift.String?
     /// The maximum number of layers to return.
     public var maxItems: Swift.Int?
+    /// Filters the list by layer state. Use None to list only layers that have versions but no layer resource. If you don't specify a state, the list includes every layer, including layers that have versions but no layer resource.
+    public var states: [LambdaClientTypes.LayerStateFilter]?
 
     public init(
         compatibleArchitecture: LambdaClientTypes.Architecture? = nil,
         compatibleRuntime: LambdaClientTypes.Runtime? = nil,
         marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
+        maxItems: Swift.Int? = nil,
+        states: [LambdaClientTypes.LayerStateFilter]? = nil
     ) {
         self.compatibleArchitecture = compatibleArchitecture
         self.compatibleRuntime = compatibleRuntime
         self.marker = marker
         self.maxItems = maxItems
+        self.states = states
     }
 }
 
@@ -11900,21 +12194,29 @@ extension LambdaClientTypes {
 
     /// Details about an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
     public struct LayersListItem: Swift.Sendable {
-        /// The newest version of the layer.
+        /// The description of the layer. Not returned for layer versions that have no parent layer.
+        public var description: Swift.String?
+        /// The newest version of the layer. Not returned when the layer has no versions or is in the Deleting state.
         public var latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem?
         /// The Amazon Resource Name (ARN) of the function layer.
         public var layerArn: Swift.String?
         /// The name of the layer.
         public var layerName: Swift.String?
+        /// The current state of the layer. Possible values are Pending, Active, Failed, and Deleting. Not returned for layer versions that have no parent layer.
+        public var state: LambdaClientTypes.LayerState?
 
         public init(
+            description: Swift.String? = nil,
             latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem? = nil,
             layerArn: Swift.String? = nil,
-            layerName: Swift.String? = nil
+            layerName: Swift.String? = nil,
+            state: LambdaClientTypes.LayerState? = nil
         ) {
+            self.description = description
             self.latestMatchingVersion = latestMatchingVersion
             self.layerArn = layerArn
             self.layerName = layerName
+            self.state = state
         }
     }
 }
@@ -11934,8 +12236,71 @@ public struct ListLayersOutput: Swift.Sendable {
     }
 }
 
+public struct UpdateLayerInput: Swift.Sendable {
+    /// A description of the layer. If you don't specify a description, Lambda keeps the current one. To remove the description, specify an empty string.
+    public var description: Swift.String?
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
+    /// This member is required.
+    public var layerName: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        layerName: Swift.String? = nil
+    ) {
+        self.description = description
+        self.layerName = layerName
+    }
+}
+
+public struct UpdateLayerOutput: Swift.Sendable {
+    /// The description of the layer.
+    public var description: Swift.String?
+    /// The date and time that the layer was last modified.
+    public var lastModified: Swift.String?
+    /// The status of the last update to the layer.
+    public var lastUpdateStatus: LambdaClientTypes.LastUpdateStatus?
+    /// The reason for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReason: Swift.String?
+    /// The reason code for the last update to the layer. You get this value only when LastUpdateStatus is Failed.
+    public var lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The name of the layer.
+    public var layerName: Swift.String?
+    /// The current state of the layer. Possible values are Pending, Active, Failed, and Deleting.
+    public var state: LambdaClientTypes.LayerState?
+    /// The reason for the layer's current state. You get this value only when State is Failed.
+    public var stateReason: Swift.String?
+    /// The reason code for the layer's current state. You get this value only when State is Failed.
+    public var stateReasonCode: LambdaClientTypes.LayerStateReasonCode?
+
+    public init(
+        description: Swift.String? = nil,
+        lastModified: Swift.String? = nil,
+        lastUpdateStatus: LambdaClientTypes.LastUpdateStatus? = nil,
+        lastUpdateStatusReason: Swift.String? = nil,
+        lastUpdateStatusReasonCode: LambdaClientTypes.LayerLastUpdateStatusReasonCode? = nil,
+        layerArn: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        state: LambdaClientTypes.LayerState? = nil,
+        stateReason: Swift.String? = nil,
+        stateReasonCode: LambdaClientTypes.LayerStateReasonCode? = nil
+    ) {
+        self.description = description
+        self.lastModified = lastModified
+        self.lastUpdateStatus = lastUpdateStatus
+        self.lastUpdateStatusReason = lastUpdateStatusReason
+        self.lastUpdateStatusReasonCode = lastUpdateStatusReasonCode
+        self.layerArn = layerArn
+        self.layerName = layerName
+        self.state = state
+        self.stateReason = stateReason
+        self.stateReasonCode = stateReasonCode
+    }
+}
+
 public struct DeleteLayerVersionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// The version number.
@@ -11952,7 +12317,7 @@ public struct DeleteLayerVersionInput: Swift.Sendable {
 }
 
 public struct GetLayerVersionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// The version number.
@@ -12102,7 +12467,7 @@ public struct GetLayerVersionByArnOutput: Swift.Sendable {
 }
 
 public struct GetLayerVersionPolicyInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// The version number.
@@ -12138,7 +12503,7 @@ public struct ListLayerVersionsInput: Swift.Sendable {
     public var compatibleArchitecture: LambdaClientTypes.Architecture?
     /// A runtime identifier. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
     public var compatibleRuntime: LambdaClientTypes.Runtime?
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// A pagination token returned by a previous call.
@@ -12226,7 +12591,7 @@ public struct PublishLayerVersionInput: Swift.Sendable {
     public var content: LambdaClientTypes.LayerVersionContentInput?
     /// The description of the version.
     public var description: Swift.String?
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// The layer's software license. It can be any of the following:
@@ -12299,7 +12664,7 @@ public struct PublishLayerVersionOutput: Swift.Sendable {
 }
 
 public struct RemoveLayerVersionPermissionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is limited to 140 characters in length.
     /// This member is required.
     public var layerName: Swift.String?
     /// Only update the policy if the revision ID matches the ID specified. Use this option to avoid modifying a policy that has changed since you last read it.
@@ -12412,7 +12777,7 @@ public struct ListFunctionEventInvokeConfigsOutput: Swift.Sendable {
 }
 
 public struct ListTagsInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to function aliases or versions.
+    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support tags on versions or aliases, for example function versions or function aliases.
     /// This member is required.
     public var resource: Swift.String?
 
@@ -12424,7 +12789,7 @@ public struct ListTagsInput: Swift.Sendable {
 }
 
 public struct ListTagsOutput: Swift.Sendable {
-    /// The function's tags.
+    /// The resource's tags.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
@@ -12857,7 +13222,7 @@ public struct SendDurableExecutionCallbackSuccessOutput: Swift.Sendable {
 }
 
 public struct TagResourceInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN).
+    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to versions or aliases, for example function versions or function aliases.
     /// This member is required.
     public var resource: Swift.String?
     /// A list of tags to apply to the resource.
@@ -12874,7 +13239,7 @@ public struct TagResourceInput: Swift.Sendable {
 }
 
 public struct UntagResourceInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN).
+    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support removing tags from versions or aliases, for example function versions or function aliases.
     /// This member is required.
     public var resource: Swift.String?
     /// A list of tag keys to remove from the resource.
@@ -13097,6 +13462,13 @@ extension CreateFunctionUrlConfigInput {
     }
 }
 
+extension CreateLayerInput {
+
+    static func urlPathProvider(_ value: CreateLayerInput) -> Swift.String? {
+        return "/2018-10-31/layers"
+    }
+}
+
 extension DeleteAliasInput {
 
     static func urlPathProvider(_ value: DeleteAliasInput) -> Swift.String? {
@@ -13233,6 +13605,16 @@ extension DeleteFunctionUrlConfigInput {
             items.append(qualifierQueryItem)
         }
         return items
+    }
+}
+
+extension DeleteLayerInput {
+
+    static func urlPathProvider(_ value: DeleteLayerInput) -> Swift.String? {
+        guard let layerName = value.layerName else {
+            return nil
+        }
+        return "/2018-10-31/layers/\(layerName.urlPercentEncoding())"
     }
 }
 
@@ -13572,6 +13954,16 @@ extension GetFunctionUrlConfigInput {
             items.append(qualifierQueryItem)
         }
         return items
+    }
+}
+
+extension GetLayerInput {
+
+    static func urlPathProvider(_ value: GetLayerInput) -> Swift.String? {
+        guard let layerName = value.layerName else {
+            return nil
+        }
+        return "/2018-10-31/layers/\(layerName.urlPercentEncoding())"
     }
 }
 
@@ -14107,6 +14499,12 @@ extension ListLayersInput {
 
     static func queryItemProvider(_ value: ListLayersInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let states = value.states {
+            states.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "States".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
         if let compatibleRuntime = value.compatibleRuntime {
             let compatibleRuntimeQueryItem = Smithy.URIQueryItem(name: "CompatibleRuntime".urlPercentEncoding(), value: Swift.String(compatibleRuntime.rawValue).urlPercentEncoding())
             items.append(compatibleRuntimeQueryItem)
@@ -14636,6 +15034,16 @@ extension UpdateFunctionUrlConfigInput {
     }
 }
 
+extension UpdateLayerInput {
+
+    static func urlPathProvider(_ value: UpdateLayerInput) -> Swift.String? {
+        guard let layerName = value.layerName else {
+            return nil
+        }
+        return "/2018-10-31/layers/\(layerName.urlPercentEncoding())"
+    }
+}
+
 extension AddLayerVersionPermissionInput {
 
     static func write(value: AddLayerVersionPermissionInput?, to writer: SmithyJSON.Writer) throws {
@@ -14791,6 +15199,16 @@ extension CreateFunctionUrlConfigInput {
         try writer["AuthType"].write(value.authType)
         try writer["Cors"].write(value.cors, with: LambdaClientTypes.Cors.write(value:to:))
         try writer["InvokeMode"].write(value.invokeMode)
+    }
+}
+
+extension CreateLayerInput {
+
+    static func write(value: CreateLayerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["LayerName"].write(value.layerName)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -15087,6 +15505,14 @@ extension UpdateFunctionUrlConfigInput {
     }
 }
 
+extension UpdateLayerInput {
+
+    static func write(value: UpdateLayerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+    }
+}
+
 extension AddLayerVersionPermissionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddLayerVersionPermissionOutput {
@@ -15280,6 +15706,27 @@ extension CreateFunctionUrlConfigOutput {
     }
 }
 
+extension CreateLayerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateLayerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateLayerOutput()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readIfPresent()
+        value.lastUpdateStatus = try reader["LastUpdateStatus"].readIfPresent()
+        value.lastUpdateStatusReason = try reader["LastUpdateStatusReason"].readIfPresent()
+        value.lastUpdateStatusReasonCode = try reader["LastUpdateStatusReasonCode"].readIfPresent()
+        value.layerArn = try reader["LayerArn"].readIfPresent()
+        value.layerName = try reader["LayerName"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteAliasOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAliasOutput {
@@ -15396,6 +15843,22 @@ extension DeleteFunctionUrlConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteFunctionUrlConfigOutput {
         return DeleteFunctionUrlConfigOutput()
+    }
+}
+
+extension DeleteLayerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteLayerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteLayerOutput()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readIfPresent()
+        value.layerArn = try reader["LayerArn"].readIfPresent()
+        value.layerName = try reader["LayerName"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
     }
 }
 
@@ -15720,6 +16183,27 @@ extension GetFunctionUrlConfigOutput {
         value.functionUrl = try reader["FunctionUrl"].readIfPresent() ?? ""
         value.invokeMode = try reader["InvokeMode"].readIfPresent()
         value.lastModifiedTime = try reader["LastModifiedTime"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetLayerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetLayerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetLayerOutput()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readIfPresent()
+        value.lastUpdateStatus = try reader["LastUpdateStatus"].readIfPresent()
+        value.lastUpdateStatusReason = try reader["LastUpdateStatusReason"].readIfPresent()
+        value.lastUpdateStatusReasonCode = try reader["LastUpdateStatusReasonCode"].readIfPresent()
+        value.layerArn = try reader["LayerArn"].readIfPresent()
+        value.layerName = try reader["LayerName"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
         return value
     }
 }
@@ -16569,6 +17053,27 @@ extension UpdateFunctionUrlConfigOutput {
     }
 }
 
+extension UpdateLayerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateLayerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateLayerOutput()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readIfPresent()
+        value.lastUpdateStatus = try reader["LastUpdateStatus"].readIfPresent()
+        value.lastUpdateStatusReason = try reader["LastUpdateStatusReason"].readIfPresent()
+        value.lastUpdateStatusReasonCode = try reader["LastUpdateStatusReasonCode"].readIfPresent()
+        value.layerArn = try reader["LayerArn"].readIfPresent()
+        value.layerName = try reader["LayerName"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        return value
+    }
+}
+
 enum AddLayerVersionPermissionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -16741,6 +17246,23 @@ enum CreateFunctionUrlConfigOutputError {
     }
 }
 
+enum CreateLayerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteAliasOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
@@ -16905,6 +17427,24 @@ enum DeleteFunctionEventInvokeConfigOutputError {
 }
 
 enum DeleteFunctionUrlConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteLayerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -17242,6 +17782,23 @@ enum GetFunctionScalingConfigOutputError {
 }
 
 enum GetFunctionUrlConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetLayerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -18307,6 +18864,24 @@ enum UpdateFunctionEventInvokeConfigOutputError {
 }
 
 enum UpdateFunctionUrlConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateLayerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
@@ -20478,6 +21053,8 @@ extension LambdaClientTypes.LayersListItem {
         var value = LambdaClientTypes.LayersListItem()
         value.layerName = try reader["LayerName"].readIfPresent()
         value.layerArn = try reader["LayerArn"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
         value.latestMatchingVersion = try reader["LatestMatchingVersion"].readIfPresent(with: LambdaClientTypes.LayerVersionsListItem.read(from:))
         return value
     }

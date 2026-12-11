@@ -637,7 +637,14 @@ extension DSQLClient {
     /// * Each peer cluster: exact ARN of each specified peer cluster
     ///
     ///
-    /// dsql:PutWitnessRegion When specifying multiRegionProperties.witnessRegion, permission to set a witness Region. This permission is checked both in the cluster Region and in the witness Region. Resources: arn:aws:dsql:region:account-id:cluster/* Condition Keys: dsql:WitnessRegion (matching the specified witness region)
+    /// dsql:UpdateClusterRecoveryConfiguration With this permission, you can set the cluster's recovery period. You need this permission in the following cases:
+    ///
+    /// * You create an empty cluster and specify recoveryPeriodInDays.
+    ///
+    /// * You create a cluster from a source and the new cluster's recovery period isn't 0 (the default). The new cluster's recovery period is the value that you specify. If you don't specify recoveryPeriodInDays, the new cluster copies the source cluster's recovery period.
+    ///
+    ///
+    /// Resources: arn:aws:dsql:region:account-id:cluster/* dsql:CreateClusterFromSource With this permission, you can create a cluster from a source cluster's data. You need this permission when you specify source. Resources: exact ARN of the source cluster dsql:PutWitnessRegion When specifying multiRegionProperties.witnessRegion, permission to set a witness Region. This permission is checked both in the cluster Region and in the witness Region. Resources: arn:aws:dsql:region:account-id:cluster/* Condition Keys: dsql:WitnessRegion (matching the specified witness region)
     ///
     /// * The witness Region specified in multiRegionProperties.witnessRegion cannot be the same as the cluster's Region.
     ///
@@ -651,6 +658,7 @@ extension DSQLClient {
     /// - `AccessDeniedException` : You do not have sufficient access to perform this action.
     /// - `ConflictException` : The submitted action has conflicts.
     /// - `InternalServerException` : The request processing has failed because of an unknown error, exception or failure.
+    /// - `ResourceNotFoundException` : The resource could not be found.
     /// - `ServiceQuotaExceededException` : The service limit was exceeded.
     /// - `ThrottlingException` : The request was denied due to request throttling.
     /// - `ValidationException` : The input failed to satisfy the constraints specified by an Amazon Web Services service.
@@ -718,7 +726,7 @@ extension DSQLClient {
 
     /// Performs the `CreateStream` operation on the `DSQL` service.
     ///
-    /// Creates a new change data capture (CDC) stream for a cluster. The stream captures database changes and delivers them to the specified target destination. Required permissions dsql:CreateStream Permission to create a new stream. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id iam:PassRole Permission to pass the IAM role specified in the target definition to the service. Resources: ARN of the IAM role specified in targetDefinition.kinesis.roleArn kms:Decrypt Required when the cluster uses a customer managed KMS key (CMK). Permission to decrypt data using the cluster's CMK. Resources: ARN of the KMS key used by the cluster
+    /// Creates a new change data capture (CDC) stream for an Aurora DSQL cluster. The stream captures database changes and delivers them to the specified target destination. Required permissions dsql:CreateStream Permission to create a new stream. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id iam:PassRole Permission to pass the IAM role specified in the target definition to the Aurora DSQL service. Resources: ARN of the IAM role specified in targetDefinition.kinesis.roleArn kms:Decrypt Required when the cluster uses a customer managed KMS key (CMK). Permission to decrypt data using the cluster's CMK. Resources: ARN of the KMS key used by the cluster
     ///
     /// - Parameter input: [no documentation found] (Type: `CreateStreamInput`)
     ///
@@ -1797,7 +1805,7 @@ extension DSQLClient {
 
     /// Performs the `UpdateCluster` operation on the `DSQL` service.
     ///
-    /// The UpdateCluster API allows you to modify both single-Region and multi-Region cluster configurations. With the multiRegionProperties parameter, you can add or modify witness Region support and manage peer relationships with clusters in other Regions. Note that updating multi-Region clusters requires additional IAM permissions beyond those needed for standard cluster updates, as detailed in the Permissions section. Required permissions dsql:UpdateCluster Permission to update a DSQL cluster. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:PutMultiRegionProperties Permission to configure multi-Region properties for a cluster. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:GetCluster Permission to retrieve cluster information. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:AddPeerCluster Permission to add peer clusters. Resources:
+    /// The UpdateCluster API allows you to modify both single-Region and multi-Region cluster configurations. With the multiRegionProperties parameter, you can set the witness Region and peer clusters of a multi-Region cluster. UpdateCluster accepts multiRegionProperties when a multi-Region cluster is in the PENDING_SETUP state. After peering completes, UpdateCluster rejects any request that includes multiRegionProperties. To use a different witness Region or peer clusters, create a new multi-Region cluster. Note that updating multi-Region clusters requires additional IAM permissions beyond those needed for standard cluster updates, as detailed in the Permissions section. Required permissions dsql:UpdateCluster Permission to update a DSQL cluster. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:UpdateClusterRecoveryConfiguration With this permission, you can set the cluster's recovery period. You need this permission when you specify recoveryPeriodInDays. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:PutMultiRegionProperties Permission to configure multi-Region properties for a cluster. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:GetCluster Permission to retrieve cluster information. Resources: arn:aws:dsql:region:account-id:cluster/cluster-id  dsql:AddPeerCluster Permission to add peer clusters. Resources:
     ///
     /// * Local cluster: arn:aws:dsql:region:account-id:cluster/cluster-id
     ///

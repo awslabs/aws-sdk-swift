@@ -530,6 +530,42 @@ extension MediaTailorClientTypes {
 
 extension MediaTailorClientTypes {
 
+    /// Configuration for SCTE-35 segmentation descriptors with a segmentation_type_id of 0x10 (program start) and 0x11 (program end). Both SegmentationUpidType and SegmentationUpid are required.
+    public struct ProgramStartEndMarkers: Swift.Sendable {
+        /// The Unique Program Identifier (UPID) value in the SCTE-35 segmentation descriptor. The format depends on SegmentationUpidType. The value can be up to 255 bytes and can contain only printable ASCII characters. If SegmentationUpidType is 0, specify an empty string.
+        /// This member is required.
+        public var segmentationUpid: Swift.String?
+        /// An integer from 0 to 17 that identifies the format of the Unique Program Identifier (UPID), as defined in Table 20 of the SCTE-35 specification. If you specify 0 (not used), SegmentationUpid must be an empty string.
+        /// This member is required.
+        public var segmentationUpidType: Swift.Int?
+
+        public init(
+            segmentationUpid: Swift.String? = nil,
+            segmentationUpidType: Swift.Int? = nil
+        ) {
+            self.segmentationUpid = segmentationUpid
+            self.segmentationUpidType = segmentationUpidType
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Container for SCTE-35 marker configuration on a program or alternate media item. Markers are emitted only when ProgramStartEndMarkers is specified.
+    public struct Scte35Markers: Swift.Sendable {
+        /// The configuration for program start and end boundary markers. When specified, Channel Assembly emits SCTE-35 segmentation descriptors with a segmentation_type_id of 0x10 (program start) and 0x11 (program end) at the content boundaries.
+        public var programStartEndMarkers: MediaTailorClientTypes.ProgramStartEndMarkers?
+
+        public init(
+            programStartEndMarkers: MediaTailorClientTypes.ProgramStartEndMarkers? = nil
+        ) {
+            self.programStartEndMarkers = programStartEndMarkers
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
     /// A playlist of media (VOD and/or live) to be played instead of the default media on a particular program.
     public struct AlternateMedia: Swift.Sendable {
         /// Ad break configuration parameters defined in AlternateMedia.
@@ -542,6 +578,8 @@ extension MediaTailorClientTypes {
         public var liveSourceName: Swift.String?
         /// The date and time that the alternateMedia is scheduled to start, in epoch milliseconds.
         public var scheduledStartTimeMillis: Swift.Int?
+        /// The SCTE-35 marker configuration for this alternate media item. Configured independently of the parent program's markers.
+        public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
         /// The name of the source location for alternateMedia.
         public var sourceLocationName: Swift.String?
         /// The name of the VOD source for alternateMedia.
@@ -553,6 +591,7 @@ extension MediaTailorClientTypes {
             durationMillis: Swift.Int? = nil,
             liveSourceName: Swift.String? = nil,
             scheduledStartTimeMillis: Swift.Int? = nil,
+            scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
         ) {
@@ -561,6 +600,7 @@ extension MediaTailorClientTypes {
             self.durationMillis = durationMillis
             self.liveSourceName = liveSourceName
             self.scheduledStartTimeMillis = scheduledStartTimeMillis
+            self.scte35Markers = scte35Markers
             self.sourceLocationName = sourceLocationName
             self.vodSourceName = vodSourceName
         }
@@ -3012,6 +3052,8 @@ extension MediaTailorClientTypes {
         public var scheduleAdBreaks: [MediaTailorClientTypes.ScheduleAdBreak]?
         /// The type of schedule entry.
         public var scheduleEntryType: MediaTailorClientTypes.ScheduleEntryType?
+        /// The SCTE-35 marker configuration for the program in this schedule entry, if configured.
+        public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
         /// The name of the source location.
         /// This member is required.
         public var sourceLocationName: Swift.String?
@@ -3028,6 +3070,7 @@ extension MediaTailorClientTypes {
             programName: Swift.String? = nil,
             scheduleAdBreaks: [MediaTailorClientTypes.ScheduleAdBreak]? = nil,
             scheduleEntryType: MediaTailorClientTypes.ScheduleEntryType? = nil,
+            scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
         ) {
@@ -3040,6 +3083,7 @@ extension MediaTailorClientTypes {
             self.programName = programName
             self.scheduleAdBreaks = scheduleAdBreaks
             self.scheduleEntryType = scheduleEntryType
+            self.scte35Markers = scte35Markers
             self.sourceLocationName = sourceLocationName
             self.vodSourceName = vodSourceName
         }
@@ -3885,6 +3929,8 @@ public struct CreateProgramInput: Swift.Sendable {
     /// The schedule configuration settings.
     /// This member is required.
     public var scheduleConfiguration: MediaTailorClientTypes.ScheduleConfiguration?
+    /// The SCTE-35 marker configuration for the program. To emit program start and end boundary markers in the output manifests, specify ProgramStartEndMarkers. To disable markers, omit Scte35Markers or include it without ProgramStartEndMarkers.
+    public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
     /// The name of the source location.
     /// This member is required.
     public var sourceLocationName: Swift.String?
@@ -3900,6 +3946,7 @@ public struct CreateProgramInput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         programName: Swift.String? = nil,
         scheduleConfiguration: MediaTailorClientTypes.ScheduleConfiguration? = nil,
+        scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
@@ -3910,6 +3957,7 @@ public struct CreateProgramInput: Swift.Sendable {
         self.liveSourceName = liveSourceName
         self.programName = programName
         self.scheduleConfiguration = scheduleConfiguration
+        self.scte35Markers = scte35Markers
         self.sourceLocationName = sourceLocationName
         self.tags = tags
         self.vodSourceName = vodSourceName
@@ -3937,6 +3985,8 @@ public struct CreateProgramOutput: Swift.Sendable {
     public var programName: Swift.String?
     /// The scheduled start time for this Program.
     public var scheduledStartTime: Foundation.Date?
+    /// The SCTE-35 marker configuration for the program, if configured.
+    public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
     /// The name to assign to the source location for this program.
     public var sourceLocationName: Swift.String?
     /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
@@ -3955,6 +4005,7 @@ public struct CreateProgramOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
+        scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
@@ -3969,6 +4020,7 @@ public struct CreateProgramOutput: Swift.Sendable {
         self.liveSourceName = liveSourceName
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
+        self.scte35Markers = scte35Markers
         self.sourceLocationName = sourceLocationName
         self.tags = tags
         self.vodSourceName = vodSourceName
@@ -4035,6 +4087,8 @@ public struct DescribeProgramOutput: Swift.Sendable {
     public var programName: Swift.String?
     /// The date and time that the program is scheduled to start in ISO 8601 format and Coordinated Universal Time (UTC). For example, the value 2021-03-27T17:48:16.751Z represents March 27, 2021 at 17:48:16.751 UTC.
     public var scheduledStartTime: Foundation.Date?
+    /// The SCTE-35 marker configuration for the program, if configured.
+    public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
     /// The source location name.
     public var sourceLocationName: Swift.String?
     /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
@@ -4053,6 +4107,7 @@ public struct DescribeProgramOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
+        scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
@@ -4067,6 +4122,7 @@ public struct DescribeProgramOutput: Swift.Sendable {
         self.liveSourceName = liveSourceName
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
+        self.scte35Markers = scte35Markers
         self.sourceLocationName = sourceLocationName
         self.tags = tags
         self.vodSourceName = vodSourceName
@@ -4125,19 +4181,23 @@ public struct UpdateProgramInput: Swift.Sendable {
     /// The schedule configuration settings.
     /// This member is required.
     public var scheduleConfiguration: MediaTailorClientTypes.UpdateProgramScheduleConfiguration?
+    /// The SCTE-35 marker configuration for the program. To emit program start and end boundary markers in the output manifests, specify ProgramStartEndMarkers. Omitting Scte35Markers removes any existing marker configuration from the program.
+    public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
 
     public init(
         adBreaks: [MediaTailorClientTypes.AdBreak]? = nil,
         audienceMedia: [MediaTailorClientTypes.AudienceMedia]? = nil,
         channelName: Swift.String? = nil,
         programName: Swift.String? = nil,
-        scheduleConfiguration: MediaTailorClientTypes.UpdateProgramScheduleConfiguration? = nil
+        scheduleConfiguration: MediaTailorClientTypes.UpdateProgramScheduleConfiguration? = nil,
+        scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil
     ) {
         self.adBreaks = adBreaks
         self.audienceMedia = audienceMedia
         self.channelName = channelName
         self.programName = programName
         self.scheduleConfiguration = scheduleConfiguration
+        self.scte35Markers = scte35Markers
     }
 }
 
@@ -4162,6 +4222,8 @@ public struct UpdateProgramOutput: Swift.Sendable {
     public var programName: Swift.String?
     /// The scheduled start time for this Program.
     public var scheduledStartTime: Foundation.Date?
+    /// The SCTE-35 marker configuration for the program, if configured.
+    public var scte35Markers: MediaTailorClientTypes.Scte35Markers?
     /// The name to assign to the source location for this program.
     public var sourceLocationName: Swift.String?
     /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
@@ -4180,6 +4242,7 @@ public struct UpdateProgramOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
+        scte35Markers: MediaTailorClientTypes.Scte35Markers? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
@@ -4194,6 +4257,7 @@ public struct UpdateProgramOutput: Swift.Sendable {
         self.liveSourceName = liveSourceName
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
+        self.scte35Markers = scte35Markers
         self.sourceLocationName = sourceLocationName
         self.tags = tags
         self.vodSourceName = vodSourceName
