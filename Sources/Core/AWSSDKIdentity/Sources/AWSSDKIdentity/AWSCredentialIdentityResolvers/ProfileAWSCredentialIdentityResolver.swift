@@ -236,7 +236,9 @@ actor ProfileCredentialCaches {
         caches[key] = created
         return created
     }
+}
 
+extension ProfileCredentialCaches {
     // swiftlint:disable function_body_length
     /// sources returns the credential sources that apply to a profile section, in resolution order.
     /// Each source carries its kind, whether it's in scope for the refresh lifecycle, and a resolver

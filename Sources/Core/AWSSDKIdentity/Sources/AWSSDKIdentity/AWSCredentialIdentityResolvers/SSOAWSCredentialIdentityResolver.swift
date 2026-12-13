@@ -6,7 +6,6 @@
 //
 
 @_spi(FileBasedConfig) import AWSSDKCommon
-import InternalAWSSSOOIDC
 import struct Foundation.Data
 import struct Foundation.Date
 import class Foundation.FileManager
@@ -14,6 +13,7 @@ import class Foundation.JSONDecoder
 import func Foundation.NSHomeDirectory
 import class Foundation.ProcessInfo
 import struct Foundation.URL
+import InternalAWSSSOOIDC
 import struct Smithy.Attributes
 import enum Smithy.ClientError
 import protocol SmithyIdentity.AWSCredentialIdentityResolver
